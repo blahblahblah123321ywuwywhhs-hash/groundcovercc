@@ -1,0 +1,118 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeft, ExternalLink } from "lucide-react";
+import { PriceChart } from "@/components/charts/PriceChart";
+import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
+import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
+import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
+import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
+import type { OhlcvCandle, TokenDetail } from "@/lib/types";
+import type { TokenAnalytics } from "@/lib/token/analytics";
+import { percentColor } from "@/lib/utils";
+
+interface TokenDetailViewProps {
+  token: TokenDetail;
+  chart: OhlcvCandle[];
+  analytics: TokenAnalytics;
+}
+
+export function TokenDetailView({ token, chart, analytics }: TokenDetailViewProps) {
+  const searchParams = useSearchParams();
+  const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to feed
+      </Link>
+
+      <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="relative h-14 w-14 overflow-hidden rounded-full bg-zinc-800">
+              {token.imageUrl ? (
+                <Image
+                  src={token.imageUrl}
+                  alt={token.symbol}
+                  fill
+                  className="object-cover"
+                  unoptimized
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-zinc-400">
+                  {token.symbol.slice(0, 2)}
+                </div>
+              )}
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-zinc-100">
+                {token.name}{" "}
+                <span className="text-zinc-500">({token.symbol})</span>
+              </h1>
+              <p className="font-mono text-sm text-zinc-500">
+                {shortenAddress(token.address, 6)} · Pool {shortenAddress(token.poolAddress, 6)}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat label="Price" value={formatUsd(token.priceUsd)} />
+            <Stat
+              label="24h Change"
+              value={formatPercent(token.priceChange24h)}
+              valueClass={percentColor(token.priceChange24h)}
+            />
+            <Stat label="Market Cap" value={formatUsd(token.marketCapUsd, true)} />
+            <Stat label="Liquidity" value={formatUsd(token.liquidityUsd, true)} />
+          </div>
+        </div>
+
+        {token.website && (
+          <div className="mt-4">
+            <a
+              href={token.website}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-1 text-xs text-violet-400 hover:underline"
+            >
+              Website <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        )}
+      </div>
+
+      <TokenTrustPanel trust={analytics.trust} />
+
+      <TokenMetricsPanel analytics={analytics} />
+
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <PriceChart data={chart} />
+        <NativeTradePanel token={token} trust={analytics.trust} initialSide={initialSide} />
+      </div>
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  valueClass = "text-zinc-100",
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+}) {
+  return (
+    <div className="rounded-lg border border-purple-900/25 bg-zinc-900/30 px-3 py-2">
+      <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
+      <p className={`font-mono text-sm ${valueClass}`}>{value}</p>
+    </div>
+  );
+}
