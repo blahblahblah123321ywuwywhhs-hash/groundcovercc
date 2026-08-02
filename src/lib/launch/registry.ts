@@ -3,64 +3,66 @@ import path from "path";
 import { normalizeRegisteredLaunch } from "./normalize";
 import type { RegisteredLaunch } from "./types";
 
-const isServerless = Boolean(
-  process.env.VERCEL ||
-  process.env.VERCEL_ENV ||
-  process.env.AWS_LAMBDA_FUNCTION_NAME ||
-  process.cwd() === "/var/task",
-);
-
 const BUNDLED_LAUNCHES_FILE = path.join(process.cwd(), "data", "launches.json");
+const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
+const LOCAL_LAUNCHES_FILE = path.join(LOCAL_DATA_DIR, "launches.json");
+const SERVERLESS_DATA_DIR = path.join("/tmp", "groundcover");
+const SERVERLESS_LAUNCHES_FILE = path.join(SERVERLESS_DATA_DIR, "launches.json");
 
-function getStoragePaths() {
-  if (isServerless) {
-    const dataDir = path.join("/tmp", "groundcover");
-    return {
-      dataDir,
-      launchesFile: path.join(dataDir, "launches.json"),
-    };
-  }
-
-  const dataDir = path.join(process.cwd(), "data");
-  return {
-    dataDir,
-    launchesFile: path.join(dataDir, "launches.json"),
-  };
+function isLocalDev(): boolean {
+  return process.env.NODE_ENV !== "production";
 }
 
-async function seedLaunchesFile(launchesFile: string): Promise<RegisteredLaunch[]> {
-  if (isServerless) {
-    try {
-      const raw = await fs.readFile(BUNDLED_LAUNCHES_FILE, "utf-8");
-      await fs.writeFile(launchesFile, raw, "utf-8");
-      const parsed = JSON.parse(raw) as RegisteredLaunch[];
-      return parsed.map((launch) => normalizeRegisteredLaunch(launch));
-    } catch {
-      // Fall through to empty registry.
-    }
-  }
+function parseLaunches(raw: string): RegisteredLaunch[] {
+  const parsed = JSON.parse(raw) as RegisteredLaunch[];
+  return parsed.map((launch) => normalizeRegisteredLaunch(launch));
+}
 
-  await fs.writeFile(launchesFile, "[]", "utf-8");
-  return [];
+async function readFileIfExists(filePath: string): Promise<RegisteredLaunch[] | null> {
+  try {
+    const raw = await fs.readFile(filePath, "utf-8");
+    return parseLaunches(raw);
+  } catch {
+    return null;
+  }
 }
 
 async function ensureDataFile(): Promise<RegisteredLaunch[]> {
-  const { dataDir, launchesFile } = getStoragePaths();
-  await fs.mkdir(dataDir, { recursive: true });
+  if (isLocalDev()) {
+    await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
 
-  try {
-    const raw = await fs.readFile(launchesFile, "utf-8");
-    const parsed = JSON.parse(raw) as RegisteredLaunch[];
-    return parsed.map((launch) => normalizeRegisteredLaunch(launch));
-  } catch {
-    return seedLaunchesFile(launchesFile);
+    const local = await readFileIfExists(LOCAL_LAUNCHES_FILE);
+    if (local) return local;
+
+    await fs.writeFile(LOCAL_LAUNCHES_FILE, "[]", "utf-8");
+    return [];
   }
+
+  // Vercel/Lambda: never mkdir under /var/task — only /tmp is writable.
+  const cached = await readFileIfExists(SERVERLESS_LAUNCHES_FILE);
+  if (cached) return cached;
+
+  const bundled = await readFileIfExists(BUNDLED_LAUNCHES_FILE);
+  if (bundled) {
+    await fs.mkdir(SERVERLESS_DATA_DIR, { recursive: true });
+    await fs.writeFile(SERVERLESS_LAUNCHES_FILE, JSON.stringify(bundled, null, 2), "utf-8");
+    return bundled;
+  }
+
+  await fs.mkdir(SERVERLESS_DATA_DIR, { recursive: true });
+  await fs.writeFile(SERVERLESS_LAUNCHES_FILE, "[]", "utf-8");
+  return [];
 }
 
 async function writeLaunches(launches: RegisteredLaunch[]): Promise<void> {
-  const { dataDir, launchesFile } = getStoragePaths();
-  await fs.mkdir(dataDir, { recursive: true });
-  await fs.writeFile(launchesFile, JSON.stringify(launches, null, 2), "utf-8");
+  if (isLocalDev()) {
+    await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
+    await fs.writeFile(LOCAL_LAUNCHES_FILE, JSON.stringify(launches, null, 2), "utf-8");
+    return;
+  }
+
+  await fs.mkdir(SERVERLESS_DATA_DIR, { recursive: true });
+  await fs.writeFile(SERVERLESS_LAUNCHES_FILE, JSON.stringify(launches, null, 2), "utf-8");
 }
 
 export async function getAllLaunches(): Promise<RegisteredLaunch[]> {
