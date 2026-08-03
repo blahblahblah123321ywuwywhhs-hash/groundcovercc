@@ -7,7 +7,7 @@ const serverUrl =
 
 const config: CapacitorConfig = {
   appId: "com.groundcover.app",
-  appName: "Groundcover",
+  appName: "GroundCover",
   webDir: "public/capacitor-shell",
   server: {
     url: serverUrl,
@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   },
   ios: {
     contentInset: "automatic",
-    scheme: "Groundcover",
+    scheme: "GroundCover",
     backgroundColor: "#030305",
   },
   plugins: {

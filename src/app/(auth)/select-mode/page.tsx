@@ -24,7 +24,7 @@ const modes: {
 }[] = [
   {
     id: "user",
-    title: "User Mode",
+    title: "User",
     description: "Discover tokens, view charts, and execute trades on Solana.",
     icon: TrendingUp,
   },
@@ -90,7 +90,7 @@ export default function SelectModePage() {
             Welcome{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""}
           </h1>
           <p className="mt-2 text-sm text-zinc-500">
-            Choose how you want to use Groundcover. You can switch modes later from
+            Choose how you want to use GroundCover. You can switch modes later from
             the header.
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function SelectModePage() {
                   <Icon className="h-5 w-5" />
                 )}
               </div>
-              <h2 className="text-lg font-semibold text-zinc-100">{title}</h2>
+              <h2 className="font-boring-time text-2xl text-zinc-100">{title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-zinc-500">{description}</p>
             </button>
           ))}

@@ -38,7 +38,7 @@ export function UserMenu() {
           type="button"
           onClick={() => switchMode("user")}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition",
+            "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
             mode === "user"
               ? "bg-violet-500/15 text-violet-300"
               : "text-zinc-500 hover:text-zinc-300",
@@ -51,7 +51,7 @@ export function UserMenu() {
           type="button"
           onClick={() => switchMode("dev")}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition",
+            "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
             mode === "dev"
               ? "bg-violet-500/15 text-violet-300"
               : "text-zinc-500 hover:text-zinc-300",

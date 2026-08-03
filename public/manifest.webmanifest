@@ -1,6 +1,6 @@
 {
-  "name": "Groundcover",
-  "short_name": "Groundcover",
+  "name": "GroundCover",
+  "short_name": "GroundCover",
   "description": "Discover artist coins, check safety, and manage your vault.",
   "start_url": "/",
   "display": "standalone",

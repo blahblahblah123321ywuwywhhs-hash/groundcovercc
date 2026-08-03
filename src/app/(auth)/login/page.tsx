@@ -1,41 +1,53 @@
 "use client";
 
-import { useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Shield, Zap } from "lucide-react";
+import { BRAND_NAME } from "@/lib/constants";
 
-function scrubUrlBar() {
-  if (typeof window === "undefined") return;
-  if (window.location.search) {
-    window.history.replaceState({}, "", window.location.pathname);
-  }
-}
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  Configuration:
+    "Server auth is misconfigured. Check AUTH_SECRET and Google credentials on Vercel, then redeploy.",
+  AccessDenied: "Google sign-in was denied. If the app is in Testing mode, add your Gmail as a test user.",
+  OAuthSignin: "Could not start Google sign-in. Check Authorized JavaScript origins in Google Cloud.",
+  OAuthCallback:
+    "Google callback failed. Confirm the redirect URI exactly matches /api/auth/callback/google on your Vercel URL.",
+  OAuthAccountNotLinked:
+    "This Google account is not linked. Try the same account you used before.",
+  Default: "Sign-in failed. Try again or check Google OAuth settings.",
+};
 
 export default function LoginPage() {
-  useEffect(() => {
-    scrubUrlBar();
-  }, []);
+  const searchParams = useSearchParams();
+  const authError = searchParams.get("error");
+  const errorMessage = authError
+    ? (AUTH_ERROR_MESSAGES[authError] ?? AUTH_ERROR_MESSAGES.Default)
+    : null;
 
   return (
     <div
       className="select-none flex min-h-screen items-center justify-center bg-[#030305] px-4"
       onCopy={(event) => event.preventDefault()}
     >
-      <div className="w-full max-w-md rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
+      <div className="w-full max-w-md rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-400">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
             <Zap className="h-7 w-7" />
           </div>
-          <h1 className="text-2xl font-semibold text-zinc-100">Groundcover</h1>
-          <p className="mt-2 text-sm text-zinc-500">
-            Sign in to continue
-          </p>
+          <h1 className="text-2xl font-bold text-zinc-100">{BRAND_NAME}</h1>
+          <p className="mt-2 text-sm text-zinc-500">Sign in to continue</p>
         </div>
+
+        {errorMessage && (
+          <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs leading-relaxed text-rose-200">
+            {errorMessage}
+          </div>
+        )}
 
         <button
           type="button"
           onClick={() => signIn("google", { callbackUrl: "/select-mode" })}
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-purple-900/30 bg-zinc-900/80 px-4 py-3.5 text-sm font-medium text-zinc-100 transition hover:border-violet-500/40 hover:bg-violet-500/10"
+          className="flex w-full items-center justify-center gap-3 rounded-lg border border-purple-900/30 bg-zinc-900/80 px-4 py-3.5 text-sm font-medium text-zinc-100 transition hover:border-violet-500/40 hover:bg-violet-500/10"
         >
           <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -62,7 +74,7 @@ export default function LoginPage() {
           <Shield className="mt-0.5 h-4 w-4 shrink-0 text-violet-500/80" />
           <p>
             Your session is stored in a secure, HttpOnly cookie. Account details
-            are never placed in the URL, so links cannot be copied to steal access.
+            are never placed in the URL.
           </p>
         </div>
       </div>

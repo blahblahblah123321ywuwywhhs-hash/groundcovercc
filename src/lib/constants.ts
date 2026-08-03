@@ -8,4 +8,6 @@ export const GECKO_BASE = "https://api.geckoterminal.com/api/v2";
 
 export const REFRESH_INTERVAL_MS = 15_000;
 
+export const BRAND_NAME = "GroundCover";
+
 export const RAP_DEV_VERIFICATION_EMAIL = "xxxxxxx";

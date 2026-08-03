@@ -44,7 +44,7 @@ export const OWNERSHIP_MODEL = {
   id: "artist",
   title: "Artist-owned coin",
   summary:
-    "The rapper's wallet owns the launch. Groundcover provides the contract template and safety rules — it never keeps mint authority.",
+    "The rapper's wallet owns the launch. GroundCover provides the contract template and safety rules — it never keeps mint authority.",
 } as const;
 
 export type SafeguardKey = keyof typeof SAFEGUARD_LABELS;

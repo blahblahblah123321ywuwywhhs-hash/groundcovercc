@@ -5,7 +5,7 @@ import { Sidebar } from "./Sidebar";
 function LoadingShell() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#030305] text-zinc-500">
-      Loading terminal...
+      Loading…
     </div>
   );
 }

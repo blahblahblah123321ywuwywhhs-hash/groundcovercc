@@ -38,7 +38,7 @@ export interface TrustReport {
 }
 
 const OWNERSHIP_NOTE =
-  "The artist wallet owns the coin brand and launch. Groundcover does not hold mint authority. Optional launch partners advise on strategy only — they never receive admin keys.";
+  "The artist wallet owns the coin brand and launch. GroundCover does not hold mint authority. Optional launch partners advise on strategy only — they never receive admin keys.";
 
 function buildLaunchPartnerView(partner: LaunchPartner): TrustLaunchPartner {
   const tokens = partnerAllocationAmount(partner);
@@ -64,17 +64,17 @@ export function buildTrustReport(params: {
   if (!launch) {
     return {
       level: "unverified",
-      headline: "Not a Groundcover artist launch",
+      headline: "Not a GroundCover artist launch",
       summary:
-        "This token was not launched through Groundcover safeguards. Treat it as high risk — only trade what you can afford to lose.",
+        "This token was not launched through GroundCover safeguards. Treat it as high risk — only trade what you can afford to lose.",
       ownershipNote:
-        "Groundcover cannot confirm who controls this token or whether supply is fixed.",
+        "GroundCover cannot confirm who controls this token or whether supply is fixed.",
       launchPartner: null,
       checks: [
         {
           label: "Platform launch",
           status: "fail",
-          detail: "No verified Groundcover launch record.",
+          detail: "No verified GroundCover launch record.",
         },
         {
           label: "Fixed 1B supply",
@@ -207,7 +207,7 @@ export function buildTrustReport(params: {
     level === "verified"
       ? launchPartner
         ? "Artist-owned coin with disclosed launch partner, fixed supply, and liquidity protections."
-        : "This coin uses Groundcover's artist-first contract: fixed supply, locked artist tokens, and liquidity protections."
+        : "This coin uses GroundCover's artist-first contract: fixed supply, locked artist tokens, and liquidity protections."
       : level === "caution"
         ? isLaunchPeriodActive(launch)
           ? "Launch is live but some protections are still being finalized. Review the checklist before buying."

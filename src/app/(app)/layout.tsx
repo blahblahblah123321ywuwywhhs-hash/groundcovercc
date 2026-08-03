@@ -12,7 +12,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <Suspense
           fallback={
             <div className="flex min-h-screen items-center justify-center bg-[#030305] text-zinc-500">
-              Loading terminal...
+              Loading…
             </div>
           }
         >

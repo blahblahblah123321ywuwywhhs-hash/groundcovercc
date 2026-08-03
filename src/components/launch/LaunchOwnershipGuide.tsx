@@ -18,7 +18,7 @@ export function LaunchOwnershipGuide() {
         <GuideCard
           icon={Shield}
           title="Platform rules"
-          body="Groundcover enforces fixed 1B supply, capped artist allocation, vesting, and launch buy limits."
+          body="GroundCover enforces fixed 1B supply, capped artist allocation, vesting, and launch buy limits."
         />
         <GuideCard
           icon={Mic2}

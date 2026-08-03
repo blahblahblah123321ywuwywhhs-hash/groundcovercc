@@ -35,7 +35,7 @@ export function TokenTable({ tokens, loading, onRefresh, emptyMessage }: TokenTa
 
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-[11px] uppercase tracking-wider text-zinc-500">
+          <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-xs font-medium text-zinc-500">
             <tr>
               <th className="px-4 py-3 font-medium">Token</th>
               <th className="px-4 py-3 font-medium">Price</th>

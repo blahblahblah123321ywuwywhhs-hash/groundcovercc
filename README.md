@@ -1,4 +1,4 @@
-# Groundcover
+# GroundCover
 
 Rapper memecoin terminal — artist-owned launches, trust checks, trade, and vault.
 

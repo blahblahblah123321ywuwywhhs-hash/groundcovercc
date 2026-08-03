@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Shield, Zap, Coins, Layers } from "lucide-react";
+import { BRAND_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
@@ -18,10 +19,8 @@ export function Sidebar() {
           <Zap className="h-4 w-4" />
         </div>
         <div>
-          <p className="text-sm font-semibold tracking-wide text-zinc-100">GROUNDCOVER</p>
-          <p className="text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-            {isDev ? "Rap Dev" : "Trading"}
-          </p>
+          <p className="text-sm font-bold text-zinc-100">{BRAND_NAME}</p>
+          <p className="text-xs text-zinc-500">{isDev ? "Rap Dev" : "Trading"}</p>
         </div>
       </div>
 
