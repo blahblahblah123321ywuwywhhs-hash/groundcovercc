@@ -53,6 +53,21 @@ body {
   font-family: "Boring Time", ui-sans-serif, system-ui, sans-serif;
 }
 
+@font-face {
+  font-family: "Bookmark Regular";
+  src:
+    url("/fonts/bookmark.ttf") format("truetype"),
+    url("/fonts/Bookmark%20Regular.ttf") format("truetype"),
+    url("/fonts/BookmarkRegular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-bookmark {
+  font-family: "Bookmark Regular", ui-sans-serif, system-ui, sans-serif;
+}
+
 html.native-app body {
   overscroll-behavior-y: none;
 }
@@ -71,8 +86,10 @@ html.native-app body {
   background: transparent;
 }
 
+.wallet-adapter-button,
 .wallet-adapter-button-trigger {
-  font-family: inherit !important;
+  font-family: "Bookmark Regular", ui-sans-serif, system-ui, sans-serif !important;
+  border-radius: 0.875rem !important;
 }
 
 table {

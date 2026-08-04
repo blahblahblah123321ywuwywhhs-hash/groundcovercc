@@ -43,7 +43,7 @@ export function Sidebar() {
         <Link
           href="/"
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+            "font-bookmark flex items-center gap-3 rounded-lg px-3 py-2.5 text-base transition-colors",
             pathname === "/"
               ? "bg-violet-500/10 text-violet-300"
               : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
@@ -56,7 +56,7 @@ export function Sidebar() {
         <Link
           href="/vault"
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+            "font-bookmark flex items-center gap-3 rounded-lg px-3 py-2.5 text-base transition-colors",
             pathname.startsWith("/vault")
               ? "bg-violet-500/10 text-violet-300"
               : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
