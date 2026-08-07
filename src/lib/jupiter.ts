@@ -1,4 +1,9 @@
 import { JUPITER_QUOTE_API, JUPITER_SWAP_API } from "./constants";
+import {
+  getPlatformFeeAccount,
+  getPlatformFeeBps,
+  isPlatformFeeEnabled,
+} from "./platform-fee";
 import { parseNumber } from "./format";
 import type { SwapQuote } from "./types";
 
@@ -16,6 +21,10 @@ export async function getSwapQuote(params: {
   url.searchParams.set("amount", amount);
   url.searchParams.set("slippageBps", String(slippageBps));
 
+  if (isPlatformFeeEnabled()) {
+    url.searchParams.set("platformFeeBps", String(getPlatformFeeBps()));
+  }
+
   const res = await fetch(url.toString(), {
     headers: { Accept: "application/json" },
     cache: "no-store",
@@ -32,6 +41,7 @@ export async function getSwapQuote(params: {
     outAmount: json.outAmount,
     priceImpactPct: parseNumber(json.priceImpactPct),
     routePlan: json.routePlan ?? [],
+    platformFee: json.platformFee ?? null,
   };
 }
 
@@ -39,16 +49,25 @@ export async function buildSwapTransaction(params: {
   quoteResponse: SwapQuote;
   userPublicKey: string;
 }): Promise<{ swapTransaction: string } | null> {
+  const body: Record<string, unknown> = {
+    quoteResponse: params.quoteResponse,
+    userPublicKey: params.userPublicKey,
+    wrapAndUnwrapSol: true,
+    dynamicComputeUnitLimit: true,
+    prioritizationFeeLamports: "auto",
+  };
+
+  if (isPlatformFeeEnabled()) {
+    const feeAccount = getPlatformFeeAccount(params.quoteResponse.outputMint);
+    if (feeAccount) {
+      body.feeAccount = feeAccount;
+    }
+  }
+
   const res = await fetch(JUPITER_SWAP_API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      quoteResponse: params.quoteResponse,
-      userPublicKey: params.userPublicKey,
-      wrapAndUnwrapSol: true,
-      dynamicComputeUnitLimit: true,
-      prioritizationFeeLamports: "auto",
-    }),
+    body: JSON.stringify(body),
     cache: "no-store",
   });
 

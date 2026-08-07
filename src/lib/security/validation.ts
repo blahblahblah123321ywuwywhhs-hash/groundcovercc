@@ -54,6 +54,8 @@ export const launchConfigSchema = z.object({
   minLiquiditySol: z.number().min(1).max(1000),
   maxWalletPct: z.number().min(0.5).max(5),
   launchPeriodHours: z.number().int().min(1).max(72),
+  premiereEnabled: z.boolean().optional(),
+  premiereDelayHours: z.number().int().min(1).max(168).optional(),
 });
 
 export const launchPartnerSchema = z.object({
@@ -94,6 +96,8 @@ export const registerLaunchSchema = z.object({
   lpLockVerified: z.boolean(),
   lpLockUnlockAt: z.number().int().positive().optional(),
   launchPartner: launchPartnerSchema.nullable().optional(),
+  premiereAt: z.number().int().positive().optional(),
+  premiereEnabled: z.boolean().optional(),
   createdAt: z.number().int().positive(),
 });
 

@@ -29,6 +29,8 @@ export function LaunchWizard() {
   const [error, setError] = useState<string | null>(null);
   const [launching, setLaunching] = useState(false);
   const [includePartner, setIncludePartner] = useState(false);
+  const [premiereEnabled, setPremiereEnabled] = useState(false);
+  const [premiereDelayHours, setPremiereDelayHours] = useState("24");
   const [partner, setPartner] = useState<LaunchPartner>({
     displayName: "",
     wallet: "",
@@ -102,6 +104,12 @@ export function LaunchWizard() {
 
       setStatus("Registering launch...");
       const now = Date.now();
+      const parsedPremiereDelay = Number(premiereDelayHours);
+      const premiereAt =
+        premiereEnabled && Number.isFinite(parsedPremiereDelay) && parsedPremiereDelay > 0
+          ? now + parsedPremiereDelay * 3_600_000
+          : undefined;
+
       const res = await fetch("/api/launch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -112,7 +120,11 @@ export function LaunchWizard() {
           artistWallet: publicKey.toBase58(),
           ownershipModel: "artist",
           status: "pending_liquidity",
-          config: normalizeLaunchConfig(config),
+          config: {
+            ...normalizeLaunchConfig(config),
+            premiereEnabled,
+            premiereDelayHours: premiereEnabled ? parsedPremiereDelay : undefined,
+          },
           safeguards: {
             fixedSupply: true,
             devAllocation: true,
@@ -141,6 +153,8 @@ export function LaunchWizard() {
                 vestingDurationDays: config.vestingDurationDays,
               }
             : null,
+          premiereAt,
+          premiereEnabled,
           createdAt: now,
         }),
       });
@@ -237,6 +251,39 @@ export function LaunchWizard() {
             className={inputClass}
           />
         </Field>
+
+        <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={premiereEnabled}
+              onChange={(event) => setPremiereEnabled(event.target.checked)}
+              className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
+            />
+            <div>
+              <p className="text-sm font-medium text-zinc-200">Premiere launch countdown</p>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                Schedule a public drop timer on the Premiere tab before trading goes live.
+              </p>
+            </div>
+          </label>
+
+          {premiereEnabled && (
+            <div className="mt-4">
+              <Field label="Countdown (hours from now)">
+                <input
+                  type="number"
+                  min={1}
+                  max={168}
+                  value={premiereDelayHours}
+                  onChange={(event) => setPremiereDelayHours(event.target.value)}
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+          )}
+        </div>
+
         <Field label="Initial Liquidity (SOL)" className="sm:col-span-2">
           <input
             type="number"

@@ -35,6 +35,7 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
   const [swapping, setSwapping] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [platformFeeLabel, setPlatformFeeLabel] = useState<string | null>(null);
 
   const inputMint = side === "buy" ? SOL_MINT : token.address;
   const outputMint = side === "buy" ? token.address : SOL_MINT;
@@ -82,6 +83,19 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
   useEffect(() => {
     setSide(initialSide);
   }, [initialSide]);
+
+  useEffect(() => {
+    fetch("/api/platform-fee")
+      .then(async (response) => {
+        const json = (await response.json()) as { enabled?: boolean; label?: string };
+        if (json.enabled && json.label) {
+          setPlatformFeeLabel(json.label);
+        }
+      })
+      .catch(() => {
+        // Fee display is optional.
+      });
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(fetchQuote, 400);
@@ -265,6 +279,12 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
           <span>Token price</span>
           <span className="font-mono text-zinc-200">{formatUsd(token.priceUsd)}</span>
         </div>
+        {platformFeeLabel && (
+          <div className="flex justify-between text-zinc-400">
+            <span>Platform fee</span>
+            <span className="font-mono text-zinc-200">{platformFeeLabel}</span>
+          </div>
+        )}
       </div>
 
       {error && (

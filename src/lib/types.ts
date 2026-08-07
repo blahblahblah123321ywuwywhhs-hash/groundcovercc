@@ -41,4 +41,5 @@ export interface SwapQuote {
   outAmount: string;
   priceImpactPct: number;
   routePlan: unknown[];
+  platformFee?: { amount?: string; feeBps?: number } | null;
 }

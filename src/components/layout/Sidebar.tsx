@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Shield, Zap, Coins, Layers } from "lucide-react";
+import { Zap } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
+import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 export function Sidebar() {
@@ -24,47 +25,40 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 p-3">
-        {isDev && (
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
+        {isDev &&
+          DEV_NAV.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                isNavActive(pathname, href)
+                  ? "bg-violet-500/10 text-violet-300"
+                  : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </Link>
+          ))}
+
+        {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
           <Link
-            href="/launch"
+            key={href}
+            href={href}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-              pathname.startsWith("/launch")
+              bookmarkFont && "font-bookmark text-base",
+              isNavActive(pathname, href)
                 ? "bg-violet-500/10 text-violet-300"
                 : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
             )}
           >
-            <Coins className="h-4 w-4" />
-            Launch Token
+            <Icon className="h-4 w-4" />
+            {label}
           </Link>
-        )}
-
-        <Link
-          href="/"
-          className={cn(
-            "font-bookmark flex items-center gap-3 rounded-lg px-3 py-2.5 text-base transition-colors",
-            pathname === "/"
-              ? "bg-violet-500/10 text-violet-300"
-              : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
-          )}
-        >
-          <Shield className="h-4 w-4" />
-          Trade
-        </Link>
-
-        <Link
-          href="/vault"
-          className={cn(
-            "font-bookmark flex items-center gap-3 rounded-lg px-3 py-2.5 text-base transition-colors",
-            pathname.startsWith("/vault")
-              ? "bg-violet-500/10 text-violet-300"
-              : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
-          )}
-        >
-          <Layers className="h-4 w-4" />
-          My Vault
-        </Link>
+        ))}
       </nav>
 
       <div className="border-t border-purple-900/25 p-4 text-xs leading-relaxed text-zinc-500">

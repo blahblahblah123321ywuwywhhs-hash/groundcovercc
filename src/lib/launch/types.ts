@@ -15,6 +15,8 @@ export interface LaunchConfig {
   minLiquiditySol: number;
   maxWalletPct: number;
   launchPeriodHours: number;
+  premiereEnabled?: boolean;
+  premiereDelayHours?: number;
 }
 
 export interface LaunchSafeguards {
@@ -69,6 +71,8 @@ export interface RegisteredLaunch {
   lpLockVerified: boolean;
   lpLockUnlockAt?: number;
   launchPartner?: LaunchPartner | null;
+  premiereAt?: number;
+  premiereEnabled?: boolean;
   createdAt: number;
 }
 
