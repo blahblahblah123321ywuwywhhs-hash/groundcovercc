@@ -51,7 +51,7 @@ Web app must be deployed before iOS production builds. iOS app = native shell lo
 
 | Key | Value |
 |-----|--------|
-| `AUTH_SECRET` | `openssl rand -hex 32` (same in `.env.local`) |
+| `AUTH_SECRET` | `openssl rand -hex 32` (same in [`.env.local`](../.env.local)) |
 | `AUTH_GOOGLE_ID` | From Google Cloud |
 | `AUTH_GOOGLE_SECRET` | From Google Cloud |
 | `AUTH_URL` | `https://groundcover-five.vercel.app` |
@@ -117,7 +117,7 @@ Launch data in `/tmp` is **ephemeral** — need DB (Supabase) before real produc
 
 ### Admin setup
 
-Add your Google account email to Vercel Production (and `.env.local`):
+Add your Google account email to Vercel Production and [`.env.local`](../.env.local) (copy from [`.env.example`](../.env.example) if needed):
 
 ```
 ADMIN_EMAILS=you@gmail.com
@@ -158,11 +158,11 @@ No SSH/password git needed if using GitHub Desktop.
 
 ```bash
 cd ~/Projects/memecoin-terminal
-cp .env.example .env.local   # AUTH_SECRET, Google creds
+cp .env.example .env.local   # then edit .env.local
 npm run dev                  # http://localhost:3000
 ```
 
-`.env.local` is hidden in Finder — **Cmd+Shift+.** or open in Cursor (**Cmd+P** → `.env.local`).
+Open [`.env.local`](../.env.local) in Cursor (**Cmd+P** → `.env.local`). Hidden in Finder — **Cmd+Shift+.**
 
 ---
 
