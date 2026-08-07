@@ -1,0 +1,142 @@
+import { promises as fs } from "fs";
+import path from "path";
+import type { PlatformUser, RapDevStatus } from "./types";
+
+const BUNDLED_USERS_FILE = path.join(process.cwd(), "data", "users.json");
+const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
+const LOCAL_USERS_FILE = path.join(LOCAL_DATA_DIR, "users.json");
+const SERVERLESS_DATA_DIR = path.join("/tmp", "groundcover");
+const SERVERLESS_USERS_FILE = path.join(SERVERLESS_DATA_DIR, "users.json");
+
+function isLocalDev(): boolean {
+  return process.env.NODE_ENV !== "production";
+}
+
+function parseUsers(raw: string): PlatformUser[] {
+  return JSON.parse(raw) as PlatformUser[];
+}
+
+async function readFileIfExists(filePath: string): Promise<PlatformUser[] | null> {
+  try {
+    const raw = await fs.readFile(filePath, "utf-8");
+    return parseUsers(raw);
+  } catch {
+    return null;
+  }
+}
+
+async function ensureUsersFile(): Promise<PlatformUser[]> {
+  if (isLocalDev()) {
+    await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
+    const local = await readFileIfExists(LOCAL_USERS_FILE);
+    if (local) return local;
+    await fs.writeFile(LOCAL_USERS_FILE, "[]", "utf-8");
+    return [];
+  }
+
+  const cached = await readFileIfExists(SERVERLESS_USERS_FILE);
+  if (cached) return cached;
+
+  const bundled = await readFileIfExists(BUNDLED_USERS_FILE);
+  if (bundled) {
+    await fs.mkdir(SERVERLESS_DATA_DIR, { recursive: true });
+    await fs.writeFile(SERVERLESS_USERS_FILE, JSON.stringify(bundled, null, 2), "utf-8");
+    return bundled;
+  }
+
+  await fs.mkdir(SERVERLESS_DATA_DIR, { recursive: true });
+  await fs.writeFile(SERVERLESS_USERS_FILE, "[]", "utf-8");
+  return [];
+}
+
+async function writeUsers(users: PlatformUser[]): Promise<void> {
+  if (isLocalDev()) {
+    await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
+    await fs.writeFile(LOCAL_USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
+    return;
+  }
+
+  await fs.mkdir(SERVERLESS_DATA_DIR, { recursive: true });
+  await fs.writeFile(SERVERLESS_USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
+}
+
+export async function getAllUsers(): Promise<PlatformUser[]> {
+  return ensureUsersFile();
+}
+
+export async function getUserById(userId: string): Promise<PlatformUser | null> {
+  const users = await ensureUsersFile();
+  return users.find((user) => user.id === userId) ?? null;
+}
+
+export async function upsertOAuthUser(input: {
+  id: string;
+  email: string;
+  name?: string | null;
+  image?: string | null;
+}): Promise<PlatformUser> {
+  const users = await ensureUsersFile();
+  const now = Date.now();
+  const index = users.findIndex((user) => user.id === input.id);
+
+  if (index >= 0) {
+    users[index] = {
+      ...users[index],
+      email: input.email,
+      name: input.name ?? users[index].name,
+      image: input.image ?? users[index].image,
+      updatedAt: now,
+    };
+    await writeUsers(users);
+    return users[index];
+  }
+
+  const created: PlatformUser = {
+    id: input.id,
+    email: input.email,
+    name: input.name ?? null,
+    image: input.image ?? null,
+    rapDevStatus: "none",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  users.unshift(created);
+  await writeUsers(users);
+  return created;
+}
+
+export async function updateUser(
+  userId: string,
+  patch: Partial<PlatformUser>,
+): Promise<PlatformUser | null> {
+  const users = await ensureUsersFile();
+  const index = users.findIndex((user) => user.id === userId);
+  if (index < 0) return null;
+
+  users[index] = {
+    ...users[index],
+    ...patch,
+    id: users[index].id,
+    updatedAt: Date.now(),
+  };
+
+  await writeUsers(users);
+  return users[index];
+}
+
+export async function setRapDevStatus(
+  userId: string,
+  status: RapDevStatus,
+  reviewedBy: string,
+): Promise<PlatformUser | null> {
+  return updateUser(userId, {
+    rapDevStatus: status,
+    rapDevReviewedAt: Date.now(),
+    rapDevReviewedBy: reviewedBy,
+  });
+}
+
+export function isRapDevApproved(user: PlatformUser | null | undefined): boolean {
+  return user?.rapDevStatus === "approved";
+}

@@ -1,5 +1,8 @@
+import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
-import { auth } from "@/auth";
+import { authConfig } from "@/auth.config";
+
+const { auth } = NextAuth(authConfig);
 
 const PUBLIC_PATHS = ["/login", "/select-mode"];
 const AUTH_API_PREFIX = "/api/auth";
@@ -106,6 +109,12 @@ export default auth((request) => {
     session.user.mode !== "dev"
   ) {
     return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
+  }
+
+  if (pathname.startsWith("/admin")) {
+    if (!session.user.isAdmin) {
+      return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
+    }
   }
 
   const response = NextResponse.next();

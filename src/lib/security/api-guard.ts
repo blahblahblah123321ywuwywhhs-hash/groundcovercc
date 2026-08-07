@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
+import { isAdminEmail } from "@/lib/users/admin";
+import { getUserById, isRapDevApproved } from "@/lib/users/registry";
 import type { UserMode } from "@/lib/auth/types";
 import { isUserMode } from "@/lib/auth/types";
 
@@ -89,7 +91,38 @@ export async function requireDevMode(): Promise<
     };
   }
 
+  const user = await getUserById(result.session.userId);
+  if (!isRapDevApproved(user)) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Rap Dev not approved" }, { status: 403 }),
+    };
+  }
+
   return { ok: true, session: { ...result.session, mode: "dev" } };
+}
+
+export async function requireAdmin(): Promise<
+  | { ok: true; session: AuthenticatedRequest; email: string }
+  | { ok: false; response: NextResponse }
+> {
+  const result = await requireAuth();
+  if (!result.ok) return result;
+
+  const session = await auth();
+  const email = session?.user?.email;
+  if (!isAdminEmail(email)) {
+    return {
+      ok: false,
+      response: NextResponse.json({ error: "Admin access required" }, { status: 403 }),
+    };
+  }
+
+  return {
+    ok: true,
+    session: result.session,
+    email: email!,
+  };
 }
 
 export function jsonError(message: string, status = 400): NextResponse {

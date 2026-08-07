@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Code2, LogOut, TrendingUp, User } from "lucide-react";
+import { Code2, LogOut, Shield, TrendingUp, User } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
+import { requestModeChange } from "@/lib/auth/mode-client";
 import type { UserMode } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +20,25 @@ export function UserMenu() {
     if (mode === nextMode) return;
 
     if (nextMode === "dev") {
+      if (session?.user?.rapDevApproved) {
+        try {
+          await requestModeChange("dev");
+          await update({ mode: "dev" });
+          router.push("/launch");
+          router.refresh();
+        } catch {
+          // User can retry from dialog if needed.
+        }
+        return;
+      }
+
       setShowRapDevVerification(true);
       return;
     }
 
     try {
-      await update({ mode: nextMode });
+      await requestModeChange("user");
+      await update({ mode: "user" });
       router.push("/");
       router.refresh();
     } catch {
@@ -33,6 +48,16 @@ export function UserMenu() {
 
   return (
     <div className="flex items-center gap-2">
+      {session?.user?.isAdmin && (
+        <Link
+          href="/admin"
+          className="hidden rounded-lg border border-purple-900/30 bg-zinc-900/50 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:text-violet-300 sm:inline-flex sm:items-center sm:gap-1.5"
+        >
+          <Shield className="h-3.5 w-3.5" />
+          Admin
+        </Link>
+      )}
+
       <div className="hidden items-center gap-1 rounded-lg border border-purple-900/30 bg-zinc-900/50 p-1 sm:flex">
         <button
           type="button"
@@ -90,6 +115,11 @@ export function UserMenu() {
       <RapDevVerificationDialog
         open={showRapDevVerification}
         onClose={() => setShowRapDevVerification(false)}
+        onApproved={async () => {
+          await update({ mode: "dev" });
+          router.push("/launch");
+          router.refresh();
+        }}
       />
     </div>
   );

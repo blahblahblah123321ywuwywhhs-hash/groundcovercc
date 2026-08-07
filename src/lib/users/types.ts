@@ -1,0 +1,30 @@
+export type RapDevStatus = "none" | "pending" | "approved" | "rejected";
+
+export interface PlatformUser {
+  id: string;
+  email: string;
+  name: string | null;
+  image: string | null;
+  rapDevStatus: RapDevStatus;
+  rapDevRequestedAt?: number;
+  rapDevReviewedAt?: number;
+  rapDevReviewedBy?: string;
+  spotifyArtistId?: string;
+  spotifyArtistUrl?: string;
+  spotifyArtistName?: string;
+  spotifyMonthlyListeners?: number | null;
+  spotifyFollowers?: number | null;
+  spotifyFetchedAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SpotifyArtistSnapshot {
+  artistId: string;
+  artistUrl: string;
+  name: string;
+  imageUrl: string | null;
+  followers: number | null;
+  monthlyListeners: number | null;
+  fetchedAt: number;
+}

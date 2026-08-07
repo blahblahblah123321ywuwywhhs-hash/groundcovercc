@@ -2,8 +2,10 @@
 
 Rapper memecoin terminal — artist-owned launches, trust checks, trade, and vault.
 
-**Product context & allocation timeline:** [`docs/GROUNDCOVER.md`](docs/GROUNDCOVER.md)  
+**Master context (read this):** [`docs/GROUNDCOVER.md`](docs/GROUNDCOVER.md)  
 **iOS App Store path:** [`docs/APP_STORE_CHECKLIST.md`](docs/APP_STORE_CHECKLIST.md)
+
+**Live:** https://groundcover-five.vercel.app
 
 ## Quick start
 

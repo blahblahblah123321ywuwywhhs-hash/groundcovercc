@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Code2, TrendingUp, Loader2 } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
+import { requestModeChange } from "@/lib/auth/mode-client";
 import type { UserMode } from "@/lib/auth/types";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,20 @@ export default function SelectModePage() {
 
   const chooseMode = async (mode: UserMode) => {
     if (mode === "dev") {
+      if (session?.user?.rapDevApproved) {
+        setLoading("dev");
+        setError(null);
+        try {
+          await requestModeChange("dev");
+          await update({ mode: "dev" });
+          router.replace("/launch");
+        } catch (err) {
+          setError(getErrorMessage(err));
+          setLoading(null);
+        }
+        return;
+      }
+
       setShowRapDevVerification(true);
       return;
     }
@@ -63,7 +78,8 @@ export default function SelectModePage() {
     setError(null);
 
     try {
-      await update({ mode });
+      await requestModeChange("user");
+      await update({ mode: "user" });
       router.replace("/");
     } catch (err) {
       setError(getErrorMessage(err));
@@ -131,6 +147,10 @@ export default function SelectModePage() {
       <RapDevVerificationDialog
         open={showRapDevVerification}
         onClose={() => setShowRapDevVerification(false)}
+        onApproved={async () => {
+          await update({ mode: "dev" });
+          router.replace("/launch");
+        }}
       />
     </div>
   );

@@ -1,168 +1,281 @@
-# Groundcover — Product Context
+# GroundCover — Master Context
 
-Single source of truth for what we're building. Everything else in old chat history is background noise unless it appears here.
+**Read this first.** Single source of truth for the project. Old chat history is optional background.
 
-**Repo:** `~/Projects/memecoin-terminal`  
-**Stack:** Next.js 16, Auth.js (Google), Solana, Jupiter, Capacitor iOS companion
-
----
-
-## What Groundcover is
-
-A **rapper memecoin terminal** for mainstream fans — not anonymous dev rugs.
-
-- **Artist-owned launches** — rapper wallet launches the coin; Groundcover sets rules, never holds mint authority
-- **Fixed 1B supply** — mint authority revoked on deploy
-- **Trust panel** — on-chain verification, LP lock status, vesting, optional launch partner disclosure
-- **Trade + vault** — quick buy/sell on web; buys stack in My Vault
-- **Rap Dev** — gated launch mode (email verification UI; manual approval not built yet)
-- **iOS companion** — discovery, trust, vault, charts in-app; swaps open externally (App Store safe). See `docs/APP_STORE_CHECKLIST.md`
+| | |
+|---|---|
+| **Local path** | `~/Projects/memecoin-terminal` |
+| **GitHub** | `groundcovercc` (via GitHub Desktop) |
+| **Live URL** | `https://groundcover-five.vercel.app` |
+| **Stack** | Next.js 16 · Auth.js v5 · Solana · Jupiter · Capacitor iOS |
+| **Brand name** | **GroundCover** (`BRAND_NAME` in `src/lib/constants.ts`) |
+| **Bundle ID** | `com.groundcover.app` (keep lowercase — don’t change) |
 
 ---
 
-## Roles (keep separate)
+## What it is
 
-| Who | Role | Control the coin? |
-|-----|------|-------------------|
-| **Rapper** | Face of the coin, owns launch wallet | **Yes** — their brand |
-| **Community** | Fans on the open market | No — buyers, not insiders |
-| **Launch partner** | Optional memecoin advisor | **No** — advisory only, disclosed wallet |
-| **Groundcover** | Platform, contract, verification | **No admin keys** — take **fees**, not a hidden bag |
+Rapper memecoin terminal for mainstream fans — artist-owned coins, not anonymous dev rugs.
 
-No anonymous **dev wallet** with a big allocation. Helpers are **launch partners** — public name, public wallet, small slice.
-
----
-
-## Recommended split (1B fixed supply)
-
-| Stakeholder | % | Tokens | Why |
-|-------------|---|--------|-----|
-| **Community** (LP + open market) | **88%** | 880M | Fans buy fair — most supply in the pool |
-| **Rapper** | **10%** | 100M | Aligned with success, can't dump day 1 |
-| **Launch partner** (optional) | **2%** | 20M | Pays advisor without "hidden dev" vibes |
-| **Groundcover** | **0% tokens** | 0 | **SOL launch fee** instead (e.g. 1–2 SOL) |
-
-Platform caps: artist max **15%**, partner max **3%**. Default preset target: **88 / 10 / 2**.
-
-If a platform token slice is ever used: cap at **0.5–1%** with **longer vest** than the rapper. Default remains **fee-only**.
+- **Trade** — verified launch feed, token pages, Jupiter swaps (web)
+- **My Vault** — stack-style holdings from quick buys
+- **Rap Dev** — launch wizard; Spotify verification + admin approval gate
+- **Trust panel** — fixed 1B supply, artist allocation, vesting, launch partner
+- **iOS** — Capacitor WebView loads live Vercel URL; swaps open externally (App Store safe)
 
 ---
 
-## Timeline
+## Allocation timeline (core product rule)
 
-### Phase 0 — Before launch (T-7 to T-0)
+| Stakeholder | % | Notes |
+|-------------|---|--------|
+| Community (LP) | **88%** | Fans buy fair |
+| Rapper | **10%** | Vested, max 15% cap in app |
+| Launch partner | **2%** | Optional, advisory only, max 3% |
+| GroundCover | **0% tokens** | Take SOL launch fee instead |
 
-- Rapper verified (Rap Dev approval)
-- Launch partner disclosed on trust panel (if used)
-- Allocation sheet public: who gets what %
-- Liquidity plan ready (min SOL + LP lock)
+**Day 0:** LP live, insiders locked, max wallet 2% for 24h, mint revoked  
+**Days 1–7:** Cliff — no insider sells  
+**Days 8–97:** Linear vest (~90d)  
+**Day 97+:** Fully vested; LP lock separate (6–12mo)
 
-### Phase 1 — Launch day (Day 0)
+Full timeline in sections below (unchanged from original spec).
 
+---
+
+## Production deploy (Vercel)
+
+Web app must be deployed before iOS production builds. iOS app = native shell loading this URL.
+
+### Vercel env vars (Production — project tab, NOT Shared)
+
+| Key | Value |
+|-----|--------|
+| `AUTH_SECRET` | `openssl rand -hex 32` (same in `.env.local`) |
+| `AUTH_GOOGLE_ID` | From Google Cloud |
+| `AUTH_GOOGLE_SECRET` | From Google Cloud |
+| `AUTH_URL` | `https://groundcover-five.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | Same `.vercel.app` URL |
+| `ADMIN_EMAILS` | Comma-separated Google emails allowed on `/admin` |
+| `SPOTIFY_CLIENT_ID` | Optional — artist name/followers via Spotify Web API |
+| `SPOTIFY_CLIENT_SECRET` | Optional — pair with client ID above |
+
+**After any env change → Redeploy.** Push code separately triggers auto-deploy.
+
+### Google OAuth (must match exactly)
+
+**Client ID** in Vercel must be the same OAuth client you edit in Google Cloud.
+
+**Authorized JavaScript origins:**
 ```
-Community ──► 880M into liquidity pool (fans buy/sell immediately)
-Rapper      ──► 100M locked in escrow (0 available)
-Partner     ──► 20M locked in escrow (0 available)
-Groundcover ──► Collect launch fee in SOL (not tokens)
-```
-
-Also on Day 0:
-
-- Mint authority revoked (no more tokens can be printed)
-- **Max wallet 2%** for first **24 hours** (anti-sniper)
-- LP added and **locked** before "fully verified" status
-
-### Phase 2 — Cliff (Days 1–7)
-
-Nobody insider sells. Everything still locked.
-
-```
-Rapper:     [████████████████████] 0% claimable
-Partner:    [████████████████████] 0% claimable
-Community:  buys/sells freely on DEX
+https://groundcover-five.vercel.app
 ```
 
-### Phase 3 — Vesting (Days 8–97)
+**Authorized redirect URIs:**
+```
+https://groundcover-five.vercel.app/api/auth/callback/google
+http://localhost:3000/api/auth/callback/google
+```
 
-Insider tokens unlock **linearly** over ~90 days (matches launch defaults: 7d cliff, 90d duration).
+**NOT** `https://vercel.com/ground-cover` — that’s the dashboard, not your app.
 
-Rough unlock pace for **100M rapper tokens**:
+**OAuth consent screen:** If app is in **Testing**, add your Gmail as a **test user**.
 
-| When | Rapper unlocked (approx) |
-|------|--------------------------|
-| Day 7 | 0 (cliff just ended) |
-| Day 30 | ~25M |
-| Day 60 | ~55M |
-| Day 97 | 100M (fully vested) |
+### Auth troubleshooting
 
-Partner's 20M follows the **same schedule**.
+| Error | Fix |
+|-------|-----|
+| `MissingSecret` | `AUTH_SECRET` missing on Vercel Production → redeploy |
+| `redirect_uri_mismatch` | Redirect URI must match `/api/auth/callback/google` on exact `.vercel.app` domain |
+| `error=Configuration` | Same as MissingSecret |
+| `/api/auth/providers` 500 | Auth env broken |
+| `/api/auth/providers` shows `"google"` | Auth OK |
 
-### Phase 4 — After vest (Day 97+)
+Debug endpoint (temporary): `/api/debug/env` — shows `hasAuthSecret: true/false` without exposing values.
 
-- Rapper/partner can sell vested tokens — fans already knew the schedule
-- Community traded the whole time
-- LP stays locked until lock expiry (e.g. 6–12 months — separate from token vest)
+### Vercel filesystem fix
 
----
+Launch registry uses `/tmp/groundcover/` on production (not `/var/task/data`).  
+File: `src/lib/launch/registry.ts` — `NODE_ENV === "production"` → `/tmp`.
 
-## How Groundcover gets paid
+User registry (Rap Dev approvals) uses the same `/tmp/groundcover/users.json` pattern.  
+File: `src/lib/users/registry.ts` — ephemeral on Vercel until a real DB is added.
 
-**Best for trust:** no platform token allocation.
-
-| Model | Fan perception |
-|-------|----------------|
-| **1–2 SOL launch fee** | "Platform charged for the tool" ✅ |
-| **1% token bag** | "Platform is an insider" ⚠️ |
-| **Hidden dev wallet** | Rug ❌ |
-
----
-
-## Example launch (end-to-end)
-
-**Artist:** Headline Rapper  
-**Partner:** Memecoin advisor (optional)  
-**Groundcover:** 1.5 SOL fee, 0% tokens
-
-| Day | What happens |
-|-----|----------------|
-| **0** | Coin live, 880M in LP, rapper/partner locked, max wallet 2% for 24h |
-| **1–7** | Promo, community trades, insiders locked |
-| **8** | Vesting starts — tiny daily unlock |
-| **30** | Rapper ~25% vested |
-| **97** | Rapper/partner fully vested |
-| **180+** | LP lock can expire (set longer than vest) |
+Launch data in `/tmp` is **ephemeral** — need DB (Supabase) before real production launches.
 
 ---
 
-## Rule of thumb
+## Rap Dev approval + Admin
 
-> **Community gets ~85–90%. Rapper gets ~10% locked. Partner gets ~1–2% locked if needed. Groundcover takes SOL, not a secret bag.**
+### Flow
+
+1. User clicks **Rap Dev** → paste Spotify artist URL in the verification dialog
+2. App fetches **monthly listeners** (scraped from public Spotify page) + optional followers/name via Spotify Web API
+3. Request saved as `pending` in user registry
+4. Admin (email in `ADMIN_EMAILS`) opens **`/admin`** → Approve or Reject
+5. Approved user can enter Rap Dev mode and access `/launch`
+
+### Admin setup
+
+Add your Google account email to Vercel Production (and `.env.local`):
+
+```
+ADMIN_EMAILS=you@gmail.com
+```
+
+After login, an **Admin** link appears in the header. Middleware blocks `/admin` for non-admin emails.
+
+### Spotify notes
+
+- Official Spotify Web API does **not** expose monthly listeners — app scrapes the public artist page HTML
+- Optional `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` improve artist name, image, and follower count
+- Public lookup endpoint: `GET /api/spotify/artist?url=...` (authenticated)
+
+### Key files
+
+| File | Purpose |
+|------|---------|
+| `src/lib/spotify/client.ts` | Parse artist URL/ID, fetch monthly listeners |
+| `src/app/api/users/rap-dev/route.ts` | Submit + check Rap Dev request |
+| `src/app/api/admin/users/route.ts` | Admin list/approve/reject |
+| `src/components/admin/AdminPanel.tsx` | Admin UI |
+| `src/components/auth/RapDevVerificationDialog.tsx` | User-facing verification dialog |
+
+---
+
+## Git workflow (user uses GitHub Desktop)
+
+1. Edit code locally
+2. **Commit → Push origin** in GitHub Desktop
+3. Vercel auto-deploys from GitHub
+4. **Redeploy alone does NOT pick up local-only changes** — must push first
+
+No SSH/password git needed if using GitHub Desktop.
+
+---
+
+## Local dev
+
+```bash
+cd ~/Projects/memecoin-terminal
+cp .env.example .env.local   # AUTH_SECRET, Google creds
+npm run dev                  # http://localhost:3000
+```
+
+`.env.local` is hidden in Finder — **Cmd+Shift+.** or open in Cursor (**Cmd+P** → `.env.local`).
+
+---
+
+## iOS / Xcode (when ready)
+
+**No $99 Apple Developer account needed for simulator.**
+
+```bash
+export CAPACITOR_SERVER_URL=https://groundcover-five.vercel.app
+export NEXT_PUBLIC_APP_URL=https://groundcover-five.vercel.app
+npm run ios:prod:sync
+npm run cap:open:ios
+```
+
+Xcode → pick iPhone simulator → ▶ Run. No `npm run dev` needed for production URL mode.
+
+Local dev mode: Terminal 1 `npm run dev`, Terminal 2 `npm run ios:dev` (localhost).
+
+See `docs/APP_STORE_CHECKLIST.md` for TestFlight / App Store (enroll $99 later).
+
+---
+
+## Typography & branding
+
+Fonts live in `public/fonts/`:
+
+| File | CSS class | Used for |
+|------|-----------|----------|
+| `Boring Time.otf` | `.font-boring-time` | User, Rap Dev (mode picker, header toggle, verification dialog title) |
+| `bookmark.ttf` | `.font-bookmark` | Trade, My Vault (sidebar), Select Wallet button |
+
+Font definitions: `src/app/globals.css`  
+**Filename matters** — `Boring Time.otf` has a space → URL is `/fonts/Boring%20Time.otf`
+
+Wallet button: `rounded-xl`, Bookmark font via `.wallet-adapter-button` in globals.css.
+
+---
+
+## UI — edit these files yourself
+
+| What | File |
+|------|------|
+| Brand name constant | `src/lib/constants.ts` → `BRAND_NAME` |
+| Sidebar Trade / My Vault | `src/components/layout/Sidebar.tsx` |
+| User / Rap Dev toggle | `src/components/auth/UserMenu.tsx` |
+| Mode picker cards | `src/app/(auth)/select-mode/page.tsx` |
+| Rap Dev email dialog | `src/components/auth/RapDevVerificationDialog.tsx` |
+| Select Wallet button | `src/components/layout/Header.tsx` + `globals.css` |
+| Fonts / colors global | `src/app/globals.css` |
+| Login page | `src/app/(auth)/login/page.tsx` |
+| Verification email | `src/lib/constants.ts` → `RAP_DEV_VERIFICATION_EMAIL` |
+
+**Not Google Slides** — it’s code. Push after edits to update Vercel.
+
+Rap Dev dialog uses **React portal** to `document.body` (fixes centering — header `backdrop-blur` broke `fixed` positioning).
+
+---
+
+## Key architecture
+
+- **Artist owns launch** — not platform dev
+- **Fixed 1B supply** — `FIXED_TOKEN_SUPPLY` in `src/lib/launch/constants.ts`
+- **Rap Dev** — dialog emails `RAP_DEV_VERIFICATION_EMAIL`; no server approval yet
+- **Verified feed** — `data/launches.json` locally; `/tmp` on Vercel
+- **iOS v1** — companion app; external Jupiter for swaps (App Review safe)
 
 ---
 
 ## Built vs not built
 
-**In the app today**
+**Done:** Auth, deploy, feed, trust panel, vault, launch wizard, Capacitor iOS shell, fonts/branding pass
 
-- Launch wizard, on-chain mint verification, trust panel, launch partner fields
-- Settings checklist (per-metric toggles), vault, quick buy chips
-- Capacitor iOS wrapper + companion swap panel
-
-**Not built yet**
-
-- Automated LP create/lock on-chain
-- On-chain vesting program (Streamflow-style escrow)
-- Working Rap Dev approval backend
-- Production deploy + App Store submission
-- 88/10/2 preset in launch wizard + public allocation timeline on token pages (optional next step)
+**Not done:** Rap Dev approval backend, on-chain LP lock automation, on-chain vesting (Streamflow), production DB for launches, 88/10/2 wizard preset, App Store submission, app icons polish
 
 ---
 
-## Dev commands
+## Roles (keep separate)
 
-```bash
-cd ~/Projects/memecoin-terminal
-npm run dev                    # web at localhost:3000
-npm run ios:dev                # Capacitor → Xcode (needs dev server)
-CAPACITOR_SERVER_URL=https://your-domain.com npm run ios:prod:sync
-```
+| Who | Control coin? |
+|-----|----------------|
+| Rapper | Yes — launch wallet |
+| Community | No — buyers |
+| Launch partner | No — advisory, disclosed |
+| GroundCover | No admin keys — SOL fees only |
+
+---
+
+## Timeline (full)
+
+### Phase 0 — Before launch
+Rap Dev approval, partner disclosed, allocation public, liquidity plan ready.
+
+### Phase 1 — Day 0
+880M LP, rapper/partner locked, SOL fee collected, mint revoked, max wallet 2% for 24h.
+
+### Phase 2 — Days 1–7
+Cliff — insiders locked, community trades.
+
+### Phase 3 — Days 8–97
+Linear vest for rapper/partner (~90d).
+
+### Phase 4 — Day 97+
+Insiders can sell vested tokens; LP lock expires separately.
+
+---
+
+## Rule of thumb
+
+> Community ~85–90%. Rapper ~10% locked. Partner ~1–2% if needed. GroundCover takes SOL, not a secret bag.
+
+---
+
+## Related docs
+
+- `docs/APP_STORE_CHECKLIST.md` — iOS / TestFlight steps
+- `README.md` — quick start only
