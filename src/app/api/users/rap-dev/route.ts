@@ -25,8 +25,8 @@ export async function GET() {
   if (!authResult.ok) return authResult.response;
 
   const session = await auth();
-  const email = getSessionEmail(session, null) ?? user?.email ?? null;
   let user = await getUserById(authResult.session.userId);
+  const email = getSessionEmail(session) ?? user?.email ?? null;
 
   if (!user && email) {
     user = await upsertOAuthUser({
