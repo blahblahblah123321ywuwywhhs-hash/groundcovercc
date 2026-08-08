@@ -2,6 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import { isUserMode } from "@/lib/auth/types";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
+import { getSessionEmail } from "@/lib/users/session-email";
 import type { RapDevStatus } from "@/lib/users/types";
 
 function getAuthSecret(): string | undefined {
@@ -42,9 +43,12 @@ export const authConfig = {
       if (session.user) {
         session.user.id = String(token.id ?? token.sub ?? "");
         session.user.mode = isUserMode(token.mode) ? token.mode : null;
-        const email =
-          session.user.email ??
-          (typeof token.email === "string" ? token.email : undefined);
+
+        const email = getSessionEmail(session, token.email);
+        if (email) {
+          session.user.email = email;
+        }
+
         session.user.isAdmin = isAdminEmail(email);
         session.user.rapDevApproved = canAccessRapDev(
           email,

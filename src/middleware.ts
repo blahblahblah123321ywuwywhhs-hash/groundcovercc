@@ -1,7 +1,8 @@
 import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
-import { isAdminEmail } from "@/lib/users/admin";
+import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
+import { getSessionEmail } from "@/lib/users/session-email";
 
 const { auth } = NextAuth(authConfig);
 
@@ -99,21 +100,31 @@ export default auth((request) => {
     return applySecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
+  const email = getSessionEmail(session);
+  const isAdmin = isAdminEmail(email);
+  const adminRoute =
+    pathname.startsWith("/admin") || pathname.startsWith("/launch");
+
   if (!session.user.mode && pathname !== "/select-mode") {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/select-mode", request.url)),
-    );
+    if (!(isAdmin && adminRoute)) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/select-mode", request.url)),
+      );
+    }
   }
+
+  const canUseRapDev =
+    session.user.mode === "dev" || isAdmin || canAccessRapDev(email, session.user.rapDevStatus);
 
   if (
     DEV_ONLY_PATHS.some((path) => pathname.startsWith(path)) &&
-    session.user.mode !== "dev"
+    !canUseRapDev
   ) {
     return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
   }
 
   if (pathname.startsWith("/admin")) {
-    if (!isAdminEmail(session.user.email)) {
+    if (!isAdmin) {
       return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
     }
   }

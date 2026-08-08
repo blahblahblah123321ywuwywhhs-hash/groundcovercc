@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Zap } from "lucide-react";
+import { Shield, Zap } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -26,23 +26,6 @@ export function Sidebar() {
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        {isDev &&
-          DEV_NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-                isNavActive(pathname, href)
-                  ? "bg-violet-500/10 text-violet-300"
-                  : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </Link>
-          ))}
-
         {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
           <Link
             key={href}
@@ -59,6 +42,38 @@ export function Sidebar() {
             {label}
           </Link>
         ))}
+
+        {(isDev || session?.user?.isAdmin) &&
+          DEV_NAV.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+                isNavActive(pathname, href)
+                  ? "bg-violet-500/10 text-violet-300"
+                  : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </Link>
+          ))}
+
+        {session?.user?.isAdmin && (
+          <Link
+            href="/admin"
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
+              isNavActive(pathname, "/admin")
+                ? "bg-violet-500/10 text-violet-300"
+                : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+            )}
+          >
+            <Shield className="h-4 w-4" />
+            Admin
+          </Link>
+        )}
       </nav>
 
       <div className="border-t border-purple-900/25 p-4 text-xs leading-relaxed text-zinc-500">

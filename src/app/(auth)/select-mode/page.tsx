@@ -67,7 +67,15 @@ export default function SelectModePage() {
             : await fetchRapDevAccess();
 
         if (access.approved) {
-          await enterRapDevMode(update);
+          try {
+            await enterRapDevMode(update);
+          } catch (err) {
+            if (access.isAdmin) {
+              router.replace("/launch");
+              return;
+            }
+            throw err;
+          }
           router.replace("/launch");
           return;
         }
@@ -116,6 +124,15 @@ export default function SelectModePage() {
             Choose how you want to use GroundCover. You can switch modes later from
             the header.
           </p>
+          {session?.user?.isAdmin && (
+            <p className="mt-3 text-xs text-violet-300">
+              Admin account detected — Rap Dev and{" "}
+              <a href="/admin" className="underline hover:text-violet-200">
+                /admin
+              </a>{" "}
+              are unlocked.
+            </p>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
