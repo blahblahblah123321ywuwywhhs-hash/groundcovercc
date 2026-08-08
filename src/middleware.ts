@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
+import { isAdminEmail } from "@/lib/users/admin";
 
 const { auth } = NextAuth(authConfig);
 
@@ -112,7 +113,7 @@ export default auth((request) => {
   }
 
   if (pathname.startsWith("/admin")) {
-    if (!session.user.isAdmin) {
+    if (!isAdminEmail(session.user.email)) {
       return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
     }
   }

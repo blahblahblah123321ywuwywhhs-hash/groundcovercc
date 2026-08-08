@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getUserById, isRapDevApproved } from "@/lib/users/registry";
+import { auth } from "@/auth";
+import { canAccessRapDev } from "@/lib/users/admin";
+import { getUserById } from "@/lib/users/registry";
 import {
   jsonError,
   rateLimit,
@@ -28,8 +30,9 @@ export async function POST(request: NextRequest) {
   }
 
   if (parsed.data.mode === "dev") {
+    const session = await auth();
     const user = await getUserById(authResult.session.userId);
-    if (!isRapDevApproved(user)) {
+    if (!canAccessRapDev(session?.user?.email ?? user?.email, user?.rapDevStatus)) {
       return jsonError("Rap Dev access is not approved yet.", 403);
     }
   }

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
-import { isAdminEmail } from "@/lib/users/admin";
-import { getUserById, isRapDevApproved } from "@/lib/users/registry";
+import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
+import { getUserById } from "@/lib/users/registry";
 import type { UserMode } from "@/lib/auth/types";
 import { isUserMode } from "@/lib/auth/types";
 
@@ -91,8 +91,9 @@ export async function requireDevMode(): Promise<
     };
   }
 
+  const session = await auth();
   const user = await getUserById(result.session.userId);
-  if (!isRapDevApproved(user)) {
+  if (!canAccessRapDev(session?.user?.email ?? user?.email, user?.rapDevStatus)) {
     return {
       ok: false,
       response: NextResponse.json({ error: "Rap Dev not approved" }, { status: 403 }),

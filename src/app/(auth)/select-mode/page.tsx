@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Code2, TrendingUp, Loader2 } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
+import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
 import type { UserMode } from "@/lib/auth/types";
 import { getErrorMessage } from "@/lib/errors";
@@ -56,21 +57,27 @@ export default function SelectModePage() {
 
   const chooseMode = async (mode: UserMode) => {
     if (mode === "dev") {
-      if (session?.user?.rapDevApproved) {
-        setLoading("dev");
-        setError(null);
-        try {
-          await requestModeChange("dev");
-          await update({ mode: "dev" });
-          router.replace("/launch");
-        } catch (err) {
-          setError(getErrorMessage(err));
-          setLoading(null);
-        }
-        return;
-      }
+      setLoading("dev");
+      setError(null);
 
-      setShowRapDevVerification(true);
+      try {
+        const access =
+          session?.user?.isAdmin || session?.user?.rapDevApproved
+            ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
+            : await fetchRapDevAccess();
+
+        if (access.approved) {
+          await enterRapDevMode(update);
+          router.replace("/launch");
+          return;
+        }
+
+        setLoading(null);
+        setShowRapDevVerification(true);
+      } catch (err) {
+        setError(getErrorMessage(err));
+        setLoading(null);
+      }
       return;
     }
 
@@ -147,8 +154,7 @@ export default function SelectModePage() {
       <RapDevVerificationDialog
         open={showRapDevVerification}
         onClose={() => setShowRapDevVerification(false)}
-        onApproved={async () => {
-          await update({ mode: "dev" });
+        onApproved={() => {
           router.replace("/launch");
         }}
       />

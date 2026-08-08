@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSession } from "next-auth/react";
 import { CheckCircle2, Loader2, Mail, Music2, X } from "lucide-react";
-import { requestModeChange } from "@/lib/auth/mode-client";
+import { enterRapDevMode } from "@/lib/auth/rap-dev-access-client";
 import { formatCompactNumber } from "@/lib/format";
 import type { RapDevStatus } from "@/lib/users/types";
 
@@ -27,6 +28,7 @@ export function RapDevVerificationDialog({
   onClose,
   onApproved,
 }: RapDevVerificationDialogProps) {
+  const { update } = useSession();
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -111,7 +113,7 @@ export function RapDevVerificationDialog({
     setError(null);
 
     try {
-      await requestModeChange("dev");
+      await enterRapDevMode(update);
       await onApproved?.();
       onClose();
     } catch (err) {

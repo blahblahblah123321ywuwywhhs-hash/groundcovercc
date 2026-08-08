@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { fetchSpotifyArtistSnapshot } from "@/lib/spotify/client";
+import { canAccessRapDev, isAdminEmail } from "@/lib/users/admin";
 import {
   getUserById,
-  isRapDevApproved,
   updateUser,
   upsertOAuthUser,
 } from "@/lib/users/registry";
@@ -23,17 +23,34 @@ export async function GET() {
   const authResult = await requireAuth();
   if (!authResult.ok) return authResult.response;
 
-  const user = await getUserById(authResult.session.userId);
+  const session = await auth();
+  const email = session?.user?.email ?? null;
+  let user = await getUserById(authResult.session.userId);
+
+  if (!user && email) {
+    user = await upsertOAuthUser({
+      id: authResult.session.userId,
+      email,
+      name: session?.user?.name,
+      image: session?.user?.image,
+    });
+  }
+
+  const approved = canAccessRapDev(email ?? user?.email, user?.rapDevStatus);
+  const isAdmin = isAdminEmail(email ?? user?.email);
+
   if (!user) {
     return NextResponse.json({
       status: "none" as const,
-      approved: false,
+      approved,
+      isAdmin,
     });
   }
 
   return NextResponse.json({
     status: user.rapDevStatus,
-    approved: isRapDevApproved(user),
+    approved,
+    isAdmin,
     spotifyArtistName: user.spotifyArtistName ?? null,
     spotifyArtistUrl: user.spotifyArtistUrl ?? null,
     spotifyMonthlyListeners: user.spotifyMonthlyListeners ?? null,

@@ -6,6 +6,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Code2, LogOut, Shield, TrendingUp, User } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
+import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
 import type { UserMode } from "@/lib/auth/types";
 import { cn } from "@/lib/utils";
@@ -20,16 +21,20 @@ export function UserMenu() {
     if (mode === nextMode) return;
 
     if (nextMode === "dev") {
-      if (session?.user?.rapDevApproved) {
-        try {
-          await requestModeChange("dev");
-          await update({ mode: "dev" });
+      try {
+        const access =
+          session?.user?.isAdmin || session?.user?.rapDevApproved
+            ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
+            : await fetchRapDevAccess();
+
+        if (access.approved) {
+          await enterRapDevMode(update);
           router.push("/launch");
           router.refresh();
-        } catch {
-          // User can retry from dialog if needed.
+          return;
         }
-        return;
+      } catch {
+        // Fall through to verification dialog.
       }
 
       setShowRapDevVerification(true);
@@ -115,8 +120,7 @@ export function UserMenu() {
       <RapDevVerificationDialog
         open={showRapDevVerification}
         onClose={() => setShowRapDevVerification(false)}
-        onApproved={async () => {
-          await update({ mode: "dev" });
+        onApproved={() => {
           router.push("/launch");
           router.refresh();
         }}

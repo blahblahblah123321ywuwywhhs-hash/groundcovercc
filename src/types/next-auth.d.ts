@@ -23,6 +23,7 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
+    email?: string;
     mode?: UserMode | null;
     isAdmin?: boolean;
     rapDevApproved?: boolean;
