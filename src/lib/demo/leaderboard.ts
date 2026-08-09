@@ -1,4 +1,5 @@
 import { DEMO_MINT, DEMO_POOL, DEMO_TOKEN } from "@/lib/demo/demo-coin";
+import { getDemoHolders } from "@/lib/demo/holders";
 import type { HoardedCoinEntry, TopHolderEntry } from "@/lib/demo/types";
 import { fetchVerifiedTokenFeed } from "@/lib/token/analytics";
 
@@ -133,6 +134,9 @@ export async function fetchTopHoldersLeaderboard(): Promise<TopHolderEntry[]> {
 }
 
 export function getDemoHoldersForCoin(mint: string): TopHolderEntry[] {
+  if (mint === DEMO_MINT) {
+    return getDemoHolders();
+  }
   return DEMO_HOLDERS.filter((entry) => entry.mint === mint).sort(
     (a, b) => b.valueUsd - a.valueUsd,
   );

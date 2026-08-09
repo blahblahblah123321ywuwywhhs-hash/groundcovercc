@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateDemoOhlcv, DEMO_TOKEN } from "@/lib/demo/demo-coin";
+import { getDemoHolders, getHolderStats } from "@/lib/demo/holders";
 import type { ChartTimeframe } from "@/lib/demo/types";
-import { getDemoHoldersForCoin, fetchTopHoldersLeaderboard } from "@/lib/demo/leaderboard";
-import { DEMO_MINT } from "@/lib/demo/demo-coin";
+import { fetchTopHoldersLeaderboard } from "@/lib/demo/leaderboard";
+import { generateDemoTrades } from "@/lib/demo/trades";
 import { jsonError, rateLimit, requireAuth } from "@/lib/security/api-guard";
 
 const TIMEFRAMES: ChartTimeframe[] = ["5m", "15m", "1h", "4h", "1D"];
@@ -20,7 +21,9 @@ export async function GET(request: NextRequest) {
     : "5m";
 
   const candles = generateDemoOhlcv(timeframe);
-  const holders = getDemoHoldersForCoin(DEMO_MINT);
+  const holders = getDemoHolders();
+  const stats = getHolderStats(holders);
+  const trades = generateDemoTrades(20, DEMO_TOKEN.priceUsd);
   const leaderboard = await fetchTopHoldersLeaderboard();
 
   return NextResponse.json({
@@ -28,6 +31,8 @@ export async function GET(request: NextRequest) {
     candles,
     timeframe,
     holders,
+    trades,
+    stats,
     leaderboardPreview: leaderboard.slice(0, 5),
   });
 }

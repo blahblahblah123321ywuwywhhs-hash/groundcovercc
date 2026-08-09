@@ -52,12 +52,17 @@ export function VaultView() {
 
   if (!connected) {
     return (
-      <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 text-center">
-        <Wallet className="mx-auto mb-3 h-8 w-8 text-zinc-500" />
-        <h1 className="text-lg font-semibold text-zinc-100">My Vault</h1>
-        <p className="mt-2 text-sm text-zinc-500">
-          Connect your wallet to hoard tokens and quick-trade from your stack.
-        </p>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-xl font-semibold text-zinc-100">My Vault</h1>
+          <p className="text-sm text-zinc-500">Connect your wallet to view holdings.</p>
+        </div>
+        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 text-center">
+          <Wallet className="mx-auto mb-3 h-8 w-8 text-zinc-500" />
+          <p className="text-sm text-zinc-500">
+            Connect your wallet to hoard tokens and quick-trade from your stack.
+          </p>
+        </div>
       </div>
     );
   }

@@ -1,0 +1,269 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ArrowDownUp, Loader2, RefreshCw, Wallet } from "lucide-react";
+import {
+  demoBuy,
+  demoSell,
+  loadDemoPortfolio,
+  resetDemoPortfolio,
+  saveDemoPortfolio,
+  type DemoPortfolio,
+} from "@/lib/demo/portfolio";
+import { parseNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+const QUICK_BUY = ["0.1", "0.25", "0.5", "1"] as const;
+const SELL_PCT = [25, 50, 100] as const;
+
+interface DemoTradePanelProps {
+  priceUsd: number;
+  onTrade?: () => void;
+}
+
+type Tab = "swap" | "deposit";
+
+export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
+  const [tab, setTab] = useState<Tab>("swap");
+  const [side, setSide] = useState<"buy" | "sell">("buy");
+  const [amount, setAmount] = useState("0.25");
+  const [portfolio, setPortfolio] = useState<DemoPortfolio | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setPortfolio(loadDemoPortfolio());
+  }, []);
+
+  const refresh = () => setPortfolio(loadDemoPortfolio());
+
+  const execute = () => {
+    if (!portfolio) return;
+    setBusy(true);
+    const parsed = parseNumber(amount);
+
+    const next =
+      side === "buy"
+        ? demoBuy(portfolio, parsed, priceUsd)
+        : demoSell(portfolio, parsed, priceUsd);
+
+    if (!next) {
+      setStatus("Not enough balance for this practice trade.");
+      setBusy(false);
+      return;
+    }
+
+    saveDemoPortfolio(next);
+    setPortfolio(next);
+    setStatus(
+      side === "buy"
+        ? `Practice buy — ${parsed.toFixed(4)} SOL → DEMO`
+        : `Practice sell — ${parsed.toFixed(0)} DEMO → SOL`,
+    );
+    onTrade?.();
+    setBusy(false);
+  };
+
+  const setMax = () => {
+    if (!portfolio) return;
+    if (side === "buy") {
+      setAmount(Math.max(portfolio.sol - 0.01, 0).toFixed(4));
+    } else {
+      setAmount(portfolio.demoTokens === 0 ? "0" : portfolio.demoTokens.toFixed(0));
+    }
+  };
+
+  const setPct = (pct: number) => {
+    if (!portfolio) return;
+    const value = (portfolio.demoTokens * pct) / 100;
+    setAmount(value === 0 ? "0" : value.toFixed(0));
+  };
+
+  const estimated =
+    side === "buy"
+      ? (parseNumber(amount) * 150) / priceUsd
+      : (parseNumber(amount) * priceUsd) / 150;
+
+  return (
+    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4 lg:sticky lg:top-20">
+      <div className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-100/90">
+        Practice mode — fake SOL & DEMO. No wallet needed. Real swaps happen on verified tokens.
+      </div>
+
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-zinc-100">Trade</h3>
+        <button
+          type="button"
+          onClick={() => {
+            resetDemoPortfolio();
+            refresh();
+            setStatus("Practice wallet reset to 10 SOL.");
+          }}
+          className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-300"
+        >
+          <RefreshCw className="h-3 w-3" />
+          Reset
+        </button>
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+        {(
+          [
+            { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
+            { id: "deposit" as const, label: "Deposit", icon: Wallet },
+          ] as const
+        ).map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-sm font-medium transition",
+              tab === id
+                ? "bg-violet-500/15 text-violet-300"
+                : "text-zinc-500 hover:text-zinc-300",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "deposit" ? (
+        <div className="space-y-3 text-sm">
+          <div className="rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3">
+            <p className="text-xs text-zinc-500">Practice SOL balance</p>
+            <p className="mt-1 font-mono text-xl text-zinc-100">
+              {(portfolio?.sol ?? 0).toFixed(4)} SOL
+            </p>
+          </div>
+          <p className="text-xs leading-relaxed text-zinc-500">
+            Demo deposit = your practice stack. Hit Reset to refill 10 SOL, then swap into DEMO on
+            the Swap tab.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              resetDemoPortfolio();
+              refresh();
+              setStatus("Deposited 10 practice SOL.");
+            }}
+            className="w-full rounded-lg border border-violet-500/30 bg-violet-500/10 py-2.5 text-sm text-violet-200 hover:bg-violet-500/20"
+          >
+            Refill 10 SOL
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="mb-3 flex items-center justify-between rounded-lg border border-purple-900/25 bg-zinc-900/30 px-3 py-2 text-xs">
+            <span className="text-zinc-500">Balance</span>
+            <span className="font-mono text-zinc-200">
+              {side === "buy"
+                ? `${(portfolio?.sol ?? 0).toFixed(4)} SOL`
+                : `${(portfolio?.demoTokens ?? 0).toFixed(0)} DEMO`}
+            </span>
+          </div>
+
+          <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+            {(["buy", "sell"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setSide(value)}
+                className={cn(
+                  "rounded-md py-2 text-sm font-medium capitalize transition",
+                  side === value
+                    ? value === "buy"
+                      ? "bg-violet-500/15 text-violet-300"
+                      : "bg-rose-500/15 text-rose-300"
+                    : "text-zinc-500 hover:text-zinc-300",
+                )}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+
+          <div className="mb-2 flex items-center justify-between">
+            <label className="text-xs uppercase tracking-wide text-zinc-500">
+              {side === "buy" ? "Pay (SOL)" : "Sell (DEMO)"}
+            </label>
+            <button
+              type="button"
+              onClick={setMax}
+              className="text-xs text-violet-400 hover:text-violet-300"
+            >
+              Max
+            </button>
+          </div>
+
+          {side === "buy" ? (
+            <div className="mb-3 flex flex-wrap gap-2">
+              {QUICK_BUY.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setAmount(value)}
+                  className="rounded-md border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
+                >
+                  {value} SOL
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="mb-3 flex flex-wrap gap-2">
+              {SELL_PCT.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setPct(value)}
+                  className="rounded-md border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
+                >
+                  {value}%
+                </button>
+              ))}
+            </div>
+          )}
+
+          <input
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+            inputMode="decimal"
+            className="mb-4 w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+          />
+
+          <div className="mb-4 space-y-2 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs">
+            <div className="flex justify-between text-zinc-400">
+              <span>You receive</span>
+              <span className="font-mono text-zinc-200">
+                {Number.isFinite(estimated) ? estimated.toFixed(0) : "0"}{" "}
+                {side === "buy" ? "DEMO" : "SOL"}
+              </span>
+            </div>
+            <div className="flex justify-between text-zinc-400">
+              <span>Demo price</span>
+              <span className="font-mono text-zinc-200">${priceUsd.toFixed(6)}</span>
+            </div>
+          </div>
+
+          {status && (
+            <p className="mb-3 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs text-violet-300">
+              {status}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={execute}
+            disabled={busy || parseNumber(amount) <= 0}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
+          >
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            {side === "buy" ? "Buy DEMO" : "Sell DEMO"}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

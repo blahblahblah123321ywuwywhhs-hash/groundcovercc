@@ -1,0 +1,21 @@
+# GroundCover
+
+> Rapper memecoin terminal for discovering artist coins, checking safety, and trading on Solana.
+
+GroundCover helps fans trade verified artist launches with safeguards, vault tracking, leaderboards, and Rap Dev tools.
+
+## Main pages
+
+- Trade / verified launches: /
+- Big moves feed: /feed
+- Rap Dev announcements: /announcements
+- Leaderboard: /leaderboard
+- Premiere launches: /premiere
+- Demo practice coin: /demo
+- Wallet vault: /vault
+- Trading dictionary: /dictionary
+
+## Contact / brand
+
+- Product name: GroundCover
+- Stack: Next.js, Solana, Jupiter

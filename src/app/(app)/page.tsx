@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DiscoveryFeed } from "@/components/discovery/DiscoveryFeed";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { createPageMetadata } from "@/lib/seo/site";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Trade Verified Launches",
+  description: "Browse verified rapper memecoin launches with safety checks and live market data.",
+  path: "/",
+});
 
 export default function HomePage() {
   return (

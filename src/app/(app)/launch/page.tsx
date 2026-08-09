@@ -1,8 +1,17 @@
+import type { Metadata } from "next";
 import { LaunchOwnershipGuide } from "@/components/launch/LaunchOwnershipGuide";
 import { SafeguardChecklist } from "@/components/launch/SafeguardBadges";
 import { LaunchWizard } from "@/components/launch/LaunchWizard";
 import { ARTIST_ALLOCATION_MAX_PCT, LAUNCH_DEFAULTS } from "@/lib/launch/constants";
 import { buildSafeguards, defaultLaunchConfig } from "@/lib/launch/types";
+import { createPageMetadata } from "@/lib/seo/site";
+
+export const metadata: Metadata = createPageMetadata({
+  title: "Launch a Token",
+  description: "Rap Dev launch wizard with artist safeguards, vesting, and fair community allocation.",
+  path: "/launch",
+  index: false,
+});
 
 export default function LaunchPage() {
   const config = defaultLaunchConfig();
