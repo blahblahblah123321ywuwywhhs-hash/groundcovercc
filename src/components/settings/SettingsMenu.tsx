@@ -46,15 +46,15 @@ export function SettingsMenu() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-2xl shadow-black/50">
-          <div className="border-b border-purple-900/25 px-4 py-3">
+        <div className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-80 flex-col overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-2xl shadow-black/50">
+          <div className="shrink-0 border-b border-purple-900/25 px-4 py-3">
             <h3 className="text-sm font-semibold text-zinc-100">Settings</h3>
             <p className="text-xs text-zinc-500">
               Pick which metrics show on token pages
             </p>
           </div>
 
-          <div className="flex border-b border-purple-900/25 p-1">
+          <div className="flex shrink-0 border-b border-purple-900/25 p-1">
             {(["simplified", "advanced"] as const).map((value) => (
               <button
                 key={value}
@@ -72,7 +72,7 @@ export function SettingsMenu() {
             ))}
           </div>
 
-          <div className="max-h-80 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
             <ul className="space-y-2">
               {metrics.map(({ key, label }) => (
                 <li key={key}>
@@ -86,7 +86,7 @@ export function SettingsMenu() {
             </ul>
           </div>
 
-          <div className="border-t border-purple-900/25 px-4 py-2.5 text-[10px] text-zinc-600">
+          <div className="shrink-0 border-t border-purple-900/25 px-4 py-2.5 text-[10px] text-zinc-600">
             {enabledCount} metric{enabledCount === 1 ? "" : "s"} visible
           </div>
         </div>

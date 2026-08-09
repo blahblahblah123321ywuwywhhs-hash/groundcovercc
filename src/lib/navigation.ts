@@ -1,6 +1,8 @@
 import {
+  BookOpen,
   Coins,
   Layers,
+  Megaphone,
   Newspaper,
   Rocket,
   Shield,
@@ -20,10 +22,12 @@ export interface NavItem {
 export const MAIN_NAV: NavItem[] = [
   { href: "/", label: "Trade", icon: Shield, bookmarkFont: true },
   { href: "/feed", label: "Feed", icon: Newspaper, bookmarkFont: true },
+  { href: "/announcements", label: "Announcements", icon: Megaphone, bookmarkFont: true },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, bookmarkFont: true },
   { href: "/premiere", label: "Premiere", icon: Rocket, bookmarkFont: true },
   { href: "/demo", label: "Demo Coin", icon: Sparkles, bookmarkFont: true },
   { href: "/vault", label: "My Vault", icon: Layers, bookmarkFont: true },
+  { href: "/dictionary", label: "Dictionary", icon: BookOpen, bookmarkFont: true },
 ];
 
 export const DEV_NAV: NavItem[] = [
@@ -36,5 +40,7 @@ export function isNavActive(pathname: string, href: string): boolean {
 }
 
 export const MOBILE_NAV = MAIN_NAV.filter((item) =>
-  ["/", "/feed", "/leaderboard", "/premiere", "/vault"].includes(item.href),
+  ["/", "/feed", "/announcements", "/leaderboard", "/premiere", "/vault", "/dictionary"].includes(
+    item.href,
+  ),
 );

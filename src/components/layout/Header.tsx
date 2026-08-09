@@ -3,17 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import dynamic from "next/dynamic";
 import { Search } from "lucide-react";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { SettingsMenu } from "@/components/settings/SettingsMenu";
+import { WalletBalanceButton } from "@/components/wallet/WalletBalanceButton";
 import { searchQuerySchema } from "@/lib/security/validation";
-
-const WalletMultiButton = dynamic(
-  async () =>
-    (await import("@solana/wallet-adapter-react-ui")).WalletMultiButton,
-  { ssr: false },
-);
 
 export function Header() {
   const router = useRouter();
@@ -65,7 +59,7 @@ export function Header() {
           Mainnet
         </div>
 
-        <WalletMultiButton className="!h-9 !rounded-xl !bg-violet-500 !px-4 !text-sm !font-normal !text-black hover:!bg-violet-400" />
+        <WalletBalanceButton />
         <SettingsMenu />
         <UserMenu />
       </div>

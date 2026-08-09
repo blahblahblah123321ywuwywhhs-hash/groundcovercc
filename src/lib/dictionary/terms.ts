@@ -1,0 +1,75 @@
+export interface DictionaryTerm {
+  term: string;
+  definition: string;
+}
+
+export const DICTIONARY_TERMS: DictionaryTerm[] = [
+  {
+    term: "Bundled",
+    definition:
+      "Multiple wallets buy in the same block or bundle, often insiders or snipers coordinating at launch.",
+  },
+  {
+    term: "Snipers",
+    definition:
+      "Bots or wallets that buy immediately at launch to front-run slower buyers and capture early upside.",
+  },
+  {
+    term: "Retrace",
+    definition:
+      "A pullback in price after a pump — profit-taking before the move continues or fades.",
+  },
+  {
+    term: "Rug / rug pull",
+    definition:
+      "When a dev or insider drains liquidity or dumps tokens, collapsing the price.",
+  },
+  {
+    term: "LP (liquidity pool)",
+    definition:
+      "On-chain pool of tokens + SOL that enables trading. Removing LP kills the market.",
+  },
+  {
+    term: "Mint / CA",
+    definition:
+      "The token's contract address on Solana — the unique ID for the coin (not your wallet).",
+  },
+  {
+    term: "Vesting",
+    definition:
+      "Tokens unlock over time instead of all at once, reducing instant insider dumps.",
+  },
+  {
+    term: "Market cap (MC)",
+    definition:
+      "Price × circulating supply — rough size of the coin, not cash in the project.",
+  },
+  {
+    term: "Whale",
+    definition:
+      "A wallet holding a large share of supply; their buys and sells move the chart.",
+  },
+  {
+    term: "Slippage",
+    definition:
+      "Difference between the quoted price and what you actually get when the swap executes.",
+  },
+  {
+    term: "Front-run",
+    definition:
+      "Buying or selling ahead of others who are about to move the price (often via bots).",
+  },
+  {
+    term: "Paper hands",
+    definition: "Selling quickly on small dips or fear instead of holding through volatility.",
+  },
+  {
+    term: "Diamond hands",
+    definition: "Holding through drawdowns without panic selling.",
+  },
+  {
+    term: "Honeypot",
+    definition:
+      "A scam token you can buy but not sell — your SOL is trapped once you swap in.",
+  },
+];

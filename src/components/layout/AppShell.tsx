@@ -12,16 +12,16 @@ function LoadingShell() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-[#030305] text-zinc-100">
+    <div className="flex h-screen overflow-hidden bg-[#030305] text-zinc-100">
       <Suspense fallback={<LoadingShell />}>
         <Sidebar />
       </Suspense>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Suspense fallback={null}>
           <Header />
         </Suspense>
-        <main className="flex-1 overflow-auto p-4 lg:p-6">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );

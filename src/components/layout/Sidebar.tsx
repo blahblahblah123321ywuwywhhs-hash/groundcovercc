@@ -32,7 +32,7 @@ export function Sidebar() {
   }, [session?.user?.isAdmin]);
 
   return (
-    <aside className="hidden w-56 shrink-0 border-r border-purple-900/25 bg-[#06060a] lg:flex lg:flex-col">
+    <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-purple-900/25 bg-[#06060a] lg:flex">
       <div className="flex items-center gap-2 border-b border-purple-900/25 px-5 py-4">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
           <Zap className="h-4 w-4" />
@@ -43,7 +43,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
+      <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
         {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
           <Link
             key={href}
@@ -94,7 +94,7 @@ export function Sidebar() {
         )}
       </nav>
 
-      <div className="border-t border-purple-900/25 p-4 text-xs leading-relaxed text-zinc-500">
+      <div className="shrink-0 border-t border-purple-900/25 p-4 text-xs leading-relaxed text-zinc-500">
         Trade fast. Hoard in your vault.
       </div>
     </aside>
