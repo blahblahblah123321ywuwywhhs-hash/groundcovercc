@@ -93,16 +93,20 @@ export function SettingsView() {
         />
       </SettingsSection>
 
-      <SettingsSection icon={Bell} title="Notifications" description="Premiere drops and Rap Dev posts.">
+      <SettingsSection
+        icon={Bell}
+        title="Notifications"
+        description="Alerts from artists you follow on Premiere."
+      >
         <ToggleRow
           label="Premiere alerts"
-          description="Upcoming token premieres in your bell feed."
+          description="Premiere drops from followed artists in your bell feed."
           checked={settings.premiereAlerts}
           onChange={(checked) => updateSettings({ premiereAlerts: checked })}
         />
         <ToggleRow
           label="Announcement alerts"
-          description="Videos and live streams from Rap Devs."
+          description="Videos and live streams from followed artists."
           checked={settings.announcementAlerts}
           onChange={(checked) => updateSettings({ announcementAlerts: checked })}
         />

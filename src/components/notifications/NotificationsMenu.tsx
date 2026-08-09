@@ -6,12 +6,18 @@ import { Bell, Megaphone, Rocket } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import type { PremiereLaunch } from "@/lib/demo/types";
 import {
+  ARTIST_FOLLOW_EVENT,
+  fetchFollowingArtistIds,
+  migrateLegacyFollows,
+} from "@/lib/follows/client";
+import {
   countUnreadAnnouncements,
   countUnreadPremieres,
   getNotificationsLastSeenAt,
   getSeenPremiereIds,
   markAllNotificationsRead,
 } from "@/lib/notifications/read-state";
+import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
 
 function formatWhen(timestamp: number): string {
@@ -24,10 +30,12 @@ function formatWhen(timestamp: number): string {
 }
 
 export function NotificationsMenu() {
+  const { settings } = useSettings();
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [premieres, setPremieres] = useState<PremiereLaunch[]>([]);
+  const [following, setFollowing] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [lastSeenAt, setLastSeenAt] = useState(0);
   const [seenPremiereIds, setSeenPremiereIds] = useState<Set<string>>(new Set());
@@ -35,9 +43,11 @@ export function NotificationsMenu() {
   const loadFeed = useCallback(async () => {
     setLoading(true);
     try {
-      const [announcementsRes, premiereRes] = await Promise.all([
+      await migrateLegacyFollows();
+      const [announcementsRes, premiereRes, followingIds] = await Promise.all([
         fetch("/api/announcements"),
         fetch("/api/premiere"),
+        fetchFollowingArtistIds(),
       ]);
 
       if (announcementsRes.ok) {
@@ -52,6 +62,8 @@ export function NotificationsMenu() {
           .sort((a, b) => a.premiereAt - b.premiereAt);
         setPremieres(upcoming);
       }
+
+      setFollowing(followingIds);
     } finally {
       setLoading(false);
     }
@@ -66,6 +78,14 @@ export function NotificationsMenu() {
   }, [loadFeed]);
 
   useEffect(() => {
+    const onFollowChange = () => {
+      void loadFeed();
+    };
+    window.addEventListener(ARTIST_FOLLOW_EVENT, onFollowChange);
+    return () => window.removeEventListener(ARTIST_FOLLOW_EVENT, onFollowChange);
+  }, [loadFeed]);
+
+  useEffect(() => {
     function onClickOutside(event: MouseEvent) {
       if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
         setOpen(false);
@@ -75,19 +95,34 @@ export function NotificationsMenu() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [open]);
 
+  const followingSet = useMemo(() => new Set(following), [following]);
+
+  const filteredPremieres = useMemo(() => {
+    if (!settings.premiereAlerts) return [];
+    return premieres.filter((item) => followingSet.has(item.artistUserId));
+  }, [followingSet, premieres, settings.premiereAlerts]);
+
+  const filteredAnnouncements = useMemo(() => {
+    if (!settings.announcementAlerts) return [];
+    return announcements.filter((item) => followingSet.has(item.authorUserId));
+  }, [announcements, followingSet, settings.announcementAlerts]);
+
   const unreadCount = useMemo(() => {
-    const announcementUnread = countUnreadAnnouncements(announcements, lastSeenAt);
+    const announcementUnread = countUnreadAnnouncements(
+      filteredAnnouncements,
+      lastSeenAt,
+    );
     const premiereUnread = countUnreadPremieres(
-      premieres.map((item) => item.id),
+      filteredPremieres.map((item) => item.id),
       seenPremiereIds,
     );
     return announcementUnread + premiereUnread;
-  }, [announcements, lastSeenAt, premieres, seenPremiereIds]);
+  }, [filteredAnnouncements, filteredPremieres, lastSeenAt, seenPremiereIds]);
 
   const openPanel = () => {
     const seenAt = markAllNotificationsRead({
-      announcementTimestamps: announcements.map((item) => item.createdAt),
-      premiereIds: premieres.map((item) => item.id),
+      announcementTimestamps: filteredAnnouncements.map((item) => item.createdAt),
+      premiereIds: filteredPremieres.map((item) => item.id),
     });
     setLastSeenAt(seenAt);
     setSeenPremiereIds(getSeenPremiereIds());
@@ -102,6 +137,7 @@ export function NotificationsMenu() {
   };
 
   const displayCount = open ? 0 : unreadCount;
+  const hasFollows = following.length > 0;
 
   return (
     <div className="relative" ref={panelRef}>
@@ -126,15 +162,28 @@ export function NotificationsMenu() {
         <div className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-96 flex-col overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-2xl shadow-black/50">
           <div className="shrink-0 border-b border-purple-900/25 px-4 py-3">
             <h3 className="text-sm font-semibold text-zinc-100">Notifications</h3>
-            <p className="text-xs text-zinc-500">Premiere drops and Rap Dev announcements</p>
+            <p className="text-xs text-zinc-500">
+              Alerts from artists you follow
+              {hasFollows ? ` · ${following.length} followed` : ""}
+            </p>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            {!hasFollows && (
+              <div className="mb-4 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-3 text-xs text-zinc-400">
+                Follow Rap Dev artists on{" "}
+                <Link href="/premiere" onClick={closePanel} className="text-violet-300 hover:underline">
+                  Premiere
+                </Link>{" "}
+                to get drop and announcement alerts here.
+              </div>
+            )}
+
             <section className="mb-4">
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
                   <Rocket className="h-3.5 w-3.5 text-violet-400" />
-                  Premiere feed
+                  Premiere drops
                 </div>
                 <Link
                   href="/premiere"
@@ -144,17 +193,21 @@ export function NotificationsMenu() {
                   View all
                 </Link>
               </div>
-              {loading && premieres.length === 0 ? (
+              {!settings.premiereAlerts ? (
+                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                  Premiere alerts are off in Settings.
+                </p>
+              ) : loading && filteredPremieres.length === 0 ? (
                 <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
                   Loading premieres…
                 </p>
-              ) : premieres.length === 0 ? (
+              ) : filteredPremieres.length === 0 ? (
                 <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
-                  No upcoming premieres right now.
+                  No premiere alerts from followed artists.
                 </p>
               ) : (
                 <div className="space-y-2">
-                  {premieres.slice(0, 4).map((item) => (
+                  {filteredPremieres.slice(0, 4).map((item) => (
                     <Link
                       key={item.id}
                       href="/premiere"
@@ -187,17 +240,21 @@ export function NotificationsMenu() {
                   View all
                 </Link>
               </div>
-              {loading && announcements.length === 0 ? (
+              {!settings.announcementAlerts ? (
+                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                  Announcement alerts are off in Settings.
+                </p>
+              ) : loading && filteredAnnouncements.length === 0 ? (
                 <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
                   Loading announcements…
                 </p>
-              ) : announcements.length === 0 ? (
+              ) : filteredAnnouncements.length === 0 ? (
                 <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
-                  No announcements yet.
+                  No announcement alerts from followed artists.
                 </p>
               ) : (
                 <div className="space-y-2">
-                  {announcements.slice(0, 5).map((item) => (
+                  {filteredAnnouncements.slice(0, 5).map((item) => (
                     <Link
                       key={item.id}
                       href="/announcements"

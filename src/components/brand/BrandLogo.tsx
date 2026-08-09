@@ -4,11 +4,13 @@ import { BRAND_NAME } from "@/lib/constants";
 
 const SIZE_CLASSES = {
   sidebar: "h-16 w-16 rounded-xl",
+  sidebarDev: "h-11 w-11 rounded-lg",
   login: "h-44 w-44 rounded-3xl sm:h-52 sm:w-52",
 } as const;
 
 const IMAGE_SCALE = {
   sidebar: "scale-[1.35]",
+  sidebarDev: "scale-[1.35]",
   login: "scale-[1.55]",
 } as const;
 

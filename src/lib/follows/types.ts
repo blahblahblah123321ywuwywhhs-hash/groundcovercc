@@ -1,0 +1,20 @@
+export interface ArtistFollow {
+  followerUserId: string;
+  artistUserId: string;
+  createdAt: number;
+}
+
+export interface PublicArtistProfile {
+  id: string;
+  username: string | null;
+  name: string | null;
+  image: string | null;
+  bio: string | null;
+  banner: string | null;
+  spotifyArtistName: string | null;
+  spotifyMonthlyListeners: number | null;
+  followerCount: number;
+  followingCount?: number;
+  isRapDev: boolean;
+  upcomingPremieres: number;
+}

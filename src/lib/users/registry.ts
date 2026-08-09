@@ -76,6 +76,15 @@ export async function getUserByEmail(email: string): Promise<PlatformUser | null
   return users.find((user) => normalizeEmail(user.email) === normalized) ?? null;
 }
 
+export async function getUserByUsername(username: string): Promise<PlatformUser | null> {
+  const normalized = username.trim().toLowerCase();
+  if (!normalized) return null;
+  const users = await ensureUsersFile();
+  return (
+    users.find((user) => user.username?.trim().toLowerCase() === normalized) ?? null
+  );
+}
+
 export async function registerEmailUser(input: {
   email: string;
   passwordHash: string;

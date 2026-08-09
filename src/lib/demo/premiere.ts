@@ -1,4 +1,5 @@
 import { getAllLaunches } from "@/lib/launch/registry";
+import { getFollowerCount } from "@/lib/follows/store";
 import { getAllUsers } from "@/lib/users/registry";
 import type { PremiereLaunch, RapDevProfile } from "@/lib/demo/types";
 
@@ -72,25 +73,32 @@ export async function fetchRapDevProfiles(): Promise<RapDevProfile[]> {
 
   const approved = users.filter((user) => user.rapDevStatus === "approved");
 
-  const profiles: RapDevProfile[] = approved.map((user) => ({
-    userId: user.id,
-    name: user.name ?? user.email.split("@")[0] ?? "Rap Dev",
-    email: user.email,
-    image: user.image,
-    spotifyArtistName: user.spotifyArtistName,
-    spotifyMonthlyListeners: user.spotifyMonthlyListeners,
-    upcomingPremieres: premieres.filter((premiere) => premiere.artistUserId === user.id).length,
-  }));
+  const profiles: RapDevProfile[] = await Promise.all(
+    approved.map(async (user) => ({
+      userId: user.id,
+      name: user.name ?? user.email.split("@")[0] ?? "Rap Dev",
+      email: user.email,
+      username: user.username,
+      image: user.image,
+      spotifyArtistName: user.spotifyArtistName,
+      spotifyMonthlyListeners: user.spotifyMonthlyListeners,
+      upcomingPremieres: premieres.filter((premiere) => premiere.artistUserId === user.id)
+        .length,
+      followerCount: await getFollowerCount(user.id),
+    })),
+  );
 
   if (profiles.length === 0) {
     return DEMO_PREMIERES.map((premiere) => ({
       userId: premiere.artistUserId,
       name: premiere.artistName,
       email: `${premiere.artistUserId}@demo.groundcover`,
+      username: null,
       image: null,
       spotifyArtistName: premiere.spotifyArtistName ?? null,
       spotifyMonthlyListeners: null,
       upcomingPremieres: 1,
+      followerCount: 0,
     }));
   }
 

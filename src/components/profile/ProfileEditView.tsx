@@ -224,6 +224,14 @@ export function ProfileEditView() {
                   className="w-full bg-transparent px-2 py-3 text-sm text-zinc-100 outline-none"
                 />
               </div>
+              {username.trim() && (
+                <Link
+                  href={`/profile/${username.trim()}`}
+                  className="mt-2 inline-block text-xs text-violet-300 hover:underline"
+                >
+                  View public profile
+                </Link>
+              )}
             </Field>
 
             <Field label="Display name">

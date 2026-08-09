@@ -2,30 +2,36 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, BellOff, Loader2, RefreshCw, Timer } from "lucide-react";
+import { Loader2, RefreshCw, Timer, Users } from "lucide-react";
+import { ArtistFollowButton } from "@/components/artist/ArtistFollowButton";
 import type { PremiereLaunch, RapDevProfile } from "@/lib/demo/types";
 import { formatCountdown } from "@/lib/premiere/countdown";
 import {
-  getFollowedRapDevIds,
-  isFollowingRapDev,
-  toggleFollowRapDev,
-} from "@/lib/premiere/follows";
+  ARTIST_FOLLOW_EVENT,
+  fetchFollowingArtistIds,
+  migrateLegacyFollows,
+  isFollowingArtistLocal,
+} from "@/lib/follows/client";
 import { cn } from "@/lib/utils";
 
 export function PremiereBoard() {
   const [premieres, setPremieres] = useState<PremiereLaunch[]>([]);
   const [rapDevs, setRapDevs] = useState<RapDevProfile[]>([]);
+  const [following, setFollowing] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [follows, setFollows] = useState<string[]>([]);
 
   const loadPremieres = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch("/api/premiere");
+      await migrateLegacyFollows();
+      const [response, followingIds] = await Promise.all([
+        fetch("/api/premiere"),
+        fetchFollowingArtistIds(),
+      ]);
       const json = (await response.json()) as {
         premieres?: PremiereLaunch[];
         rapDevs?: RapDevProfile[];
@@ -34,7 +40,7 @@ export function PremiereBoard() {
       if (!response.ok) throw new Error(json.error ?? "Failed to load premieres");
       setPremieres(json.premieres ?? []);
       setRapDevs(json.rapDevs ?? []);
-      setFollows(getFollowedRapDevIds());
+      setFollowing(followingIds);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load premieres");
     } finally {
@@ -52,18 +58,15 @@ export function PremiereBoard() {
   }, []);
 
   useEffect(() => {
-    const onFollowChange = () => setFollows(getFollowedRapDevIds());
-    window.addEventListener("groundcover:premiere-follows", onFollowChange);
-    return () => window.removeEventListener("groundcover:premiere-follows", onFollowChange);
+    const refreshFollowing = () => {
+      void fetchFollowingArtistIds().then(setFollowing);
+    };
+    window.addEventListener(ARTIST_FOLLOW_EVENT, refreshFollowing);
+    return () => window.removeEventListener(ARTIST_FOLLOW_EVENT, refreshFollowing);
   }, []);
 
-  const handleToggleFollow = (userId: string) => {
-    toggleFollowRapDev(userId);
-    setFollows(getFollowedRapDevIds());
-  };
-
   const followedPremieres = premieres.filter((premiere) =>
-    follows.includes(premiere.artistUserId),
+    isFollowingArtistLocal(premiere.artistUserId, following),
   );
 
   return (
@@ -72,7 +75,7 @@ export function PremiereBoard() {
         <div>
           <h1 className="text-xl font-semibold text-zinc-100">Premiere Launches</h1>
           <p className="text-sm text-zinc-500">
-            Countdown drops from Rap Dev accounts. Turn on notifications to track coin launches.
+            Follow Rap Dev artists to get premiere and announcement alerts in your bell.
           </p>
         </div>
         <button
@@ -93,10 +96,10 @@ export function PremiereBoard() {
 
       {followedPremieres.length > 0 && (
         <section className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
-          <h2 className="mb-2 text-sm font-semibold text-violet-200">Your Notifications</h2>
+          <h2 className="mb-2 text-sm font-semibold text-violet-200">Artists You Follow</h2>
           <p className="text-xs text-zinc-400">
             {followedPremieres.length} upcoming drop
-            {followedPremieres.length === 1 ? "" : "s"} from artists you follow.
+            {followedPremieres.length === 1 ? "" : "s"} in your notification feed.
           </p>
         </section>
       )}
@@ -115,7 +118,7 @@ export function PremiereBoard() {
                   key={premiere.id}
                   premiere={premiere}
                   now={now}
-                  following={follows.includes(premiere.artistUserId)}
+                  following={isFollowingArtistLocal(premiere.artistUserId, following)}
                 />
               ))}
             </div>
@@ -125,12 +128,7 @@ export function PremiereBoard() {
             <h2 className="text-sm font-semibold text-zinc-300">Rap Dev Accounts</h2>
             <div className="grid gap-3 lg:grid-cols-2">
               {rapDevs.map((profile) => (
-                <RapDevCard
-                  key={profile.userId}
-                  profile={profile}
-                  following={isFollowingRapDev(profile.userId)}
-                  onToggleFollow={() => handleToggleFollow(profile.userId)}
-                />
+                <RapDevCard key={profile.userId} profile={profile} />
               ))}
             </div>
           </section>
@@ -196,42 +194,37 @@ function PremiereCard({
   );
 }
 
-function RapDevCard({
-  profile,
-  following,
-  onToggleFollow,
-}: {
-  profile: RapDevProfile;
-  following: boolean;
-  onToggleFollow: () => void;
-}) {
+function RapDevCard({ profile }: { profile: RapDevProfile }) {
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-zinc-100">{profile.name}</h3>
+          {profile.username ? (
+            <Link
+              href={`/profile/${profile.username}`}
+              className="font-semibold text-zinc-100 hover:text-violet-300"
+            >
+              {profile.name}
+            </Link>
+          ) : (
+            <h3 className="font-semibold text-zinc-100">{profile.name}</h3>
+          )}
           {profile.spotifyArtistName && (
             <p className="text-sm text-violet-300">{profile.spotifyArtistName}</p>
           )}
-          <p className="mt-1 text-xs text-zinc-500">
-            {profile.upcomingPremieres} upcoming premiere
-            {profile.upcomingPremieres === 1 ? "" : "s"}
-          </p>
+          <div className="mt-2 flex flex-wrap gap-3 text-xs text-zinc-500">
+            <span className="inline-flex items-center gap-1">
+              <Users className="h-3.5 w-3.5" />
+              {profile.followerCount.toLocaleString()} followers
+            </span>
+            <span>
+              {profile.upcomingPremieres} upcoming premiere
+              {profile.upcomingPremieres === 1 ? "" : "s"}
+            </span>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleFollow}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition",
-            following
-              ? "border-violet-500/30 bg-violet-500/10 text-violet-200"
-              : "border-purple-900/30 text-zinc-400 hover:text-zinc-200",
-          )}
-        >
-          {following ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
-          {following ? "Notifications On" : "Notify Me"}
-        </button>
+        <ArtistFollowButton artistUserId={profile.userId} artistUsername={profile.username} compact />
       </div>
     </div>
   );

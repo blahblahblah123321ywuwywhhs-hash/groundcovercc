@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TokenDetailView } from "@/components/token/TokenDetailView";
 import { fetchOhlcv, fetchTokenDetail } from "@/lib/gecko";
+import { getLaunchByMint } from "@/lib/launch/registry";
+import { getPublicArtistById } from "@/lib/profile/public";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/site";
 import { buildTokenAnalytics } from "@/lib/token/analytics";
 import { sanitizeMintParam } from "@/lib/security/validation";
@@ -60,10 +62,13 @@ export default async function TokenPage({ params }: TokenPageProps) {
 
   if (!token) notFound();
 
-  const [chart, analytics] = await Promise.all([
+  const [chart, analytics, launch] = await Promise.all([
     fetchOhlcv(pool),
     buildTokenAnalytics(token),
+    getLaunchByMint(token.address),
   ]);
 
-  return <TokenDetailView token={token} chart={chart} analytics={analytics} />;
+  const artist = launch ? await getPublicArtistById(launch.ownerUserId) : null;
+
+  return <TokenDetailView token={token} chart={chart} analytics={analytics} artist={artist} />;
 }

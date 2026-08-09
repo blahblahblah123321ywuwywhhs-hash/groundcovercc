@@ -71,10 +71,12 @@ export interface RapDevProfile {
   userId: string;
   name: string;
   email: string;
+  username: string | null;
   image: string | null;
   spotifyArtistName?: string | null;
   spotifyMonthlyListeners?: number | null;
   upcomingPremieres: number;
+  followerCount: number;
 }
 
 export const DEFAULT_CHART_THEME: ChartTheme = {

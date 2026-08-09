@@ -8,6 +8,7 @@ import { TokenChartPanel } from "@/components/charts/TokenChartPanel";
 import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
 import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
 import { TokenAboutPanel } from "@/components/token/TokenAboutPanel";
+import { TokenArtistPanel } from "@/components/artist/TokenArtistPanel";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { buildAboutStatsFromToken } from "@/lib/token/about-stats";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
@@ -15,15 +16,17 @@ import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
 import type { TokenAnalytics } from "@/lib/token/analytics";
+import type { PublicArtistProfile } from "@/lib/follows/types";
 import { percentColor } from "@/lib/utils";
 
 interface TokenDetailViewProps {
   token: TokenDetail;
   chart: OhlcvCandle[];
   analytics: TokenAnalytics;
+  artist?: PublicArtistProfile | null;
 }
 
-export function TokenDetailView({ token, chart, analytics }: TokenDetailViewProps) {
+export function TokenDetailView({ token, chart, analytics, artist }: TokenDetailViewProps) {
   const searchParams = useSearchParams();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
 
@@ -99,6 +102,8 @@ export function TokenDetailView({ token, chart, analytics }: TokenDetailViewProp
             </a>
           </div>
         )}
+
+        {artist && <TokenArtistPanel artist={artist} />}
       </div>
 
       <TokenTrustPanel trust={analytics.trust} />
