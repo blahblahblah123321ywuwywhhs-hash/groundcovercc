@@ -2,39 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ChevronRight, Shield, Zap } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+import type { useSidebarAutoHide } from "./useSidebarAutoHide";
 
-const AUTO_HIDE_MS = 2000;
+type SidebarControl = ReturnType<typeof useSidebarAutoHide>;
 
-export function Sidebar() {
+interface SidebarProps extends SidebarControl {}
+
+export function SidebarRevealButton({
+  visible,
+  showSidebar,
+}: Pick<SidebarControl, "visible" | "showSidebar">) {
+  if (visible) return null;
+
+  return (
+    <button
+      type="button"
+      onMouseEnter={showSidebar}
+      onFocus={showSidebar}
+      onClick={showSidebar}
+      className="absolute left-0 top-1/2 z-20 hidden -translate-y-1/2 rounded-r-lg border border-l-0 border-purple-900/30 bg-[#06060a]/95 px-1.5 py-4 text-zinc-500 backdrop-blur-sm transition hover:border-violet-500/30 hover:text-violet-300 lg:flex"
+      aria-label="Show navigation"
+    >
+      <ChevronRight className="h-4 w-4" />
+    </button>
+  );
+}
+
+export function Sidebar({
+  visible,
+  scheduleHide,
+  clearHideTimer,
+}: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const isDev = session?.user?.mode === "dev";
   const [isAdmin, setIsAdmin] = useState(Boolean(session?.user?.isAdmin));
-  const [visible, setVisible] = useState(true);
-  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearHideTimer = useCallback(() => {
-    if (hideTimerRef.current) {
-      clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = null;
-    }
-  }, []);
-
-  const scheduleHide = useCallback(() => {
-    clearHideTimer();
-    hideTimerRef.current = setTimeout(() => setVisible(false), AUTO_HIDE_MS);
-  }, [clearHideTimer]);
-
-  const showSidebar = useCallback(() => {
-    setVisible(true);
-    scheduleHide();
-  }, [scheduleHide]);
 
   useEffect(() => {
     if (session?.user?.isAdmin) {
@@ -52,40 +60,23 @@ export function Sidebar() {
       });
   }, [session?.user?.isAdmin]);
 
-  useEffect(() => {
-    setVisible(true);
-    scheduleHide();
-    return clearHideTimer;
-  }, [pathname, scheduleHide, clearHideTimer]);
-
-  useEffect(() => clearHideTimer, [clearHideTimer]);
-
   return (
-    <>
-      {!visible && (
-        <button
-          type="button"
-          onMouseEnter={showSidebar}
-          onFocus={showSidebar}
-          onClick={showSidebar}
-          className="fixed left-0 top-1/2 z-40 hidden -translate-y-1/2 rounded-r-lg border border-l-0 border-purple-900/30 bg-[#06060a]/95 px-1.5 py-4 text-zinc-500 backdrop-blur-sm transition hover:border-violet-500/30 hover:text-violet-300 lg:flex"
-          aria-label="Show navigation"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+    <div
+      className={cn(
+        "hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-out lg:block",
+        visible ? "w-60" : "w-0",
       )}
-
+    >
       <aside
         onMouseEnter={clearHideTimer}
         onMouseLeave={scheduleHide}
-        onFocus={clearHideTimer}
-        onBlur={scheduleHide}
-        className={cn(
-          "fixed left-0 top-0 z-40 hidden h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a] shadow-2xl shadow-black/40 transition-transform duration-300 ease-out lg:flex",
-          visible ? "translate-x-0" : "-translate-x-full",
-        )}
+        className="flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]"
       >
-        <div className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5">
+        <Link
+          href="/"
+          onClick={scheduleHide}
+          className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
             <Zap className="h-5 w-5" />
           </div>
@@ -93,7 +84,7 @@ export function Sidebar() {
             <p className="text-base font-bold text-zinc-100">{BRAND_NAME}</p>
             <p className="text-sm text-zinc-500">{isDev ? "Rap Dev" : "Trading"}</p>
           </div>
-        </div>
+        </Link>
 
         <nav className="flex flex-1 flex-col gap-1.5 overflow-hidden px-3 py-4">
           {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
@@ -153,6 +144,6 @@ export function Sidebar() {
           Trade fast. Hoard in your vault.
         </div>
       </aside>
-    </>
+    </div>
   );
 }

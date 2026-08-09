@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./Header";
-import { Sidebar } from "./Sidebar";
+import { Sidebar, SidebarRevealButton } from "./Sidebar";
+import { useSidebarAutoHide } from "./useSidebarAutoHide";
 
 function LoadingShell() {
   return (
@@ -16,6 +17,7 @@ function LoadingShell() {
 function AppShellInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);
+  const sidebar = useSidebarAutoHide();
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0 });
@@ -23,9 +25,10 @@ function AppShellInner({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-[#030305] text-zinc-100">
-      <Sidebar />
+      <Sidebar {...sidebar} />
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col transition-[margin] duration-300 ease-out">
+        <SidebarRevealButton visible={sidebar.visible} showSidebar={sidebar.showSidebar} />
         <Header />
         <main
           ref={mainRef}
