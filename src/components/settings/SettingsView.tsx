@@ -34,7 +34,7 @@ export function SettingsView() {
     metricsTab === "simplified" ? SIMPLIFIED_METRIC_OPTIONS : ADVANCED_METRIC_OPTIONS;
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl space-y-6 pb-8">
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"

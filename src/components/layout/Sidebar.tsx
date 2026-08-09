@@ -43,7 +43,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="flex min-h-0 flex-1 flex-col justify-evenly overflow-y-auto px-3 py-4">
+      <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 py-4">
         {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
           <Link
             key={href}
