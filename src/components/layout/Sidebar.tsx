@@ -4,41 +4,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { ChevronRight, Shield, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, Shield, Zap } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import type { useSidebarAutoHide } from "./useSidebarAutoHide";
+import type { useSidebarToggle } from "./useSidebarToggle";
 
-type SidebarControl = ReturnType<typeof useSidebarAutoHide>;
+type SidebarControl = ReturnType<typeof useSidebarToggle>;
 
 interface SidebarProps extends SidebarControl {}
 
-export function SidebarRevealButton({
+export function SidebarToggleButton({
   visible,
-  showSidebar,
-}: Pick<SidebarControl, "visible" | "showSidebar">) {
-  if (visible) return null;
-
+  toggleSidebar,
+}: Pick<SidebarControl, "visible" | "toggleSidebar">) {
   return (
     <button
       type="button"
-      onMouseEnter={showSidebar}
-      onFocus={showSidebar}
-      onClick={showSidebar}
-      className="absolute left-0 top-1/2 z-20 hidden -translate-y-1/2 rounded-r-lg border border-l-0 border-purple-900/30 bg-[#06060a]/95 px-1.5 py-4 text-zinc-500 backdrop-blur-sm transition hover:border-violet-500/30 hover:text-violet-300 lg:flex"
-      aria-label="Show navigation"
+      onClick={toggleSidebar}
+      className="absolute left-0 top-1/2 z-30 hidden -translate-x-1/2 -translate-y-1/2 rounded-md border border-purple-900/40 bg-[#0a0a0f] p-1.5 text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
+      aria-label={visible ? "Hide navigation" : "Show navigation"}
+      title={visible ? "Hide sidebar" : "Show sidebar"}
     >
-      <ChevronRight className="h-4 w-4" />
+      {visible ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
     </button>
   );
 }
 
-export function Sidebar({
-  visible,
-  scheduleHide,
-  clearHideTimer,
-}: SidebarProps) {
+export function Sidebar({ visible }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const isDev = session?.user?.mode === "dev";
@@ -67,14 +60,9 @@ export function Sidebar({
         visible ? "w-60" : "w-0",
       )}
     >
-      <aside
-        onMouseEnter={clearHideTimer}
-        onMouseLeave={scheduleHide}
-        className="flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]"
-      >
+      <aside className="scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]">
         <Link
           href="/"
-          onClick={scheduleHide}
           className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
@@ -86,12 +74,11 @@ export function Sidebar({
           </div>
         </Link>
 
-        <nav className="flex flex-1 flex-col gap-1.5 overflow-hidden px-3 py-4">
+        <nav className="scrollbar-none flex flex-1 flex-col gap-1.5 overflow-hidden px-3 py-4">
           {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
             <Link
               key={href}
               href={href}
-              onClick={scheduleHide}
               className={cn(
                 "flex items-center gap-3.5 rounded-xl px-4 py-3.5 transition-colors",
                 bookmarkFont ? "font-bookmark text-lg" : "text-base",
@@ -110,7 +97,6 @@ export function Sidebar({
               <Link
                 key={href}
                 href={href}
-                onClick={scheduleHide}
                 className={cn(
                   "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-base transition-colors",
                   isNavActive(pathname, href)
@@ -126,7 +112,6 @@ export function Sidebar({
           {isAdmin && (
             <Link
               href="/admin"
-              onClick={scheduleHide}
               className={cn(
                 "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-base transition-colors",
                 isNavActive(pathname, "/admin")

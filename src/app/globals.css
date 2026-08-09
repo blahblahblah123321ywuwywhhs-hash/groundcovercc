@@ -73,6 +73,41 @@ html.native-app body {
   overscroll-behavior-y: none;
 }
 
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.main-auto-scrollbar {
+  scrollbar-width: none;
+}
+
+.main-auto-scrollbar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.main-auto-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.main-auto-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+  transition: background 0.25s ease;
+}
+
+.main-auto-scrollbar.scrollbar-visible {
+  scrollbar-width: thin;
+  scrollbar-color: #3b0764 transparent;
+}
+
+.main-auto-scrollbar.scrollbar-visible::-webkit-scrollbar-thumb {
+  background: #3b0764;
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
