@@ -1,8 +1,12 @@
 import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "@/auth.config";
+import { normalizeEmail } from "@/lib/auth/email-normalize";
+import { verifyPassword } from "@/lib/auth/password";
 import { isUserMode } from "@/lib/auth/types";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
 import {
+  getUserByEmail,
   getUserById,
   updateUser,
   upsertOAuthUser,
@@ -10,6 +14,36 @@ import {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  providers: [
+    ...authConfig.providers,
+    Credentials({
+      id: "credentials",
+      name: "Email",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const email = normalizeEmail(String(credentials?.email ?? ""));
+        const password = String(credentials?.password ?? "");
+
+        if (!email || !password) return null;
+
+        const user = await getUserByEmail(email);
+        if (!user?.passwordHash) return null;
+
+        const valid = await verifyPassword(password, user.passwordHash);
+        if (!valid) return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.username ?? user.name ?? user.email.split("@")[0],
+          image: user.image,
+        };
+      },
+    }),
+  ],
   callbacks: {
     ...authConfig.callbacks,
     async jwt({ token, user, trigger, session }) {

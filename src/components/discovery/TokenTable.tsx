@@ -33,7 +33,7 @@ export function TokenTable({ tokens, loading, onRefresh, emptyMessage }: TokenTa
         </button>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="scrollbar-none overflow-x-auto">
         <table className="min-w-full text-left text-sm">
           <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-xs font-medium text-zinc-500">
             <tr>

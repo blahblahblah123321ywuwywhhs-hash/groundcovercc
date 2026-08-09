@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
+import { cn } from "@/lib/utils";
 import { useAutoHideScrollbar } from "./useAutoHideScrollbar";
 import { useSidebarToggle } from "./useSidebarToggle";
 
@@ -19,8 +20,9 @@ function AppShellInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);
   const sidebar = useSidebarToggle();
+  const hideScrollbar = pathname === "/trade" || pathname.startsWith("/trade/");
 
-  useAutoHideScrollbar(mainRef);
+  useAutoHideScrollbar(mainRef, undefined, !hideScrollbar);
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, left: 0 });
@@ -34,7 +36,10 @@ function AppShellInner({ children }: { children: ReactNode }) {
         <Header />
         <main
           ref={mainRef}
-          className="main-auto-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 lg:p-6"
+          className={cn(
+            "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 lg:p-6",
+            hideScrollbar ? "scrollbar-none" : "main-auto-scrollbar",
+          )}
         >
           {children}
         </main>

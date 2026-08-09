@@ -4,18 +4,15 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Shield } from "lucide-react";
+import { EmailLoginWizard } from "@/components/auth/EmailLoginWizard";
 import { BRAND_NAME } from "@/lib/constants";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   Configuration:
-    "Server auth is misconfigured. Check AUTH_SECRET and Google credentials on Vercel, then redeploy.",
-  AccessDenied: "Google sign-in was denied. If the app is in Testing mode, add your Gmail as a test user.",
-  OAuthSignin: "Could not start Google sign-in. Check Authorized JavaScript origins in Google Cloud.",
-  OAuthCallback:
-    "Google callback failed. Confirm the redirect URI exactly matches /api/auth/callback/google on your Vercel URL.",
-  OAuthAccountNotLinked:
-    "This Google account is not linked. Try the same account you used before.",
-  Default: "Sign-in failed. Try again or check Google OAuth settings.",
+    "Server auth is misconfigured. Check AUTH_SECRET on Vercel, then redeploy.",
+  CredentialsSignin: "Invalid email or password.",
+  AccessDenied: "Sign-in was denied.",
+  Default: "Sign-in failed. Try again.",
 };
 
 export default function LoginPage() {
@@ -32,17 +29,17 @@ export default function LoginPage() {
     >
       <div className="w-full max-w-md rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="relative mb-4 h-14 w-14 overflow-hidden rounded-xl">
+          <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-2xl">
             <Image
               src="/brand/groundcover-logo.png"
               alt={BRAND_NAME}
               fill
-              className="object-cover"
+              className="object-contain"
               priority
             />
           </div>
           <h1 className="text-2xl font-bold text-zinc-100">{BRAND_NAME}</h1>
-          <p className="mt-2 text-sm text-zinc-500">Sign in to continue</p>
+          <p className="mt-2 text-sm text-zinc-500">Sign in or create an account</p>
         </div>
 
         {errorMessage && (
@@ -50,6 +47,14 @@ export default function LoginPage() {
             {errorMessage}
           </div>
         )}
+
+        <EmailLoginWizard />
+
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-purple-900/30" />
+          <span className="text-xs uppercase tracking-wide text-zinc-600">or</span>
+          <div className="h-px flex-1 bg-purple-900/30" />
+        </div>
 
         <button
           type="button"

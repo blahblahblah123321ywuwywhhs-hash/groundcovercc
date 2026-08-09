@@ -27,6 +27,45 @@ export const profileBannerSchema = z
   .nullable()
   .optional();
 
+export function isTwitterUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "");
+    return host === "twitter.com" || host === "x.com";
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeTwitter(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    if (!isTwitterUrl(trimmed)) return null;
+    return trimmed.replace(/\/+$/, "");
+  }
+
+  const handle = trimmed.replace(/^@/, "");
+  if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) return null;
+  return `@${handle}`;
+}
+
+export const profileTwitterSchema = z
+  .string()
+  .trim()
+  .max(80)
+  .nullable()
+  .optional()
+  .refine(
+    (value) => value == null || value === "" || normalizeTwitter(value) !== null,
+    "Invalid Twitter/X handle or URL.",
+  )
+  .transform((value) => {
+    if (value == null || value === "") return null;
+    return normalizeTwitter(value);
+  });
+
 export const profilePatchSchema = z.object({
   username: z
     .string()
@@ -39,6 +78,7 @@ export const profilePatchSchema = z.object({
   bio: z.string().trim().max(160).nullable().optional(),
   image: profileImageSchema,
   banner: profileBannerSchema,
+  twitter: profileTwitterSchema,
 });
 
 export type ProfilePatchInput = z.infer<typeof profilePatchSchema>;
@@ -51,6 +91,7 @@ export function serializeProfileUser(user: {
   image: string | null;
   bio?: string | null;
   banner?: string | null;
+  twitter?: string | null;
 }) {
   return {
     id: user.id,
@@ -60,5 +101,6 @@ export function serializeProfileUser(user: {
     image: user.image,
     bio: user.bio ?? null,
     banner: user.banner ?? null,
+    twitter: user.twitter ?? null,
   };
 }

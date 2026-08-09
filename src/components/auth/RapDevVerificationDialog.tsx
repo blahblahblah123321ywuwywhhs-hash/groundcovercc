@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSession } from "next-auth/react";
 import { CheckCircle2, Loader2, Mail, Music2, X } from "lucide-react";
+import { RapDevOnboardingWizard } from "@/components/auth/RapDevOnboardingWizard";
 import { enterRapDevMode } from "@/lib/auth/rap-dev-access-client";
 import { formatCompactNumber } from "@/lib/format";
 import type { RapDevStatus } from "@/lib/users/types";
@@ -35,6 +36,11 @@ export function RapDevVerificationDialog({
   const [error, setError] = useState<string | null>(null);
   const [spotifyUrl, setSpotifyUrl] = useState("");
   const [status, setStatus] = useState<RapDevStatusResponse | null>(null);
+  const [onboardingComplete, setOnboardingComplete] = useState(false);
+
+  useEffect(() => {
+    if (!open) setOnboardingComplete(false);
+  }, [open]);
 
   useEffect(() => {
     setMounted(true);
@@ -124,6 +130,23 @@ export function RapDevVerificationDialog({
   };
 
   if (!open || !mounted) return null;
+
+  const needsOnboarding =
+    !loading &&
+    status != null &&
+    !status.approved &&
+    status.status !== "pending" &&
+    !onboardingComplete;
+
+  if (needsOnboarding) {
+    return (
+      <RapDevOnboardingWizard
+        open
+        onClose={onClose}
+        onComplete={() => setOnboardingComplete(true)}
+      />
+    );
+  }
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex min-h-screen items-center justify-center p-4">

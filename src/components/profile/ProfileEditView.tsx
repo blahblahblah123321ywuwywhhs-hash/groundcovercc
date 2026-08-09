@@ -18,6 +18,7 @@ interface ProfileData {
   bio: string | null;
   image: string | null;
   banner: string | null;
+  twitter: string | null;
 }
 
 export function ProfileEditView() {
@@ -29,6 +30,7 @@ export function ProfileEditView() {
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
+  const [twitter, setTwitter] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -56,6 +58,7 @@ export function ProfileEditView() {
         setUsername(user?.username ?? session?.user?.username ?? "");
         setDisplayName(user?.name ?? session?.user?.name ?? "");
         setBio(user?.bio ?? "");
+        setTwitter(user?.twitter ?? "");
         setImage(user?.image ?? session?.user?.image ?? null);
         setBanner(user?.banner ?? null);
       } catch (err) {
@@ -100,6 +103,7 @@ export function ProfileEditView() {
           username: username.trim() || undefined,
           name: displayName.trim() || null,
           bio: bio.trim() || null,
+          twitter: twitter.trim() || null,
           image,
           banner,
         }),
@@ -238,6 +242,16 @@ export function ProfileEditView() {
                 rows={4}
                 placeholder="Tell people what you're trading or launching…"
                 className="w-full resize-none rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              />
+            </Field>
+
+            <Field label="Twitter / X" hint="Optional">
+              <input
+                value={twitter}
+                onChange={(event) => setTwitter(event.target.value)}
+                placeholder="@handle or https://x.com/you"
+                maxLength={80}
+                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
               />
             </Field>
           </div>

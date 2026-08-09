@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import type { PlatformUser, RapDevStatus } from "./types";
+import { normalizeEmail } from "@/lib/auth/email-normalize";
 
 const BUNDLED_USERS_FILE = path.join(process.cwd(), "data", "users.json");
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -69,6 +70,56 @@ export async function getUserById(userId: string): Promise<PlatformUser | null> 
   return users.find((user) => user.id === userId) ?? null;
 }
 
+export async function getUserByEmail(email: string): Promise<PlatformUser | null> {
+  const normalized = normalizeEmail(email);
+  const users = await ensureUsersFile();
+  return users.find((user) => normalizeEmail(user.email) === normalized) ?? null;
+}
+
+export async function registerEmailUser(input: {
+  email: string;
+  passwordHash: string;
+}): Promise<PlatformUser> {
+  const users = await ensureUsersFile();
+  const now = Date.now();
+  const normalized = normalizeEmail(input.email);
+  const index = users.findIndex((user) => normalizeEmail(user.email) === normalized);
+
+  if (index >= 0) {
+    users[index] = {
+      ...users[index],
+      email: normalized,
+      passwordHash: input.passwordHash,
+      emailVerified: true,
+      authProvider: users[index].authProvider ?? "email",
+      updatedAt: now,
+    };
+    await writeUsers(users);
+    return users[index];
+  }
+
+  const created: PlatformUser = {
+    id: crypto.randomUUID(),
+    email: normalized,
+    name: normalized.split("@")[0] ?? null,
+    image: null,
+    username: null,
+    bio: null,
+    banner: null,
+    twitter: null,
+    passwordHash: input.passwordHash,
+    emailVerified: true,
+    authProvider: "email",
+    rapDevStatus: "none",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  users.unshift(created);
+  await writeUsers(users);
+  return created;
+}
+
 export async function upsertOAuthUser(input: {
   id: string;
   email: string;
@@ -99,6 +150,7 @@ export async function upsertOAuthUser(input: {
     username: null,
     bio: null,
     banner: null,
+    twitter: null,
     rapDevStatus: "none",
     createdAt: now,
     updatedAt: now,

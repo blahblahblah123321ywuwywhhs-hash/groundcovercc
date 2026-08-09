@@ -7,8 +7,11 @@ const AUTO_HIDE_MS = 2000;
 export function useAutoHideScrollbar(
   ref: RefObject<HTMLElement | null>,
   delayMs = AUTO_HIDE_MS,
+  enabled = true,
 ) {
   useEffect(() => {
+    if (!enabled) return;
+
     const element = ref.current;
     if (!element) return;
 
@@ -37,5 +40,5 @@ export function useAutoHideScrollbar(
       if (hideTimer) clearTimeout(hideTimer);
       element.classList.remove("scrollbar-visible");
     };
-  }, [ref, delayMs]);
+  }, [ref, delayMs, enabled]);
 }
