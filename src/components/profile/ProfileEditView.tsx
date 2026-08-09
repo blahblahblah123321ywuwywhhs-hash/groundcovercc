@@ -1,0 +1,301 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { ArrowLeft, Camera, ImagePlus, Loader2 } from "lucide-react";
+import {
+  AVATAR_IMAGE_OPTIONS,
+  BANNER_IMAGE_OPTIONS,
+  processImageFile,
+} from "@/lib/profile/images";
+import { cn } from "@/lib/utils";
+
+interface ProfileData {
+  username: string | null;
+  name: string | null;
+  bio: string | null;
+  image: string | null;
+  banner: string | null;
+}
+
+export function ProfileEditView() {
+  const router = useRouter();
+  const { data: session, status, update } = useSession();
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
+
+  const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [bio, setBio] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const [banner, setBanner] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.replace("/login");
+      return;
+    }
+    if (status !== "authenticated") return;
+
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        const response = await fetch("/api/users/profile");
+        const json = (await response.json()) as { user?: ProfileData; error?: string };
+        if (!response.ok) throw new Error(json.error ?? "Could not load profile.");
+        if (cancelled) return;
+
+        const user = json.user;
+        setUsername(user?.username ?? session?.user?.username ?? "");
+        setDisplayName(user?.name ?? session?.user?.name ?? "");
+        setBio(user?.bio ?? "");
+        setImage(user?.image ?? session?.user?.image ?? null);
+        setBanner(user?.banner ?? null);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Could not load profile.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router, session?.user?.image, session?.user?.name, session?.user?.username, status]);
+
+  const handleImagePick = async (file: File | undefined, kind: "avatar" | "banner") => {
+    if (!file) return;
+    setError(null);
+    setSaved(false);
+    try {
+      const dataUrl = await processImageFile(
+        file,
+        kind === "avatar" ? AVATAR_IMAGE_OPTIONS : BANNER_IMAGE_OPTIONS,
+      );
+      if (kind === "avatar") setImage(dataUrl);
+      else setBanner(dataUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not use that image.");
+    }
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      const response = await fetch("/api/users/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim() || undefined,
+          name: displayName.trim() || null,
+          bio: bio.trim() || null,
+          image,
+          banner,
+        }),
+      });
+      const json = (await response.json()) as { error?: string; user?: ProfileData };
+      if (!response.ok) throw new Error(json.error ?? "Could not save profile.");
+
+      await update({
+        profile: {
+          username: json.user?.username ?? username.trim(),
+          name: json.user?.name ?? displayName.trim(),
+          image: json.user?.image ?? image,
+        },
+      });
+      setSaved(true);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save profile.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (status === "loading" || loading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-zinc-500">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        Loading profile…
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-2xl">
+      <Link
+        href="/"
+        className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back
+      </Link>
+
+      <div className="overflow-hidden rounded-2xl border border-purple-900/25 bg-[#0a0a0f]">
+        <div className="relative h-40 sm:h-48">
+          {banner ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={banner} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-violet-900/40 via-[#120818] to-sky-900/20" />
+          )}
+          <button
+            type="button"
+            onClick={() => bannerInputRef.current?.click()}
+            className="absolute inset-0 flex items-center justify-center bg-black/0 text-sm font-medium text-white transition hover:bg-black/35"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-4 py-2 backdrop-blur-sm">
+              <ImagePlus className="h-4 w-4" />
+              Change banner
+            </span>
+          </button>
+          <input
+            ref={bannerInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(event) => {
+              void handleImagePick(event.target.files?.[0], "banner");
+              event.target.value = "";
+            }}
+          />
+        </div>
+
+        <div className="relative px-5 pb-6 pt-0 sm:px-6">
+          <div className="-mt-12 mb-5 flex items-end gap-4">
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-[#0a0a0f] bg-zinc-800 shadow-xl"
+              aria-label="Change profile picture"
+            >
+              {image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={image} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-zinc-500">
+                  {(username || displayName || "?").slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
+                <Camera className="h-5 w-5 text-white" />
+              </span>
+            </button>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => {
+                void handleImagePick(event.target.files?.[0], "avatar");
+                event.target.value = "";
+              }}
+            />
+            <div className="min-w-0 pb-1">
+              <h1 className="truncate text-xl font-semibold text-zinc-100">Edit profile</h1>
+              <p className="text-sm text-zinc-500">Tap your photo or banner to upload from files or camera roll.</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <Field label="Username">
+              <div className="flex items-center rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3">
+                <span className="text-zinc-500">@</span>
+                <input
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value.replace(/\s/g, ""))}
+                  placeholder="handle"
+                  maxLength={24}
+                  className="w-full bg-transparent px-2 py-3 text-sm text-zinc-100 outline-none"
+                />
+              </div>
+            </Field>
+
+            <Field label="Display name">
+              <input
+                value={displayName}
+                onChange={(event) => setDisplayName(event.target.value)}
+                maxLength={48}
+                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              />
+            </Field>
+
+            <Field label="Bio" hint={`${bio.length}/160`}>
+              <textarea
+                value={bio}
+                onChange={(event) => setBio(event.target.value.slice(0, 160))}
+                rows={4}
+                placeholder="Tell people what you're trading or launching…"
+                className="w-full resize-none rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              />
+            </Field>
+          </div>
+
+          {error && <p className="mt-4 text-sm text-rose-300">{error}</p>}
+          {saved && <p className="mt-4 text-sm text-emerald-300">Profile saved.</p>}
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={save}
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-60"
+            >
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save changes
+            </button>
+            {image && (
+              <button
+                type="button"
+                onClick={() => setImage(null)}
+                className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 hover:text-zinc-200"
+              >
+                Remove photo
+              </button>
+            )}
+            {banner && (
+              <button
+                type="button"
+                onClick={() => setBanner(null)}
+                className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 hover:text-zinc-200"
+              >
+                Remove banner
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <div className="mb-1.5 flex items-center justify-between">
+        <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</span>
+        {hint && <span className={cn("text-xs text-zinc-600")}>{hint}</span>}
+      </div>
+      {children}
+    </label>
+  );
+}

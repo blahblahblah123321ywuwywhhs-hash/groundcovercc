@@ -1,0 +1,213 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { Bell, Megaphone, Rocket } from "lucide-react";
+import type { Announcement } from "@/lib/announcements/types";
+import type { PremiereLaunch } from "@/lib/demo/types";
+import {
+  countUnread,
+  getNotificationsLastSeenAt,
+  markNotificationsSeenAt,
+} from "@/lib/notifications/read-state";
+import { cn } from "@/lib/utils";
+
+function formatWhen(timestamp: number): string {
+  return new Date(timestamp).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+export function NotificationsMenu() {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [premieres, setPremieres] = useState<PremiereLaunch[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [lastSeenAt, setLastSeenAt] = useState(0);
+
+  const loadFeed = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [announcementsRes, premiereRes] = await Promise.all([
+        fetch("/api/announcements"),
+        fetch("/api/premiere"),
+      ]);
+
+      if (announcementsRes.ok) {
+        const json = (await announcementsRes.json()) as { announcements?: Announcement[] };
+        setAnnouncements(json.announcements ?? []);
+      }
+
+      if (premiereRes.ok) {
+        const json = (await premiereRes.json()) as { premieres?: PremiereLaunch[] };
+        const upcoming = (json.premieres ?? [])
+          .filter((item) => item.premiereAt > Date.now())
+          .sort((a, b) => a.premiereAt - b.premiereAt);
+        setPremieres(upcoming);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    setLastSeenAt(getNotificationsLastSeenAt());
+    loadFeed();
+    const interval = setInterval(loadFeed, 60_000);
+    return () => clearInterval(interval);
+  }, [loadFeed]);
+
+  useEffect(() => {
+    function onClickOutside(event: MouseEvent) {
+      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    if (open) document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [open]);
+
+  const premiereItems = useMemo(
+    () =>
+      premieres.map((item) => ({
+        id: item.id,
+        createdAt: item.premiereAt,
+      })),
+    [premieres],
+  );
+
+  const unreadCount = useMemo(() => {
+    const announcementUnread = countUnread(announcements, lastSeenAt);
+    const premiereUnread = countUnread(premiereItems, lastSeenAt);
+    return announcementUnread + premiereUnread;
+  }, [announcements, lastSeenAt, premiereItems]);
+
+  const toggleOpen = () => {
+    setOpen((value) => {
+      const next = !value;
+      if (next) {
+        const seenAt = Date.now();
+        markNotificationsSeenAt(seenAt);
+        setLastSeenAt(seenAt);
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div className="relative" ref={panelRef}>
+      <button
+        type="button"
+        onClick={toggleOpen}
+        className={cn(
+          "relative rounded-lg border border-purple-900/30 bg-zinc-900/50 p-2 text-zinc-400 transition hover:border-purple-800/40 hover:text-zinc-200",
+          open && "border-violet-500/40 text-violet-300",
+        )}
+        aria-label="Notifications"
+      >
+        <Bell className="h-4 w-4" />
+        {unreadCount > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+            {unreadCount > 9 ? "9+" : unreadCount}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-96 flex-col overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-2xl shadow-black/50">
+          <div className="shrink-0 border-b border-purple-900/25 px-4 py-3">
+            <h3 className="text-sm font-semibold text-zinc-100">Notifications</h3>
+            <p className="text-xs text-zinc-500">Premiere drops and Rap Dev announcements</p>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <section className="mb-4">
+              <div className="mb-2 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  <Rocket className="h-3.5 w-3.5 text-violet-400" />
+                  Premiere feed
+                </div>
+                <Link href="/premiere" className="text-[11px] text-violet-300 hover:underline">
+                  View all
+                </Link>
+              </div>
+              {loading && premieres.length === 0 ? (
+                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                  Loading premieres…
+                </p>
+              ) : premieres.length === 0 ? (
+                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                  No upcoming premieres right now.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {premieres.slice(0, 4).map((item) => (
+                    <Link
+                      key={item.id}
+                      href="/premiere"
+                      className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30"
+                    >
+                      <p className="text-sm font-medium text-zinc-100">
+                        {item.symbol} · {item.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {item.artistName} · {formatWhen(item.premiereAt)}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section>
+              <div className="mb-2 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  <Megaphone className="h-3.5 w-3.5 text-sky-400" />
+                  Announcements
+                </div>
+                <Link href="/announcements" className="text-[11px] text-violet-300 hover:underline">
+                  View all
+                </Link>
+              </div>
+              {loading && announcements.length === 0 ? (
+                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                  Loading announcements…
+                </p>
+              ) : announcements.length === 0 ? (
+                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                  No announcements yet.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {announcements.slice(0, 5).map((item) => (
+                    <Link
+                      key={item.id}
+                      href="/announcements"
+                      className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30"
+                    >
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-zinc-100">{item.title}</p>
+                        {item.isLive && (
+                          <span className="rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] text-rose-300">
+                            LIVE
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-zinc-500">
+                        {item.authorName} · {formatWhen(item.createdAt)}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

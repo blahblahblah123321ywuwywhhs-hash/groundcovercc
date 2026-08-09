@@ -6,6 +6,8 @@ export interface PlatformUser {
   name: string | null;
   image: string | null;
   username: string | null;
+  bio: string | null;
+  banner: string | null;
   rapDevStatus: RapDevStatus;
   rapDevRequestedAt?: number;
   rapDevReviewedAt?: number;
