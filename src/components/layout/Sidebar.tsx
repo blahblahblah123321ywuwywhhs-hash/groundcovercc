@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Shield, Zap } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
@@ -12,6 +13,23 @@ export function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const isDev = session?.user?.mode === "dev";
+  const [isAdmin, setIsAdmin] = useState(Boolean(session?.user?.isAdmin));
+
+  useEffect(() => {
+    if (session?.user?.isAdmin) {
+      setIsAdmin(true);
+      return;
+    }
+
+    fetch("/api/me/access")
+      .then(async (response) => {
+        const json = (await response.json()) as { isAdmin?: boolean };
+        if (response.ok) setIsAdmin(Boolean(json.isAdmin));
+      })
+      .catch(() => {
+        // Ignore — fall back to session flag.
+      });
+  }, [session?.user?.isAdmin]);
 
   return (
     <aside className="hidden w-56 shrink-0 border-r border-purple-900/25 bg-[#06060a] lg:flex lg:flex-col">
@@ -43,7 +61,7 @@ export function Sidebar() {
           </Link>
         ))}
 
-        {(isDev || session?.user?.isAdmin) &&
+        {(isDev || isAdmin) &&
           DEV_NAV.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
@@ -60,7 +78,7 @@ export function Sidebar() {
             </Link>
           ))}
 
-        {session?.user?.isAdmin && (
+        {isAdmin && (
           <Link
             href="/admin"
             className={cn(

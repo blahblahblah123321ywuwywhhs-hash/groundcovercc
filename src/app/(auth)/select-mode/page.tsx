@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Code2, TrendingUp, Loader2 } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
+import { AccessStatusBanner } from "@/components/admin/AccessStatusBanner";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
 import type { UserMode } from "@/lib/auth/types";
@@ -166,6 +167,8 @@ export default function SelectModePage() {
             {error}
           </p>
         )}
+
+        <AccessStatusBanner />
       </div>
 
       <RapDevVerificationDialog
