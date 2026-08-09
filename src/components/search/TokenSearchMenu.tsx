@@ -20,6 +20,7 @@ import {
   clearSearchHistory,
   getSearchHistory,
 } from "@/lib/search/history";
+import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { formatCompactNumber, formatUsd, shortenAddress } from "@/lib/format";
 import type { TokenRow } from "@/lib/types";
 import { cn, percentColor } from "@/lib/utils";
@@ -306,14 +307,24 @@ export function TokenSearchMenu() {
                   </div>
 
                   {token.symbol !== "SOL" && (
-                    <button
-                      type="button"
-                      onClick={(event) => quickBuy(event, token)}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-500/90 text-black transition hover:bg-sky-400"
-                      aria-label={`Quick buy ${token.symbol}`}
-                    >
-                      <Zap className="h-4 w-4" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <WatchlistButton
+                        mint={token.address}
+                        symbol={token.symbol}
+                        name={token.name}
+                        poolAddress={token.poolAddress}
+                        imageUrl={token.imageUrl}
+                        compact
+                      />
+                      <button
+                        type="button"
+                        onClick={(event) => quickBuy(event, token)}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-500/90 text-black transition hover:bg-sky-400"
+                        aria-label={`Quick buy ${token.symbol}`}
+                      >
+                        <Zap className="h-4 w-4" />
+                      </button>
+                    </div>
                   )}
                 </button>
               ))

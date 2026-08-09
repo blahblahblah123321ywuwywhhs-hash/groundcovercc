@@ -11,6 +11,7 @@ import { fromRawAmount, toLamports } from "@/lib/jupiter";
 import type { SwapQuote, TokenDetail } from "@/lib/types";
 import type { TrustReport } from "@/lib/launch/trust";
 import { notifyVaultRefresh } from "@/lib/vault/holdings";
+import { recordTrade } from "@/lib/trades/history";
 import { useVault } from "@/lib/vault/context";
 import { cn } from "@/lib/utils";
 
@@ -213,6 +214,22 @@ export function SwapPanel({
       });
 
       await connection.confirmTransaction(signature, "confirmed");
+
+      const amountInNum = parseNumber(amount);
+      const outNum = estimatedOutput ?? 0;
+
+      recordTrade({
+        mint: token.address,
+        symbol: token.symbol,
+        name: token.name,
+        poolAddress: token.poolAddress,
+        side,
+        amountIn: amountInNum,
+        amountOut: outNum,
+        unitIn: side === "buy" ? "SOL" : token.symbol,
+        unitOut: side === "buy" ? token.symbol : "SOL",
+        priceUsd: token.priceUsd,
+      });
 
       if (side === "buy") {
         addEntry({

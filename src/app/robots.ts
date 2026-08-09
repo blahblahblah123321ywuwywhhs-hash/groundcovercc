@@ -10,7 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/api/", "/select-mode"],
       },
     ],
-    sitemap: absoluteUrl("/sitemap.xml"),
-    host: getSiteUrl(),
-  };
+  sitemap: absoluteUrl("/sitemap.xml"),
+};
 }

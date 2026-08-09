@@ -5,6 +5,7 @@ export interface PlatformUser {
   email: string;
   name: string | null;
   image: string | null;
+  username: string | null;
   rapDevStatus: RapDevStatus;
   rapDevRequestedAt?: number;
   rapDevReviewedAt?: number;

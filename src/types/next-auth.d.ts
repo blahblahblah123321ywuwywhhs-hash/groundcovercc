@@ -9,6 +9,7 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       mode?: UserMode | null;
+      username?: string | null;
       isAdmin?: boolean;
       rapDevApproved?: boolean;
       rapDevStatus?: RapDevStatus;
@@ -24,6 +25,9 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     email?: string;
+    name?: string | null;
+    picture?: string | null;
+    username?: string | null;
     mode?: UserMode | null;
     isAdmin?: boolean;
     rapDevApproved?: boolean;

@@ -1,12 +1,14 @@
 import {
   BookOpen,
   Coins,
+  History,
   Layers,
   Megaphone,
   Newspaper,
   Rocket,
   Shield,
   Sparkles,
+  Star,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -27,6 +29,8 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/premiere", label: "Premiere", icon: Rocket, bookmarkFont: true },
   { href: "/demo", label: "Demo Coin", icon: Sparkles, bookmarkFont: true },
   { href: "/vault", label: "My Vault", icon: Layers, bookmarkFont: true },
+  { href: "/watchlist", label: "Watchlist", icon: Star, bookmarkFont: true },
+  { href: "/history", label: "History", icon: History, bookmarkFont: true },
   { href: "/dictionary", label: "Dictionary", icon: BookOpen, bookmarkFont: true },
 ];
 
@@ -40,7 +44,7 @@ export function isNavActive(pathname: string, href: string): boolean {
 }
 
 export const MOBILE_NAV = MAIN_NAV.filter((item) =>
-  ["/", "/feed", "/announcements", "/leaderboard", "/premiere", "/vault", "/dictionary"].includes(
+  ["/", "/feed", "/announcements", "/leaderboard", "/premiere", "/vault", "/watchlist", "/history", "/dictionary"].includes(
     item.href,
   ),
 );

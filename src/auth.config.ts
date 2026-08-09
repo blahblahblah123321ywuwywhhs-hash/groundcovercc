@@ -57,6 +57,10 @@ export const authConfig = {
         );
         session.user.rapDevStatus =
           (token.rapDevStatus as RapDevStatus | undefined) ?? "none";
+        session.user.username =
+          (typeof token.username === "string" ? token.username : null) ?? null;
+        if (typeof token.name === "string") session.user.name = token.name;
+        if (typeof token.picture === "string") session.user.image = token.picture;
       }
       return session;
     },

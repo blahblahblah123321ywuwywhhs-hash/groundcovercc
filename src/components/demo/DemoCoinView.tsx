@@ -6,6 +6,8 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { TradingChart } from "@/components/charts/TradingChart";
 import { DemoToolsPanel } from "@/components/demo/DemoToolsPanel";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
+import { TokenAboutPanel } from "@/components/token/TokenAboutPanel";
+import { buildDemoAboutStats } from "@/lib/token/about-stats";
 import type { DemoHolder } from "@/lib/demo/holders";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import type { DemoTrade } from "@/lib/demo/trades";
@@ -125,13 +127,18 @@ export function DemoCoinView() {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-4">
+          <TokenAboutPanel
+            name={token?.name ?? "GroundCover Demo"}
+            symbol={token?.symbol ?? "DEMO"}
+            stats={buildDemoAboutStats(token?.priceChange24h ?? 0)}
+          />
           <TradingChart
             data={candles}
             timeframe={timeframe}
             onTimeframeChange={setTimeframe}
             loading={loading}
           />
-          <DemoToolsPanel holders={holders} trades={trades} stats={stats} key={tradeTick} />
+          <DemoToolsPanel holders={holders} trades={trades} stats={stats} refreshKey={tradeTick} />
         </div>
 
         <DemoTradePanel priceUsd={priceUsd} onTrade={() => setTradeTick((value) => value + 1)} />

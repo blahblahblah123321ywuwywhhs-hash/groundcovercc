@@ -10,6 +10,7 @@ import {
   saveDemoPortfolio,
   type DemoPortfolio,
 } from "@/lib/demo/portfolio";
+import { recordTrade } from "@/lib/trades/history";
 import { parseNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +56,23 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
 
     saveDemoPortfolio(next);
     setPortfolio(next);
+    const estimatedOut =
+      side === "buy"
+        ? (parsed * 150) / priceUsd
+        : (parsed * priceUsd) / 150;
+    recordTrade({
+      mint: "DEMO111111111111111111111111111111111111111",
+      symbol: "DEMO",
+      name: "GroundCover Demo",
+      poolAddress: "DEMOPOOL11111111111111111111111111111111111",
+      side,
+      amountIn: parsed,
+      amountOut: estimatedOut,
+      unitIn: side === "buy" ? "SOL" : "DEMO",
+      unitOut: side === "buy" ? "DEMO" : "SOL",
+      priceUsd,
+      practice: true,
+    });
     setStatus(
       side === "buy"
         ? `Practice buy — ${parsed.toFixed(4)} SOL → DEMO`

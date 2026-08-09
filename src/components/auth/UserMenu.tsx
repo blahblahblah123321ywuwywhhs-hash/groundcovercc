@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Code2, LogOut, Shield, TrendingUp, User } from "lucide-react";
+import { Code2, LogOut, Settings2, Shield, TrendingUp, User } from "lucide-react";
+import { ProfileSettingsDialog } from "@/components/profile/ProfileSettingsDialog";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
@@ -16,6 +17,7 @@ export function UserMenu() {
   const router = useRouter();
   const mode = session?.user?.mode;
   const [showRapDevVerification, setShowRapDevVerification] = useState(false);
+  const [showProfileSettings, setShowProfileSettings] = useState(false);
 
   const switchMode = async (nextMode: UserMode) => {
     if (mode === nextMode) return;
@@ -97,7 +99,7 @@ export function UserMenu() {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={session.user.image}
-            alt=""
+            alt={session?.user?.username ?? session?.user?.name ?? "Profile"}
             className="h-6 w-6 rounded-full"
             referrerPolicy="no-referrer"
           />
@@ -105,8 +107,16 @@ export function UserMenu() {
           <User className="h-4 w-4 text-zinc-500" />
         )}
         <span className="hidden max-w-[120px] truncate text-xs text-zinc-400 md:inline">
-          {session?.user?.name ?? "Account"}
+          {session?.user?.username ?? session?.user?.name ?? "Account"}
         </span>
+        <button
+          type="button"
+          onClick={() => setShowProfileSettings(true)}
+          className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-300"
+          aria-label="Profile settings"
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+        </button>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/login" })}
@@ -124,6 +134,10 @@ export function UserMenu() {
           router.push("/launch");
           router.refresh();
         }}
+      />
+      <ProfileSettingsDialog
+        open={showProfileSettings}
+        onClose={() => setShowProfileSettings(false)}
       />
     </div>
   );

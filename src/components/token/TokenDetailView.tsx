@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { TokenChartPanel } from "@/components/charts/TokenChartPanel";
+import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
 import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
+import { TokenAboutPanel } from "@/components/token/TokenAboutPanel";
+import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
+import { buildAboutStatsFromToken } from "@/lib/token/about-stats";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
@@ -62,15 +66,24 @@ export function TokenDetailView({ token, chart, analytics }: TokenDetailViewProp
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label="Price" value={formatUsd(token.priceUsd)} />
-            <Stat
-              label="24h Change"
-              value={formatPercent(token.priceChange24h)}
-              valueClass={percentColor(token.priceChange24h)}
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <Stat label="Price" value={formatUsd(token.priceUsd)} />
+              <Stat
+                label="24h Change"
+                value={formatPercent(token.priceChange24h)}
+                valueClass={percentColor(token.priceChange24h)}
+              />
+              <Stat label="Market Cap" value={formatUsd(token.marketCapUsd, true)} />
+              <Stat label="Liquidity" value={formatUsd(token.liquidityUsd, true)} />
+            </div>
+            <WatchlistButton
+              mint={token.address}
+              symbol={token.symbol}
+              name={token.name}
+              poolAddress={token.poolAddress}
+              imageUrl={token.imageUrl}
             />
-            <Stat label="Market Cap" value={formatUsd(token.marketCapUsd, true)} />
-            <Stat label="Liquidity" value={formatUsd(token.liquidityUsd, true)} />
           </div>
         </div>
 
@@ -90,10 +103,22 @@ export function TokenDetailView({ token, chart, analytics }: TokenDetailViewProp
 
       <TokenTrustPanel trust={analytics.trust} />
 
+      <TokenAboutPanel
+        name={token.name}
+        symbol={token.symbol}
+        stats={buildAboutStatsFromToken(token, chart)}
+      />
+
       <TokenMetricsPanel analytics={analytics} />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <TokenChartPanel poolAddress={token.poolAddress} initialData={chart} />
+        <div className="space-y-6">
+          <TokenChartPanel poolAddress={token.poolAddress} initialData={chart} />
+          <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+            <h2 className="mb-4 text-sm font-semibold text-zinc-100">Holder Bubble Map</h2>
+            <LiveBubbleMap mint={token.address} />
+          </div>
+        </div>
         <NativeTradePanel token={token} trust={analytics.trust} initialSide={initialSide} />
       </div>
     </div>

@@ -4,6 +4,7 @@ import { isUserMode } from "@/lib/auth/types";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
 import {
   getUserById,
+  updateUser,
   upsertOAuthUser,
 } from "@/lib/users/registry";
 
@@ -32,6 +33,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const email = record.email ?? (typeof token.email === "string" ? token.email : undefined);
           token.rapDevApproved = canAccessRapDev(email, record.rapDevStatus);
           token.rapDevStatus = record.rapDevStatus;
+          token.username = record.username ?? undefined;
+          token.name = record.username ?? record.name ?? token.name;
+          token.picture = record.image ?? token.picture;
           if (record.email) {
             token.email = record.email;
             token.isAdmin = isAdminEmail(record.email);
@@ -50,7 +54,29 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
       }
 
-      if (trigger === "update" && session && "mode" in session) {
+      if (trigger === "update" && session) {
+        if ("profile" in session && session.profile && typeof session.profile === "object") {
+          const profile = session.profile as {
+            username?: string | null;
+            name?: string | null;
+            image?: string | null;
+          };
+          const record = await getUserById(String(token.id));
+          if (record) {
+            const updated = await updateUser(record.id, {
+              username: profile.username ?? record.username,
+              name: profile.name ?? record.name,
+              image: profile.image ?? record.image,
+            });
+            if (updated) {
+              token.username = updated.username ?? undefined;
+              token.name = updated.username ?? updated.name ?? token.name;
+              token.picture = updated.image ?? token.picture;
+            }
+          }
+        }
+
+        if ("mode" in session) {
         const requestedMode = (session as { mode?: unknown }).mode;
 
         if (requestedMode === "dev") {
@@ -67,6 +93,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (isUserMode(requestedMode)) {
           token.mode = requestedMode;
+        }
         }
       }
 

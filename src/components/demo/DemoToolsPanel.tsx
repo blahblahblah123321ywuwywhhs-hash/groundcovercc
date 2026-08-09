@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, BarChart3, Circle, Users } from "lucide-react";
-import { HolderBubbleMap } from "@/components/demo/HolderBubbleMap";
+import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
+import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import type { DemoHolder } from "@/lib/demo/holders";
 import type { DemoTrade } from "@/lib/demo/trades";
+import {
+  loadTradeHistory,
+  TRADE_HISTORY_EVENT,
+  type TradeHistoryEntry,
+} from "@/lib/trades/history";
 import { formatCompactNumber, formatUsd } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +26,7 @@ interface DemoToolsPanelProps {
     devPct: number;
     lpPct: number;
   };
+  refreshKey?: number;
 }
 
 const TABS: { id: ToolTab; label: string; icon: typeof Circle }[] = [
@@ -29,8 +36,33 @@ const TABS: { id: ToolTab; label: string; icon: typeof Circle }[] = [
   { id: "stats", label: "Stats", icon: BarChart3 },
 ];
 
-export function DemoToolsPanel({ holders, trades, stats }: DemoToolsPanelProps) {
+export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoToolsPanelProps) {
   const [tab, setTab] = useState<ToolTab>("bubble");
+  const [history, setHistory] = useState<TradeHistoryEntry[]>([]);
+
+  useEffect(() => {
+    const refresh = () =>
+      setHistory(loadTradeHistory().filter((entry) => entry.practice && entry.symbol === "DEMO"));
+    refresh();
+    window.addEventListener(TRADE_HISTORY_EVENT, refresh);
+    return () => window.removeEventListener(TRADE_HISTORY_EVENT, refresh);
+  }, [refreshKey]);
+
+  const mergedTrades = useMemo(
+    () => [
+      ...history.map((entry) => ({
+        id: entry.id,
+        side: entry.side,
+        walletLabel: "You",
+        amountUsd: entry.side === "buy" ? entry.amountIn * 150 : entry.amountOut * 150,
+        timestamp: entry.timestamp,
+        yours: true,
+        pnlUsd: entry.pnlUsd,
+      })),
+      ...trades.map((trade) => ({ ...trade, yours: false, pnlUsd: undefined as number | undefined })),
+    ].sort((a, b) => b.timestamp - a.timestamp),
+    [history, trades],
+  );
 
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
@@ -53,7 +85,7 @@ export function DemoToolsPanel({ holders, trades, stats }: DemoToolsPanelProps) 
         ))}
       </div>
 
-      {tab === "bubble" && <HolderBubbleMap holders={holders} />}
+      {tab === "bubble" && <LiveBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} />}
 
       {tab === "holders" && (
         <div className="overflow-x-auto">
@@ -86,7 +118,7 @@ export function DemoToolsPanel({ holders, trades, stats }: DemoToolsPanelProps) 
 
       {tab === "trades" && (
         <div className="space-y-2">
-          {trades.map((trade) => (
+          {mergedTrades.map((trade) => (
             <div
               key={trade.id}
               className="flex items-center justify-between rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2 text-xs"
@@ -100,11 +132,19 @@ export function DemoToolsPanel({ holders, trades, stats }: DemoToolsPanelProps) 
                 >
                   {trade.side}
                 </span>
-                <span className="text-zinc-400">{trade.walletLabel}</span>
+                <span className="text-zinc-400">
+                  {trade.walletLabel}
+                  {"yours" in trade && trade.yours ? " · you" : ""}
+                </span>
               </div>
               <div className="text-right text-zinc-300">
                 <p>{formatUsd(trade.amountUsd, true)}</p>
-                <p className="text-zinc-600">{new Date(trade.timestamp).toLocaleTimeString()}</p>
+                {"pnlUsd" in trade && trade.pnlUsd != null && (
+                  <p className={trade.pnlUsd >= 0 ? "text-emerald-400" : "text-rose-400"}>
+                    {trade.pnlUsd >= 0 ? "+" : ""}
+                    {formatUsd(trade.pnlUsd)}
+                  </p>
+                )}
               </div>
             </div>
           ))}
@@ -118,7 +158,7 @@ export function DemoToolsPanel({ holders, trades, stats }: DemoToolsPanelProps) 
           <StatCard label="Sniper + bundler" value={`${stats.sniperPct.toFixed(1)}%`} />
           <StatCard label="Dev wallet" value={`${stats.devPct.toFixed(1)}%`} />
           <StatCard label="LP locked" value={`${stats.lpPct.toFixed(1)}%`} />
-          <StatCard label="Your practice stack" value="See trade panel →" />
+          <StatCard label="Your practice trades" value={String(history.length)} />
         </div>
       )}
     </div>

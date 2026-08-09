@@ -96,6 +96,7 @@ export async function upsertOAuthUser(input: {
     email: input.email,
     name: input.name ?? null,
     image: input.image ?? null,
+    username: null,
     rapDevStatus: "none",
     createdAt: now,
     updatedAt: now,
