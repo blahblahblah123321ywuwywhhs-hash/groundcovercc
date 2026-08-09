@@ -64,7 +64,6 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
   return (
     <div
-      data-sidebar-open={visible ? "true" : "false"}
       className={cn(
         "sidebar-rail relative hidden h-dvh shrink-0 lg:block",
         visible ? "w-60" : "w-0 overflow-visible",
