@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { VersionedTransaction } from "@solana/web3.js";
-import { ArrowDownUp, Loader2 } from "lucide-react";
+import { LAMPORTS_PER_SOL, PublicKey, VersionedTransaction } from "@solana/web3.js";
+import { getAssociatedTokenAddress, getMint } from "@solana/spl-token";
+import { Loader2 } from "lucide-react";
 import { SOL_MINT } from "@/lib/constants";
 import { formatUsd, parseNumber } from "@/lib/format";
 import { fromRawAmount, toLamports } from "@/lib/jupiter";
@@ -14,16 +15,30 @@ import { useVault } from "@/lib/vault/context";
 import { cn } from "@/lib/utils";
 
 const QUICK_BUY_AMOUNTS = ["0.1", "0.25", "0.5", "1"] as const;
+const SELL_PERCENTAGES = [25, 50, 100] as const;
 
 interface SwapPanelProps {
   token: TokenDetail;
   trust?: TrustReport;
   initialSide?: Side;
+  embedded?: boolean;
 }
 
 type Side = "buy" | "sell";
 
-export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps) {
+function formatBalance(value: number, symbol: string): string {
+  if (!Number.isFinite(value) || value === 0) return `0 ${symbol}`;
+  if (value >= 1000) return `${value.toFixed(2)} ${symbol}`;
+  if (value >= 1) return `${value.toFixed(4)} ${symbol}`;
+  return `${value.toFixed(6)} ${symbol}`;
+}
+
+export function SwapPanel({
+  token,
+  trust,
+  initialSide = "buy",
+  embedded = false,
+}: SwapPanelProps) {
   const { publicKey, signTransaction, connected } = useWallet();
   const { connection } = useConnection();
   const { addEntry } = useVault();
@@ -36,16 +51,46 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [platformFeeLabel, setPlatformFeeLabel] = useState<string | null>(null);
+  const [solBalance, setSolBalance] = useState(0);
+  const [tokenBalance, setTokenBalance] = useState(0);
+  const [tokenDecimals, setTokenDecimals] = useState(6);
 
   const inputMint = side === "buy" ? SOL_MINT : token.address;
   const outputMint = side === "buy" ? token.address : SOL_MINT;
 
   const rawAmount = useMemo(() => {
     if (side === "buy") return toLamports(amount);
-    const decimals = 6;
     const parsed = parseNumber(amount);
-    return String(Math.floor(parsed * 10 ** decimals));
-  }, [amount, side]);
+    return String(Math.floor(parsed * 10 ** tokenDecimals));
+  }, [amount, side, tokenDecimals]);
+
+  const loadBalances = useCallback(async () => {
+    if (!publicKey) {
+      setSolBalance(0);
+      setTokenBalance(0);
+      return;
+    }
+
+    try {
+      const lamports = await connection.getBalance(publicKey, "confirmed");
+      setSolBalance(lamports / LAMPORTS_PER_SOL);
+
+      const mint = new PublicKey(token.address);
+      const mintInfo = await getMint(connection, mint);
+      setTokenDecimals(mintInfo.decimals);
+
+      const ata = await getAssociatedTokenAddress(mint, publicKey);
+      try {
+        const account = await connection.getTokenAccountBalance(ata, "confirmed");
+        setTokenBalance(Number(account.value.uiAmount ?? 0));
+      } catch {
+        setTokenBalance(0);
+      }
+    } catch {
+      setSolBalance(0);
+      setTokenBalance(0);
+    }
+  }, [connection, publicKey, token.address]);
 
   const fetchQuote = useCallback(async () => {
     if (!amount || parseNumber(amount) <= 0) {
@@ -85,6 +130,10 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
   }, [initialSide]);
 
   useEffect(() => {
+    loadBalances();
+  }, [loadBalances]);
+
+  useEffect(() => {
     fetch("/api/platform-fee")
       .then(async (response) => {
         const json = (await response.json()) as { enabled?: boolean; label?: string };
@@ -105,10 +154,25 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
   const estimatedOutput = useMemo(() => {
     if (!quote) return null;
     if (side === "buy") {
-      return fromRawAmount(quote.outAmount, 6);
+      return fromRawAmount(quote.outAmount, tokenDecimals);
     }
     return fromRawAmount(quote.outAmount, 9);
-  }, [quote, side]);
+  }, [quote, side, tokenDecimals]);
+
+  const setMaxAmount = () => {
+    if (side === "buy") {
+      const reserve = 0.01;
+      const max = Math.max(solBalance - reserve, 0);
+      setAmount(max === 0 ? "0" : max.toFixed(4));
+      return;
+    }
+    setAmount(tokenBalance === 0 ? "0" : tokenBalance.toString());
+  };
+
+  const setSellPercent = (percent: number) => {
+    const value = (tokenBalance * percent) / 100;
+    setAmount(value === 0 ? "0" : value.toFixed(Math.min(tokenDecimals, 6)));
+  };
 
   const executeSwap = async () => {
     if (!connected || !publicKey || !signTransaction || !quote) {
@@ -161,6 +225,7 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
       }
 
       notifyVaultRefresh();
+      await loadBalances();
       setStatus(
         side === "buy"
           ? `Bought ${token.symbol} — stacked in your vault`
@@ -174,13 +239,8 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
     }
   };
 
-  return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-100">Quick Swap</h3>
-        <ArrowDownUp className="h-4 w-4 text-zinc-500" />
-      </div>
-
+  const content = (
+    <>
       {trust && trust.level !== "verified" && (
         <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs leading-relaxed text-amber-100/90">
           {trust.level === "unverified"
@@ -188,6 +248,15 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
             : "Safeguards are still being finalized. Double-check the safety checklist above before buying."}
         </div>
       )}
+
+      <div className="mb-3 flex items-center justify-between rounded-lg border border-purple-900/25 bg-zinc-900/30 px-3 py-2 text-xs">
+        <span className="text-zinc-500">Balance</span>
+        <span className="font-mono text-zinc-200">
+          {side === "buy"
+            ? formatBalance(solBalance, "SOL")
+            : formatBalance(tokenBalance, token.symbol)}
+        </span>
+      </div>
 
       <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
         {(["buy", "sell"] as const).map((value) => (
@@ -209,11 +278,20 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
         ))}
       </div>
 
-      <label className="mb-2 block text-xs uppercase tracking-wide text-zinc-500">
-        {side === "buy" ? "Pay (SOL)" : `Sell (${token.symbol})`}
-      </label>
+      <div className="mb-2 flex items-center justify-between">
+        <label className="text-xs uppercase tracking-wide text-zinc-500">
+          {side === "buy" ? "Pay (SOL)" : `Sell (${token.symbol})`}
+        </label>
+        <button
+          type="button"
+          onClick={setMaxAmount}
+          className="text-xs text-violet-400 hover:text-violet-300"
+        >
+          Max
+        </button>
+      </div>
 
-      {side === "buy" && (
+      {side === "buy" ? (
         <div className="mb-3 flex flex-wrap gap-2">
           {QUICK_BUY_AMOUNTS.map((value) => (
             <button
@@ -228,6 +306,19 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
               )}
             >
               {value} SOL
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="mb-3 flex flex-wrap gap-2">
+          {SELL_PERCENTAGES.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setSellPercent(value)}
+              className="rounded-md border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
+            >
+              {value}%
             </button>
           ))}
         </div>
@@ -265,14 +356,18 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
         <div className="flex justify-between text-zinc-400">
           <span>You receive</span>
           <span className="font-mono text-zinc-200">
-            {loadingQuote ? "..." : estimatedOutput?.toFixed(6) ?? "—"}{" "}
+            {loadingQuote
+              ? "..."
+              : estimatedOutput != null
+                ? estimatedOutput.toFixed(6)
+                : "0"}{" "}
             {side === "buy" ? token.symbol : "SOL"}
           </span>
         </div>
         <div className="flex justify-between text-zinc-400">
           <span>Price impact</span>
           <span className="font-mono text-zinc-200">
-            {quote ? `${quote.priceImpactPct.toFixed(2)}%` : "—"}
+            {quote ? `${quote.priceImpactPct.toFixed(2)}%` : "0%"}
           </span>
         </div>
         <div className="flex justify-between text-zinc-400">
@@ -302,12 +397,27 @@ export function SwapPanel({ token, trust, initialSide = "buy" }: SwapPanelProps)
       <button
         type="button"
         onClick={executeSwap}
-        disabled={!quote || swapping || loadingQuote}
+        disabled={!quote || swapping || loadingQuote || parseNumber(amount) <= 0}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {(swapping || loadingQuote) && <Loader2 className="h-4 w-4 animate-spin" />}
-        {!connected ? "Connect Wallet to Trade" : side === "buy" ? `Buy ${token.symbol}` : `Sell ${token.symbol}`}
+        {!connected
+          ? "Connect Wallet to Trade"
+          : side === "buy"
+            ? `Buy ${token.symbol}`
+            : `Sell ${token.symbol}`}
       </button>
+    </>
+  );
+
+  if (embedded) return content;
+
+  return (
+    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+      <div className="mb-4 flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-zinc-100">Quick Swap</h3>
+      </div>
+      {content}
     </div>
   );
 }

@@ -28,6 +28,7 @@ const TIMEFRAME_MINUTES: Record<ChartTimeframe, number> = {
   "15m": 15,
   "1h": 60,
   "4h": 240,
+  "1D": 1440,
 };
 
 const CANDLE_COUNTS: Record<ChartTimeframe, number> = {
@@ -35,6 +36,7 @@ const CANDLE_COUNTS: Record<ChartTimeframe, number> = {
   "15m": 96,
   "1h": 72,
   "4h": 60,
+  "1D": 90,
 };
 
 function seededRandom(seed: number): () => number {

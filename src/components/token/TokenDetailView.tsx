@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import { PriceChart } from "@/components/charts/PriceChart";
+import { TokenChartPanel } from "@/components/charts/TokenChartPanel";
 import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
@@ -93,7 +93,7 @@ export function TokenDetailView({ token, chart, analytics }: TokenDetailViewProp
       <TokenMetricsPanel analytics={analytics} />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <PriceChart data={chart} />
+        <TokenChartPanel poolAddress={token.poolAddress} initialData={chart} />
         <NativeTradePanel token={token} trust={analytics.trust} initialSide={initialSide} />
       </div>
     </div>

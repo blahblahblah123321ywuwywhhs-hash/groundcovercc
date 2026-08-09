@@ -5,7 +5,7 @@ import { getDemoHoldersForCoin, fetchTopHoldersLeaderboard } from "@/lib/demo/le
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import { jsonError, rateLimit, requireAuth } from "@/lib/security/api-guard";
 
-const TIMEFRAMES: ChartTimeframe[] = ["5m", "15m", "1h", "4h"];
+const TIMEFRAMES: ChartTimeframe[] = ["5m", "15m", "1h", "4h", "1D"];
 
 export async function GET(request: NextRequest) {
   const authResult = await requireAuth();

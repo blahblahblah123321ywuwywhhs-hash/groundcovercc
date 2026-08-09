@@ -159,7 +159,7 @@ export async function fetchTokenDetail(
 
 export async function fetchOhlcv(
   poolAddress: string,
-  timeframe: "minute" | "hour" = "minute",
+  timeframe: "minute" | "hour" | "day" = "minute",
   aggregate = 5,
   limit = 120,
 ): Promise<OhlcvCandle[]> {

@@ -13,6 +13,7 @@ const WalletMultiButton = dynamic(
 
 function formatWalletSol(lamports: number): string {
   const sol = lamports / LAMPORTS_PER_SOL;
+  if (sol === 0) return "0 SOL";
   if (sol >= 100) return `${sol.toFixed(2)} SOL`;
   if (sol >= 1) return `${sol.toFixed(3)} SOL`;
   return `${sol.toFixed(4)} SOL`;
@@ -53,7 +54,11 @@ export function WalletBalanceButton() {
   }, [connection, publicKey, loadBalance]);
 
   const label =
-    connected && balance != null ? formatWalletSol(balance) : connected ? "… SOL" : undefined;
+    connected && balance != null
+      ? formatWalletSol(balance)
+      : connected
+        ? "0 SOL"
+        : undefined;
 
   return (
     <WalletMultiButton className="!h-9 !min-w-[6.5rem] !rounded-xl !bg-violet-500 !px-4 !text-sm !font-normal !text-black hover:!bg-violet-400">

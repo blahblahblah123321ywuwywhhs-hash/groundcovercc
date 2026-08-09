@@ -1,4 +1,4 @@
-export type ChartTimeframe = "5m" | "15m" | "1h" | "4h";
+export type ChartTimeframe = "5m" | "15m" | "1h" | "4h" | "1D";
 export type ChartStyle = "candlestick" | "line";
 
 export interface ChartTheme {

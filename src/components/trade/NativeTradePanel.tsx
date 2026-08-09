@@ -1,7 +1,7 @@
 "use client";
 
 import { CompanionSwapPanel } from "@/components/trade/CompanionSwapPanel";
-import { SwapPanel } from "@/components/trade/SwapPanel";
+import { TradePanel } from "@/components/trade/TradePanel";
 import { useIsNativeApp } from "@/lib/native/platform";
 import type { TrustReport } from "@/lib/launch/trust";
 import type { TokenDetail } from "@/lib/types";
@@ -23,5 +23,5 @@ export function NativeTradePanel({
     return <CompanionSwapPanel token={token} trust={trust} />;
   }
 
-  return <SwapPanel token={token} trust={trust} initialSide={initialSide} />;
+  return <TradePanel token={token} trust={trust} initialSide={initialSide} />;
 }
