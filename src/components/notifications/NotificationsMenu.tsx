@@ -6,9 +6,11 @@ import { Bell, Megaphone, Rocket } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import type { PremiereLaunch } from "@/lib/demo/types";
 import {
-  countUnread,
+  countUnreadAnnouncements,
+  countUnreadPremieres,
   getNotificationsLastSeenAt,
-  markNotificationsSeenAt,
+  getSeenPremiereIds,
+  markAllNotificationsRead,
 } from "@/lib/notifications/read-state";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +30,7 @@ export function NotificationsMenu() {
   const [premieres, setPremieres] = useState<PremiereLaunch[]>([]);
   const [loading, setLoading] = useState(false);
   const [lastSeenAt, setLastSeenAt] = useState(0);
+  const [seenPremiereIds, setSeenPremiereIds] = useState<Set<string>>(new Set());
 
   const loadFeed = useCallback(async () => {
     setLoading(true);
@@ -56,6 +59,7 @@ export function NotificationsMenu() {
 
   useEffect(() => {
     setLastSeenAt(getNotificationsLastSeenAt());
+    setSeenPremiereIds(getSeenPremiereIds());
     loadFeed();
     const interval = setInterval(loadFeed, 60_000);
     return () => clearInterval(interval);
@@ -71,32 +75,33 @@ export function NotificationsMenu() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [open]);
 
-  const premiereItems = useMemo(
-    () =>
-      premieres.map((item) => ({
-        id: item.id,
-        createdAt: item.premiereAt,
-      })),
-    [premieres],
-  );
-
   const unreadCount = useMemo(() => {
-    const announcementUnread = countUnread(announcements, lastSeenAt);
-    const premiereUnread = countUnread(premiereItems, lastSeenAt);
+    const announcementUnread = countUnreadAnnouncements(announcements, lastSeenAt);
+    const premiereUnread = countUnreadPremieres(
+      premieres.map((item) => item.id),
+      seenPremiereIds,
+    );
     return announcementUnread + premiereUnread;
-  }, [announcements, lastSeenAt, premiereItems]);
+  }, [announcements, lastSeenAt, premieres, seenPremiereIds]);
+
+  const openPanel = () => {
+    const seenAt = markAllNotificationsRead({
+      announcementTimestamps: announcements.map((item) => item.createdAt),
+      premiereIds: premieres.map((item) => item.id),
+    });
+    setLastSeenAt(seenAt);
+    setSeenPremiereIds(getSeenPremiereIds());
+    setOpen(true);
+  };
+
+  const closePanel = () => setOpen(false);
 
   const toggleOpen = () => {
-    setOpen((value) => {
-      const next = !value;
-      if (next) {
-        const seenAt = Date.now();
-        markNotificationsSeenAt(seenAt);
-        setLastSeenAt(seenAt);
-      }
-      return next;
-    });
+    if (open) closePanel();
+    else openPanel();
   };
+
+  const displayCount = open ? 0 : unreadCount;
 
   return (
     <div className="relative" ref={panelRef}>
@@ -110,9 +115,9 @@ export function NotificationsMenu() {
         aria-label="Notifications"
       >
         <Bell className="h-4 w-4" />
-        {unreadCount > 0 && (
+        {displayCount > 0 && (
           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
-            {unreadCount > 9 ? "9+" : unreadCount}
+            {displayCount > 9 ? "9+" : displayCount}
           </span>
         )}
       </button>
@@ -131,7 +136,11 @@ export function NotificationsMenu() {
                   <Rocket className="h-3.5 w-3.5 text-violet-400" />
                   Premiere feed
                 </div>
-                <Link href="/premiere" className="text-[11px] text-violet-300 hover:underline">
+                <Link
+                  href="/premiere"
+                  onClick={closePanel}
+                  className="text-[11px] text-violet-300 hover:underline"
+                >
                   View all
                 </Link>
               </div>
@@ -149,6 +158,7 @@ export function NotificationsMenu() {
                     <Link
                       key={item.id}
                       href="/premiere"
+                      onClick={closePanel}
                       className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30"
                     >
                       <p className="text-sm font-medium text-zinc-100">
@@ -169,7 +179,11 @@ export function NotificationsMenu() {
                   <Megaphone className="h-3.5 w-3.5 text-sky-400" />
                   Announcements
                 </div>
-                <Link href="/announcements" className="text-[11px] text-violet-300 hover:underline">
+                <Link
+                  href="/announcements"
+                  onClick={closePanel}
+                  className="text-[11px] text-violet-300 hover:underline"
+                >
                   View all
                 </Link>
               </div>
@@ -187,6 +201,7 @@ export function NotificationsMenu() {
                     <Link
                       key={item.id}
                       href="/announcements"
+                      onClick={closePanel}
                       className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30"
                     >
                       <div className="flex items-center gap-2">

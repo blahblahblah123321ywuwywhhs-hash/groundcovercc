@@ -22,6 +22,7 @@ interface SettingsContextValue {
   enabledMetrics: TerminalSettings["enabledMetrics"];
   isMetricEnabled: (key: MetricKey) => boolean;
   toggleMetric: (key: MetricKey, enabled: boolean) => void;
+  updateSettings: (patch: Partial<TerminalSettings>) => void;
   enabledCount: number;
 }
 
@@ -34,36 +35,41 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings(loadSettings());
   }, []);
 
+  const persist = useCallback((next: TerminalSettings) => {
+    saveSettings(next);
+    return next;
+  }, []);
+
   const toggleMetric = useCallback((key: MetricKey, enabled: boolean) => {
-    setSettings((prev) => {
-      const next = {
+    setSettings((prev) =>
+      persist({
         ...prev,
         enabledMetrics: {
           ...prev.enabledMetrics,
           [key]: enabled,
         },
-      };
-      saveSettings(next);
-      return next;
-    });
-  }, []);
+      }),
+    );
+  }, [persist]);
+
+  const updateSettings = useCallback((patch: Partial<TerminalSettings>) => {
+    setSettings((prev) => persist({ ...prev, ...patch }));
+  }, [persist]);
 
   const value = useMemo(() => {
-    const enabledCount = Object.values(settings.enabledMetrics).filter(Boolean)
-      .length;
+    const enabledCount = Object.values(settings.enabledMetrics).filter(Boolean).length;
 
     return {
       settings,
       enabledMetrics: settings.enabledMetrics,
       isMetricEnabled: (key: MetricKey) => settings.enabledMetrics[key] ?? false,
       toggleMetric,
+      updateSettings,
       enabledCount,
     };
-  }, [settings, toggleMetric]);
+  }, [settings, toggleMetric, updateSettings]);
 
-  return (
-    <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>
-  );
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
 export function useSettings() {

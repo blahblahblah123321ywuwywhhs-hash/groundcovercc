@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Code2, LogOut, Shield, TrendingUp, User } from "lucide-react";
+import { Code2, LogOut, Settings, Shield, TrendingUp, User } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
@@ -116,6 +116,14 @@ export function UserMenu() {
         <span className="hidden max-w-[120px] truncate text-xs text-zinc-400 md:inline">
           {session?.user?.username ?? session?.user?.name ?? "Account"}
         </span>
+        <Link
+          href="/settings"
+          className="rounded-md p-1 text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-300"
+          aria-label="Settings"
+          title="Settings"
+        >
+          <Settings className="h-3.5 w-3.5" />
+        </Link>
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/login" })}

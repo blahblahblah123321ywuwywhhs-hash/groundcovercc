@@ -74,8 +74,20 @@ export const ADVANCED_METRIC_OPTIONS: {
 
 export type EnabledMetrics = Record<MetricKey, boolean>;
 
+export type AppLanguage = "en" | "es" | "fr" | "pt";
+export type AppCurrency = "usd" | "eur" | "gbp" | "sol";
+export type ChartThemePreference = "dark" | "light" | "system";
+
 export interface TerminalSettings {
   enabledMetrics: EnabledMetrics;
+  language: AppLanguage;
+  currency: AppCurrency;
+  chartTheme: ChartThemePreference;
+  compactLayout: boolean;
+  premiereAlerts: boolean;
+  announcementAlerts: boolean;
+  priceAlertSounds: boolean;
+  autoRefreshFeed: boolean;
 }
 
 export function createDefaultEnabledMetrics(): EnabledMetrics {
@@ -94,7 +106,29 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
   enabledMetrics: createDefaultEnabledMetrics(),
+  language: "en",
+  currency: "usd",
+  chartTheme: "dark",
+  compactLayout: false,
+  premiereAlerts: true,
+  announcementAlerts: true,
+  priceAlertSounds: false,
+  autoRefreshFeed: true,
 };
+
+export const LANGUAGE_OPTIONS: { id: AppLanguage; label: string }[] = [
+  { id: "en", label: "English" },
+  { id: "es", label: "Español" },
+  { id: "fr", label: "Français" },
+  { id: "pt", label: "Português" },
+];
+
+export const CURRENCY_OPTIONS: { id: AppCurrency; label: string }[] = [
+  { id: "usd", label: "USD ($)" },
+  { id: "eur", label: "EUR (€)" },
+  { id: "gbp", label: "GBP (£)" },
+  { id: "sol", label: "SOL" },
+];
 
 export const SETTINGS_STORAGE_KEY = "groundcover-settings";
 
@@ -103,6 +137,8 @@ function migrateLegacySettings(
 ): TerminalSettings {
   if (parsed.enabledMetrics) {
     return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
       enabledMetrics: {
         ...createDefaultEnabledMetrics(),
         ...parsed.enabledMetrics,
@@ -121,7 +157,7 @@ function migrateLegacySettings(
     }
   }
 
-  return { enabledMetrics };
+  return { ...DEFAULT_SETTINGS, enabledMetrics };
 }
 
 export function loadSettings(): TerminalSettings {

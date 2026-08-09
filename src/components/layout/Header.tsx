@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { useSession } from "next-auth/react";
 import { UserMenu } from "@/components/auth/UserMenu";
 import { NotificationsMenu } from "@/components/notifications/NotificationsMenu";
-import { SettingsMenu } from "@/components/settings/SettingsMenu";
 import { TokenSearchMenu } from "@/components/search/TokenSearchMenu";
 import { WalletBalanceButton } from "@/components/wallet/WalletBalanceButton";
 
@@ -29,7 +28,6 @@ export function Header() {
 
         <WalletBalanceButton />
         <NotificationsMenu />
-        <SettingsMenu />
         <UserMenu />
       </div>
     </header>
