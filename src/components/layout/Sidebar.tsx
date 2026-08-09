@@ -23,7 +23,13 @@ function SidebarToggleButton({
     <button
       type="button"
       onClick={toggleSidebar}
-      className="absolute left-full top-1/2 z-50 hidden -translate-x-1/2 -translate-y-1/2 rounded-lg border border-purple-900/40 bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
+      className={cn(
+        "absolute top-1/2 z-50 hidden -translate-y-1/2 lg:flex",
+        visible
+          ? "left-full -translate-x-1/2 rounded-lg border border-purple-900/40"
+          : "fixed left-0 rounded-r-lg border border-l-0 border-purple-900/40",
+        "bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300",
+      )}
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       title={visible ? "Hide sidebar" : "Show sidebar"}
     >
@@ -59,8 +65,8 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   return (
     <div
       className={cn(
-        "relative hidden shrink-0 transition-[width] duration-300 ease-out lg:block",
-        visible ? "w-60" : "w-11",
+        "relative hidden h-dvh shrink-0 transition-[width] duration-300 ease-out lg:block",
+        visible ? "w-60" : "w-0 overflow-visible",
       )}
     >
       <div className="h-dvh overflow-hidden">
