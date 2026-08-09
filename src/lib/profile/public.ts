@@ -2,6 +2,7 @@ import { listAnnouncements } from "@/lib/announcements/store";
 import { getFollowerCount } from "@/lib/follows/store";
 import type { PublicArtistProfile } from "@/lib/follows/types";
 import { getLaunchesByOwner } from "@/lib/launch/registry";
+import { resolvePublicSpotifyUrl } from "@/lib/profile/social-links";
 import { canAccessRapDev } from "@/lib/users/admin";
 import { getUserById, getUserByUsername } from "@/lib/users/registry";
 import type { PlatformUser } from "@/lib/users/types";
@@ -20,6 +21,10 @@ export function serializePublicArtist(
     banner: user.banner ?? null,
     spotifyArtistName: user.spotifyArtistName ?? null,
     spotifyMonthlyListeners: user.spotifyMonthlyListeners ?? null,
+    twitter: user.twitter ?? null,
+    instagram: user.instagram ?? null,
+    soundcloud: user.soundcloud ?? null,
+    spotify: resolvePublicSpotifyUrl(user),
     followerCount,
     isRapDev: canAccessRapDev(user.email, user.rapDevStatus),
     upcomingPremieres,

@@ -11,6 +11,9 @@ export interface PlatformUser {
   bio: string | null;
   banner: string | null;
   twitter: string | null;
+  instagram: string | null;
+  soundcloud: string | null;
+  spotify: string | null;
   passwordHash?: string | null;
   emailVerified?: boolean;
   authProvider?: AuthProvider;

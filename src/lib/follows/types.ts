@@ -11,6 +11,10 @@ export interface PublicArtistProfile {
   image: string | null;
   bio: string | null;
   banner: string | null;
+  twitter: string | null;
+  instagram: string | null;
+  soundcloud: string | null;
+  spotify: string | null;
   spotifyArtistName: string | null;
   spotifyMonthlyListeners: number | null;
   followerCount: number;

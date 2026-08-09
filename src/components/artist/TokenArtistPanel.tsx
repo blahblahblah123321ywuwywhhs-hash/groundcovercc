@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArtistFollowButton } from "@/components/artist/ArtistFollowButton";
+import { ProfileSocialLinks } from "@/components/profile/ProfileSocialLinks";
 import type { PublicArtistProfile } from "@/lib/follows/types";
 import { formatCompactNumber } from "@/lib/format";
 
@@ -60,6 +61,13 @@ export function TokenArtistPanel({ artist }: TokenArtistPanelProps) {
           />
         )}
       </div>
+
+      <ProfileSocialLinks
+        twitter={artist.twitter}
+        instagram={artist.instagram}
+        soundcloud={artist.soundcloud}
+        spotify={artist.spotify}
+      />
     </div>
   );
 }

@@ -116,6 +116,9 @@ export async function registerEmailUser(input: {
     bio: null,
     banner: null,
     twitter: null,
+    instagram: null,
+    soundcloud: null,
+    spotify: null,
     passwordHash: input.passwordHash,
     emailVerified: true,
     authProvider: "email",
@@ -160,6 +163,9 @@ export async function upsertOAuthUser(input: {
     bio: null,
     banner: null,
     twitter: null,
+    instagram: null,
+    soundcloud: null,
+    spotify: null,
     rapDevStatus: "none",
     createdAt: now,
     updatedAt: now,
@@ -168,6 +174,35 @@ export async function upsertOAuthUser(input: {
   users.unshift(created);
   await writeUsers(users);
   return created;
+}
+
+export async function ensureUserForSession(input: {
+  userId: string;
+  email?: string | null;
+  name?: string | null;
+  image?: string | null;
+}): Promise<PlatformUser> {
+  const existing = await getUserById(input.userId);
+  if (existing) return existing;
+
+  if (input.email) {
+    const byEmail = await getUserByEmail(input.email);
+    if (byEmail) {
+      return upsertOAuthUser({
+        id: input.userId,
+        email: input.email,
+        name: input.name ?? byEmail.name,
+        image: input.image ?? byEmail.image,
+      });
+    }
+  }
+
+  return upsertOAuthUser({
+    id: input.userId,
+    email: input.email ?? `${input.userId}@users.groundcover`,
+    name: input.name ?? null,
+    image: input.image ?? null,
+  });
 }
 
 export async function updateUser(

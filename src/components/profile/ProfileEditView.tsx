@@ -10,6 +10,7 @@ import {
   BANNER_IMAGE_OPTIONS,
   processImageFile,
 } from "@/lib/profile/images";
+import type { UsernameStatus } from "@/lib/profile/username";
 import { cn } from "@/lib/utils";
 
 interface ProfileData {
@@ -19,6 +20,9 @@ interface ProfileData {
   image: string | null;
   banner: string | null;
   twitter: string | null;
+  instagram: string | null;
+  soundcloud: string | null;
+  spotify: string | null;
 }
 
 export function ProfileEditView() {
@@ -31,12 +35,18 @@ export function ProfileEditView() {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [twitter, setTwitter] = useState("");
+  const [instagram, setInstagram] = useState("");
+  const [soundcloud, setSoundcloud] = useState("");
+  const [spotify, setSpotify] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [savedUsername, setSavedUsername] = useState<string | null>(null);
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus | null>(null);
+  const [usernameMessage, setUsernameMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -56,9 +66,13 @@ export function ProfileEditView() {
 
         const user = json.user;
         setUsername(user?.username ?? session?.user?.username ?? "");
+        setSavedUsername(user?.username ?? session?.user?.username ?? null);
         setDisplayName(user?.name ?? session?.user?.name ?? "");
         setBio(user?.bio ?? "");
         setTwitter(user?.twitter ?? "");
+        setInstagram(user?.instagram ?? "");
+        setSoundcloud(user?.soundcloud ?? "");
+        setSpotify(user?.spotify ?? "");
         setImage(user?.image ?? session?.user?.image ?? null);
         setBanner(user?.banner ?? null);
       } catch (err) {
@@ -74,6 +88,36 @@ export function ProfileEditView() {
       cancelled = true;
     };
   }, [router, session?.user?.image, session?.user?.name, session?.user?.username, status]);
+
+  useEffect(() => {
+    const handle = username.trim().toLowerCase();
+    if (!handle) {
+      setUsernameStatus(null);
+      setUsernameMessage(null);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `/api/users/username/check?username=${encodeURIComponent(handle)}`,
+        );
+        const json = (await response.json()) as {
+          status?: UsernameStatus;
+          message?: string;
+        };
+        if (response.ok) {
+          setUsernameStatus(json.status ?? null);
+          setUsernameMessage(json.message ?? null);
+        }
+      } catch {
+        setUsernameStatus(null);
+        setUsernameMessage(null);
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [username]);
 
   const handleImagePick = async (file: File | undefined, kind: "avatar" | "banner") => {
     if (!file) return;
@@ -104,6 +148,9 @@ export function ProfileEditView() {
           name: displayName.trim() || null,
           bio: bio.trim() || null,
           twitter: twitter.trim() || null,
+          instagram: instagram.trim() || null,
+          soundcloud: soundcloud.trim() || null,
+          spotify: spotify.trim() || null,
           image,
           banner,
         }),
@@ -118,6 +165,7 @@ export function ProfileEditView() {
           image: json.user?.image ?? image,
         },
       });
+      setSavedUsername(json.user?.username ?? username.trim().toLowerCase());
       setSaved(true);
       router.refresh();
     } catch (err) {
@@ -135,6 +183,12 @@ export function ProfileEditView() {
       </div>
     );
   }
+
+  const canSaveUsername =
+    !username.trim() ||
+    usernameStatus === "available" ||
+    usernameStatus === "yours" ||
+    usernameStatus === null;
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -218,20 +272,48 @@ export function ProfileEditView() {
                 <span className="text-zinc-500">@</span>
                 <input
                   value={username}
-                  onChange={(event) => setUsername(event.target.value.replace(/\s/g, ""))}
+                  onChange={(event) =>
+                    setUsername(
+                      event.target.value.replace(/\s/g, "").replace(/[^a-zA-Z0-9_]/g, ""),
+                    )
+                  }
                   placeholder="handle"
                   maxLength={24}
                   className="w-full bg-transparent px-2 py-3 text-sm text-zinc-100 outline-none"
                 />
               </div>
-              {username.trim() && (
+              {usernameMessage && (
+                <p
+                  className={cn(
+                    "mt-2 text-xs",
+                    usernameStatus === "available" && "text-emerald-300",
+                    usernameStatus === "yours" && "text-violet-300",
+                    (usernameStatus === "claimed" ||
+                      usernameStatus === "reserved" ||
+                      usernameStatus === "invalid") &&
+                      "text-rose-300",
+                  )}
+                >
+                  {usernameMessage}
+                </p>
+              )}
+              {savedUsername &&
+                savedUsername === username.trim().toLowerCase() &&
+                username.trim() && (
                 <Link
-                  href={`/profile/${username.trim()}`}
+                  href={`/profile/${savedUsername}`}
                   className="mt-2 inline-block text-xs text-violet-300 hover:underline"
                 >
                   View public profile
                 </Link>
               )}
+              {username.trim() &&
+                savedUsername !== username.trim().toLowerCase() &&
+                usernameStatus === "available" && (
+                  <p className="mt-2 text-xs text-zinc-500">
+                    Save changes to claim @{username.trim().toLowerCase()}.
+                  </p>
+                )}
             </Field>
 
             <Field label="Display name">
@@ -262,6 +344,36 @@ export function ProfileEditView() {
                 className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
               />
             </Field>
+
+            <Field label="Instagram" hint="Optional">
+              <input
+                value={instagram}
+                onChange={(event) => setInstagram(event.target.value)}
+                placeholder="@handle or https://instagram.com/you"
+                maxLength={200}
+                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              />
+            </Field>
+
+            <Field label="SoundCloud" hint="Optional">
+              <input
+                value={soundcloud}
+                onChange={(event) => setSoundcloud(event.target.value)}
+                placeholder="https://soundcloud.com/you"
+                maxLength={200}
+                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              />
+            </Field>
+
+            <Field label="Spotify" hint="Optional">
+              <input
+                value={spotify}
+                onChange={(event) => setSpotify(event.target.value)}
+                placeholder="https://open.spotify.com/artist/..."
+                maxLength={200}
+                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              />
+            </Field>
           </div>
 
           {error && <p className="mt-4 text-sm text-rose-300">{error}</p>}
@@ -271,11 +383,13 @@ export function ProfileEditView() {
             <button
               type="button"
               onClick={save}
-              disabled={busy}
+              disabled={busy || !canSaveUsername}
               className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-60"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save changes
+              {usernameStatus === "available" && username.trim()
+                ? "Claim & save"
+                : "Save changes"}
             </button>
             {image && (
               <button

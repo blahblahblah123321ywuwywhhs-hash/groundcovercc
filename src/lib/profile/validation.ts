@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  profileInstagramSchema,
+  profileSoundcloudSchema,
+  profileSpotifySchema,
+  resolvePublicSpotifyUrl,
+} from "@/lib/profile/social-links";
 
 export function isHttpUrl(value: string): boolean {
   try {
@@ -79,6 +85,9 @@ export const profilePatchSchema = z.object({
   image: profileImageSchema,
   banner: profileBannerSchema,
   twitter: profileTwitterSchema,
+  instagram: profileInstagramSchema,
+  soundcloud: profileSoundcloudSchema,
+  spotify: profileSpotifySchema,
 });
 
 export type ProfilePatchInput = z.infer<typeof profilePatchSchema>;
@@ -92,6 +101,10 @@ export function serializeProfileUser(user: {
   bio?: string | null;
   banner?: string | null;
   twitter?: string | null;
+  instagram?: string | null;
+  soundcloud?: string | null;
+  spotify?: string | null;
+  spotifyArtistUrl?: string | null;
 }) {
   return {
     id: user.id,
@@ -102,5 +115,8 @@ export function serializeProfileUser(user: {
     bio: user.bio ?? null,
     banner: user.banner ?? null,
     twitter: user.twitter ?? null,
+    instagram: user.instagram ?? null,
+    soundcloud: user.soundcloud ?? null,
+    spotify: resolvePublicSpotifyUrl(user),
   };
 }

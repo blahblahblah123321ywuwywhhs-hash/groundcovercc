@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Loader2, Rocket } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import { ArtistFollowButton } from "@/components/artist/ArtistFollowButton";
+import { ProfileSocialLinks } from "@/components/profile/ProfileSocialLinks";
 import type { PublicArtistProfile } from "@/lib/follows/types";
 import { formatCompactNumber } from "@/lib/format";
 
@@ -61,8 +62,17 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
 
   if (error || !profile) {
     return (
-      <div className="mx-auto max-w-2xl rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-6 text-sm text-rose-300">
-        {error ?? "Profile not found."}
+      <div className="mx-auto max-w-2xl space-y-4">
+        <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-6 text-sm text-rose-300">
+          {error ?? "Profile not found."}
+        </div>
+        <p className="text-sm text-zinc-500">
+          If you just picked a username, open{" "}
+          <Link href="/profile/edit" className="text-violet-300 hover:underline">
+            Edit profile
+          </Link>{" "}
+          and tap <strong className="font-medium text-zinc-300">Claim &amp; save</strong> first.
+        </p>
       </div>
     );
   }
@@ -143,6 +153,13 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
           {profile.bio && (
             <p className="mb-5 text-sm leading-relaxed text-zinc-400">{profile.bio}</p>
           )}
+
+          <ProfileSocialLinks
+            twitter={profile.twitter}
+            instagram={profile.instagram}
+            soundcloud={profile.soundcloud}
+            spotify={profile.spotify}
+          />
 
           {isSelf && (
             <Link
