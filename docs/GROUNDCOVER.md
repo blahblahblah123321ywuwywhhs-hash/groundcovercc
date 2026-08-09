@@ -63,6 +63,7 @@ Web app must be deployed before iOS production builds. iOS app = native shell lo
 | `ADMIN_EMAILS` | Comma-separated Google emails for `/admin` + auto Rap Dev access |
 | `PLATFORM_FEE_BPS` | Trade fee in basis points (default `30` = 0.30%) |
 | `PLATFORM_FEE_WALLET` | Solana wallet that receives Jupiter platform fees |
+| `STRIPE_SECRET_KEY` | Optional — Stripe Connect for admin bank linking at `/admin/payouts` |
 | `SPOTIFY_CLIENT_ID` | Optional — artist name/followers via Spotify Web API |
 | `SPOTIFY_CLIENT_SECRET` | Optional — pair with client ID above |
 
@@ -190,6 +191,26 @@ Files: `src/lib/platform-fee.ts`, `src/lib/jupiter.ts`, `src/app/api/swap/route.
 
 ---
 
+## Payouts & earnings (admin)
+
+**Path:** `/admin/payouts` (admin only, tab under Admin)
+
+| What | How |
+|------|-----|
+| **Swap fee revenue** | SOL sent on-chain to `PLATFORM_FEE_WALLET` via Jupiter — shown live in admin |
+| **Bank account** | Stripe Connect Express onboarding — secure, we never store routing/account numbers |
+| **Fiat path** | Swap SOL → USD on an exchange, then withdraw to your connected bank (or use Stripe dashboard for future fiat flows) |
+
+| Env var | Purpose |
+|---------|---------|
+| `STRIPE_SECRET_KEY` | Stripe secret key from dashboard → Connect enabled |
+
+Files: `src/lib/payouts/*`, `src/app/api/admin/payouts/*`, `src/components/admin/PayoutsPanel.tsx`
+
+**Note:** Jupiter fees cannot go directly to a credit card or bank — they are crypto on Solana. The admin page shows wallet balance + bank linking for the off-ramp step.
+
+---
+
 ## Sidebar routes
 
 | Tab | Path |
@@ -202,6 +223,7 @@ Files: `src/lib/platform-fee.ts`, `src/lib/jupiter.ts`, `src/app/api/swap/route.
 | My Vault | `/vault` |
 | Launch Token | `/launch` (Rap Dev mode or admin) |
 | Admin | `/admin` (admin only) |
+| Payouts | `/admin/payouts` (admin only) |
 
 Nav config: `src/lib/navigation.ts`  
 Feed/leaderboard/premiere use demo data + merge live verified launches where available. User registry + launches on Vercel `/tmp` are **ephemeral** until Supabase.
