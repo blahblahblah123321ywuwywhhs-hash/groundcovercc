@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { ChevronLeft, ChevronRight, Shield, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -68,8 +69,14 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
             href="/"
             className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
-              <Zap className="h-5 w-5" />
+            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
+              <Image
+                src="/brand/groundcover-logo.png"
+                alt={BRAND_NAME}
+                fill
+                className="object-cover"
+                priority
+              />
             </div>
             <div>
               <p className="text-base font-bold text-zinc-100">{BRAND_NAME}</p>

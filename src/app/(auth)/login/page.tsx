@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Shield, Zap } from "lucide-react";
+import { Shield } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants";
 
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -31,8 +32,14 @@ export default function LoginPage() {
     >
       <div className="w-full max-w-md rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
-            <Zap className="h-7 w-7" />
+          <div className="relative mb-4 h-14 w-14 overflow-hidden rounded-xl">
+            <Image
+              src="/brand/groundcover-logo.png"
+              alt={BRAND_NAME}
+              fill
+              className="object-cover"
+              priority
+            />
           </div>
           <h1 className="text-2xl font-bold text-zinc-100">{BRAND_NAME}</h1>
           <p className="mt-2 text-sm text-zinc-500">Sign in to continue</p>
