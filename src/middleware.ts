@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
-import { getSessionEmail } from "@/lib/users/session-email";
+import { resolveAccountEmail } from "@/lib/users/session-email";
 
 const { auth } = NextAuth(authConfig);
 
@@ -100,7 +100,7 @@ export default auth((request) => {
     return applySecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
-  const email = getSessionEmail(session);
+  const email = resolveAccountEmail(session);
   const isAdmin = isAdminEmail(email);
   const adminRoute =
     pathname.startsWith("/admin") || pathname.startsWith("/launch");

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { fetchSpotifyArtistSnapshot } from "@/lib/spotify/client";
 import { canAccessRapDev, isAdminEmail } from "@/lib/users/admin";
-import { getSessionEmail } from "@/lib/users/session-email";
+import { getSessionEmail, resolveAccountEmail } from "@/lib/users/session-email";
 import {
   getUserById,
   updateUser,
@@ -26,7 +26,7 @@ export async function GET() {
 
   const session = await auth();
   let user = await getUserById(authResult.session.userId);
-  const email = getSessionEmail(session) ?? user?.email ?? null;
+  const email = resolveAccountEmail(session, user);
 
   if (!user && email) {
     user = await upsertOAuthUser({

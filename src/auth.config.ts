@@ -23,6 +23,7 @@ export const authConfig = {
       authorization: {
         params: {
           prompt: "select_account",
+          scope: "openid email profile",
         },
       },
     }),

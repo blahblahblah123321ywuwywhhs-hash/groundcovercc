@@ -1,7 +1,13 @@
 export function getAdminEmails(): string[] {
-  return (process.env.ADMIN_EMAILS ?? "")
+  const raw = process.env.ADMIN_EMAILS ?? "";
+  return raw
     .split(",")
-    .map((email) => email.trim().toLowerCase())
+    .map((email) =>
+      email
+        .trim()
+        .toLowerCase()
+        .replace(/^['"]|['"]$/g, ""),
+    )
     .filter(Boolean);
 }
 
