@@ -23,11 +23,11 @@ function SidebarToggleButton({
     <button
       type="button"
       onClick={toggleSidebar}
-      className="absolute right-0 top-1/2 z-30 hidden -translate-y-1/2 translate-x-1/2 rounded-lg border border-purple-900/40 bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
+      className="absolute left-full top-1/2 z-50 hidden -translate-x-1/2 -translate-y-1/2 rounded-lg border border-purple-900/40 bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       title={visible ? "Hide sidebar" : "Show sidebar"}
     >
-      <span className="flex h-9 w-9 items-center justify-center">
+      <span className="flex h-10 w-10 items-center justify-center">
         {visible ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
       </span>
     </button>
@@ -59,12 +59,17 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   return (
     <div
       className={cn(
-        "relative hidden shrink-0 overflow-visible transition-[width] duration-300 ease-out lg:block",
-        visible ? "w-60" : "w-0",
+        "relative hidden shrink-0 transition-[width] duration-300 ease-out lg:block",
+        visible ? "w-60" : "w-11",
       )}
     >
-      <div className="h-dvh w-60 overflow-hidden">
-        <aside className="scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]">
+      <div className="h-dvh overflow-hidden">
+        <aside
+          className={cn(
+            "scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a] transition-transform duration-300 ease-out",
+            visible ? "translate-x-0" : "-translate-x-full",
+          )}
+        >
           <Link
             href="/"
             className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"

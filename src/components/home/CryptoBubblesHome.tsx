@@ -184,7 +184,7 @@ export function CryptoBubblesHome() {
   );
 
   return (
-    <div className="-mx-4 -mt-4 flex min-h-[calc(100dvh-4.25rem)] flex-col lg:-mx-6 lg:-mt-6">
+    <div className="-mx-4 flex min-h-[calc(100dvh-4.25rem)] flex-col lg:-mx-6">
       {toolbar}
 
       <div className="flex flex-wrap gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
