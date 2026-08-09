@@ -9,6 +9,11 @@
   "orientation": "portrait-primary",
   "icons": [
     {
+      "src": "/brand/groundcover-logo.png",
+      "sizes": "591x422",
+      "type": "image/png"
+    },
+    {
       "src": "/icon",
       "sizes": "32x32",
       "type": "image/png"

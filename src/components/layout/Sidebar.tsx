@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -81,15 +81,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
             href="/"
             className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"
           >
-            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-              <Image
-                src="/brand/groundcover-logo.png"
-                alt={BRAND_NAME}
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
+            <BrandLogo size="sidebar" priority />
             <div>
               <p className="text-base font-bold text-zinc-100">{BRAND_NAME}</p>
               <p className="text-sm text-zinc-500">{isDev ? "Rap Dev" : "Trading"}</p>

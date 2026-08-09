@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Shield } from "lucide-react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { EmailLoginWizard } from "@/components/auth/EmailLoginWizard";
 import { BRAND_NAME } from "@/lib/constants";
 
@@ -29,15 +29,7 @@ export default function LoginPage() {
     >
       <div className="w-full max-w-md rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="relative mb-4 h-20 w-20 overflow-hidden rounded-2xl">
-            <Image
-              src="/brand/groundcover-logo.png"
-              alt={BRAND_NAME}
-              fill
-              className="object-contain"
-              priority
-            />
-          </div>
+          <BrandLogo size="login" priority className="mb-5" />
           <h1 className="text-2xl font-bold text-zinc-100">{BRAND_NAME}</h1>
           <p className="mt-2 text-sm text-zinc-500">Sign in or create an account</p>
         </div>
