@@ -18,8 +18,12 @@
 Rapper memecoin terminal for mainstream fans — artist-owned coins, not anonymous dev rugs.
 
 - **Trade** — verified launch feed, token pages, Jupiter swaps (web)
+- **Feed** — big moves news board (`/feed`)
+- **Leaderboard** — most hoarded coins / top holders by $ (`/leaderboard`)
+- **Premiere** — countdown launches + follow Rap Dev drops (`/premiere`)
+- **Demo Coin** — TradingView-style chart + holder board (`/demo`)
 - **My Vault** — stack-style holdings from quick buys
-- **Rap Dev** — launch wizard; Spotify verification + admin approval gate
+- **Rap Dev** — launch wizard; Spotify verification + admin approval (admins bypass approval)
 - **Trust panel** — fixed 1B supply, artist allocation, vesting, launch partner
 - **iOS** — Capacitor WebView loads live Vercel URL; swaps open externally (App Store safe)
 
@@ -56,7 +60,9 @@ Web app must be deployed before iOS production builds. iOS app = native shell lo
 | `AUTH_GOOGLE_SECRET` | From Google Cloud |
 | `AUTH_URL` | `https://groundcover-five.vercel.app` |
 | `NEXT_PUBLIC_APP_URL` | Same `.vercel.app` URL |
-| `ADMIN_EMAILS` | Comma-separated Google emails allowed on `/admin` |
+| `ADMIN_EMAILS` | Comma-separated Google emails for `/admin` + auto Rap Dev access |
+| `PLATFORM_FEE_BPS` | Trade fee in basis points (default `30` = 0.30%) |
+| `PLATFORM_FEE_WALLET` | Solana wallet that receives Jupiter platform fees |
 | `SPOTIFY_CLIENT_ID` | Optional — artist name/followers via Spotify Web API |
 | `SPOTIFY_CLIENT_SECRET` | Optional — pair with client ID above |
 
@@ -107,39 +113,98 @@ Launch data in `/tmp` is **ephemeral** — need DB (Supabase) before real produc
 
 ## Rap Dev approval + Admin
 
-### Flow
+### Two separate roles
 
-1. User clicks **Rap Dev** → paste Spotify artist URL in the verification dialog
-2. App fetches **monthly listeners** (scraped from public Spotify page) + optional followers/name via Spotify Web API
+| Role | Route | Who gets it |
+|------|-------|-------------|
+| **Admin** | `/admin` | Emails in `ADMIN_EMAILS` (exact Google login match) |
+| **Rap Dev** | `/launch` | Spotify-approved users **or** any admin email (auto-bypass for testing) |
+
+Admin links (**Admin**, **Launch Token**) appear in the sidebar/header only for admin accounts — not shown to regular users.
+
+### Rap Dev flow (regular users)
+
+1. Click **Rap Dev** → paste Spotify artist URL
+2. App fetches **monthly listeners** (scraped from public Spotify page)
 3. Request saved as `pending` in user registry
-4. Admin (email in `ADMIN_EMAILS`) opens **`/admin`** → Approve or Reject
-5. Approved user can enter Rap Dev mode and access `/launch`
+4. Admin opens **`/admin`** → Approve or Reject
+5. Approved user enters Rap Dev mode → `/launch`
 
-### Admin setup
+### Admin setup (required on Vercel Production)
 
-Add your Google account email to Vercel Production and [`.env.local`](../.env.local) (copy from [`.env.example`](../.env.example) if needed):
+Add to Vercel Production and [`.env.local`](../.env.local):
 
 ```
-ADMIN_EMAILS=you@gmail.com
+ADMIN_EMAILS=your@gmail.com
 ```
 
-After login, an **Admin** link appears in the header. Middleware blocks `/admin` for non-admin emails.
+**Critical:**
+- Must be the **exact** Google account email you sign in with (check via `/api/me/access` while logged in if unsure)
+- Must be on **Vercel Production** tab — `.env.local` only affects local dev
+- After env change → **Redeploy** → sign out → sign in again
+
+### Admin troubleshooting
+
+While logged in, open `/api/me/access` in the browser. Returns JSON:
+
+- `isAdmin: true/false`
+- `email` — must match `ADMIN_EMAILS`
+- `adminEmailsConfigured` — must be `1` or more on production
+- `hint` — explains mismatch if admin fails
 
 ### Spotify notes
 
-- Official Spotify Web API does **not** expose monthly listeners — app scrapes the public artist page HTML
-- Optional `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` improve artist name, image, and follower count
-- Public lookup endpoint: `GET /api/spotify/artist?url=...` (authenticated)
+- Official Spotify Web API does **not** expose monthly listeners — app scrapes public artist page HTML
+- Optional `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` improve artist name, image, followers
+- `GET /api/spotify/artist?url=...` (authenticated)
 
 ### Key files
 
 | File | Purpose |
 |------|---------|
 | `src/lib/spotify/client.ts` | Parse artist URL/ID, fetch monthly listeners |
+| `src/lib/users/admin.ts` | `ADMIN_EMAILS` parsing, `canAccessRapDev()` |
+| `src/lib/users/session-email.ts` | Resolve email from session + user registry |
 | `src/app/api/users/rap-dev/route.ts` | Submit + check Rap Dev request |
 | `src/app/api/admin/users/route.ts` | Admin list/approve/reject |
+| `src/app/api/me/access/route.ts` | Debug access status (no UI — URL only) |
 | `src/components/admin/AdminPanel.tsx` | Admin UI |
 | `src/components/auth/RapDevVerificationDialog.tsx` | User-facing verification dialog |
+| `src/auth.config.ts` + `src/auth.ts` | Split for Edge middleware vs Node auth |
+| `src/middleware.ts` | Auth gates, admin/`/launch` bypass for admins |
+
+---
+
+## Platform trade fee
+
+Jupiter platform fee on in-app swaps (default **0.30%**).
+
+| Env var | Purpose |
+|---------|---------|
+| `PLATFORM_FEE_BPS` | Fee in basis points (`30` = 0.30%) |
+| `PLATFORM_FEE_WALLET` | Your Solana wallet — fees route here via Jupiter |
+
+Set both on Vercel Production + `.env.local`. Fee line shows in swap panel when enabled.
+
+Files: `src/lib/platform-fee.ts`, `src/lib/jupiter.ts`, `src/app/api/swap/route.ts`
+
+---
+
+## Sidebar routes
+
+| Tab | Path |
+|-----|------|
+| Trade | `/` |
+| Feed | `/feed` |
+| Leaderboard | `/leaderboard` |
+| Premiere | `/premiere` |
+| Demo Coin | `/demo` |
+| My Vault | `/vault` |
+| Launch Token | `/launch` (Rap Dev mode or admin) |
+| Admin | `/admin` (admin only) |
+
+Nav config: `src/lib/navigation.ts`  
+Feed/leaderboard/premiere use demo data + merge live verified launches where available. User registry + launches on Vercel `/tmp` are **ephemeral** until Supabase.
 
 ---
 
@@ -206,7 +271,8 @@ Wallet button: `rounded-xl`, Bookmark font via `.wallet-adapter-button` in globa
 | What | File |
 |------|------|
 | Brand name constant | `src/lib/constants.ts` → `BRAND_NAME` |
-| Sidebar Trade / My Vault | `src/components/layout/Sidebar.tsx` |
+| Sidebar nav | `src/lib/navigation.ts`, `src/components/layout/Sidebar.tsx` |
+| Sidebar Trade / Feed / etc. | `src/components/layout/Sidebar.tsx` |
 | User / Rap Dev toggle | `src/components/auth/UserMenu.tsx` |
 | Mode picker cards | `src/app/(auth)/select-mode/page.tsx` |
 | Rap Dev email dialog | `src/components/auth/RapDevVerificationDialog.tsx` |
@@ -225,17 +291,20 @@ Rap Dev dialog uses **React portal** to `document.body` (fixes centering — hea
 
 - **Artist owns launch** — not platform dev
 - **Fixed 1B supply** — `FIXED_TOKEN_SUPPLY` in `src/lib/launch/constants.ts`
-- **Rap Dev** — dialog emails `RAP_DEV_VERIFICATION_EMAIL`; no server approval yet
-- **Verified feed** — `data/launches.json` locally; `/tmp` on Vercel
+- **Rap Dev** — Spotify submit → admin approve; admins auto-access `/launch`
+- **Verified feed** — `data/launches.json` locally; `/tmp/groundcover/` on Vercel
+- **User registry** — `data/users.json` locally; `/tmp/groundcover/users.json` on Vercel
+- **Platform fee** — Jupiter referral fee to `PLATFORM_FEE_WALLET`
 - **iOS v1** — companion app; external Jupiter for swaps (App Review safe)
+- **No production DB yet** — need Supabase before real launches at scale
 
 ---
 
 ## Built vs not built
 
-**Done:** Auth, deploy, feed, trust panel, vault, launch wizard, Capacitor iOS shell, fonts/branding pass
+**Done:** Auth + Google OAuth, Vercel deploy, verified feed, trust panel, vault, launch wizard, Rap Dev Spotify gate + admin approval UI, admin auto-access, platform swap fee, Feed/Leaderboard/Premiere/Demo tabs, TradingChart (custom candles), premiere follow notifications (localStorage), Capacitor iOS shell, fonts/branding
 
-**Not done:** Rap Dev approval backend, on-chain LP lock automation, on-chain vesting (Streamflow), production DB for launches, 88/10/2 wizard preset, App Store submission, app icons polish
+**Not done:** Supabase for users/launches (Vercel `/tmp` is ephemeral), on-chain LP lock automation, on-chain vesting (Streamflow), live holder indexer (leaderboard/feed mostly demo data), App Store submission, app icons polish
 
 ---
 
