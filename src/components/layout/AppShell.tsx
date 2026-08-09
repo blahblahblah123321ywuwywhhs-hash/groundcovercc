@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./Header";
-import { Sidebar, SidebarToggleButton } from "./Sidebar";
+import { Sidebar } from "./Sidebar";
 import { useAutoHideScrollbar } from "./useAutoHideScrollbar";
 import { useSidebarToggle } from "./useSidebarToggle";
 
@@ -31,7 +31,6 @@ function AppShellInner({ children }: { children: ReactNode }) {
       <Sidebar {...sidebar} />
 
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <SidebarToggleButton visible={sidebar.visible} toggleSidebar={sidebar.toggleSidebar} />
         <Header />
         <main
           ref={mainRef}

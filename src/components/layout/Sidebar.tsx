@@ -14,7 +14,7 @@ type SidebarControl = ReturnType<typeof useSidebarToggle>;
 
 interface SidebarProps extends SidebarControl {}
 
-export function SidebarToggleButton({
+function SidebarToggleButton({
   visible,
   toggleSidebar,
 }: Pick<SidebarControl, "visible" | "toggleSidebar">) {
@@ -22,16 +22,18 @@ export function SidebarToggleButton({
     <button
       type="button"
       onClick={toggleSidebar}
-      className="absolute left-0 top-[4.75rem] z-30 hidden rounded-r-lg border border-l-0 border-purple-900/40 bg-[#0a0a0f] p-2 text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
+      className="absolute right-0 top-1/2 z-30 hidden -translate-y-1/2 translate-x-1/2 rounded-lg border border-purple-900/40 bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       title={visible ? "Hide sidebar" : "Show sidebar"}
     >
-      {visible ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+      <span className="flex h-9 w-9 items-center justify-center">
+        {visible ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+      </span>
     </button>
   );
 }
 
-export function Sidebar({ visible }: SidebarProps) {
+export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const isDev = session?.user?.mode === "dev";
@@ -56,49 +58,33 @@ export function Sidebar({ visible }: SidebarProps) {
   return (
     <div
       className={cn(
-        "hidden shrink-0 overflow-hidden transition-[width] duration-300 ease-out lg:block",
+        "relative hidden shrink-0 overflow-visible transition-[width] duration-300 ease-out lg:block",
         visible ? "w-60" : "w-0",
       )}
     >
-      <aside className="scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]">
-        <Link
-          href="/"
-          className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
-            <Zap className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-base font-bold text-zinc-100">{BRAND_NAME}</p>
-            <p className="text-sm text-zinc-500">{isDev ? "Rap Dev" : "Trading"}</p>
-          </div>
-        </Link>
+      <div className="h-dvh w-60 overflow-hidden">
+        <aside className="scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]">
+          <Link
+            href="/"
+            className="flex items-center gap-3 border-b border-purple-900/25 px-5 py-5 transition hover:bg-violet-500/5"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
+              <Zap className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-base font-bold text-zinc-100">{BRAND_NAME}</p>
+              <p className="text-sm text-zinc-500">{isDev ? "Rap Dev" : "Trading"}</p>
+            </div>
+          </Link>
 
-        <nav className="scrollbar-none flex flex-1 flex-col gap-1.5 overflow-hidden px-3 py-4">
-          {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                "flex items-center gap-3.5 rounded-xl px-4 py-3.5 transition-colors",
-                bookmarkFont ? "font-bookmark text-lg" : "text-base",
-                isNavActive(pathname, href)
-                  ? "bg-violet-500/10 text-violet-300"
-                  : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
-              )}
-            >
-              <Icon className="h-5 w-5 shrink-0" />
-              {label}
-            </Link>
-          ))}
-
-          {(isDev || isAdmin) &&
-            DEV_NAV.map(({ href, label, icon: Icon }) => (
+          <nav className="scrollbar-none flex flex-1 flex-col gap-1.5 overflow-hidden px-3 py-4">
+            {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
               <Link
                 key={href}
                 href={href}
                 className={cn(
-                  "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-base transition-colors",
+                  "flex items-center gap-3.5 rounded-xl px-4 py-3.5 transition-colors",
+                  bookmarkFont ? "font-bookmark text-lg" : "text-base",
                   isNavActive(pathname, href)
                     ? "bg-violet-500/10 text-violet-300"
                     : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
@@ -109,26 +95,46 @@ export function Sidebar({ visible }: SidebarProps) {
               </Link>
             ))}
 
-          {isAdmin && (
-            <Link
-              href="/admin"
-              className={cn(
-                "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-base transition-colors",
-                isNavActive(pathname, "/admin")
-                  ? "bg-violet-500/10 text-violet-300"
-                  : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
-              )}
-            >
-              <Shield className="h-5 w-5 shrink-0" />
-              Admin
-            </Link>
-          )}
-        </nav>
+            {(isDev || isAdmin) &&
+              DEV_NAV.map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-base transition-colors",
+                    isNavActive(pathname, href)
+                      ? "bg-violet-500/10 text-violet-300"
+                      : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+                  )}
+                >
+                  <Icon className="h-5 w-5 shrink-0" />
+                  {label}
+                </Link>
+              ))}
 
-        <div className="shrink-0 border-t border-purple-900/25 p-5 text-sm leading-relaxed text-zinc-500">
-          Trade fast. Hoard in your vault.
-        </div>
-      </aside>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className={cn(
+                  "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-base transition-colors",
+                  isNavActive(pathname, "/admin")
+                    ? "bg-violet-500/10 text-violet-300"
+                    : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+                )}
+              >
+                <Shield className="h-5 w-5 shrink-0" />
+                Admin
+              </Link>
+            )}
+          </nav>
+
+          <div className="shrink-0 border-t border-purple-900/25 p-5 text-sm leading-relaxed text-zinc-500">
+            Trade fast. Hoard in your vault.
+          </div>
+        </aside>
+      </div>
+
+      <SidebarToggleButton visible={visible} toggleSidebar={toggleSidebar} />
     </div>
   );
 }
