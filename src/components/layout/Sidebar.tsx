@@ -24,11 +24,11 @@ function SidebarToggleButton({
       type="button"
       onClick={toggleSidebar}
       className={cn(
-        "absolute top-1/2 z-50 hidden -translate-y-1/2 lg:flex",
+        "sidebar-toggle fixed top-1/2 z-50 hidden -translate-y-1/2 lg:flex",
         visible
-          ? "left-full -translate-x-1/2 rounded-lg border border-purple-900/40"
-          : "fixed left-0 rounded-r-lg border border-l-0 border-purple-900/40",
-        "bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300",
+          ? "left-60 -translate-x-1/2 rounded-lg border border-purple-900/40"
+          : "left-0 translate-x-0 rounded-r-lg border border-l-0 border-purple-900/40",
+        "bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 hover:border-violet-500/40 hover:text-violet-300",
       )}
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       title={visible ? "Hide sidebar" : "Show sidebar"}
@@ -64,15 +64,16 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
   return (
     <div
+      data-sidebar-open={visible ? "true" : "false"}
       className={cn(
-        "relative hidden h-dvh shrink-0 transition-[width] duration-300 ease-out lg:block",
+        "sidebar-rail relative hidden h-dvh shrink-0 lg:block",
         visible ? "w-60" : "w-0 overflow-visible",
       )}
     >
       <div className="h-dvh overflow-hidden">
         <aside
           className={cn(
-            "scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a] transition-transform duration-300 ease-out",
+            "sidebar-panel scrollbar-none flex h-dvh w-60 flex-col border-r border-purple-900/25 bg-[#06060a]",
             visible ? "translate-x-0" : "-translate-x-full",
           )}
         >

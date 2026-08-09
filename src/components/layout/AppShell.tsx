@@ -30,7 +30,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
     <div className="flex h-dvh overflow-hidden bg-[#030305] text-zinc-100">
       <Sidebar {...sidebar} />
 
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="app-main-column relative flex min-h-0 min-w-0 flex-1 flex-col">
         <Header />
         <main
           ref={mainRef}
