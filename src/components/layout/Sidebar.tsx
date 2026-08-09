@@ -22,7 +22,7 @@ export function SidebarToggleButton({
     <button
       type="button"
       onClick={toggleSidebar}
-      className="absolute left-0 top-1/2 z-30 hidden -translate-x-1/2 -translate-y-1/2 rounded-md border border-purple-900/40 bg-[#0a0a0f] p-1.5 text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
+      className="absolute left-0 top-[4.75rem] z-30 hidden rounded-r-lg border border-l-0 border-purple-900/40 bg-[#0a0a0f] p-2 text-zinc-400 shadow-lg shadow-black/40 transition hover:border-violet-500/40 hover:text-violet-300 lg:flex"
       aria-label={visible ? "Hide navigation" : "Show navigation"}
       title={visible ? "Hide sidebar" : "Show sidebar"}
     >
