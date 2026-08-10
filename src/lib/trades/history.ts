@@ -6,12 +6,13 @@ export interface TradeHistoryEntry {
   symbol: string;
   name: string;
   poolAddress: string;
-  side: "buy" | "sell";
+  side: "buy" | "sell" | "send";
   amountIn: number;
   amountOut: number;
   unitIn: string;
   unitOut: string;
   priceUsd: number;
+  recipient?: string;
   pnlUsd?: number;
   pnlPct?: number;
   practice: boolean;
@@ -84,6 +85,36 @@ export function recordTrade(input: {
   }
 
   saveTradeHistory([entry, ...history]);
+  return entry;
+}
+
+export function recordSend(input: {
+  mint: string;
+  symbol: string;
+  name: string;
+  poolAddress: string;
+  amount: number;
+  recipient: string;
+  priceUsd: number;
+}): TradeHistoryEntry {
+  const entry: TradeHistoryEntry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    mint: input.mint,
+    symbol: input.symbol,
+    name: input.name,
+    poolAddress: input.poolAddress,
+    side: "send",
+    amountIn: input.amount,
+    amountOut: input.amount,
+    unitIn: input.symbol,
+    unitOut: input.symbol,
+    priceUsd: input.priceUsd,
+    recipient: input.recipient,
+    practice: false,
+    timestamp: Date.now(),
+  };
+
+  saveTradeHistory([entry, ...loadTradeHistory()]);
   return entry;
 }
 

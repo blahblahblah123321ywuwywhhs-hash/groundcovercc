@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   DEFAULT_SETTINGS,
+  createDefaultNavVisibility,
   loadSettings,
   saveSettings,
   type MetricKey,
@@ -22,6 +23,9 @@ interface SettingsContextValue {
   enabledMetrics: TerminalSettings["enabledMetrics"];
   isMetricEnabled: (key: MetricKey) => boolean;
   toggleMetric: (key: MetricKey, enabled: boolean) => void;
+  isNavItemVisible: (href: string) => boolean;
+  toggleNavItem: (href: string, visible: boolean) => void;
+  resetNavItems: () => void;
   updateSettings: (patch: Partial<TerminalSettings>) => void;
   enabledCount: number;
 }
@@ -56,6 +60,27 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) => persist({ ...prev, ...patch }));
   }, [persist]);
 
+  const toggleNavItem = useCallback((href: string, visible: boolean) => {
+    setSettings((prev) =>
+      persist({
+        ...prev,
+        navVisibility: {
+          ...prev.navVisibility,
+          [href]: visible,
+        },
+      }),
+    );
+  }, [persist]);
+
+  const resetNavItems = useCallback(() => {
+    setSettings((prev) =>
+      persist({
+        ...prev,
+        navVisibility: createDefaultNavVisibility(),
+      }),
+    );
+  }, [persist]);
+
   const value = useMemo(() => {
     const enabledCount = Object.values(settings.enabledMetrics).filter(Boolean).length;
 
@@ -64,10 +89,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       enabledMetrics: settings.enabledMetrics,
       isMetricEnabled: (key: MetricKey) => settings.enabledMetrics[key] ?? false,
       toggleMetric,
+      isNavItemVisible: (href: string) => settings.navVisibility[href] !== false,
+      toggleNavItem,
+      resetNavItems,
       updateSettings,
       enabledCount,
     };
-  }, [settings, toggleMetric, updateSettings]);
+  }, [settings, toggleMetric, toggleNavItem, resetNavItems, updateSettings]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

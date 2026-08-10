@@ -10,12 +10,14 @@ interface NativeTradePanelProps {
   token: TokenDetail;
   trust?: TrustReport;
   initialSide?: "buy" | "sell";
+  initialTab?: "swap" | "deposit" | "send";
 }
 
 export function NativeTradePanel({
   token,
   trust,
   initialSide = "buy",
+  initialTab = "swap",
 }: NativeTradePanelProps) {
   const native = useIsNativeApp();
 
@@ -23,5 +25,12 @@ export function NativeTradePanel({
     return <CompanionSwapPanel token={token} trust={trust} />;
   }
 
-  return <TradePanel token={token} trust={trust} initialSide={initialSide} />;
+  return (
+    <TradePanel
+      token={token}
+      trust={trust}
+      initialSide={initialSide}
+      initialTab={initialTab}
+    />
+  );
 }

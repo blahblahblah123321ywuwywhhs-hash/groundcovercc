@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownUp, Wallet } from "lucide-react";
+import { ArrowDownUp, Gift, Wallet } from "lucide-react";
 import { DepositPanel } from "@/components/trade/DepositPanel";
+import { SendPanel } from "@/components/send/SendPanel";
 import { SwapPanel } from "@/components/trade/SwapPanel";
 import type { TrustReport } from "@/lib/launch/trust";
 import type { TokenDetail } from "@/lib/types";
@@ -12,12 +13,18 @@ interface TradePanelProps {
   token: TokenDetail;
   trust?: TrustReport;
   initialSide?: "buy" | "sell";
+  initialTab?: TradeTab;
 }
 
-type TradeTab = "swap" | "deposit";
+type TradeTab = "swap" | "deposit" | "send";
 
-export function TradePanel({ token, trust, initialSide = "buy" }: TradePanelProps) {
-  const [tab, setTab] = useState<TradeTab>("swap");
+export function TradePanel({
+  token,
+  trust,
+  initialSide = "buy",
+  initialTab = "swap",
+}: TradePanelProps) {
+  const [tab, setTab] = useState<TradeTab>(initialTab);
 
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
@@ -26,10 +33,11 @@ export function TradePanel({ token, trust, initialSide = "buy" }: TradePanelProp
         <ArrowDownUp className="h-4 w-4 text-zinc-500" />
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-purple-900/30 p-1">
         {(
           [
             { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
+            { id: "send" as const, label: "Send", icon: Gift },
             { id: "deposit" as const, label: "Deposit", icon: Wallet },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
@@ -52,6 +60,8 @@ export function TradePanel({ token, trust, initialSide = "buy" }: TradePanelProp
 
       {tab === "swap" ? (
         <SwapPanel token={token} trust={trust} initialSide={initialSide} embedded />
+      ) : tab === "send" ? (
+        <SendPanel token={token} embedded />
       ) : (
         <DepositPanel />
       )}

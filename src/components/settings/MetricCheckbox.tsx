@@ -7,13 +7,15 @@ interface MetricCheckboxProps {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  disabled?: boolean;
 }
 
-export function MetricCheckbox({ label, checked, onChange }: MetricCheckboxProps) {
+export function MetricCheckbox({ label, checked, onChange, disabled = false }: MetricCheckboxProps) {
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition",
+        "flex items-center gap-3 rounded-lg border px-3 py-2.5 transition",
+        disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
         checked
           ? "border-violet-500/30 bg-violet-500/10"
           : "border-purple-900/20 bg-zinc-900/40 hover:border-purple-900/35",
@@ -22,6 +24,7 @@ export function MetricCheckbox({ label, checked, onChange }: MetricCheckboxProps
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
         className="sr-only"
       />

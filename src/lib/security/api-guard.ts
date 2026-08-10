@@ -131,12 +131,14 @@ export function jsonError(message: string, status = 400): NextResponse {
 }
 
 export const MAX_BODY_BYTES = 32_768;
+export const MAX_SNIPPET_BODY_BYTES = 3_000_000;
 
 export async function readJsonBody<T>(
   request: NextRequest,
+  maxBytes = MAX_BODY_BYTES,
 ): Promise<{ ok: true; data: T } | { ok: false; response: NextResponse }> {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > MAX_BODY_BYTES) {
+  if (contentLength > maxBytes) {
     return { ok: false, response: jsonError("Request body too large", 413) };
   }
 

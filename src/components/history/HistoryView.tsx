@@ -27,7 +27,7 @@ export function HistoryView() {
     <div className="space-y-4">
       <div>
         <h1 className="text-xl font-semibold text-zinc-100">Trade History</h1>
-        <p className="text-sm text-zinc-500">Your wins, losses, buys, and sells in one feed.</p>
+        <p className="text-sm text-zinc-500">Your wins, losses, buys, sells, and sends in one feed.</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-4">
@@ -43,7 +43,7 @@ export function HistoryView() {
 
       {entries.length === 0 ? (
         <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-10 text-center text-sm text-zinc-500">
-          No trades logged yet. Swaps on token pages and demo practice trades appear here.
+          No trades logged yet. Swaps, sends, and demo practice trades appear here.
         </div>
       ) : (
         <div className="space-y-2">
@@ -58,7 +58,11 @@ export function HistoryView() {
                     <span
                       className={cn(
                         "text-xs font-semibold uppercase",
-                        entry.side === "buy" ? "text-emerald-400" : "text-rose-400",
+                        entry.side === "buy"
+                          ? "text-emerald-400"
+                          : entry.side === "send"
+                            ? "text-amber-300"
+                            : "text-rose-400",
                       )}
                     >
                       {entry.side}
@@ -73,7 +77,17 @@ export function HistoryView() {
                     )}
                   </div>
                   <p className="mt-1 text-xs text-zinc-500">
-                    {entry.amountIn.toFixed(4)} {entry.unitIn} → {entry.amountOut.toFixed(4)} {entry.unitOut}
+                    {entry.side === "send" ? (
+                      <>
+                        Sent {entry.amountIn.toFixed(4)} {entry.unitIn}
+                        {entry.recipient ? ` to ${entry.recipient}` : ""}
+                      </>
+                    ) : (
+                      <>
+                        {entry.amountIn.toFixed(4)} {entry.unitIn} → {entry.amountOut.toFixed(4)}{" "}
+                        {entry.unitOut}
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="text-right">

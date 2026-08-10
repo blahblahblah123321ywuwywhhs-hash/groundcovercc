@@ -2,17 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Menu } from "lucide-react";
-import { MOBILE_NAV, isNavActive } from "@/lib/navigation";
+import { filterVisibleNavItems, MOBILE_NAV, isNavActive } from "@/lib/navigation";
+import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
 
 const AUTO_HIDE_MS = 2000;
 
 export function MobileNav() {
   const pathname = usePathname();
+  const { settings } = useSettings();
   const [visible, setVisible] = useState(true);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const navItems = useMemo(
+    () => filterVisibleNavItems(MOBILE_NAV, settings.navVisibility),
+    [settings.navVisibility],
+  );
 
   const clearHideTimer = useCallback(() => {
     if (hideTimerRef.current) {
@@ -64,7 +71,7 @@ export function MobileNav() {
         )}
       >
         <div className="flex gap-2 overflow-x-auto pb-1">
-          {MOBILE_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
+          {navItems.map(({ href, label, icon: Icon, bookmarkFont }) => (
             <Link
               key={href}
               href={href}

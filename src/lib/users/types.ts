@@ -14,6 +14,7 @@ export interface PlatformUser {
   instagram: string | null;
   soundcloud: string | null;
   spotify: string | null;
+  walletAddress: string | null;
   passwordHash?: string | null;
   emailVerified?: boolean;
   authProvider?: AuthProvider;

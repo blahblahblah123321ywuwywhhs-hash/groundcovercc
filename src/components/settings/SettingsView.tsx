@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { MetricCheckbox } from "@/components/settings/MetricCheckbox";
 import { useSettings } from "@/lib/settings/context";
+import { ALL_NAV_ITEMS } from "@/lib/navigation";
 import {
   ADVANCED_METRIC_OPTIONS,
   CURRENCY_OPTIONS,
@@ -27,7 +28,16 @@ import { cn } from "@/lib/utils";
 type MetricsTab = "simplified" | "advanced";
 
 export function SettingsView() {
-  const { settings, enabledMetrics, toggleMetric, updateSettings, enabledCount } = useSettings();
+  const {
+    settings,
+    enabledMetrics,
+    toggleMetric,
+    toggleNavItem,
+    resetNavItems,
+    updateSettings,
+    enabledCount,
+    isNavItemVisible,
+  } = useSettings();
   const [metricsTab, setMetricsTab] = useState<MetricsTab>("simplified");
 
   const metricOptions =
@@ -111,11 +121,43 @@ export function SettingsView() {
           onChange={(checked) => updateSettings({ announcementAlerts: checked })}
         />
         <ToggleRow
+          label="Beat drop bid alerts"
+          description="When someone outbids you on an unreleased snippet."
+          checked={settings.snippetBidAlerts}
+          onChange={(checked) => updateSettings({ snippetBidAlerts: checked })}
+        />
+        <ToggleRow
           label="Price alert sounds"
           description="Play a sound on big moves (coming soon)."
           checked={settings.priceAlertSounds}
           onChange={(checked) => updateSettings({ priceAlertSounds: checked })}
         />
+      </SettingsSection>
+
+      <SettingsSection
+        icon={LayoutGrid}
+        title="Sidebar navigation"
+        description="Hide items you do not use. Remaining links auto-scale to fill the sidebar."
+      >
+        <ul className="space-y-2">
+          {ALL_NAV_ITEMS.map(({ href, label, pinned, devOnly }) => (
+            <li key={href}>
+              <MetricCheckbox
+                label={`${label}${devOnly ? " (Rap Dev)" : ""}${pinned ? " — pinned" : ""}`}
+                checked={pinned ? true : isNavItemVisible(href)}
+                onChange={(checked) => toggleNavItem(href, checked)}
+                disabled={Boolean(pinned)}
+              />
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={resetNavItems}
+          className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
+        >
+          Reset sidebar to default
+        </button>
       </SettingsSection>
 
       <SettingsSection icon={LayoutGrid} title="Data" description="Refresh and cache behavior.">

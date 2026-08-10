@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Layers, TrendingDown, TrendingUp } from "lucide-react";
+import { Gift, Layers, TrendingDown, TrendingUp } from "lucide-react";
 import { formatUsd } from "@/lib/format";
 import type { WalletHolding } from "@/lib/vault/types";
 import { cn } from "@/lib/utils";
@@ -68,20 +68,27 @@ export function VaultTokenCard({ holding }: VaultTokenCardProps) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
+        <Link
+          href={`/token/${holding.poolAddress}?tab=send`}
+          className="inline-flex items-center justify-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+        >
+          <Gift className="h-3.5 w-3.5" />
+          Send
+        </Link>
         <Link
           href={`/token/${holding.poolAddress}?side=buy`}
           className="inline-flex items-center justify-center gap-1 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20"
         >
           <TrendingUp className="h-3.5 w-3.5" />
-          Quick buy
+          Buy
         </Link>
         <Link
           href={`/token/${holding.poolAddress}?side=sell`}
           className="inline-flex items-center justify-center gap-1 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-rose-500/30 hover:text-rose-200"
         >
           <TrendingDown className="h-3.5 w-3.5" />
-          Quick sell
+          Sell
         </Link>
       </div>
     </div>

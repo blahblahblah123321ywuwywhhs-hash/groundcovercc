@@ -29,6 +29,7 @@ interface TokenDetailViewProps {
 export function TokenDetailView({ token, chart, analytics, artist }: TokenDetailViewProps) {
   const searchParams = useSearchParams();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
+  const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
 
   return (
     <div className="space-y-6">
@@ -124,7 +125,12 @@ export function TokenDetailView({ token, chart, analytics, artist }: TokenDetail
             <LiveBubbleMap mint={token.address} />
           </div>
         </div>
-        <NativeTradePanel token={token} trust={analytics.trust} initialSide={initialSide} />
+        <NativeTradePanel
+          token={token}
+          trust={analytics.trust}
+          initialSide={initialSide}
+          initialTab={initialTab}
+        />
       </div>
     </div>
   );

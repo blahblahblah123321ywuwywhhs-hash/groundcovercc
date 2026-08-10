@@ -80,14 +80,37 @@ export type ChartThemePreference = "dark" | "light" | "system";
 
 export interface TerminalSettings {
   enabledMetrics: EnabledMetrics;
+  navVisibility: Record<string, boolean>;
   language: AppLanguage;
   currency: AppCurrency;
   chartTheme: ChartThemePreference;
   compactLayout: boolean;
   premiereAlerts: boolean;
   announcementAlerts: boolean;
+  snippetBidAlerts: boolean;
   priceAlertSounds: boolean;
   autoRefreshFeed: boolean;
+}
+
+export function createDefaultNavVisibility(): Record<string, boolean> {
+  const visibility: Record<string, boolean> = {};
+  for (const { href } of [
+    { href: "/" },
+    { href: "/feed" },
+    { href: "/announcements" },
+    { href: "/leaderboard" },
+    { href: "/premiere" },
+    { href: "/beat-drops" },
+    { href: "/demo" },
+    { href: "/vault" },
+    { href: "/watchlist" },
+    { href: "/history" },
+    { href: "/dictionary" },
+    { href: "/launch" },
+  ]) {
+    visibility[href] = true;
+  }
+  return visibility;
 }
 
 export function createDefaultEnabledMetrics(): EnabledMetrics {
@@ -106,12 +129,14 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
   enabledMetrics: createDefaultEnabledMetrics(),
+  navVisibility: createDefaultNavVisibility(),
   language: "en",
   currency: "usd",
   chartTheme: "dark",
   compactLayout: false,
   premiereAlerts: true,
   announcementAlerts: true,
+  snippetBidAlerts: true,
   priceAlertSounds: false,
   autoRefreshFeed: true,
 };
@@ -142,6 +167,10 @@ function migrateLegacySettings(
       enabledMetrics: {
         ...createDefaultEnabledMetrics(),
         ...parsed.enabledMetrics,
+      },
+      navVisibility: {
+        ...createDefaultNavVisibility(),
+        ...parsed.navVisibility,
       },
     };
   }

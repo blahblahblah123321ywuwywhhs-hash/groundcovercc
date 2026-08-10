@@ -2,12 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { BRAND_NAME } from "@/lib/constants";
-import { DEV_NAV, isNavActive, MAIN_NAV } from "@/lib/navigation";
+import {
+  DEV_NAV,
+  filterVisibleNavItems,
+  getNavLayoutScale,
+  isNavActive,
+  MAIN_NAV,
+} from "@/lib/navigation";
+import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
 import type { useSidebarToggle } from "./useSidebarToggle";
 
@@ -56,6 +63,7 @@ function SidebarToggleButton({
 export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
+  const { settings } = useSettings();
   const isDev = session?.user?.mode === "dev";
   const compact = isDev;
   const [isAdmin, setIsAdmin] = useState(Boolean(session?.user?.isAdmin));
@@ -76,21 +84,26 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
       });
   }, [session?.user?.isAdmin]);
 
+  const mainItems = useMemo(
+    () => filterVisibleNavItems(MAIN_NAV, settings.navVisibility),
+    [settings.navVisibility],
+  );
+
+  const devItems = useMemo(() => {
+    if (!isDev && !isAdmin) return [];
+    return filterVisibleNavItems(DEV_NAV, settings.navVisibility);
+  }, [isAdmin, isDev, settings.navVisibility]);
+
+  const visibleCount = mainItems.length + devItems.length + (isAdmin ? 1 : 0);
+  const layout = getNavLayoutScale(visibleCount, compact);
   const sidebarWidth = compact ? "w-52" : "w-60";
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>
     cn(
       "flex items-center transition-colors",
-      compact
-        ? "gap-2.5 rounded-lg px-3 py-2.5"
-        : "gap-3.5 rounded-xl px-4 py-3.5",
-      bookmarkFont
-        ? compact
-          ? "font-bookmark text-base"
-          : "font-bookmark text-lg"
-        : compact
-          ? "text-sm"
-          : "text-base",
+      layout.itemClass,
+      layout.stretchItems && "min-h-0 flex-1",
+      bookmarkFont ? layout.bookmarkText : layout.regularText,
       active
         ? "bg-violet-500/10 text-violet-300"
         : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
@@ -132,38 +145,39 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
           <nav
             className={cn(
               "scrollbar-none flex flex-1 flex-col overflow-hidden",
-              compact ? "gap-1 px-2.5 py-3" : "gap-1.5 px-3 py-4",
+              layout.navGap,
+              layout.navPadding,
+              layout.stretchItems ? "justify-evenly" : "justify-start",
             )}
           >
-            {MAIN_NAV.map(({ href, label, icon: Icon, bookmarkFont }) => (
+            {mainItems.map(({ href, label, icon: Icon, bookmarkFont }) => (
               <Link
                 key={href}
                 href={href}
                 className={navLinkClass(isNavActive(pathname, href), bookmarkFont)}
               >
-                <Icon className={cn("shrink-0", compact ? "h-4 w-4" : "h-5 w-5")} />
+                <Icon className={cn("shrink-0", layout.iconClass)} />
                 {label}
               </Link>
             ))}
 
-            {(isDev || isAdmin) &&
-              DEV_NAV.map(({ href, label, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={navLinkClass(isNavActive(pathname, href))}
-                >
-                  <Icon className={cn("shrink-0", compact ? "h-4 w-4" : "h-5 w-5")} />
-                  {label}
-                </Link>
-              ))}
+            {devItems.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className={navLinkClass(isNavActive(pathname, href))}
+              >
+                <Icon className={cn("shrink-0", layout.iconClass)} />
+                {label}
+              </Link>
+            ))}
 
             {isAdmin && (
               <Link
                 href="/admin"
                 className={navLinkClass(isNavActive(pathname, "/admin"))}
               >
-                <Shield className={cn("shrink-0", compact ? "h-4 w-4" : "h-5 w-5")} />
+                <Shield className={cn("shrink-0", layout.iconClass)} />
                 Admin
               </Link>
             )}
