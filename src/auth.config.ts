@@ -1,5 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
-import Google from "next-auth/providers/google";
+import { buildOAuthProviders } from "@/lib/auth/oauth-providers";
 import { isUserMode } from "@/lib/auth/types";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
 import { getSessionEmail } from "@/lib/users/session-email";
@@ -16,18 +16,7 @@ function getAuthSecret(): string | undefined {
 }
 
 export const authConfig = {
-  providers: [
-    Google({
-      clientId: process.env.AUTH_GOOGLE_ID?.trim(),
-      clientSecret: process.env.AUTH_GOOGLE_SECRET?.trim(),
-      authorization: {
-        params: {
-          prompt: "select_account",
-          scope: "openid email profile",
-        },
-      },
-    }),
-  ],
+  providers: buildOAuthProviders(),
   secret: getAuthSecret(),
   session: {
     strategy: "jwt",

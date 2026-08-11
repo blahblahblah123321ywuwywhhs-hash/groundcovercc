@@ -1,6 +1,6 @@
 export type RapDevStatus = "none" | "pending" | "approved" | "rejected";
 
-export type AuthProvider = "google" | "email";
+export type AuthProvider = "google" | "apple" | "facebook" | "email";
 
 export interface PlatformUser {
   id: string;
