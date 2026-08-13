@@ -2,8 +2,10 @@
 
 import { Suspense, useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { FanExperienceShell } from "./FanExperienceShell";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
+import { useExperience } from "@/lib/experience/useExperience";
 import { cn } from "@/lib/utils";
 import { useAutoHideScrollbar } from "./useAutoHideScrollbar";
 import { useSidebarToggle } from "./useSidebarToggle";
@@ -20,6 +22,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const mainRef = useRef<HTMLElement>(null);
   const sidebar = useSidebarToggle();
+  const { isNative } = useExperience();
   const hideScrollbar = pathname === "/trade" || pathname.startsWith("/trade/");
 
   useAutoHideScrollbar(mainRef, undefined, !hideScrollbar);
@@ -31,6 +34,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-dvh overflow-hidden bg-[#030305] text-zinc-100">
       <Sidebar {...sidebar} />
+      <FanExperienceShell />
 
       <div className="app-main-column relative flex min-h-0 min-w-0 flex-1 flex-col">
         <Header />
@@ -39,6 +43,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
           className={cn(
             "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 lg:p-6",
             hideScrollbar ? "scrollbar-none" : "main-auto-scrollbar",
+            isNative && "native-main-padding pb-24",
           )}
         >
           {children}

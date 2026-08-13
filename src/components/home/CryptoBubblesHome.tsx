@@ -16,6 +16,7 @@ import {
   type BubbleTimeframe,
 } from "@/lib/bubbles/metrics";
 import type { TokenRow } from "@/lib/types";
+import { useExperience } from "@/lib/experience/useExperience";
 import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
@@ -28,6 +29,7 @@ const FEED_TABS: { id: BubbleFeedTab; label: string }[] = [
 
 export function CryptoBubblesHome() {
   const router = useRouter();
+  const { isDesktopWeb } = useExperience();
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodesRef = useRef<BubbleNode[]>([]);
   const frameRef = useRef<number | null>(null);
@@ -119,68 +121,74 @@ export function CryptoBubblesHome() {
   const toolbar = useMemo(
     () => (
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-900/20 px-4 py-3 lg:px-6">
-        <div className="flex flex-wrap items-center gap-2">
-          {TIMEFRAMES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setTimeframe(value)}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-sm transition",
-                timeframe === value
-                  ? "bg-emerald-500 text-black"
-                  : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-200",
-              )}
-            >
-              {TIMEFRAME_LABELS[value]}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setMetricOpen((open) => !open)}
-              className="inline-flex items-center gap-2 rounded-full border border-purple-900/30 bg-zinc-900/60 px-3 py-1.5 text-sm text-zinc-200"
-            >
-              {METRIC_LABELS[metric]}
-              <ChevronDown className="h-4 w-4 text-zinc-500" />
-            </button>
-            {metricOpen && (
-              <div className="absolute right-0 top-full z-20 mt-2 min-w-[12rem] overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-xl">
-                {METRICS.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => {
-                      setMetric(value);
-                      setMetricOpen(false);
-                    }}
-                    className={cn(
-                      "block w-full px-3 py-2 text-left text-sm hover:bg-violet-500/10",
-                      metric === value ? "text-violet-300" : "text-zinc-300",
-                    )}
-                  >
-                    {METRIC_LABELS[value]}
-                  </button>
-                ))}
-              </div>
-            )}
+        {isDesktopWeb ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {TIMEFRAMES.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setTimeframe(value)}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-sm transition",
+                  timeframe === value
+                    ? "bg-emerald-500 text-black"
+                    : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-200",
+                )}
+              >
+                {TIMEFRAME_LABELS[value]}
+              </button>
+            ))}
           </div>
+        ) : (
+          <p className="text-sm text-zinc-400">Tap a bubble to open a coin</p>
+        )}
 
-          <button
-            type="button"
-            onClick={loadTokens}
-            className="rounded-full border border-purple-900/30 p-2 text-zinc-400 hover:text-zinc-200"
-            aria-label="Refresh coins"
-          >
-            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
-          </button>
-        </div>
+        {isDesktopWeb && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMetricOpen((open) => !open)}
+                className="inline-flex items-center gap-2 rounded-full border border-purple-900/30 bg-zinc-900/60 px-3 py-1.5 text-sm text-zinc-200"
+              >
+                {METRIC_LABELS[metric]}
+                <ChevronDown className="h-4 w-4 text-zinc-500" />
+              </button>
+              {metricOpen && (
+                <div className="absolute right-0 top-full z-20 mt-2 min-w-[12rem] overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-xl">
+                  {METRICS.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setMetric(value);
+                        setMetricOpen(false);
+                      }}
+                      className={cn(
+                        "block w-full px-3 py-2 text-left text-sm hover:bg-violet-500/10",
+                        metric === value ? "text-violet-300" : "text-zinc-300",
+                      )}
+                    >
+                      {METRIC_LABELS[value]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={loadTokens}
+              className="rounded-full border border-purple-900/30 p-2 text-zinc-400 hover:text-zinc-200"
+              aria-label="Refresh coins"
+            >
+              <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+            </button>
+          </div>
+        )}
       </div>
     ),
-    [loadTokens, loading, metric, metricOpen, timeframe],
+    [isDesktopWeb, loadTokens, loading, metric, metricOpen, timeframe],
   );
 
   return (
@@ -203,9 +211,16 @@ export function CryptoBubblesHome() {
             {label}
           </button>
         ))}
-        <Link href="/trade" className="ml-auto text-xs text-zinc-500 hover:text-violet-300">
-          Table view
-        </Link>
+        {isDesktopWeb && (
+          <Link href="/trade" className="ml-auto text-xs text-zinc-500 hover:text-violet-300">
+            Pro table view
+          </Link>
+        )}
+        {!isDesktopWeb && (
+          <Link href="/demo" className="ml-auto text-xs text-sky-400/80 hover:text-sky-300">
+            Try practice mode
+          </Link>
+        )}
       </div>
 
       {error && (

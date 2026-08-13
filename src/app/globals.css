@@ -154,3 +154,7 @@ input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+html.native-app .native-main-padding {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}

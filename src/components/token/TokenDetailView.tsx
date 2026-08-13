@@ -13,6 +13,7 @@ import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { buildAboutStatsFromToken } from "@/lib/token/about-stats";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
+import { useExperience } from "@/lib/experience/useExperience";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
 import type { TokenAnalytics } from "@/lib/token/analytics";
@@ -28,6 +29,7 @@ interface TokenDetailViewProps {
 
 export function TokenDetailView({ token, chart, analytics, artist }: TokenDetailViewProps) {
   const searchParams = useSearchParams();
+  const { isFanSimple, isDesktopWeb } = useExperience();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
   const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
 
@@ -38,7 +40,7 @@ export function TokenDetailView({ token, chart, analytics, artist }: TokenDetail
         className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to feed
+        {isFanSimple ? "Back to discover" : "Back to feed"}
       </Link>
 
       <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
@@ -64,22 +66,28 @@ export function TokenDetailView({ token, chart, analytics, artist }: TokenDetail
                 {token.name}{" "}
                 <span className="text-zinc-500">({token.symbol})</span>
               </h1>
-              <p className="font-mono text-sm text-zinc-500">
-                {shortenAddress(token.address, 6)} · Pool {shortenAddress(token.poolAddress, 6)}
-              </p>
+              {isDesktopWeb && (
+                <p className="font-mono text-sm text-zinc-500">
+                  {shortenAddress(token.address, 6)} · Pool {shortenAddress(token.poolAddress, 6)}
+                </p>
+              )}
             </div>
           </div>
 
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className={`grid gap-3 ${isFanSimple ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
               <Stat label="Price" value={formatUsd(token.priceUsd)} />
               <Stat
                 label="24h Change"
                 value={formatPercent(token.priceChange24h)}
                 valueClass={percentColor(token.priceChange24h)}
               />
-              <Stat label="Market Cap" value={formatUsd(token.marketCapUsd, true)} />
-              <Stat label="Liquidity" value={formatUsd(token.liquidityUsd, true)} />
+              {isDesktopWeb && (
+                <>
+                  <Stat label="Market Cap" value={formatUsd(token.marketCapUsd, true)} />
+                  <Stat label="Liquidity" value={formatUsd(token.liquidityUsd, true)} />
+                </>
+              )}
             </div>
             <WatchlistButton
               mint={token.address}
@@ -107,23 +115,28 @@ export function TokenDetailView({ token, chart, analytics, artist }: TokenDetail
         {artist && <TokenArtistPanel artist={artist} />}
       </div>
 
-      <TokenTrustPanel trust={analytics.trust} />
+      <TokenTrustPanel trust={analytics.trust} compact={isFanSimple} />
 
-      <TokenAboutPanel
-        name={token.name}
-        symbol={token.symbol}
-        stats={buildAboutStatsFromToken(token, chart)}
-      />
+      {isDesktopWeb && (
+        <>
+          <TokenAboutPanel
+            name={token.name}
+            symbol={token.symbol}
+            stats={buildAboutStatsFromToken(token, chart)}
+          />
+          <TokenMetricsPanel analytics={analytics} />
+        </>
+      )}
 
-      <TokenMetricsPanel analytics={analytics} />
-
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className={`grid gap-6 ${isDesktopWeb ? "xl:grid-cols-[1fr_360px]" : ""}`}>
         <div className="space-y-6">
           <TokenChartPanel poolAddress={token.poolAddress} initialData={chart} />
-          <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
-            <h2 className="mb-4 text-sm font-semibold text-zinc-100">Holder Bubble Map</h2>
-            <LiveBubbleMap mint={token.address} />
-          </div>
+          {isDesktopWeb && (
+            <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+              <h2 className="mb-4 text-sm font-semibold text-zinc-100">Holder Bubble Map</h2>
+              <LiveBubbleMap mint={token.address} />
+            </div>
+          )}
         </div>
         <NativeTradePanel
           token={token}

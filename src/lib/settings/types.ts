@@ -79,6 +79,7 @@ export type AppCurrency = "usd" | "eur" | "gbp" | "sol";
 export type ChartThemePreference = "dark" | "light" | "system";
 
 export interface TerminalSettings {
+  settingsVersion: number;
   enabledMetrics: EnabledMetrics;
   navVisibility: Record<string, boolean>;
   language: AppLanguage;
@@ -110,6 +111,9 @@ export function createDefaultNavVisibility(): Record<string, boolean> {
   ]) {
     visibility[href] = true;
   }
+  visibility["/demo"] = false;
+  visibility["/history"] = false;
+  visibility["/dictionary"] = false;
   return visibility;
 }
 
@@ -128,6 +132,7 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 }
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
+  settingsVersion: 2,
   enabledMetrics: createDefaultEnabledMetrics(),
   navVisibility: createDefaultNavVisibility(),
   language: "en",
@@ -161,17 +166,27 @@ function migrateLegacySettings(
   parsed: Partial<TerminalSettings & { displayMode?: DisplayMode }>,
 ): TerminalSettings {
   if (parsed.enabledMetrics) {
+    const version = parsed.settingsVersion ?? 1;
+    const navVisibility = {
+      ...createDefaultNavVisibility(),
+      ...parsed.navVisibility,
+    };
+
+    if (version < 2) {
+      if (parsed.navVisibility?.["/demo"] === undefined) navVisibility["/demo"] = false;
+      if (parsed.navVisibility?.["/history"] === undefined) navVisibility["/history"] = false;
+      if (parsed.navVisibility?.["/dictionary"] === undefined) navVisibility["/dictionary"] = false;
+    }
+
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      settingsVersion: 2,
       enabledMetrics: {
         ...createDefaultEnabledMetrics(),
         ...parsed.enabledMetrics,
       },
-      navVisibility: {
-        ...createDefaultNavVisibility(),
-        ...parsed.navVisibility,
-      },
+      navVisibility,
     };
   }
 

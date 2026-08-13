@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Code2, LogOut, Settings, Shield, TrendingUp, User } from "lucide-react";
+import { Code2, LogOut, Settings, Shield, Sparkles, User } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
@@ -63,19 +63,19 @@ export function UserMenu() {
         </Link>
       )}
 
-      <div className="hidden items-center gap-1 rounded-lg border border-purple-900/30 bg-zinc-900/50 p-1 sm:flex">
+      <div className="flex items-center gap-1 rounded-lg border border-purple-900/30 bg-zinc-900/50 p-1">
         <button
           type="button"
           onClick={() => switchMode("user")}
           className={cn(
             "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
-            mode === "user"
+            mode === "user" || !mode
               ? "bg-violet-500/15 text-violet-300"
               : "text-zinc-500 hover:text-zinc-300",
           )}
         >
-          <TrendingUp className="h-3 w-3" />
-          User
+          <Sparkles className="h-3 w-3" />
+          Fan
         </button>
         <button
           type="button"

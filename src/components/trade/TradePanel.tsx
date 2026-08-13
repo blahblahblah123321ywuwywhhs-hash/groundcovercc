@@ -29,7 +29,10 @@ export function TradePanel({
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-100">Trade</h3>
+        <div>
+          <h3 className="text-sm font-semibold text-zinc-100">Trade</h3>
+          <p className="text-[10px] text-zinc-600">Wallet, slippage, and pro controls</p>
+        </div>
         <ArrowDownUp className="h-4 w-4 text-zinc-500" />
       </div>
 

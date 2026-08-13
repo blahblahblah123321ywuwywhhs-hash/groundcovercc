@@ -7,13 +7,9 @@ import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { BRAND_NAME } from "@/lib/constants";
-import {
-  DEV_NAV,
-  filterVisibleNavItems,
-  getNavLayoutScale,
-  isNavActive,
-  MAIN_NAV,
-} from "@/lib/navigation";
+import { DEV_NAV, filterVisibleNavItems, getNavLayoutScale, isNavActive, MAIN_NAV } from "@/lib/navigation";
+import { getNavLabel } from "@/lib/experience/labels";
+import { useExperience } from "@/lib/experience/useExperience";
 import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
 import type { useSidebarToggle } from "./useSidebarToggle";
@@ -64,6 +60,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const { settings } = useSettings();
+  const { isFanSimple } = useExperience();
   const isDev = session?.user?.mode === "dev";
   const compact = isDev;
   const [isAdmin, setIsAdmin] = useState(Boolean(session?.user?.isAdmin));
@@ -137,7 +134,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
                 {BRAND_NAME}
               </p>
               <p className={cn("text-zinc-500", compact ? "text-xs" : "text-sm")}>
-                {isDev ? "Rap Dev" : "Trading"}
+                {isDev ? "Rap Dev" : isFanSimple ? "For fans" : "Trading"}
               </p>
             </div>
           </Link>
@@ -157,7 +154,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
                 className={navLinkClass(isNavActive(pathname, href), bookmarkFont)}
               >
                 <Icon className={cn("shrink-0", layout.iconClass)} />
-                {label}
+                {getNavLabel({ href, label, icon: Icon, bookmarkFont }, isFanSimple)}
               </Link>
             ))}
 
@@ -168,7 +165,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
                 className={navLinkClass(isNavActive(pathname, href))}
               >
                 <Icon className={cn("shrink-0", layout.iconClass)} />
-                {label}
+                {getNavLabel({ href, label, icon: Icon }, isFanSimple)}
               </Link>
             ))}
 
@@ -189,7 +186,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
               compact ? "p-4 text-xs" : "p-5 text-sm",
             )}
           >
-            Trade fast. Hoard in your vault.
+            Trade fast. Stack what you love.
           </div>
         </aside>
       </div>

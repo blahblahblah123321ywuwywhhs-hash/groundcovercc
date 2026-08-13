@@ -86,8 +86,7 @@ export default auth((request) => {
 
   if (isPublic) {
     if (session?.user?.id && pathname === "/login") {
-      const destination = session.user.mode ? "/" : "/select-mode";
-      return applySecurityHeaders(NextResponse.redirect(new URL(destination, request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
     }
 
     const response = NextResponse.next();
@@ -102,19 +101,15 @@ export default auth((request) => {
 
   const email = resolveAccountEmail(session);
   const isAdmin = isAdminEmail(email);
-  const adminRoute =
-    pathname.startsWith("/admin") || pathname.startsWith("/launch");
-
-  if (!session.user.mode && pathname !== "/select-mode") {
-    if (!(isAdmin && adminRoute)) {
-      return applySecurityHeaders(
-        NextResponse.redirect(new URL("/select-mode", request.url)),
-      );
-    }
-  }
 
   const canUseRapDev =
     session.user.mode === "dev" || isAdmin || canAccessRapDev(email, session.user.rapDevStatus);
+
+  if (pathname === "/select-mode" && session.user.mode) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL(session.user.mode === "dev" ? "/launch" : "/", request.url)),
+    );
+  }
 
   if (
     DEV_ONLY_PATHS.some((path) => pathname.startsWith(path)) &&

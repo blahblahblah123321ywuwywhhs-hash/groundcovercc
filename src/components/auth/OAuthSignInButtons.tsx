@@ -63,7 +63,7 @@ const BUTTON_STYLES: Record<
 
 export function OAuthSignInButtons({
   providers,
-  callbackUrl = "/select-mode",
+  callbackUrl = "/",
 }: OAuthSignInButtonsProps) {
   if (providers.length === 0) return null;
 

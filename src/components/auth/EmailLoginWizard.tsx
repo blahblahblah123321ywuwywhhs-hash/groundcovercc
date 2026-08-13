@@ -32,7 +32,7 @@ export function EmailLoginWizard() {
       return;
     }
 
-    router.push("/select-mode");
+    router.push("/");
     router.refresh();
   };
 

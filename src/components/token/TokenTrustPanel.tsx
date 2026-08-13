@@ -1,9 +1,11 @@
 import { AlertTriangle, CheckCircle2, Clock3, ShieldCheck, UserRound } from "lucide-react";
+import Link from "next/link";
 import type { TrustReport } from "@/lib/launch/trust";
 import { cn } from "@/lib/utils";
 
 interface TokenTrustPanelProps {
   trust: TrustReport;
+  compact?: boolean;
 }
 
 const levelStyles = {
@@ -44,9 +46,10 @@ const statusClass = {
   fail: "text-rose-300",
 } as const;
 
-export function TokenTrustPanel({ trust }: TokenTrustPanelProps) {
+export function TokenTrustPanel({ trust, compact = false }: TokenTrustPanelProps) {
   const styles = levelStyles[trust.level];
   const Icon = styles.icon;
+  const checks = compact ? trust.checks.filter((check) => check.status === "pass").slice(0, 3) : trust.checks;
 
   return (
     <div className={cn("rounded-xl border p-5", styles.border, styles.bg)}>
@@ -56,19 +59,31 @@ export function TokenTrustPanel({ trust }: TokenTrustPanelProps) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-zinc-100">{trust.headline}</h2>
+            <h2 className="text-lg font-semibold text-zinc-100">
+              {compact ? "Safety check" : trust.headline}
+            </h2>
             <span className={cn("rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide", styles.badge)}>
               {trust.level}
             </span>
           </div>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">{trust.summary}</p>
-          <p className="mt-3 rounded-lg border border-purple-900/20 bg-zinc-900/40 px-3 py-2 text-xs leading-relaxed text-zinc-500">
-            {trust.ownershipNote}
-          </p>
+          {!compact && (
+            <p className="mt-3 rounded-lg border border-purple-900/20 bg-zinc-900/40 px-3 py-2 text-xs leading-relaxed text-zinc-500">
+              {trust.ownershipNote}
+            </p>
+          )}
+          {compact && (
+            <Link
+              href="/dictionary"
+              className="mt-3 inline-flex text-xs text-violet-400 hover:underline"
+            >
+              What does this mean?
+            </Link>
+          )}
         </div>
       </div>
 
-      {trust.launchPartner && (
+      {!compact && trust.launchPartner && (
         <div className="mt-5 rounded-xl border border-purple-900/25 bg-zinc-900/40 p-4">
           <div className="flex items-start gap-3">
             <div className="rounded-lg bg-violet-500/10 p-2 text-violet-300">
@@ -100,7 +115,7 @@ export function TokenTrustPanel({ trust }: TokenTrustPanelProps) {
       )}
 
       <ul className="mt-5 space-y-2">
-        {trust.checks.map((check) => {
+        {checks.map((check) => {
           const CheckIcon = statusIcon[check.status];
           return (
             <li

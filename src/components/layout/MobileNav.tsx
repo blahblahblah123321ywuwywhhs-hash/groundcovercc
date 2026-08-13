@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Menu } from "lucide-react";
 import { filterVisibleNavItems, MOBILE_NAV, isNavActive } from "@/lib/navigation";
+import { getNavLabel } from "@/lib/experience/labels";
+import { useExperience } from "@/lib/experience/useExperience";
 import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +15,7 @@ const AUTO_HIDE_MS = 2000;
 export function MobileNav() {
   const pathname = usePathname();
   const { settings } = useSettings();
+  const { isFanSimple, isNative } = useExperience();
   const [visible, setVisible] = useState(true);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -47,7 +50,7 @@ export function MobileNav() {
   useEffect(() => clearHideTimer, [clearHideTimer]);
 
   return (
-    <div className="relative lg:hidden">
+    <div className={cn("relative lg:hidden", isNative && "hidden")}>
       {!visible && (
         <button
           type="button"
@@ -85,7 +88,7 @@ export function MobileNav() {
               )}
             >
               <Icon className="h-3.5 w-3.5" />
-              {label}
+              {getNavLabel({ href, label, icon: Icon, bookmarkFont }, isFanSimple)}
             </Link>
           ))}
         </div>

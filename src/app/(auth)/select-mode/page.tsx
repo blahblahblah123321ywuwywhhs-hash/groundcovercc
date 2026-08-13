@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Code2, TrendingUp, Loader2 } from "lucide-react";
+import { Code2, Loader2, Sparkles } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
-import type { UserMode } from "@/lib/auth/types";
 import { getErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
@@ -18,30 +18,10 @@ function scrubUrlBar() {
   }
 }
 
-const modes: {
-  id: UserMode;
-  title: string;
-  description: string;
-  icon: typeof TrendingUp;
-}[] = [
-  {
-    id: "user",
-    title: "User",
-    description: "Discover tokens, view charts, and execute trades on Solana.",
-    icon: TrendingUp,
-  },
-  {
-    id: "dev",
-    title: "Rap Dev",
-    description: "Launch new tokens with fixed supply, vesting, and safeguards.",
-    icon: Code2,
-  },
-];
-
 export default function SelectModePage() {
   const router = useRouter();
   const { data: session, status, update } = useSession();
-  const [loading, setLoading] = useState<UserMode | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showRapDevVerification, setShowRapDevVerification] = useState(false);
 
@@ -50,55 +30,58 @@ export default function SelectModePage() {
   }, []);
 
   useEffect(() => {
-    if (status === "authenticated" && session?.user?.mode) {
-      router.replace(session.user.mode === "dev" ? "/launch" : "/");
+    if (status === "authenticated" && session?.user?.mode === "dev") {
+      router.replace("/launch");
     }
   }, [status, session, router]);
 
-  const chooseMode = async (mode: UserMode) => {
-    if (mode === "dev") {
-      setLoading("dev");
-      setError(null);
-
-      try {
-        const access =
-          session?.user?.isAdmin || session?.user?.rapDevApproved
-            ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
-            : await fetchRapDevAccess();
-
-        if (access.approved) {
-          try {
-            await enterRapDevMode(update);
-          } catch (err) {
-            if (access.isAdmin) {
-              router.replace("/launch");
-              return;
-            }
-            throw err;
-          }
-          router.replace("/launch");
-          return;
-        }
-
-        setLoading(null);
-        setShowRapDevVerification(true);
-      } catch (err) {
-        setError(getErrorMessage(err));
-        setLoading(null);
-      }
+  const continueAsFan = async () => {
+    if (session?.user?.mode === "user" || !session?.user?.mode) {
+      router.replace("/");
       return;
     }
 
-    setLoading(mode);
+    setLoading(true);
     setError(null);
-
     try {
       await requestModeChange("user");
       await update({ mode: "user" });
       router.replace("/");
     } catch (err) {
       setError(getErrorMessage(err));
-      setLoading(null);
+      setLoading(false);
+    }
+  };
+
+  const startArtistFlow = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const access =
+        session?.user?.isAdmin || session?.user?.rapDevApproved
+          ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
+          : await fetchRapDevAccess();
+
+      if (access.approved) {
+        try {
+          await enterRapDevMode(update);
+        } catch (err) {
+          if (access.isAdmin) {
+            router.replace("/launch");
+            return;
+          }
+          throw err;
+        }
+        router.replace("/launch");
+        return;
+      }
+
+      setLoading(false);
+      setShowRapDevVerification(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setLoading(false);
     }
   };
 
@@ -115,49 +98,72 @@ export default function SelectModePage() {
       className="select-none flex min-h-screen items-center justify-center bg-[#030305] px-4"
       onCopy={(event) => event.preventDefault()}
     >
-      <div className="w-full max-w-2xl">
+      <div className="w-full max-w-lg">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-zinc-100">
             Welcome{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""}
           </h1>
           <p className="mt-2 text-sm text-zinc-500">
-            Choose how you want to use GroundCover. You can switch modes later from
-            the header.
+            Most people are here to follow artists and discover coins.
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {modes.map(({ id, title, description, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              disabled={loading !== null}
-              onClick={() => chooseMode(id)}
-              className={cn(
-                "group rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-6 text-left transition",
-                "hover:border-violet-500/40 hover:bg-violet-500/5",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-              )}
-            >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-zinc-300 group-hover:bg-violet-500/15 group-hover:text-violet-300">
-                {loading === id ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Icon className="h-5 w-5" />
-                )}
-              </div>
-              <h2 className="font-boring-time text-2xl text-zinc-100">{title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-500">{description}</p>
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          disabled={loading}
+          onClick={continueAsFan}
+          className={cn(
+            "mb-4 flex w-full items-center gap-4 rounded-2xl border border-violet-500/30 bg-violet-500/10 p-6 text-left transition",
+            "hover:border-violet-500/50 hover:bg-violet-500/15 disabled:cursor-not-allowed disabled:opacity-60",
+          )}
+        >
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
+            {loading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <Sparkles className="h-5 w-5" />
+            )}
+          </div>
+          <div>
+            <h2 className="font-boring-time text-2xl text-zinc-100">Continue as a fan</h2>
+            <p className="mt-1 text-sm leading-relaxed text-zinc-500">
+              Discover rapper coins, follow drops, and stack what you like.
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={startArtistFlow}
+          className={cn(
+            "flex w-full items-center gap-4 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5 text-left transition",
+            "hover:border-violet-500/30 hover:bg-violet-500/5 disabled:cursor-not-allowed disabled:opacity-60",
+          )}
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-zinc-400">
+            <Code2 className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-zinc-200">I'm a Rap Dev / artist</h2>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+              Launch tokens, drop beats, and run premieres.
+            </p>
+          </div>
+        </button>
+
+        <p className="mt-6 text-center text-xs text-zinc-600">
+          Not sure?{" "}
+          <Link href="/" className="text-violet-400 hover:underline">
+            Skip and explore
+          </Link>
+        </p>
 
         {error && (
           <p className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-center text-sm text-rose-300">
             {error}
           </p>
         )}
-
       </div>
 
       <RapDevVerificationDialog
