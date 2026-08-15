@@ -26,9 +26,15 @@ interface RapDevOnboardingWizardProps {
   open: boolean;
   onClose: () => void;
   onComplete: () => void;
+  finishLabel?: string;
 }
 
-export function RapDevOnboardingWizard({ open, onClose, onComplete }: RapDevOnboardingWizardProps) {
+export function RapDevOnboardingWizard({
+  open,
+  onClose,
+  onComplete,
+  finishLabel = "Continue to verification",
+}: RapDevOnboardingWizardProps) {
   const [mounted, setMounted] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(SLIDE_DELAY_SECONDS);
@@ -145,7 +151,7 @@ export function RapDevOnboardingWizard({ open, onClose, onComplete }: RapDevOnbo
               onClick={advance}
               className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25"
             >
-              {isLastSlide ? "Continue to verification" : "Next"}
+              {isLastSlide ? finishLabel : "Next"}
             </button>
           )}
 

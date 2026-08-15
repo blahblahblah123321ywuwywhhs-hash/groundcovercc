@@ -63,16 +63,8 @@ export default function SelectModePage() {
           ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
           : await fetchRapDevAccess();
 
-      if (access.approved) {
-        try {
-          await enterRapDevMode(update);
-        } catch (err) {
-          if (access.isAdmin) {
-            router.replace("/launch");
-            return;
-          }
-          throw err;
-        }
+      if (access.approved && !access.isAdmin) {
+        await enterRapDevMode(update);
         router.replace("/launch");
         return;
       }

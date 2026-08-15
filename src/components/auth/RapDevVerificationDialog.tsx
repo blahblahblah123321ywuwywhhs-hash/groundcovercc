@@ -12,6 +12,7 @@ import type { RapDevStatus } from "@/lib/users/types";
 interface RapDevStatusResponse {
   status: RapDevStatus;
   approved: boolean;
+  isAdmin?: boolean;
   spotifyArtistName?: string | null;
   spotifyArtistUrl?: string | null;
   spotifyMonthlyListeners?: number | null;
@@ -134,9 +135,9 @@ export function RapDevVerificationDialog({
   const needsOnboarding =
     !loading &&
     status != null &&
-    !status.approved &&
-    status.status !== "pending" &&
-    !onboardingComplete;
+    !onboardingComplete &&
+    (Boolean(status.isAdmin) ||
+      (!status.approved && status.status !== "pending"));
 
   if (needsOnboarding) {
     return (
@@ -144,6 +145,9 @@ export function RapDevVerificationDialog({
         open
         onClose={onClose}
         onComplete={() => setOnboardingComplete(true)}
+        finishLabel={
+          status.isAdmin || status.approved ? "Continue" : "Continue to verification"
+        }
       />
     );
   }
@@ -188,7 +192,9 @@ export function RapDevVerificationDialog({
         ) : status?.approved ? (
           <div className="mt-4 space-y-4">
             <p className="text-sm text-zinc-400">
-              Your account is approved for Rap Dev.
+              {status.isAdmin
+                ? "Admin access — you're verified for Rap Dev without Spotify review."
+                : "Your account is approved for Rap Dev."}
             </p>
             {status.spotifyArtistName && (
               <p className="text-sm text-violet-300">{status.spotifyArtistName}</p>

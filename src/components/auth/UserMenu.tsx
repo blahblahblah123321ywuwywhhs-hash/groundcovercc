@@ -21,11 +21,15 @@ export function UserMenu() {
     if (mode === nextMode) return;
 
     if (nextMode === "dev") {
+      if (session?.user?.isAdmin) {
+        setShowRapDevVerification(true);
+        return;
+      }
+
       try {
-        const access =
-          session?.user?.isAdmin || session?.user?.rapDevApproved
-            ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
-            : await fetchRapDevAccess();
+        const access = session?.user?.rapDevApproved
+          ? { approved: true, isAdmin: false }
+          : await fetchRapDevAccess();
 
         if (access.approved) {
           await enterRapDevMode(update);
