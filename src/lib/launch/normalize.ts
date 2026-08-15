@@ -37,6 +37,13 @@ export function normalizeRegisteredLaunch(
     lpLockVerified: launch.lpLockVerified ?? false,
     lpLockUnlockAt: launch.lpLockUnlockAt,
     launchPartner: launch.launchPartner ?? null,
+    premiereAt: launch.premiereAt,
+    premiereEnabled: launch.premiereEnabled,
     createdAt: launch.createdAt ?? Date.now(),
+    graduationTrack: launch.graduationTrack,
+    displayTier: launch.displayTier ?? "launch",
+    graduatedAt: launch.graduatedAt,
+    graduationStreakDays: launch.graduationStreakDays ?? 0,
+    producerFeeCredits: launch.producerFeeCredits ?? [],
   };
 }

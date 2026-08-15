@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Loader2, Rocket } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import { ArtistFollowButton } from "@/components/artist/ArtistFollowButton";
+import { UserBadgeList } from "@/components/badges/UserBadgeList";
 import { ProfileSocialLinks } from "@/components/profile/ProfileSocialLinks";
 import type { PublicArtistProfile } from "@/lib/follows/types";
 import { formatCompactNumber } from "@/lib/format";
@@ -160,6 +161,12 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
             soundcloud={profile.soundcloud}
             spotify={profile.spotify}
           />
+
+          {profile.badges.length > 0 && (
+            <div className="mb-5">
+              <UserBadgeList badges={profile.badges} compact />
+            </div>
+          )}
 
           {isSelf && (
             <Link

@@ -6,7 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { TokenChartPanel } from "@/components/charts/TokenChartPanel";
 import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
+import { HolderSafetyPanel } from "@/components/holders/HolderSafetyPanel";
 import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
+import { GraduationProgressPanel } from "@/components/token/GraduationProgressPanel";
+import { SupplySplitPanel } from "@/components/token/SupplySplitPanel";
 import { TokenAboutPanel } from "@/components/token/TokenAboutPanel";
 import { TokenArtistPanel } from "@/components/artist/TokenArtistPanel";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
@@ -16,6 +19,9 @@ import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
 import { useExperience } from "@/lib/experience/useExperience";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
+import type { GraduationProgressSnapshot } from "@/lib/launch/graduation";
+import type { RegisteredLaunch } from "@/lib/launch/types";
+import type { SupplySplitBreakdown } from "@/lib/launch/supply-split";
 import type { TokenAnalytics } from "@/lib/token/analytics";
 import type { PublicArtistProfile } from "@/lib/follows/types";
 import { percentColor } from "@/lib/utils";
@@ -25,9 +31,20 @@ interface TokenDetailViewProps {
   chart: OhlcvCandle[];
   analytics: TokenAnalytics;
   artist?: PublicArtistProfile | null;
+  launch?: RegisteredLaunch | null;
+  graduationProgress?: GraduationProgressSnapshot | null;
+  supplySplit?: SupplySplitBreakdown | null;
 }
 
-export function TokenDetailView({ token, chart, analytics, artist }: TokenDetailViewProps) {
+export function TokenDetailView({
+  token,
+  chart,
+  analytics,
+  artist,
+  launch,
+  graduationProgress,
+  supplySplit,
+}: TokenDetailViewProps) {
   const searchParams = useSearchParams();
   const { isFanSimple, isDesktopWeb } = useExperience();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
@@ -116,6 +133,14 @@ export function TokenDetailView({ token, chart, analytics, artist }: TokenDetail
       </div>
 
       <TokenTrustPanel trust={analytics.trust} compact={isFanSimple} />
+
+      {graduationProgress && (
+        <GraduationProgressPanel progress={graduationProgress} symbol={token.symbol} />
+      )}
+
+      {launch && supplySplit && <SupplySplitPanel breakdown={supplySplit} launch={launch} />}
+
+      <HolderSafetyPanel mint={token.address} />
 
       {isDesktopWeb && (
         <>

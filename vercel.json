@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/graduation",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

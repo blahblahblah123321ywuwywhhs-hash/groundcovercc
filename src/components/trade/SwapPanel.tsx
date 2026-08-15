@@ -243,6 +243,23 @@ export function SwapPanel({
 
       notifyVaultRefresh();
       await loadBalances();
+
+      if (side === "buy" && publicKey) {
+        fetch("/api/trades/first-buy", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mint: token.address,
+            wallet: publicKey.toBase58(),
+            signature,
+            symbol: token.symbol,
+            side: "buy",
+          }),
+        }).catch(() => {
+          // Badge + serial tracking is best-effort after a confirmed swap.
+        });
+      }
+
       setStatus(
         side === "buy"
           ? `Bought ${token.symbol} — stacked in your vault`

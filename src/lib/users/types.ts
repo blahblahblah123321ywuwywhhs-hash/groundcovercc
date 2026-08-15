@@ -1,3 +1,5 @@
+import type { UserBadge } from "@/lib/badges/types";
+
 export type RapDevStatus = "none" | "pending" | "approved" | "rejected";
 
 export type AuthProvider = "google" | "apple" | "facebook" | "email";
@@ -28,6 +30,7 @@ export interface PlatformUser {
   spotifyMonthlyListeners?: number | null;
   spotifyFollowers?: number | null;
   spotifyFetchedAt?: number;
+  badges?: UserBadge[];
   createdAt: number;
   updatedAt: number;
 }

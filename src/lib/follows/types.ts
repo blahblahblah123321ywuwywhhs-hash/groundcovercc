@@ -1,3 +1,5 @@
+import type { UserBadge } from "@/lib/badges/types";
+
 export interface ArtistFollow {
   followerUserId: string;
   artistUserId: string;
@@ -21,4 +23,5 @@ export interface PublicArtistProfile {
   followingCount?: number;
   isRapDev: boolean;
   upcomingPremieres: number;
+  badges: UserBadge[];
 }

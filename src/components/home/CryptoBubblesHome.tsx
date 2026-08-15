@@ -21,11 +21,7 @@ import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
 const METRICS: BubbleMetric[] = ["mc", "volume", "liquidity"];
-const FEED_TABS: { id: BubbleFeedTab; label: string }[] = [
-  { id: "verified", label: "Verified" },
-  { id: "trending", label: "Trending" },
-  { id: "new", label: "New" },
-];
+const FEED_TAB: BubbleFeedTab = "verified";
 
 export function CryptoBubblesHome() {
   const router = useRouter();
@@ -39,7 +35,6 @@ export function CryptoBubblesHome() {
   const [error, setError] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<BubbleTimeframe>("day");
   const [metric, setMetric] = useState<BubbleMetric>("mc");
-  const [tab, setTab] = useState<BubbleFeedTab>("verified");
   const [metricOpen, setMetricOpen] = useState(false);
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [, setTick] = useState(0);
@@ -48,7 +43,7 @@ export function CryptoBubblesHome() {
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams({ tab, sort: metric === "volume" ? "volume" : "mc" });
+      const params = new URLSearchParams({ tab: FEED_TAB, sort: metric === "volume" ? "volume" : "mc" });
       const response = await fetch(`/api/tokens?${params.toString()}`);
       const json = (await response.json()) as { tokens?: TokenRow[]; error?: string };
       if (!response.ok) throw new Error(json.error ?? "Failed to load coins");
@@ -63,7 +58,7 @@ export function CryptoBubblesHome() {
     } finally {
       setLoading(false);
     }
-  }, [metric, tab]);
+  }, [metric]);
 
   useEffect(() => {
     loadTokens();
@@ -195,22 +190,10 @@ export function CryptoBubblesHome() {
     <div className="-mx-4 flex min-h-[calc(100dvh-4.25rem)] flex-col lg:-mx-6">
       {toolbar}
 
-      <div className="flex flex-wrap gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
-        {FEED_TABS.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={cn(
-              "rounded-full px-3 py-1 text-xs transition",
-              tab === id
-                ? "bg-violet-500/15 text-violet-300"
-                : "text-zinc-500 hover:text-zinc-300",
-            )}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
+        <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-300">
+          Verified rappers
+        </span>
         {isDesktopWeb && (
           <Link href="/trade" className="ml-auto text-xs text-zinc-500 hover:text-violet-300">
             Pro table view

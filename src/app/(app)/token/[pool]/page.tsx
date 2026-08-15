@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TokenDetailView } from "@/components/token/TokenDetailView";
 import { fetchOhlcv, fetchTokenDetail } from "@/lib/gecko";
+import { buildGraduationProgressSnapshot } from "@/lib/launch/graduation";
 import { getLaunchByMint } from "@/lib/launch/registry";
+import { buildSupplySplitBreakdown } from "@/lib/launch/supply-split";
 import { getPublicArtistById } from "@/lib/profile/public";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/site";
 import { buildTokenAnalytics } from "@/lib/token/analytics";
@@ -70,5 +72,27 @@ export default async function TokenPage({ params }: TokenPageProps) {
 
   const artist = launch ? await getPublicArtistById(launch.ownerUserId) : null;
 
-  return <TokenDetailView token={token} chart={chart} analytics={analytics} artist={artist} />;
+  const graduationProgress = launch
+    ? buildGraduationProgressSnapshot({
+        launch,
+        token,
+        holderCount: analytics.simplified.holders,
+        spotifyMonthlyListeners: artist?.spotifyMonthlyListeners,
+        streakDays: launch.graduationStreakDays ?? 0,
+      })
+    : null;
+
+  const supplySplit = launch ? buildSupplySplitBreakdown(launch) : null;
+
+  return (
+    <TokenDetailView
+      token={token}
+      chart={chart}
+      analytics={analytics}
+      artist={artist}
+      launch={launch}
+      graduationProgress={graduationProgress}
+      supplySplit={supplySplit}
+    />
+  );
 }

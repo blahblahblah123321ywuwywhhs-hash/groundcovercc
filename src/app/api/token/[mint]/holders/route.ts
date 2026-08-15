@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import { getDemoHolders } from "@/lib/demo/holders";
+import {
+  analyzeDemoHolderClusters,
+  analyzeHolderClusters,
+  type HolderClusterReport,
+} from "@/lib/holders/cluster-analysis";
 import { fetchLiveHolderBubbles } from "@/lib/holders/live-holders";
+import { getRpcConnection } from "@/lib/solana";
 import { jsonError, rateLimit, requireAuth } from "@/lib/security/api-guard";
 
 export async function GET(
@@ -26,13 +32,41 @@ export async function GET(
       percent: Math.max(holder.percentOfSupply + wave * (index % 2 === 0 ? 0.25 : -0.15), 0.1),
       balance: holder.balanceTokens,
       category: holder.category,
+      tokenAccounts: [holder.address],
     }));
-    return NextResponse.json({ holders, source: "demo" });
+
+    const clusterReport: HolderClusterReport = analyzeDemoHolderClusters(
+      holders.map((holder) => ({
+        ownerWallet: holder.address,
+        percent: holder.percent,
+        balance: holder.balance,
+      })),
+    );
+
+    return NextResponse.json({ holders, clusterReport, source: "demo" });
   }
 
   const holders = await fetchLiveHolderBubbles(address);
+  let clusterReport: HolderClusterReport | null = null;
+
+  if (holders.length > 0) {
+    try {
+      clusterReport = await analyzeHolderClusters(
+        getRpcConnection(),
+        holders.map((holder) => ({
+          ownerWallet: holder.address,
+          percent: holder.percent,
+          balance: holder.balance,
+        })),
+      );
+    } catch {
+      clusterReport = null;
+    }
+  }
+
   return NextResponse.json({
     holders,
+    clusterReport,
     source: holders.length > 0 ? "rpc" : "empty",
     bubblemapsUrl: `https://app.bubblemaps.io/map?chain=solana&address=${encodeURIComponent(address)}`,
   });

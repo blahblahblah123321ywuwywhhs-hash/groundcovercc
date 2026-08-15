@@ -28,6 +28,7 @@ export function serializePublicArtist(
     followerCount,
     isRapDev: canAccessRapDev(user.email, user.rapDevStatus),
     upcomingPremieres,
+    badges: user.badges ?? [],
   };
 }
 

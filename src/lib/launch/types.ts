@@ -1,4 +1,9 @@
+import type { ProducerFeeCredit } from "@/lib/producers/economics";
 import { ARTIST_ALLOCATION_MAX_PCT, FIXED_TOKEN_SUPPLY, LAUNCH_DEFAULTS, LAUNCH_PARTNER_MAX_PCT } from "./constants";
+
+export type ArtistGraduationTrack = "mainstream" | "underground";
+
+export type GraduationDisplayTier = "launch" | "drakecoin" | "genesis_antique";
 
 export type LaunchStatus = "minted" | "pending_liquidity" | "verified";
 export type OwnershipModel = "artist";
@@ -74,6 +79,13 @@ export interface RegisteredLaunch {
   premiereAt?: number;
   premiereEnabled?: boolean;
   createdAt: number;
+  /** Mainstream vs underground graduation gates. Defaults from Spotify listeners at launch. */
+  graduationTrack?: ArtistGraduationTrack;
+  displayTier?: GraduationDisplayTier;
+  graduatedAt?: number;
+  graduationStreakDays?: number;
+  /** Optional trade-fee credits for producers — not token supply. */
+  producerFeeCredits?: ProducerFeeCredit[];
 }
 
 export function defaultLaunchConfig(): LaunchConfig {
