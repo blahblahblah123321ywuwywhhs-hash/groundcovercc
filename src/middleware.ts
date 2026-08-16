@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
-import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
+import { isAdminEmail } from "@/lib/users/admin";
 import { resolveAccountEmail } from "@/lib/users/session-email";
 
 const { auth } = NextAuth(authConfig);
@@ -102,9 +102,6 @@ export default auth((request) => {
   const email = resolveAccountEmail(session);
   const isAdmin = isAdminEmail(email);
 
-  const canUseRapDev =
-    session.user.mode === "dev" || isAdmin || canAccessRapDev(email, session.user.rapDevStatus);
-
   if (pathname === "/select-mode" && session.user.mode) {
     return applySecurityHeaders(
       NextResponse.redirect(new URL(session.user.mode === "dev" ? "/launch" : "/", request.url)),
@@ -113,7 +110,7 @@ export default auth((request) => {
 
   if (
     DEV_ONLY_PATHS.some((path) => pathname.startsWith(path)) &&
-    !canUseRapDev
+    session.user.mode !== "dev"
   ) {
     return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
   }

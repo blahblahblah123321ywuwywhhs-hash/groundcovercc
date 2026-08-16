@@ -87,9 +87,9 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   );
 
   const devItems = useMemo(() => {
-    if (!isDev && !isAdmin) return [];
+    if (!isDev) return [];
     return filterVisibleNavItems(DEV_NAV, settings.navVisibility);
-  }, [isAdmin, isDev, settings.navVisibility]);
+  }, [isDev, settings.navVisibility]);
 
   const visibleCount = mainItems.length + devItems.length + (isAdmin ? 1 : 0);
   const layout = getNavLayoutScale(visibleCount, compact);
