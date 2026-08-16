@@ -34,6 +34,23 @@ function GateRow({ gate }: { gate: GraduationProgressSnapshot["gates"]["age"] })
 }
 
 export function GraduationProgressPanel({ progress, symbol }: GraduationProgressPanelProps) {
+  if (progress.tier === "genesis_antique") {
+    return (
+      <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+        <div className="flex items-start gap-3">
+          <Sparkles className="mt-1 h-5 w-5 text-amber-300" />
+          <div>
+            <h2 className="text-lg font-semibold text-amber-100">Genesis antique</h2>
+            <p className="mt-2 text-sm text-amber-100/70">
+              {symbol} left the live market. Chart and reference price are frozen — collector trades
+              happen in the antique lane below.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (progress.graduated) {
     const birthday = progress.birthdayFeeShare;
     return (

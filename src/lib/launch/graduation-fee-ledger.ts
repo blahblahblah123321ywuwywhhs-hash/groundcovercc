@@ -15,6 +15,7 @@ export interface GraduationFeeAccrual {
   platformFeeAmount: string;
   accruedAt: number;
   paidOutAt?: number;
+  payoutRef?: string;
 }
 
 export async function recordGraduationFeeAccrual(
@@ -42,4 +43,59 @@ export async function getArtistAccruedTotal(artistWallet: string): Promise<numbe
 export async function listAccrualsForMint(mint: string): Promise<GraduationFeeAccrual[]> {
   const rows = await readJsonArray<GraduationFeeAccrual>(FILE);
   return rows.filter((row) => row.mint === mint).sort((a, b) => b.accruedAt - a.accruedAt);
+}
+
+export interface ArtistFeeAccrualSummary {
+  artistUserId: string;
+  artistWallet: string;
+  unpaidLamports: number;
+  accrualCount: number;
+  mints: string[];
+}
+
+export async function listUnpaidAccrualSummaries(): Promise<ArtistFeeAccrualSummary[]> {
+  const rows = await readJsonArray<GraduationFeeAccrual>(FILE);
+  const unpaid = rows.filter((row) => !row.paidOutAt);
+  const byArtist = new Map<string, ArtistFeeAccrualSummary>();
+
+  for (const row of unpaid) {
+    const key = row.artistUserId || row.artistWallet;
+    const existing = byArtist.get(key) ?? {
+      artistUserId: row.artistUserId,
+      artistWallet: row.artistWallet,
+      unpaidLamports: 0,
+      accrualCount: 0,
+      mints: [],
+    };
+    existing.unpaidLamports += Number(row.artistFeeAmount);
+    existing.accrualCount += 1;
+    if (!existing.mints.includes(row.mint)) existing.mints.push(row.mint);
+    byArtist.set(key, existing);
+  }
+
+  return Array.from(byArtist.values()).sort((a, b) => b.unpaidLamports - a.unpaidLamports);
+}
+
+export async function listUnpaidAccruals(): Promise<GraduationFeeAccrual[]> {
+  const rows = await readJsonArray<GraduationFeeAccrual>(FILE);
+  return rows.filter((row) => !row.paidOutAt).sort((a, b) => b.accruedAt - a.accruedAt);
+}
+
+export async function markAccrualsPaidOut(params: {
+  artistWallet: string;
+  payoutRef?: string;
+  paidOutAt?: number;
+}): Promise<number> {
+  const rows = await readJsonArray<GraduationFeeAccrual>(FILE);
+  const paidOutAt = params.paidOutAt ?? Date.now();
+  let count = 0;
+
+  const next = rows.map((row) => {
+    if (row.artistWallet !== params.artistWallet || row.paidOutAt) return row;
+    count += 1;
+    return { ...row, paidOutAt, payoutRef: params.payoutRef };
+  });
+
+  if (count > 0) await writeJsonArray(FILE, next);
+  return count;
 }

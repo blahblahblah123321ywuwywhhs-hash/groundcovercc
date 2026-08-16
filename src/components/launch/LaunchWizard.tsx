@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Loader2, Rocket } from "lucide-react";
 import { SafeguardBadges } from "@/components/launch/SafeguardBadges";
 import { buildCreateTokenTransaction } from "@/lib/launch/create-token";
 import { ARTIST_ALLOCATION_MAX_PCT, LAUNCH_DEFAULTS, LAUNCH_PARTNER_MAX_PCT } from "@/lib/launch/constants";
+import type { RegisteredLaunch } from "@/lib/launch/types";
 import {
   allSafeguardsEnabled,
   buildSafeguards,
@@ -38,6 +39,36 @@ export function LaunchWizard() {
     vestingCliffDays: LAUNCH_DEFAULTS.vestingCliffDays,
     vestingDurationDays: LAUNCH_DEFAULTS.vestingDurationDays,
   });
+  const [launchBlock, setLaunchBlock] = useState<string | null>(null);
+  const [eraPredecessorMint, setEraPredecessorMint] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!connected) return;
+    fetch("/api/launch")
+      .then((res) => res.json())
+      .then((json: { launches?: RegisteredLaunch[] }) => {
+        const launches = json.launches ?? [];
+        const live = launches.find(
+          (launch) => (launch.lifecycleStatus ?? "live") === "live" && !launch.archivedAt,
+        );
+        if (live) {
+          setLaunchBlock(
+            `You already have live coin ${live.config.symbol}. Retire it or start Era II sunset before launching again.`,
+          );
+          setEraPredecessorMint(null);
+          return;
+        }
+        const sunset = launches.find(
+          (launch) =>
+            launch.graduatedAt &&
+            (launch.lifecycleStatus === "sunset_notice" ||
+              launch.lifecycleStatus === "sunset_closing"),
+        );
+        setEraPredecessorMint(sunset?.mint ?? null);
+        setLaunchBlock(null);
+      })
+      .catch(() => {});
+  }, [connected]);
 
   const safeguards = buildSafeguards(config);
   const validationErrors = validateLaunchConfig(config);
@@ -71,6 +102,11 @@ export function LaunchWizard() {
 
     if (!allSafeguardsEnabled(safeguards)) {
       setError("All safeguards must be enabled");
+      return;
+    }
+
+    if (launchBlock) {
+      setError(launchBlock);
       return;
     }
 
@@ -156,6 +192,7 @@ export function LaunchWizard() {
           premiereAt,
           premiereEnabled,
           createdAt: now,
+          ...(eraPredecessorMint ? { predecessorMint: eraPredecessorMint } : {}),
         }),
       });
 
@@ -371,6 +408,17 @@ export function LaunchWizard() {
         )}
       </div>
 
+      {launchBlock && (
+        <p className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+          {launchBlock}
+        </p>
+      )}
+      {eraPredecessorMint && !launchBlock && (
+        <p className="mt-4 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs text-violet-200">
+          Era II launch — this coin will link to your Genesis sunset and become the new live coin.
+        </p>
+      )}
+
       {error && (
         <p className="mt-4 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
           {error}
@@ -385,7 +433,7 @@ export function LaunchWizard() {
       <button
         type="button"
         onClick={launch}
-        disabled={launching || allErrors.length > 0}
+        disabled={launching || allErrors.length > 0 || Boolean(launchBlock)}
         className={cn(
           "mt-5 flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition",
           "bg-violet-500 text-black hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50",

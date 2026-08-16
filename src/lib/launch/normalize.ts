@@ -46,5 +46,15 @@ export function normalizeRegisteredLaunch(
     graduationFeeShareEndsAt: launch.graduationFeeShareEndsAt,
     graduationStreakDays: launch.graduationStreakDays ?? 0,
     producerFeeCredits: launch.producerFeeCredits ?? [],
+    lifecycleStatus: launch.lifecycleStatus ?? "live",
+    archivedAt: launch.archivedAt,
+    retireReason: launch.retireReason,
+    successorMint: launch.successorMint,
+    predecessorMint: launch.predecessorMint,
+    sunsetNoticeAt: launch.sunsetNoticeAt,
+    sunsetClosingAt: launch.sunsetClosingAt,
+    chartFrozenAt: launch.chartFrozenAt,
+    frozenChartPriceUsd: launch.frozenChartPriceUsd,
+    buybackTreasuryUnlockedAt: launch.buybackTreasuryUnlockedAt,
   };
 }

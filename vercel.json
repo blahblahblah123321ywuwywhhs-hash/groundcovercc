@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/graduation",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/genesis-sunset",
+      "schedule": "0 7 * * *"
     }
   ]
 }

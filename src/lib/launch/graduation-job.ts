@@ -33,6 +33,9 @@ export async function runGraduationJob(now = Date.now()): Promise<GraduationJobR
 
   for (const launch of launches) {
     if (launch.graduatedAt) continue;
+    if (launch.lifecycleStatus === "archived" || launch.displayTier === "genesis_antique") {
+      continue;
+    }
     if (!launch.poolAddress && !launch.mint) continue;
 
     result.checked += 1;
@@ -95,6 +98,7 @@ async function processLaunchGraduation(
     displayTier: "drakecoin",
     graduationStreakDays: streakDays,
     graduationFeeShareEndsAt: feeShareEndsAt,
+    buybackTreasuryUnlockedAt: graduatedAt,
   });
 
   await awardBadge(launch.ownerUserId, {

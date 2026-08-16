@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { TokenDetailView } from "@/components/token/TokenDetailView";
 import { fetchOhlcv, fetchTokenDetail } from "@/lib/gecko";
 import { buildGraduationProgressSnapshot } from "@/lib/launch/graduation";
+import { getFrozenChartSnapshot } from "@/lib/launch/frozen-chart-store";
+import { isChartFrozen } from "@/lib/launch/lifecycle";
 import { getLaunchByMint } from "@/lib/launch/registry";
 import { buildSupplySplitBreakdown } from "@/lib/launch/supply-split";
 import { getPublicArtistById } from "@/lib/profile/public";
 import { absoluteUrl, createPageMetadata } from "@/lib/seo/site";
 import { buildTokenAnalytics } from "@/lib/token/analytics";
 import { sanitizeMintParam } from "@/lib/security/validation";
+import { formatUsd } from "@/lib/format";
 
 interface TokenPageProps {
   params: Promise<{ pool: string }>;
@@ -84,15 +87,40 @@ export default async function TokenPage({ params }: TokenPageProps) {
 
   const supplySplit = launch ? buildSupplySplitBreakdown(launch) : null;
 
+  let displayChart = chart;
+  let chartFrozen = false;
+  let frozenChartLabel: string | undefined;
+  let successorSymbol: string | null = null;
+
+  if (launch && isChartFrozen(launch)) {
+    const snapshot = await getFrozenChartSnapshot(launch.mint);
+    if (snapshot?.candles?.length) {
+      displayChart = snapshot.candles;
+      chartFrozen = true;
+      frozenChartLabel = `Genesis antique — chart sealed at ${formatUsd(snapshot.priceUsd)} (${new Date(snapshot.frozenAt).toLocaleDateString()}).`;
+    } else if (launch.frozenChartPriceUsd) {
+      chartFrozen = true;
+      frozenChartLabel = `Genesis antique — reference ${formatUsd(launch.frozenChartPriceUsd)}.`;
+    }
+  }
+
+  if (launch?.successorMint) {
+    const successor = await getLaunchByMint(launch.successorMint);
+    successorSymbol = successor?.config.symbol ?? null;
+  }
+
   return (
     <TokenDetailView
       token={token}
-      chart={chart}
+      chart={displayChart}
       analytics={analytics}
       artist={artist}
       launch={launch}
       graduationProgress={graduationProgress}
       supplySplit={supplySplit}
+      successorSymbol={successorSymbol}
+      chartFrozen={chartFrozen}
+      frozenChartLabel={frozenChartLabel}
     />
   );
 }

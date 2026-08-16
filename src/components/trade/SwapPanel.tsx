@@ -36,6 +36,9 @@ interface SwapPanelProps {
   trust?: TrustReport;
   initialSide?: Side;
   embedded?: boolean;
+  swapDisabled?: boolean;
+  buyDisabled?: boolean;
+  disabledMessage?: string;
 }
 
 type Side = "buy" | "sell";
@@ -52,6 +55,9 @@ export function SwapPanel({
   trust,
   initialSide = "buy",
   embedded = false,
+  swapDisabled = false,
+  buyDisabled = false,
+  disabledMessage,
 }: SwapPanelProps) {
   const { publicKey, signTransaction, connected } = useWallet();
   const { connection } = useConnection();
@@ -320,8 +326,18 @@ export function SwapPanel({
     }
   };
 
+  useEffect(() => {
+    if (buyDisabled && side === "buy") setSide("sell");
+  }, [buyDisabled, side]);
+
   const content = (
     <>
+      {(swapDisabled || disabledMessage) && (
+        <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-100/90">
+          {disabledMessage ?? "Live Jupiter market is closed for this coin."}
+        </div>
+      )}
+
       {trust && trust.level !== "verified" && (
         <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs leading-relaxed text-amber-100/90">
           {trust.level === "unverified"
@@ -499,7 +515,14 @@ export function SwapPanel({
       <button
         type="button"
         onClick={executeSwap}
-        disabled={!quote || swapping || loadingQuote || parseNumber(amount) <= 0}
+        disabled={
+          swapDisabled ||
+          !quote ||
+          swapping ||
+          loadingQuote ||
+          parseNumber(amount) <= 0 ||
+          (buyDisabled && side === "buy")
+        }
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {(swapping || loadingQuote) && <Loader2 className="h-4 w-4 animate-spin" />}

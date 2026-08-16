@@ -6,6 +6,12 @@ import {
   registerLaunch,
   updateLaunch,
 } from "@/lib/launch/registry";
+import { beginGenesisSunset } from "@/lib/launch/lifecycle-actions";
+import {
+  canArtistLaunchNewCoin,
+  canStartEraIiSunset,
+  resolveLifecycleStatus,
+} from "@/lib/launch/lifecycle";
 import { normalizeLaunchConfig } from "@/lib/launch/types";
 import { verifyLaunchMint } from "@/lib/launch/verify-mint";
 import { getRpcConnection } from "@/lib/solana";
@@ -92,6 +98,28 @@ export async function POST(request: NextRequest) {
 
   const session = await auth();
 
+  const ownerLaunches = await getLaunchesByOwner(authResult.session.userId);
+  const predecessorMint = parsed.data.predecessorMint;
+
+  if (predecessorMint) {
+    const predecessor = await getLaunchByMint(predecessorMint);
+    if (!predecessor || predecessor.ownerUserId !== authResult.session.userId) {
+      return jsonError("Invalid predecessor mint for Era II launch.");
+    }
+    const predStatus = resolveLifecycleStatus(predecessor);
+    if (predStatus === "live") {
+      const eraCheck = canStartEraIiSunset(predecessor);
+      if (!eraCheck.ok) return jsonError(eraCheck.reason, 409);
+    } else if (predStatus !== "sunset_notice" && predStatus !== "sunset_closing") {
+      return jsonError("Predecessor must be a graduated coin ready for Era II sunset.", 409);
+    }
+  } else {
+    const launchCheck = canArtistLaunchNewCoin(ownerLaunches);
+    if (!launchCheck.allowed) {
+      return jsonError(launchCheck.reason, 409);
+    }
+  }
+
   try {
     const launch = await registerLaunch({
       ...parsed.data,
@@ -100,7 +128,21 @@ export async function POST(request: NextRequest) {
       ownerUserId: authResult.session.userId,
       ownerEmail: session?.user?.email ?? undefined,
       creator: parsed.data.creator,
+      lifecycleStatus: "live",
+      predecessorMint,
     });
+
+    if (predecessorMint) {
+      const predecessor = await getLaunchByMint(predecessorMint);
+      if (predecessor && resolveLifecycleStatus(predecessor) === "live") {
+        await beginGenesisSunset({
+          launch: predecessor,
+          successorMint: launch.mint,
+        });
+      } else if (predecessor) {
+        await updateLaunch(predecessorMint, { successorMint: launch.mint });
+      }
+    }
 
     return NextResponse.json({ launch });
   } catch (error) {

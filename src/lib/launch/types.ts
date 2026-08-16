@@ -5,6 +5,16 @@ export type ArtistGraduationTrack = "mainstream" | "underground";
 
 export type GraduationDisplayTier = "launch" | "drakecoin" | "genesis_antique";
 
+/** Retire/archive (dead launch) vs Genesis antique (graduated era ended). */
+export type LaunchLifecycleStatus =
+  | "live"
+  | "sunset_notice"
+  | "sunset_closing"
+  | "archived"
+  | "genesis_antique";
+
+export type LaunchRetireReason = "artist_retire" | "era_ii_sunset" | "admin";
+
 export type LaunchStatus = "minted" | "pending_liquidity" | "verified";
 export type OwnershipModel = "artist";
 
@@ -87,6 +97,18 @@ export interface RegisteredLaunch {
   graduationStreakDays?: number;
   /** Optional trade-fee credits for producers — not token supply. */
   producerFeeCredits?: ProducerFeeCredit[];
+  lifecycleStatus?: LaunchLifecycleStatus;
+  archivedAt?: number;
+  retireReason?: LaunchRetireReason;
+  /** Era II coin mint when this Genesis was sunset. */
+  successorMint?: string;
+  /** Graduated Genesis mint when this is an Era II relaunch. */
+  predecessorMint?: string;
+  sunsetNoticeAt?: number;
+  sunsetClosingAt?: number;
+  chartFrozenAt?: number;
+  frozenChartPriceUsd?: number;
+  buybackTreasuryUnlockedAt?: number;
 }
 
 export function defaultLaunchConfig(): LaunchConfig {

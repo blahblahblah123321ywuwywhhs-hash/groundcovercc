@@ -9,6 +9,10 @@ import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
 import { HolderSafetyPanel } from "@/components/holders/HolderSafetyPanel";
 import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
 import { GraduationProgressPanel } from "@/components/token/GraduationProgressPanel";
+import { LifecycleBanner } from "@/components/token/LifecycleBanner";
+import { LaunchLifecyclePanel } from "@/components/token/LaunchLifecyclePanel";
+import { AntiqueMarketPanel } from "@/components/token/AntiqueMarketPanel";
+import { TreasuryBuybackPanel } from "@/components/token/TreasuryBuybackPanel";
 import { SupplySplitPanel } from "@/components/token/SupplySplitPanel";
 import { TokenAboutPanel } from "@/components/token/TokenAboutPanel";
 import { TokenArtistPanel } from "@/components/artist/TokenArtistPanel";
@@ -21,6 +25,12 @@ import { useExperience } from "@/lib/experience/useExperience";
 import { fanChangeLabel } from "@/lib/experience/fan-copy";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
+import {
+  isBuyEnabled,
+  isChartFrozen,
+  isSwapEnabled,
+  resolveLifecycleStatus,
+} from "@/lib/launch/lifecycle";
 import type { GraduationProgressSnapshot } from "@/lib/launch/graduation";
 import type { RegisteredLaunch } from "@/lib/launch/types";
 import type { SupplySplitBreakdown } from "@/lib/launch/supply-split";
@@ -36,6 +46,9 @@ interface TokenDetailViewProps {
   launch?: RegisteredLaunch | null;
   graduationProgress?: GraduationProgressSnapshot | null;
   supplySplit?: SupplySplitBreakdown | null;
+  successorSymbol?: string | null;
+  chartFrozen?: boolean;
+  frozenChartLabel?: string;
 }
 
 export function TokenDetailView({
@@ -46,12 +59,31 @@ export function TokenDetailView({
   launch,
   graduationProgress,
   supplySplit,
+  successorSymbol,
+  chartFrozen = false,
+  frozenChartLabel,
 }: TokenDetailViewProps) {
   const searchParams = useSearchParams();
   const { isFanSimple, isDesktopWeb } = useExperience();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
   const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
   const artistName = artist?.name ?? artist?.username;
+  const lifecycleStatus = launch ? resolveLifecycleStatus(launch) : null;
+  const swapEnabled = isSwapEnabled(launch);
+  const buyEnabled = isBuyEnabled(launch);
+  const swapDisabled = launch ? !swapEnabled : false;
+  const buyDisabled = launch ? !buyEnabled : false;
+  const disabledMessage =
+    lifecycleStatus === "genesis_antique"
+      ? "Genesis antique — use the collector market below, not live Jupiter swaps."
+      : lifecycleStatus === "archived"
+        ? "This coin was retired. Live trading is disabled on GroundCover."
+        : lifecycleStatus === "sunset_closing"
+          ? "Genesis closing window — sells only until the chart freezes."
+          : undefined;
+  const showAntiqueMarket =
+    launch && (isChartFrozen(launch) || lifecycleStatus === "genesis_antique");
+  const showBuyback = launch && Boolean(launch.buybackTreasuryUnlockedAt);
 
   return (
     <div className="space-y-6">
@@ -149,12 +181,32 @@ export function TokenDetailView({
 
       <TokenTrustPanel trust={analytics.trust} compact={isFanSimple} />
 
+      {launch && <LifecycleBanner launch={launch} successorSymbol={successorSymbol} />}
+
+      {launch && !isFanSimple && <LaunchLifecyclePanel launch={launch} />}
+
       {graduationProgress && (
         <GraduationProgressPanel progress={graduationProgress} symbol={token.symbol} />
       )}
 
       {launch && supplySplit && !isFanSimple && (
         <SupplySplitPanel breakdown={supplySplit} launch={launch} />
+      )}
+
+      {showBuyback && launch && (
+        <TreasuryBuybackPanel
+          mint={launch.mint}
+          symbol={token.symbol}
+          unlocked={Boolean(launch.buybackTreasuryUnlockedAt)}
+        />
+      )}
+
+      {showAntiqueMarket && launch && (
+        <AntiqueMarketPanel
+          mint={launch.mint}
+          symbol={token.symbol}
+          referencePriceUsd={launch.frozenChartPriceUsd ?? token.priceUsd}
+        />
       )}
 
       <HolderSafetyPanel mint={token.address} />
@@ -172,7 +224,12 @@ export function TokenDetailView({
 
       <div className={`grid gap-6 ${isDesktopWeb ? "xl:grid-cols-[1fr_360px]" : ""}`}>
         <div className="space-y-6">
-          <TokenChartPanel poolAddress={token.poolAddress} initialData={chart} />
+          <TokenChartPanel
+            poolAddress={token.poolAddress}
+            initialData={chart}
+            frozen={chartFrozen}
+            frozenLabel={frozenChartLabel}
+          />
           {isDesktopWeb && (
             <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
               <h2 className="mb-4 text-sm font-semibold text-zinc-100">Holder Bubble Map</h2>
@@ -185,6 +242,9 @@ export function TokenDetailView({
           trust={analytics.trust}
           initialSide={initialSide}
           initialTab={initialTab}
+          swapDisabled={swapDisabled}
+          buyDisabled={buyDisabled}
+          disabledMessage={disabledMessage}
         />
       </div>
     </div>

@@ -15,6 +15,9 @@ interface TradePanelProps {
   trust?: TrustReport;
   initialSide?: "buy" | "sell";
   initialTab?: TradeTab;
+  swapDisabled?: boolean;
+  buyDisabled?: boolean;
+  disabledMessage?: string;
 }
 
 type TradeTab = "swap" | "deposit" | "send";
@@ -24,6 +27,9 @@ export function TradePanel({
   trust,
   initialSide = "buy",
   initialTab = "swap",
+  swapDisabled = false,
+  buyDisabled = false,
+  disabledMessage,
 }: TradePanelProps) {
   const [tab, setTab] = useState<TradeTab>(initialTab);
   const { isFanSimple } = useExperience();
@@ -70,7 +76,15 @@ export function TradePanel({
       </div>
 
       {tab === "swap" ? (
-        <SwapPanel token={token} trust={trust} initialSide={initialSide} embedded />
+        <SwapPanel
+          token={token}
+          trust={trust}
+          initialSide={initialSide}
+          embedded
+          swapDisabled={swapDisabled}
+          buyDisabled={buyDisabled}
+          disabledMessage={disabledMessage}
+        />
       ) : tab === "send" ? (
         <SendPanel token={token} embedded />
       ) : (

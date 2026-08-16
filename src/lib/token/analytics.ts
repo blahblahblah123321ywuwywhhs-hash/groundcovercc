@@ -1,4 +1,5 @@
 import { getAllLaunches, getLaunchByMint } from "@/lib/launch/registry";
+import { isDiscoverableLaunch } from "@/lib/launch/lifecycle";
 import { FIXED_TOKEN_SUPPLY } from "@/lib/launch/constants";
 import { buildTrustReport, type TrustReport } from "@/lib/launch/trust";
 import { computeVestingStatus } from "@/lib/launch/types";
@@ -157,7 +158,10 @@ export async function buildTokenAnalytics(
 export async function fetchVerifiedTokenFeed(): Promise<TokenDetail[]> {
   const launches = await getAllLaunches();
   const verified = launches.filter(
-    (launch) => launch.mintAuthorityRevoked && launch.onChainVerified,
+    (launch) =>
+      launch.mintAuthorityRevoked &&
+      launch.onChainVerified &&
+      isDiscoverableLaunch(launch),
   );
 
   const tokens = await Promise.all(

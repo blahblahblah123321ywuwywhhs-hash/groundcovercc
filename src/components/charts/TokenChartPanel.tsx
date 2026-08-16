@@ -8,14 +8,22 @@ import type { OhlcvCandle } from "@/lib/types";
 interface TokenChartPanelProps {
   poolAddress: string;
   initialData: OhlcvCandle[];
+  frozen?: boolean;
+  frozenLabel?: string;
 }
 
-export function TokenChartPanel({ poolAddress, initialData }: TokenChartPanelProps) {
+export function TokenChartPanel({
+  poolAddress,
+  initialData,
+  frozen = false,
+  frozenLabel,
+}: TokenChartPanelProps) {
   const [timeframe, setTimeframe] = useState<ChartTimeframe>("5m");
   const [data, setData] = useState<OhlcvCandle[]>(initialData);
   const [loading, setLoading] = useState(false);
 
   const loadChart = useCallback(async () => {
+    if (frozen) return;
     setLoading(true);
     try {
       const response = await fetch(
@@ -30,18 +38,25 @@ export function TokenChartPanel({ poolAddress, initialData }: TokenChartPanelPro
     } finally {
       setLoading(false);
     }
-  }, [poolAddress, timeframe]);
+  }, [poolAddress, timeframe, frozen]);
 
   useEffect(() => {
-    loadChart();
-  }, [loadChart]);
+    if (!frozen) loadChart();
+  }, [loadChart, frozen]);
 
   return (
-    <TradingChart
-      data={data}
-      timeframe={timeframe}
-      onTimeframeChange={setTimeframe}
-      loading={loading}
-    />
+    <div className="relative">
+      {frozen && (
+        <div className="mb-3 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+          {frozenLabel ?? "Chart sealed — Genesis antique reference price."}
+        </div>
+      )}
+      <TradingChart
+        data={data}
+        timeframe={timeframe}
+        onTimeframeChange={frozen ? undefined : setTimeframe}
+        loading={loading && !frozen}
+      />
+    </div>
   );
 }

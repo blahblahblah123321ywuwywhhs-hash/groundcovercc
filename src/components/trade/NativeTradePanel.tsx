@@ -11,6 +11,9 @@ interface NativeTradePanelProps {
   trust?: TrustReport;
   initialSide?: "buy" | "sell";
   initialTab?: "swap" | "deposit" | "send";
+  swapDisabled?: boolean;
+  buyDisabled?: boolean;
+  disabledMessage?: string;
 }
 
 export function NativeTradePanel({
@@ -18,6 +21,9 @@ export function NativeTradePanel({
   trust,
   initialSide = "buy",
   initialTab = "swap",
+  swapDisabled = false,
+  buyDisabled = false,
+  disabledMessage,
 }: NativeTradePanelProps) {
   const native = useIsNativeApp();
 
@@ -31,6 +37,9 @@ export function NativeTradePanel({
       trust={trust}
       initialSide={initialSide}
       initialTab={initialTab}
+      swapDisabled={swapDisabled}
+      buyDisabled={buyDisabled}
+      disabledMessage={disabledMessage}
     />
   );
 }

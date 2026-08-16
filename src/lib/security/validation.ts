@@ -99,6 +99,7 @@ export const registerLaunchSchema = z.object({
   premiereAt: z.number().int().positive().optional(),
   premiereEnabled: z.boolean().optional(),
   createdAt: z.number().int().positive(),
+  predecessorMint: solanaAddressSchema.optional(),
 });
 
 export const patchLaunchSchema = z

@@ -210,7 +210,9 @@ export function buildGraduationProgressSnapshot(params: {
   );
 
   const tier: GraduationDisplayTier = launch.graduatedAt
-    ? "drakecoin"
+    ? launch.displayTier === "genesis_antique"
+      ? "genesis_antique"
+      : "drakecoin"
     : launch.displayTier ?? "launch";
 
   return {
