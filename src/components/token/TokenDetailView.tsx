@@ -15,8 +15,10 @@ import { TokenArtistPanel } from "@/components/artist/TokenArtistPanel";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { buildAboutStatsFromToken } from "@/lib/token/about-stats";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
+import { RedDayBanner } from "@/components/token/RedDayBanner";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
 import { useExperience } from "@/lib/experience/useExperience";
+import { fanChangeLabel } from "@/lib/experience/fan-copy";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
 import type { GraduationProgressSnapshot } from "@/lib/launch/graduation";
@@ -49,6 +51,7 @@ export function TokenDetailView({
   const { isFanSimple, isDesktopWeb } = useExperience();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
   const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
+  const artistName = artist?.name ?? artist?.username;
 
   return (
     <div className="space-y-6">
@@ -92,13 +95,21 @@ export function TokenDetailView({
           </div>
 
           <div className="space-y-3">
-            <div className={`grid gap-3 ${isFanSimple ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
-              <Stat label="Price" value={formatUsd(token.priceUsd)} />
-              <Stat
-                label="24h Change"
-                value={formatPercent(token.priceChange24h)}
-                valueClass={percentColor(token.priceChange24h)}
-              />
+            <div className={`grid gap-3 ${isFanSimple ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-4"}`}>
+              <Stat label="Price now" value={formatUsd(token.priceUsd)} />
+              {isFanSimple ? (
+                <Stat
+                  label="Today"
+                  value={fanChangeLabel(token.priceChange24h)}
+                  valueClass="text-zinc-300"
+                />
+              ) : (
+                <Stat
+                  label="24h Change"
+                  value={formatPercent(token.priceChange24h)}
+                  valueClass={percentColor(token.priceChange24h)}
+                />
+              )}
               {isDesktopWeb && (
                 <>
                   <Stat label="Market Cap" value={formatUsd(token.marketCapUsd, true)} />
@@ -132,13 +143,19 @@ export function TokenDetailView({
         {artist && <TokenArtistPanel artist={artist} />}
       </div>
 
+      {isFanSimple && (
+        <RedDayBanner priceChange24h={token.priceChange24h} artistName={artistName} />
+      )}
+
       <TokenTrustPanel trust={analytics.trust} compact={isFanSimple} />
 
       {graduationProgress && (
         <GraduationProgressPanel progress={graduationProgress} symbol={token.symbol} />
       )}
 
-      {launch && supplySplit && <SupplySplitPanel breakdown={supplySplit} launch={launch} />}
+      {launch && supplySplit && !isFanSimple && (
+        <SupplySplitPanel breakdown={supplySplit} launch={launch} />
+      )}
 
       <HolderSafetyPanel mint={token.address} />
 

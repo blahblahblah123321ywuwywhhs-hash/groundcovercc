@@ -35,6 +35,7 @@ function GateRow({ gate }: { gate: GraduationProgressSnapshot["gates"]["age"] })
 
 export function GraduationProgressPanel({ progress, symbol }: GraduationProgressPanelProps) {
   if (progress.graduated) {
+    const birthday = progress.birthdayFeeShare;
     return (
       <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-5">
         <div className="flex items-start gap-3">
@@ -48,10 +49,20 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
                 Graduated
               </span>
             </div>
-            <p className="mt-2 text-sm text-zinc-400">
-              {symbol} cleared the {progress.trackLabel.toLowerCase()} track gates. Artist fee share
-              bumps up — allocation % on this coin stays fixed so fans aren&apos;t diluted.
-            </p>
+            {birthday.active ? (
+              <p className="mt-2 text-sm text-zinc-400">
+                <span className="text-amber-200">Birthday present active:</span> for{" "}
+                {birthday.daysRemaining} more day{birthday.daysRemaining === 1 ? "" : "s"},{" "}
+                {birthday.artistSharePct}% of GroundCover&apos;s platform fee on {symbol} trades
+                goes to the artist ({birthday.platformSharePct}% stays with the platform). After
+                that, fees return to 100% GroundCover — fan swap fee stays the same.
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-zinc-400">
+                {symbol} graduated. The 90-day birthday fee share ended — platform fees on this
+                coin are 100% GroundCover again. Artist allocation on the coin is unchanged.
+              </p>
+            )}
           </div>
         </div>
       </div>

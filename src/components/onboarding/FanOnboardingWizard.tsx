@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Music2, Sparkles, Wallet } from "lucide-react";
+import { CloudSun, Music2, Sparkles, Wallet } from "lucide-react";
 import { markFanOnboardingSeen } from "@/lib/experience/onboarding";
 
 const SLIDES = [
@@ -18,8 +18,13 @@ const SLIDES = [
   },
   {
     icon: Wallet,
-    title: "Stack coins in your vault",
-    body: "Coins you pick up land in My stack. Start with Practice mode if you want to try without real money.",
+    title: "Stack coins in My stack",
+    body: "Coins you pick up land in your stack — like digital merch. Try Practice mode first if you want zero risk.",
+  },
+  {
+    icon: CloudSun,
+    title: "Red days are normal",
+    body: "Coins go up and down every day — that's not a scam, it's memecoins. Only stack what you'd spend on a drop. A chill day doesn't mean leave.",
   },
 ] as const;
 

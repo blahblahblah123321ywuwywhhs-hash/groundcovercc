@@ -83,6 +83,7 @@ export interface RegisteredLaunch {
   graduationTrack?: ArtistGraduationTrack;
   displayTier?: GraduationDisplayTier;
   graduatedAt?: number;
+  graduationFeeShareEndsAt?: number;
   graduationStreakDays?: number;
   /** Optional trade-fee credits for producers — not token supply. */
   producerFeeCredits?: ProducerFeeCredit[];

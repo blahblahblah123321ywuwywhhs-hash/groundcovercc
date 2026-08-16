@@ -1,4 +1,4 @@
-export const FAN_ONBOARDING_KEY = "groundcover-fan-onboarding-v1";
+export const FAN_ONBOARDING_KEY = "groundcover-fan-onboarding-v2";
 
 export function hasSeenFanOnboarding(): boolean {
   if (typeof window === "undefined") return true;

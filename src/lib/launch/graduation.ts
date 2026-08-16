@@ -10,6 +10,7 @@ import type {
   RegisteredLaunch,
 } from "@/lib/launch/types";
 import type { TokenDetail } from "@/lib/types";
+import { getBirthdayFeeShareStatus } from "@/lib/launch/graduation-fees";
 
 export const ERA_BRIDGE_POLICY = "none" as const;
 
@@ -43,15 +44,28 @@ export const SHARED_GRADUATION_GATES = {
 } as const;
 
 /**
- * Graduation rewards — never inflate artist % on the *same* coin after fans bought in.
- * Upside moves to fees, treasury buybacks, and optional Era II launch defaults.
+ * Graduation birthday present — split **platform fee only** for 90 days, then 100% platform.
+ * On-chain fee lands in PLATFORM_FEE_WALLET; artist share is accrued for payout (Jupiter = 1 wallet/swap).
  */
+export const GRADUATION_BIRTHDAY_FEE_SHARE = {
+  durationDays: 90,
+  platformSharePct: 70,
+  artistSharePct: 30,
+} as const;
+
+export interface GraduationBirthdayFeeShareStatus {
+  active: boolean;
+  ended: boolean;
+  platformSharePct: number;
+  artistSharePct: number;
+  endsAt: number | null;
+  daysRemaining: number;
+}
+
 export const GRADUATION_REWARDS = {
   sameCoin: {
-    /** Artist allocation on an already-live coin does not increase. */
     artistAllocationIncreasePct: 0,
-    /** Trade-fee share bump routed as SOL (example: 1.0% → 1.5%). */
-    tradeFeeShareBumpPct: 0.5,
+    birthdayFeeShare: GRADUATION_BIRTHDAY_FEE_SHARE,
     unlockBuybackTreasury: true,
     unlockMerchAndBeatGates: true,
   },
@@ -82,6 +96,7 @@ export interface GraduationProgressSnapshot {
   graduatedAt: number | null;
   allMet: boolean;
   overallPercent: number;
+  birthdayFeeShare: GraduationBirthdayFeeShareStatus;
   gates: {
     age: GraduationGateProgress;
     holders: GraduationGateProgress;
@@ -206,6 +221,7 @@ export function buildGraduationProgressSnapshot(params: {
     graduatedAt: launch.graduatedAt ?? null,
     allMet,
     overallPercent: launch.graduatedAt ? 100 : overallPercent,
+    birthdayFeeShare: getBirthdayFeeShareStatus(launch, now),
     gates: {
       age: ageGate,
       holders: holdersGate,

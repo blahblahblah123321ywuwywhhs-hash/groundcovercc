@@ -43,6 +43,7 @@ export function normalizeRegisteredLaunch(
     graduationTrack: launch.graduationTrack,
     displayTier: launch.displayTier ?? "launch",
     graduatedAt: launch.graduatedAt,
+    graduationFeeShareEndsAt: launch.graduationFeeShareEndsAt,
     graduationStreakDays: launch.graduationStreakDays ?? 0,
     producerFeeCredits: launch.producerFeeCredits ?? [],
   };

@@ -1,7 +1,13 @@
 "use client";
 
-import { ExternalLink, Shield, TrendingDown, TrendingUp } from "lucide-react";
+import { ExternalLink, Shield, TrendingUp, Wallet } from "lucide-react";
 import { formatUsd } from "@/lib/format";
+import {
+  fanBuyButtonLabel,
+  fanChangeLabel,
+  fanSellButtonLabel,
+  isRedDay,
+} from "@/lib/experience/fan-copy";
 import {
   buildDexScreenerUrl,
   buildJupiterSwapUrl,
@@ -10,6 +16,7 @@ import {
 } from "@/lib/native/platform";
 import type { TrustReport } from "@/lib/launch/trust";
 import type { TokenDetail } from "@/lib/types";
+import Link from "next/link";
 
 interface CompanionSwapPanelProps {
   token: TokenDetail;
@@ -26,18 +33,25 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-100">Get this coin</h3>
+        <h3 className="text-sm font-semibold text-zinc-100">Support this artist</h3>
         <Shield className="h-4 w-4 text-violet-400" />
       </div>
 
       <p className="mb-4 text-xs leading-relaxed text-zinc-500">
-        Buying opens in your wallet app (Phantom + Jupiter). Only spend what you&apos;re cool losing —
-        memecoins are risky.
+        Opens in Phantom + Jupiter. Most fans start small (0.05–0.25 SOL) — like merch money,
+        not your whole wallet.
       </p>
+
+      {isRedDay(token.priceChange24h) && (
+        <div className="mb-4 rounded-lg border border-sky-500/20 bg-sky-500/5 px-3 py-2.5 text-xs leading-relaxed text-sky-100/90">
+          {fanChangeLabel(token.priceChange24h)} — normal for artist coins. You don&apos;t have to
+          cash out on a red day.
+        </div>
+      )}
 
       {trust && trust.level !== "verified" && (
         <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs leading-relaxed text-amber-100/90">
-          Read the safety check above before you buy.
+          Read the safety check above before you stack.
         </div>
       )}
 
@@ -45,6 +59,10 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
         <div className="flex justify-between text-zinc-400">
           <span>Price now</span>
           <span className="font-mono text-zinc-200">{formatUsd(token.priceUsd)}</span>
+        </div>
+        <div className="mt-2 flex justify-between text-zinc-500">
+          <span>Today</span>
+          <span className="text-zinc-300">{fanChangeLabel(token.priceChange24h)}</span>
         </div>
       </div>
 
@@ -55,15 +73,15 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
           className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3.5 text-sm font-semibold text-black transition hover:bg-violet-400"
         >
           <TrendingUp className="h-4 w-4" />
-          Buy {token.symbol}
+          {fanBuyButtonLabel(token.symbol)}
         </button>
         <button
           type="button"
           onClick={openSell}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 py-3 text-sm font-semibold text-rose-200 transition hover:bg-rose-500/15"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-600"
         >
-          <TrendingDown className="h-4 w-4" />
-          Sell {token.symbol}
+          <Wallet className="h-4 w-4" />
+          {fanSellButtonLabel(token.symbol)}
         </button>
         <button
           type="button"
@@ -73,13 +91,12 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
           <ExternalLink className="h-4 w-4" />
           View chart
         </button>
-        <button
-          type="button"
-          onClick={openWebTerminal}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 py-2.5 text-xs text-zinc-500 transition hover:text-zinc-300"
+        <Link
+          href="/demo"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-sky-500/25 py-2.5 text-xs text-sky-300/90 transition hover:bg-sky-500/10"
         >
-          More options on desktop web
-        </button>
+          Try practice mode first
+        </Link>
       </div>
     </div>
   );

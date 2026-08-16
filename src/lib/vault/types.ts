@@ -18,6 +18,8 @@ export interface WalletHolding {
   decimals: number;
   addedAt: number;
   valueUsd: number | null;
+  priceUsd?: number | null;
+  priceChange24h?: number | null;
 }
 
 export const VAULT_STORAGE_KEY = "groundcover-vault";

@@ -1,4 +1,5 @@
 import { awardBadge } from "@/lib/badges/award";
+import { graduationFeeShareEndsAt } from "@/lib/launch/graduation-fees";
 import { fetchTokenDetail } from "@/lib/gecko";
 import {
   buildGraduationProgressSnapshot,
@@ -88,10 +89,12 @@ async function processLaunchGraduation(
   if (!numericGatesMet || streakDays < GRADUATION_STREAK_DAYS) return;
 
   const graduatedAt = now;
+  const feeShareEndsAt = graduationFeeShareEndsAt(graduatedAt);
   await updateLaunch(launch.mint, {
     graduatedAt,
     displayTier: "drakecoin",
     graduationStreakDays: streakDays,
+    graduationFeeShareEndsAt: feeShareEndsAt,
   });
 
   await awardBadge(launch.ownerUserId, {

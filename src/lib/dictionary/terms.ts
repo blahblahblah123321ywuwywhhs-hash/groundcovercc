@@ -15,6 +15,11 @@ export const DICTIONARY_TERMS: DictionaryTerm[] = [
       "Bots or wallets that buy immediately at launch to front-run slower buyers and capture early upside.",
   },
   {
+    term: "Cooling off (red day)",
+    definition:
+      "When a coin dips after hype — normal for artist memecoins, like a song trending then settling. On verified GroundCover launches it usually isn't a rug — check artist updates instead of panic selling.",
+  },
+  {
     term: "Retrace",
     definition:
       "A pullback in price after a pump — profit-taking before the move continues or fades.",

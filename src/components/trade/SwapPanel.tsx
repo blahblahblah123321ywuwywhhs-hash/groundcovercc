@@ -13,9 +13,22 @@ import type { TrustReport } from "@/lib/launch/trust";
 import { notifyVaultRefresh } from "@/lib/vault/holdings";
 import { recordTrade } from "@/lib/trades/history";
 import { useVault } from "@/lib/vault/context";
+import { useExperience } from "@/lib/experience/useExperience";
+import {
+  estimatePlatformFeeLamports,
+  getPlatformFeeBps,
+} from "@/lib/platform-fee";
+import {
+  fanBuyButtonLabel,
+  fanSellButtonLabel,
+  fanSideLabel,
+  FAN_STARTER_SOL_AMOUNTS,
+  hasCompletedRealBuy,
+  markRealBuyCompleted,
+  PRO_TRADE_SOL_AMOUNTS,
+} from "@/lib/experience/fan-copy";
 import { cn } from "@/lib/utils";
 
-const QUICK_BUY_AMOUNTS = ["0.1", "0.25", "0.5", "1"] as const;
 const SELL_PERCENTAGES = [25, 50, 100] as const;
 
 interface SwapPanelProps {
@@ -43,8 +56,12 @@ export function SwapPanel({
   const { publicKey, signTransaction, connected } = useWallet();
   const { connection } = useConnection();
   const { addEntry } = useVault();
+  const { isFanSimple } = useExperience();
   const [side, setSide] = useState<Side>(initialSide);
   const [amount, setAmount] = useState("0.1");
+  const [firstBuyDone, setFirstBuyDone] = useState(() =>
+    typeof window !== "undefined" ? hasCompletedRealBuy() : false,
+  );
   const [slippage, setSlippage] = useState("1");
   const [quote, setQuote] = useState<SwapQuote | null>(null);
   const [loadingQuote, setLoadingQuote] = useState(false);
@@ -58,6 +75,8 @@ export function SwapPanel({
 
   const inputMint = side === "buy" ? SOL_MINT : token.address;
   const outputMint = side === "buy" ? token.address : SOL_MINT;
+  const quickBuyAmounts = isFanSimple ? FAN_STARTER_SOL_AMOUNTS : PRO_TRADE_SOL_AMOUNTS;
+  const showFirstBuyHint = isFanSimple && side === "buy" && !firstBuyDone;
 
   const rawAmount = useMemo(() => {
     if (side === "buy") return toLamports(amount);
@@ -239,10 +258,19 @@ export function SwapPanel({
           poolAddress: token.poolAddress,
           imageUrl: token.imageUrl,
         });
+        markRealBuyCompleted();
+        setFirstBuyDone(true);
       }
 
       notifyVaultRefresh();
       await loadBalances();
+
+      const swapAmountForFee = side === "buy" ? quote?.outAmount : quote?.inAmount;
+      const feeAmount =
+        quote?.platformFee?.amount ??
+        (swapAmountForFee
+          ? String(estimatePlatformFeeLamports(swapAmountForFee, getPlatformFeeBps()))
+          : undefined);
 
       if (side === "buy" && publicKey) {
         fetch("/api/trades/first-buy", {
@@ -260,10 +288,29 @@ export function SwapPanel({
         });
       }
 
+      if (feeAmount) {
+        fetch("/api/trades/graduation-fee", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mint: token.address,
+            side,
+            signature,
+            feeAmount,
+          }),
+        }).catch(() => {
+          // Graduation fee accrual is best-effort after a confirmed swap.
+        });
+      }
+
       setStatus(
         side === "buy"
-          ? `Bought ${token.symbol} — stacked in your vault`
-          : `Sold ${token.symbol}: ${signature.slice(0, 8)}...`,
+          ? isFanSimple
+            ? `Stacked ${token.symbol} — check My stack anytime`
+            : `Bought ${token.symbol} — stacked in your vault`
+          : isFanSimple
+            ? `Cashed out ${token.symbol}`
+            : `Sold ${token.symbol}: ${signature.slice(0, 8)}...`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Swap failed");
@@ -299,35 +346,50 @@ export function SwapPanel({
             type="button"
             onClick={() => setSide(value)}
             className={cn(
-              "rounded-md py-2 text-sm font-medium capitalize transition",
+              "rounded-md py-2 text-sm font-medium transition",
               side === value
                 ? value === "buy"
                   ? "bg-violet-500/15 text-violet-300"
-                  : "bg-rose-500/15 text-rose-300"
+                  : "bg-zinc-800 text-zinc-300"
                 : "text-zinc-500 hover:text-zinc-300",
             )}
           >
-            {value}
+            {isFanSimple ? fanSideLabel(value) : value}
           </button>
         ))}
       </div>
 
+      {showFirstBuyHint && (
+        <p className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/5 px-3 py-2 text-xs leading-relaxed text-sky-100/90">
+          Most fans start with <strong className="font-medium">0.05–0.25 SOL</strong> — like merch
+          money, not your whole wallet.
+        </p>
+      )}
+
       <div className="mb-2 flex items-center justify-between">
         <label className="text-xs uppercase tracking-wide text-zinc-500">
-          {side === "buy" ? "Pay (SOL)" : `Sell (${token.symbol})`}
+          {side === "buy"
+            ? isFanSimple
+              ? "Stack amount (SOL)"
+              : "Pay (SOL)"
+            : isFanSimple
+              ? `Cash out (${token.symbol})`
+              : `Sell (${token.symbol})`}
         </label>
-        <button
-          type="button"
-          onClick={setMaxAmount}
-          className="text-xs text-violet-400 hover:text-violet-300"
-        >
-          Max
-        </button>
+        {!(isFanSimple && showFirstBuyHint) && (
+          <button
+            type="button"
+            onClick={setMaxAmount}
+            className="text-xs text-violet-400 hover:text-violet-300"
+          >
+            Max
+          </button>
+        )}
       </div>
 
       {side === "buy" ? (
         <div className="mb-3 flex flex-wrap gap-2">
-          {QUICK_BUY_AMOUNTS.map((value) => (
+          {quickBuyAmounts.map((value) => (
             <button
               key={value}
               type="button"
@@ -365,26 +427,28 @@ export function SwapPanel({
         className="mb-4 w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
       />
 
-      <div className="mb-4 flex items-center justify-between text-xs text-zinc-500">
-        <span>Slippage</span>
-        <div className="flex gap-1">
-          {["0.5", "1", "2"].map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setSlippage(value)}
-              className={cn(
-                "rounded-md px-2 py-1",
-                slippage === value
-                  ? "bg-zinc-800 text-zinc-200"
-                  : "text-zinc-500 hover:text-zinc-300",
-              )}
-            >
-              {value}%
-            </button>
-          ))}
+      {!isFanSimple && (
+        <div className="mb-4 flex items-center justify-between text-xs text-zinc-500">
+          <span>Slippage</span>
+          <div className="flex gap-1">
+            {["0.5", "1", "2"].map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setSlippage(value)}
+                className={cn(
+                  "rounded-md px-2 py-1",
+                  slippage === value
+                    ? "bg-zinc-800 text-zinc-200"
+                    : "text-zinc-500 hover:text-zinc-300",
+                )}
+              >
+                {value}%
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mb-4 space-y-2 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs">
         <div className="flex justify-between text-zinc-400">
@@ -398,21 +462,25 @@ export function SwapPanel({
             {side === "buy" ? token.symbol : "SOL"}
           </span>
         </div>
-        <div className="flex justify-between text-zinc-400">
-          <span>Price impact</span>
-          <span className="font-mono text-zinc-200">
-            {quote ? `${quote.priceImpactPct.toFixed(2)}%` : "0%"}
-          </span>
-        </div>
-        <div className="flex justify-between text-zinc-400">
-          <span>Token price</span>
-          <span className="font-mono text-zinc-200">{formatUsd(token.priceUsd)}</span>
-        </div>
-        {platformFeeLabel && (
-          <div className="flex justify-between text-zinc-400">
-            <span>Platform fee</span>
-            <span className="font-mono text-zinc-200">{platformFeeLabel}</span>
-          </div>
+        {!isFanSimple && (
+          <>
+            <div className="flex justify-between text-zinc-400">
+              <span>Price impact</span>
+              <span className="font-mono text-zinc-200">
+                {quote ? `${quote.priceImpactPct.toFixed(2)}%` : "0%"}
+              </span>
+            </div>
+            <div className="flex justify-between text-zinc-400">
+              <span>Token price</span>
+              <span className="font-mono text-zinc-200">{formatUsd(token.priceUsd)}</span>
+            </div>
+            {platformFeeLabel && (
+              <div className="flex justify-between text-zinc-400">
+                <span>Platform fee</span>
+                <span className="font-mono text-zinc-200">{platformFeeLabel}</span>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -436,10 +504,14 @@ export function SwapPanel({
       >
         {(swapping || loadingQuote) && <Loader2 className="h-4 w-4 animate-spin" />}
         {!connected
-          ? "Connect Wallet to Trade"
+          ? "Connect wallet to stack"
           : side === "buy"
-            ? `Buy ${token.symbol}`
-            : `Sell ${token.symbol}`}
+            ? isFanSimple
+              ? fanBuyButtonLabel(token.symbol)
+              : `Buy ${token.symbol}`
+            : isFanSimple
+              ? fanSellButtonLabel(token.symbol)
+              : `Sell ${token.symbol}`}
       </button>
     </>
   );

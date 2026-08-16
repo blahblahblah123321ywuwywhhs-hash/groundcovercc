@@ -5,6 +5,7 @@ import { ArrowDownUp, Gift, Wallet } from "lucide-react";
 import { DepositPanel } from "@/components/trade/DepositPanel";
 import { SendPanel } from "@/components/send/SendPanel";
 import { SwapPanel } from "@/components/trade/SwapPanel";
+import { useExperience } from "@/lib/experience/useExperience";
 import type { TrustReport } from "@/lib/launch/trust";
 import type { TokenDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -25,13 +26,20 @@ export function TradePanel({
   initialTab = "swap",
 }: TradePanelProps) {
   const [tab, setTab] = useState<TradeTab>(initialTab);
+  const { isFanSimple } = useExperience();
 
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-100">Trade</h3>
-          <p className="text-[10px] text-zinc-600">Wallet, slippage, and pro controls</p>
+          <h3 className="text-sm font-semibold text-zinc-100">
+            {isFanSimple ? "Support this artist" : "Trade"}
+          </h3>
+          <p className="text-[10px] text-zinc-600">
+            {isFanSimple
+              ? "Stack coins — only what you'd spend on merch"
+              : "Wallet, slippage, and pro controls"}
+          </p>
         </div>
         <ArrowDownUp className="h-4 w-4 text-zinc-500" />
       </div>
@@ -39,7 +47,7 @@ export function TradePanel({
       <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-purple-900/30 p-1">
         {(
           [
-            { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
+            { id: "swap" as const, label: isFanSimple ? "Stack" : "Swap", icon: ArrowDownUp },
             { id: "send" as const, label: "Send", icon: Gift },
             { id: "deposit" as const, label: "Deposit", icon: Wallet },
           ] as const

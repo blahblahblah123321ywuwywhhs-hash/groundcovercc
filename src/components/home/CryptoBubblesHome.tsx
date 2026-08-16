@@ -16,6 +16,7 @@ import {
   type BubbleTimeframe,
 } from "@/lib/bubbles/metrics";
 import type { TokenRow } from "@/lib/types";
+import { PracticeModeCard } from "@/components/home/PracticeModeCard";
 import { useExperience } from "@/lib/experience/useExperience";
 import { cn, percentColor } from "@/lib/utils";
 
@@ -25,7 +26,7 @@ const FEED_TAB: BubbleFeedTab = "verified";
 
 export function CryptoBubblesHome() {
   const router = useRouter();
-  const { isDesktopWeb } = useExperience();
+  const { isDesktopWeb, isFanSimple } = useExperience();
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodesRef = useRef<BubbleNode[]>([]);
   const frameRef = useRef<number | null>(null);
@@ -189,6 +190,8 @@ export function CryptoBubblesHome() {
   return (
     <div className="-mx-4 flex min-h-[calc(100dvh-4.25rem)] flex-col lg:-mx-6">
       {toolbar}
+
+      {isFanSimple && <PracticeModeCard />}
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-300">
