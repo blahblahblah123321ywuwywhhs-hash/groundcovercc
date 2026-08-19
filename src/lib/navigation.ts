@@ -63,7 +63,6 @@ export interface NavLayoutScale {
   iconClass: string;
   bookmarkText: string;
   regularText: string;
-  stretchItems: boolean;
 }
 
 export function getNavLayoutScale(visibleCount: number, devCompact: boolean): NavLayoutScale {
@@ -75,23 +74,10 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       iconClass: "h-4 w-4",
       bookmarkText: "font-bookmark text-base",
       regularText: "text-sm",
-      stretchItems: visibleCount <= 6,
     };
   }
 
-  if (visibleCount <= 5) {
-    return {
-      navGap: "gap-2",
-      navPadding: "px-3 py-5",
-      itemClass: "gap-4 rounded-xl px-4 py-5",
-      iconClass: "h-5 w-5",
-      bookmarkText: "font-bookmark text-xl",
-      regularText: "text-base",
-      stretchItems: true,
-    };
-  }
-
-  if (visibleCount <= 8) {
+  if (visibleCount <= 6) {
     return {
       navGap: "gap-1.5",
       navPadding: "px-3 py-4",
@@ -99,7 +85,6 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       iconClass: "h-5 w-5",
       bookmarkText: "font-bookmark text-lg",
       regularText: "text-base",
-      stretchItems: true,
     };
   }
 
@@ -110,7 +95,6 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
     iconClass: "h-4 w-4",
     bookmarkText: "font-bookmark text-base",
     regularText: "text-sm",
-    stretchItems: false,
   };
 }
 

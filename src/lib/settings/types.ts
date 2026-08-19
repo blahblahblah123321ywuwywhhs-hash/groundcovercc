@@ -113,7 +113,6 @@ export function createDefaultNavVisibility(): Record<string, boolean> {
   }
   visibility["/demo"] = false;
   visibility["/history"] = false;
-  visibility["/dictionary"] = false;
   return visibility;
 }
 
@@ -132,7 +131,7 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 }
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
-  settingsVersion: 2,
+  settingsVersion: 3,
   enabledMetrics: createDefaultEnabledMetrics(),
   navVisibility: createDefaultNavVisibility(),
   language: "en",
@@ -178,10 +177,14 @@ function migrateLegacySettings(
       if (parsed.navVisibility?.["/dictionary"] === undefined) navVisibility["/dictionary"] = false;
     }
 
+    if (version < 3) {
+      navVisibility["/dictionary"] = true;
+    }
+
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
-      settingsVersion: 2,
+      settingsVersion: 3,
       enabledMetrics: {
         ...createDefaultEnabledMetrics(),
         ...parsed.enabledMetrics,

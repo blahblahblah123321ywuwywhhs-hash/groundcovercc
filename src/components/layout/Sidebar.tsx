@@ -94,12 +94,12 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const visibleCount = mainItems.length + devItems.length + (isAdmin ? 1 : 0);
   const layout = getNavLayoutScale(visibleCount, compact);
   const sidebarWidth = compact ? "w-52" : "w-60";
+  const navScrollable = visibleCount > 8;
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>
     cn(
-      "flex items-center transition-colors",
+      "flex shrink-0 items-center transition-colors",
       layout.itemClass,
-      layout.stretchItems && "min-h-0 flex-1",
       bookmarkFont ? layout.bookmarkText : layout.regularText,
       active
         ? "bg-violet-500/10 text-violet-300"
@@ -116,7 +116,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
       <div className="h-dvh overflow-hidden">
         <aside
           className={cn(
-            "sidebar-panel scrollbar-none flex h-dvh flex-col border-r border-purple-900/25 bg-[#06060a]",
+            "sidebar-panel flex h-dvh flex-col overflow-hidden border-r border-purple-900/25 bg-[#06060a]",
             sidebarWidth,
             visible ? "translate-x-0" : "-translate-x-full",
           )}
@@ -141,10 +141,10 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
           <nav
             className={cn(
-              "scrollbar-none flex flex-1 flex-col overflow-hidden",
+              "flex min-h-0 flex-1 flex-col",
+              navScrollable ? "overflow-y-auto scrollbar-none" : "overflow-hidden",
               layout.navGap,
               layout.navPadding,
-              layout.stretchItems ? "justify-evenly" : "justify-start",
             )}
           >
             {mainItems.map(({ href, label, icon: Icon, bookmarkFont }) => (

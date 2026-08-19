@@ -188,7 +188,7 @@ export function CryptoBubblesHome() {
   );
 
   return (
-    <div className="-mx-4 flex min-h-[calc(100dvh-4.25rem)] flex-col lg:-mx-6">
+    <div className="-mx-4 flex h-[calc(100dvh-5.5rem)] flex-col overflow-hidden lg:-mx-6">
       {toolbar}
 
       {isFanSimple && <PracticeModeCard />}

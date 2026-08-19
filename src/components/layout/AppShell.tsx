@@ -41,7 +41,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
         <main
           ref={mainRef}
           className={cn(
-            "min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 lg:p-6",
+            "min-h-0 flex-1 overflow-y-auto overscroll-y-contain bg-[#030305] p-4 lg:p-6",
             hideScrollbar ? "scrollbar-none" : "main-auto-scrollbar",
             isNative && "native-main-padding pb-24",
           )}
