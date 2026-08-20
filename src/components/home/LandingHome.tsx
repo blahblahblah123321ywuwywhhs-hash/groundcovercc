@@ -9,7 +9,7 @@ export function LandingHome() {
     <div className="landing-home relative min-h-screen overflow-hidden bg-black text-black">
       <LandingBackgroundVideo />
 
-      <div className="pointer-events-none absolute inset-0 bg-white/20" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-white/10" aria-hidden />
 
       <header className="absolute right-0 top-0 z-20 flex items-center gap-3 px-5 py-5 sm:px-8 sm:py-6">
         <AppStoreBadge />
