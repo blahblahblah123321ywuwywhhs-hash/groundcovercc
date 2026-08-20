@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-const LANDING_VIDEO = "/landing/background.mov";
+const LANDING_VIDEO = "/landing/background.mp4";
 
 export function LandingBackgroundVideo() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -35,7 +35,6 @@ export function LandingBackgroundVideo() {
       preload="auto"
       aria-hidden
     >
-      <source src={LANDING_VIDEO} type="video/quicktime" />
       <source src={LANDING_VIDEO} type="video/mp4" />
     </video>
   );

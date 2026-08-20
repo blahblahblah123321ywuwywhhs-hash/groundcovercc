@@ -42,5 +42,5 @@ next-env.d.ts
 # local launch registry
 /data/
 
-# Landing background video (1.5GB+ — keep local; use compressed .mp4 for deploy)
+# Landing background — old 1.5GB mov kept local only
 public/landing/background.mov
