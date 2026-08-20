@@ -6,7 +6,7 @@ import { resolveAccountEmail } from "@/lib/users/session-email";
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC_PATHS = ["/login", "/select-mode"];
+const PUBLIC_PATHS = ["/", "/login", "/select-mode"];
 const AUTH_API_PREFIX = "/api/auth";
 const DEV_ONLY_PATHS = ["/launch"];
 
@@ -86,7 +86,11 @@ export default auth((request) => {
 
   if (isPublic) {
     if (session?.user?.id && pathname === "/login") {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL("/market", request.url)));
+    }
+
+    if (session?.user?.id && pathname === "/") {
+      return applySecurityHeaders(NextResponse.redirect(new URL("/market", request.url)));
     }
 
     const response = NextResponse.next();
@@ -104,7 +108,7 @@ export default auth((request) => {
 
   if (pathname === "/select-mode" && session.user.mode) {
     return applySecurityHeaders(
-      NextResponse.redirect(new URL(session.user.mode === "dev" ? "/launch" : "/", request.url)),
+      NextResponse.redirect(new URL(session.user.mode === "dev" ? "/launch" : "/market", request.url)),
     );
   }
 
@@ -112,12 +116,12 @@ export default auth((request) => {
     DEV_ONLY_PATHS.some((path) => pathname.startsWith(path)) &&
     session.user.mode !== "dev"
   ) {
-    return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
+    return applySecurityHeaders(NextResponse.redirect(new URL("/market", request.url)));
   }
 
   if (pathname.startsWith("/admin")) {
     if (!isAdmin) {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
+      return applySecurityHeaders(NextResponse.redirect(new URL("/market", request.url)));
     }
   }
 

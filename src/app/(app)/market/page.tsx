@@ -7,10 +7,10 @@ import { createPageMetadata } from "@/lib/seo/site";
 export const metadata: Metadata = createPageMetadata({
   title: "Market Bubbles",
   description: "Explore verified rapper memecoins in a live bubble map with price movement and market size.",
-  path: "/",
+  path: "/market",
 });
 
-export default function HomePage() {
+export default function MarketPage() {
   return (
     <>
       <Suspense fallback={null}>

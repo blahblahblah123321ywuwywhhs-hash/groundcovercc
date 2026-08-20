@@ -193,7 +193,7 @@ export function ProfileEditView() {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <Link
-        href="/"
+        href="/market"
         className="mb-4 inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
       >
         <ArrowLeft className="h-4 w-4" />

@@ -156,7 +156,7 @@ export function VaultView() {
           <p className="text-sm text-zinc-400">Nothing in your stack yet.</p>
           <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
             <Link
-              href="/"
+              href="/market"
               className="inline-flex rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-black hover:bg-violet-400"
             >
               Discover rappers

@@ -96,7 +96,7 @@ export interface TerminalSettings {
 export function createDefaultNavVisibility(): Record<string, boolean> {
   const visibility: Record<string, boolean> = {};
   for (const { href } of [
-    { href: "/" },
+    { href: "/market" },
     { href: "/feed" },
     { href: "/announcements" },
     { href: "/leaderboard" },

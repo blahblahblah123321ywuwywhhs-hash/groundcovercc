@@ -25,7 +25,7 @@ export interface NavItem {
 }
 
 export const MAIN_NAV: NavItem[] = [
-  { href: "/", label: "Trade", icon: Shield, bookmarkFont: true, pinned: true },
+  { href: "/market", label: "Trade", icon: Shield, bookmarkFont: true, pinned: true },
   { href: "/feed", label: "Feed", icon: Newspaper, bookmarkFont: true },
   { href: "/announcements", label: "Announcements", icon: Megaphone, bookmarkFont: true },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, bookmarkFont: true },
@@ -45,7 +45,7 @@ export const DEV_NAV: NavItem[] = [
 export const ALL_NAV_ITEMS: NavItem[] = [...MAIN_NAV, ...DEV_NAV];
 
 export function isNavActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  if (href === "/market") return pathname === "/market";
   return pathname.startsWith(href);
 }
 
@@ -100,7 +100,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
 
 export const MOBILE_NAV = MAIN_NAV.filter((item) =>
   [
-    "/",
+    "/market",
     "/feed",
     "/announcements",
     "/leaderboard",

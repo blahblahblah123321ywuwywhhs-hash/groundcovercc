@@ -146,7 +146,7 @@ export default function SelectModePage() {
 
         <p className="mt-6 text-center text-xs text-zinc-600">
           Not sure?{" "}
-          <Link href="/" className="text-violet-400 hover:underline">
+          <Link href="/market" className="text-violet-400 hover:underline">
             Skip and explore
           </Link>
         </p>

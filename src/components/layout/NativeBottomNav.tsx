@@ -7,7 +7,7 @@ import { isNavActive } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/", label: "Discover", icon: Sparkles },
+  { href: "/market", label: "Discover", icon: Sparkles },
   { href: "/premiere", label: "Drops", icon: Rocket },
   { href: "/beat-drops", label: "Beats", icon: Music2 },
   { href: "/vault", label: "Stack", icon: Layers },

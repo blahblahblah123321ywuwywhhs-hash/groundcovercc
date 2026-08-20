@@ -122,7 +122,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
           )}
         >
           <Link
-            href="/"
+            href="/market"
             className={cn(
               "flex items-center border-b border-purple-900/25 transition hover:bg-violet-500/5",
               compact ? "gap-2.5 px-4 py-3.5" : "gap-3 px-5 py-5",

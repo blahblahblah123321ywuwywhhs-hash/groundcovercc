@@ -46,7 +46,7 @@ export function SettingsView() {
   return (
     <div className="mx-auto w-full max-w-2xl space-y-6 pb-8 min-h-[calc(100dvh-8rem)]">
       <Link
-        href="/"
+        href="/market"
         className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
       >
         <ArrowLeft className="h-4 w-4" />
