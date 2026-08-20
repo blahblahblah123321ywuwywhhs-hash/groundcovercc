@@ -18,6 +18,8 @@ interface TradePanelProps {
   swapDisabled?: boolean;
   buyDisabled?: boolean;
   disabledMessage?: string;
+  /** Inside trade terminal — skip outer card chrome */
+  terminalEmbedded?: boolean;
 }
 
 type TradeTab = "swap" | "deposit" | "send";
@@ -30,25 +32,28 @@ export function TradePanel({
   swapDisabled = false,
   buyDisabled = false,
   disabledMessage,
+  terminalEmbedded = false,
 }: TradePanelProps) {
   const [tab, setTab] = useState<TradeTab>(initialTab);
   const { isFanSimple } = useExperience();
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-semibold text-zinc-100">
-            {isFanSimple ? "Support this artist" : "Trade"}
-          </h3>
-          <p className="text-[10px] text-zinc-600">
-            {isFanSimple
-              ? "Stack coins — only what you'd spend on merch"
-              : "Wallet, slippage, and pro controls"}
-          </p>
+    <div className={terminalEmbedded ? "" : "rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4"}>
+      {!terminalEmbedded && (
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-zinc-100">
+              {isFanSimple ? "Support this artist" : "Trade"}
+            </h3>
+            <p className="text-[10px] text-zinc-600">
+              {isFanSimple
+                ? "Stack coins — only what you'd spend on merch"
+                : "Wallet, slippage, and pro controls"}
+            </p>
+          </div>
+          <ArrowDownUp className="h-4 w-4 text-zinc-500" />
         </div>
-        <ArrowDownUp className="h-4 w-4 text-zinc-500" />
-      </div>
+      )}
 
       <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-purple-900/30 p-1">
         {(

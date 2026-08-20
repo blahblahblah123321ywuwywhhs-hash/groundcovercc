@@ -25,6 +25,8 @@ interface TradingChartProps {
   onTimeframeChange?: (timeframe: ChartTimeframe) => void;
   loading?: boolean;
   height?: number;
+  /** Flat layout inside trade terminal (no extra card chrome) */
+  embedded?: boolean;
 }
 
 function computeSma(data: OhlcvCandle[], period: number) {
@@ -47,6 +49,7 @@ export function TradingChart({
   onTimeframeChange,
   loading = false,
   height = 460,
+  embedded = false,
 }: TradingChartProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -219,14 +222,20 @@ export function TradingChart({
     <div
       ref={shellRef}
       className={cn(
-        "rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4",
+        embedded
+          ? "rounded-lg border border-purple-900/20 bg-[#0a0a0f] p-3"
+          : "rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4",
         fullscreen && "border-violet-500/30",
       )}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-100">TradingView Chart</h3>
-          <p className="text-[10px] text-zinc-500">Powered by TradingView Lightweight Charts</p>
+          <h3 className="text-sm font-semibold text-zinc-100">
+            {embedded ? "Price chart" : "TradingView Chart"}
+          </h3>
+          {!embedded && (
+            <p className="text-[10px] text-zinc-500">Powered by TradingView Lightweight Charts</p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

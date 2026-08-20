@@ -14,6 +14,7 @@ interface NativeTradePanelProps {
   swapDisabled?: boolean;
   buyDisabled?: boolean;
   disabledMessage?: string;
+  terminalEmbedded?: boolean;
 }
 
 export function NativeTradePanel({
@@ -24,6 +25,7 @@ export function NativeTradePanel({
   swapDisabled = false,
   buyDisabled = false,
   disabledMessage,
+  terminalEmbedded = false,
 }: NativeTradePanelProps) {
   const native = useIsNativeApp();
 
@@ -40,6 +42,7 @@ export function NativeTradePanel({
       swapDisabled={swapDisabled}
       buyDisabled={buyDisabled}
       disabledMessage={disabledMessage}
+      terminalEmbedded={terminalEmbedded}
     />
   );
 }

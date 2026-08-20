@@ -68,6 +68,8 @@ export const GRADUATION_REWARDS = {
     birthdayFeeShare: GRADUATION_BIRTHDAY_FEE_SHARE,
     unlockBuybackTreasury: true,
     unlockMerchAndBeatGates: true,
+    /** Full Stack Exchange (more listings, wider RAP band). Basic opens when launch week ends. */
+    unlockStackExchangeFull: true,
   },
   nextEraLaunch: {
     /** Bonus on default artist alloc for a *new* era after a graduated Genesis. */

@@ -27,6 +27,10 @@ interface LiveBubbleMapProps {
   mint: string;
   refreshKey?: number;
   pollMs?: number;
+  /** Shorter strip for trade terminal top row */
+  compact?: boolean;
+  /** Default tab when compact */
+  defaultView?: MapView;
 }
 
 type MapView = "bubblemaps" | "live";
@@ -36,13 +40,20 @@ function jitterPercent(value: number, seed: number): number {
   return Math.max(value + wave, 0.1);
 }
 
-export function LiveBubbleMap({ mint, refreshKey = 0, pollMs = 12_000 }: LiveBubbleMapProps) {
+export function LiveBubbleMap({
+  mint,
+  refreshKey = 0,
+  pollMs = 12_000,
+  compact = false,
+  defaultView,
+}: LiveBubbleMapProps) {
   const isDemo = mint === DEMO_MINT || mint.startsWith("DEMO");
   const [holders, setHolders] = useState<BubbleHolder[]>([]);
   const [bubblemapsUrl, setBubblemapsUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
-  const [view, setView] = useState<MapView>(isDemo ? "live" : "bubblemaps");
+  const initialView = defaultView ?? (isDemo ? "live" : "bubblemaps");
+  const [view, setView] = useState<MapView>(initialView);
 
   const embedUrl = useMemo(() => getBubblemapsPartnerUrl(mint), [mint]);
   const externalUrl = useMemo(() => getBubblemapsEmbedUrl(mint), [mint]);
@@ -91,82 +102,102 @@ export function LiveBubbleMap({ mint, refreshKey = 0, pollMs = 12_000 }: LiveBub
       .sort((a, b) => a.z - b.z);
   }, [holders, tick]);
 
+  const mapHeight = compact ? "h-[220px]" : "h-[420px]";
+  const liveHeight = compact ? "min-h-[220px]" : "min-h-[380px]";
+
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="inline-flex rounded-lg border border-purple-900/30 p-0.5">
+        <button
+          type="button"
+          onClick={() => setView("bubblemaps")}
+          className={cn(
+            "rounded-md px-2.5 py-1.5 text-xs transition",
+            view === "bubblemaps"
+              ? "bg-violet-500/15 text-violet-200"
+              : "text-zinc-500 hover:text-zinc-300",
+          )}
+        >
+          Bubblemaps
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("live")}
+          className={cn(
+            "rounded-md px-2.5 py-1.5 text-xs transition",
+            view === "live"
+              ? "bg-violet-500/15 text-violet-200"
+              : "text-zinc-500 hover:text-zinc-300",
+          )}
+        >
+          Live
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={loadHolders}
+        className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+      >
+        <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
+        Refresh
+      </button>
+      {(bubblemapsUrl ?? externalUrl) && (
+        <a
+          href={bubblemapsUrl ?? externalUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 rounded-lg border border-violet-500/30 px-2.5 py-1.5 text-xs text-violet-300 hover:text-violet-200"
+        >
+          Open full map
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      )}
+    </div>
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="max-w-xl text-xs text-zinc-500">
-          Axiom uses{" "}
-          <a
-            href="https://bubblemaps.io"
-            target="_blank"
-            rel="noreferrer"
-            className="text-violet-300 hover:text-violet-200"
-          >
-            Bubblemaps
-          </a>{" "}
-          for holder clusters — no public Axiom API. Live view polls Solana RPC and animates share
-          changes.
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-purple-900/30 p-0.5">
-            <button
-              type="button"
-              onClick={() => setView("bubblemaps")}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-xs transition",
-                view === "bubblemaps"
-                  ? "bg-violet-500/15 text-violet-200"
-                  : "text-zinc-500 hover:text-zinc-300",
-              )}
-            >
-              Bubblemaps
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("live")}
-              className={cn(
-                "rounded-md px-2.5 py-1.5 text-xs transition",
-                view === "live"
-                  ? "bg-violet-500/15 text-violet-200"
-                  : "text-zinc-500 hover:text-zinc-300",
-              )}
-            >
-              Live
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={loadHolders}
-            className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
-          >
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
-            Refresh
-          </button>
-          {(bubblemapsUrl ?? externalUrl) && (
+    <div className={cn("space-y-4", compact && "space-y-2")}>
+      {!compact && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="max-w-xl text-xs text-zinc-500">
+            Axiom uses{" "}
             <a
-              href={bubblemapsUrl ?? externalUrl}
+              href="https://bubblemaps.io"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-violet-500/30 px-2.5 py-1.5 text-xs text-violet-300 hover:text-violet-200"
+              className="text-violet-300 hover:text-violet-200"
             >
-              Open full map
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          )}
+              Bubblemaps
+            </a>{" "}
+            for holder clusters — no public Axiom API. Live view polls Solana RPC and animates share
+            changes.
+          </p>
+          {toolbar}
         </div>
-      </div>
+      )}
+
+      {compact && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {toolbar}
+        </div>
+      )}
 
       {view === "bubblemaps" ? (
         <div className="overflow-hidden rounded-2xl border border-purple-900/20 bg-[#06060a]">
           {isDemo ? (
-            <div className="flex h-[420px] items-center justify-center px-6 text-center text-sm text-zinc-500">
+            <div
+              className={cn(
+                "flex items-center justify-center px-6 text-center text-sm text-zinc-500",
+                mapHeight,
+              )}
+            >
               Demo coin has no Bubblemaps entry — switch to Live for animated practice bubbles.
             </div>
           ) : (
             <iframe
               title={`Bubblemaps holder map for ${shortenAddress(mint, 4)}`}
               src={embedUrl}
-              className="h-[420px] w-full border-0 bg-[#06060a]"
+              className={cn("w-full border-0 bg-[#06060a]", mapHeight)}
               loading="lazy"
               referrerPolicy="no-referrer"
             />
@@ -174,10 +205,15 @@ export function LiveBubbleMap({ mint, refreshKey = 0, pollMs = 12_000 }: LiveBub
         </div>
       ) : (
         <>
-          <div className="relative min-h-[380px] overflow-hidden rounded-2xl border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]">
+          <div
+            className={cn(
+              "relative overflow-hidden rounded-2xl border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]",
+              liveHeight,
+            )}
+          >
             <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_center,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
             {positioned.length === 0 && !loading ? (
-              <div className="flex h-[380px] items-center justify-center text-sm text-zinc-500">
+              <div className={cn("flex items-center justify-center text-sm text-zinc-500", liveHeight)}>
                 No holder bubble data yet.
               </div>
             ) : (
@@ -224,22 +260,24 @@ export function LiveBubbleMap({ mint, refreshKey = 0, pollMs = 12_000 }: LiveBub
         </>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {Object.entries(HOLDER_CATEGORY_LABELS).map(([key, label]) => (
-          <span
-            key={key}
-            className="inline-flex items-center gap-1.5 rounded-full border border-purple-900/30 px-2.5 py-1 text-[10px] text-zinc-400"
-          >
+      {!compact && (
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(HOLDER_CATEGORY_LABELS).map(([key, label]) => (
             <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: HOLDER_CATEGORY_COLORS[key as DemoHolder["category"]] }}
-            />
-            {label}
-          </span>
-        ))}
-      </div>
+              key={key}
+              className="inline-flex items-center gap-1.5 rounded-full border border-purple-900/30 px-2.5 py-1 text-[10px] text-zinc-400"
+            >
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: HOLDER_CATEGORY_COLORS[key as DemoHolder["category"]] }}
+              />
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
 
-      {view === "live" && (
+      {!compact && view === "live" && (
         <div className="grid gap-2 sm:grid-cols-2">
           {holders.slice(0, 6).map((holder) => (
             <div

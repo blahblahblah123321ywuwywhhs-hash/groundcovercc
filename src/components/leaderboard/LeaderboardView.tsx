@@ -47,7 +47,7 @@ export function LeaderboardView() {
         <div>
           <h1 className="text-xl font-semibold text-zinc-100">Leaderboard</h1>
           <p className="text-sm text-zinc-500">
-            Track the most hoarded coins and top holders by dollar value.
+            Preview rankings — live holder index coming with Stack Exchange.
           </p>
         </div>
 

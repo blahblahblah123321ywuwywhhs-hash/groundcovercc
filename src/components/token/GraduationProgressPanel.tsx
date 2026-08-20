@@ -80,6 +80,10 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
                 coin are 100% GroundCover again. Artist allocation on the coin is unchanged.
               </p>
             )}
+            <p className="mt-2 text-sm text-zinc-500">
+              Perk unlocked: <span className="text-violet-300">full Stack Exchange</span> (collector
+              listings priced in RAP — coming soon). Pool trading stays open.
+            </p>
           </div>
         </div>
       </div>
@@ -99,6 +103,7 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
           <p className="mt-2 max-w-2xl text-sm text-zinc-500">
             Underground artists: 60 days · 500 holders. Mainstream (500k+ Spotify listeners): 90 days
             · 1,000 holders. All gates must hold for {progress.gates.streak.required} days straight.
+            After launch week: basic Stack Exchange. Graduate for full collector lane.
           </p>
         </div>
         <div className="text-right">

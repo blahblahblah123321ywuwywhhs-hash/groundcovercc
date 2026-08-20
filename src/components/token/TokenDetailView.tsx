@@ -8,6 +8,7 @@ import { TokenChartPanel } from "@/components/charts/TokenChartPanel";
 import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
 import { HolderSafetyPanel } from "@/components/holders/HolderSafetyPanel";
 import { NativeTradePanel } from "@/components/trade/NativeTradePanel";
+import { TradeTerminalLayout } from "@/components/trade/TradeTerminalLayout";
 import { GraduationProgressPanel } from "@/components/token/GraduationProgressPanel";
 import { LifecycleBanner } from "@/components/token/LifecycleBanner";
 import { LaunchLifecyclePanel } from "@/components/token/LaunchLifecyclePanel";
@@ -222,30 +223,62 @@ export function TokenDetailView({
         </>
       )}
 
-      <div className={`grid gap-6 ${isDesktopWeb ? "xl:grid-cols-[1fr_360px]" : ""}`}>
-        <div className="space-y-6">
-          <TokenChartPanel
-            poolAddress={token.poolAddress}
-            initialData={chart}
-            frozen={chartFrozen}
-            frozenLabel={frozenChartLabel}
+      <div className={isDesktopWeb ? undefined : "space-y-6"}>
+        {isDesktopWeb ? (
+          <TradeTerminalLayout
+            mint={token.address}
+            symbol={token.symbol}
+            bubbleMap={
+              <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
+            }
+            chart={
+              <TokenChartPanel
+                poolAddress={token.poolAddress}
+                initialData={chart}
+                frozen={chartFrozen}
+                frozenLabel={frozenChartLabel}
+                mint={token.address}
+                symbol={token.symbol}
+                terminal
+              />
+            }
+            tradePanel={
+              <NativeTradePanel
+                token={token}
+                trust={analytics.trust}
+                initialSide={initialSide}
+                initialTab={initialTab}
+                swapDisabled={swapDisabled}
+                buyDisabled={buyDisabled}
+                disabledMessage={disabledMessage}
+                terminalEmbedded
+              />
+            }
           />
-          {isDesktopWeb && (
-            <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
-              <h2 className="mb-4 text-sm font-semibold text-zinc-100">Holder Bubble Map</h2>
-              <LiveBubbleMap mint={token.address} />
+        ) : (
+          <>
+            <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
+              <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
             </div>
-          )}
-        </div>
-        <NativeTradePanel
-          token={token}
-          trust={analytics.trust}
-          initialSide={initialSide}
-          initialTab={initialTab}
-          swapDisabled={swapDisabled}
-          buyDisabled={buyDisabled}
-          disabledMessage={disabledMessage}
-        />
+            <TokenChartPanel
+              poolAddress={token.poolAddress}
+              initialData={chart}
+              frozen={chartFrozen}
+              frozenLabel={frozenChartLabel}
+              mint={token.address}
+              symbol={token.symbol}
+            />
+            <NativeTradePanel
+              token={token}
+              trust={analytics.trust}
+              initialSide={initialSide}
+              initialTab={initialTab}
+              swapDisabled={swapDisabled}
+              buyDisabled={buyDisabled}
+              disabledMessage={disabledMessage}
+            />
+          </>
+        )}
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ Rapper memecoin terminal for mainstream fans — artist-owned coins, not anonymo
 - **Premiere** — countdown launches + follow Rap Dev drops (`/premiere`)
 - **Demo Coin** — TradingView-style chart + holder board (`/demo`)
 - **My Vault** — stack-style holdings from quick buys
+- **Stack Exchange** *(planned)* — collector listings (Roblox-style), opens **after launch week**; full lane on graduation. See `docs/STACK-EXCHANGE.md`. **Day 1 = pool only.**
 - **Rap Dev** — launch wizard; Spotify verification + admin approval (admins bypass approval)
 - **Trust panel** — fixed 1B supply, artist allocation, vesting, launch partner
 - **iOS** — Capacitor WebView loads live Vercel URL; swaps open externally (App Store safe)
