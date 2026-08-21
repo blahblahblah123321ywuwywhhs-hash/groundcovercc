@@ -2,10 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { Loader2, Rocket } from "lucide-react";
+import { Loader2, Rocket, Settings2, Sparkles } from "lucide-react";
 import { SafeguardBadges } from "@/components/launch/SafeguardBadges";
 import { buildCreateTokenTransaction } from "@/lib/launch/create-token";
 import { ARTIST_ALLOCATION_MAX_PCT, LAUNCH_DEFAULTS, LAUNCH_PARTNER_MAX_PCT } from "@/lib/launch/constants";
+import {
+  buildRecommendedLaunchConfig,
+  recommendedLiquiditySol,
+  RECOMMENDED_LAUNCH_PRESET,
+} from "@/lib/launch/recommended-settings";
 import type { RegisteredLaunch } from "@/lib/launch/types";
 import {
   allSafeguardsEnabled,
@@ -21,17 +26,24 @@ import {
 } from "@/lib/launch/types";
 import { cn } from "@/lib/utils";
 
+type SetupMode = "recommended" | "advanced";
+
 export function LaunchWizard() {
   const { connection } = useConnection();
   const { publicKey, signTransaction, connected } = useWallet();
+  const [setupMode, setSetupMode] = useState<SetupMode>("recommended");
   const [config, setConfig] = useState<LaunchConfig>(defaultLaunchConfig());
-  const [liquiditySol, setLiquiditySol] = useState(String(LAUNCH_DEFAULTS.minLiquiditySol));
+  const [liquiditySol, setLiquiditySol] = useState(recommendedLiquiditySol());
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [launching, setLaunching] = useState(false);
   const [includePartner, setIncludePartner] = useState(false);
-  const [premiereEnabled, setPremiereEnabled] = useState(false);
-  const [premiereDelayHours, setPremiereDelayHours] = useState("24");
+  const [premiereEnabled, setPremiereEnabled] = useState<boolean>(
+    RECOMMENDED_LAUNCH_PRESET.premiereEnabled,
+  );
+  const [premiereDelayHours, setPremiereDelayHours] = useState(
+    String(RECOMMENDED_LAUNCH_PRESET.premiereDelayHours),
+  );
   const [partner, setPartner] = useState<LaunchPartner>({
     displayName: "",
     wallet: "",
@@ -41,6 +53,25 @@ export function LaunchWizard() {
   });
   const [launchBlock, setLaunchBlock] = useState<string | null>(null);
   const [eraPredecessorMint, setEraPredecessorMint] = useState<string | null>(null);
+
+  const applyRecommended = useCallback(() => {
+    setConfig((prev) =>
+      buildRecommendedLaunchConfig({
+        name: prev.name,
+        symbol: prev.symbol,
+        description: prev.description,
+        imageUrl: prev.imageUrl,
+      }),
+    );
+    setLiquiditySol(recommendedLiquiditySol());
+    setPremiereEnabled(RECOMMENDED_LAUNCH_PRESET.premiereEnabled);
+    setPremiereDelayHours(String(RECOMMENDED_LAUNCH_PRESET.premiereDelayHours));
+    setIncludePartner(false);
+  }, []);
+
+  useEffect(() => {
+    if (setupMode === "recommended") applyRecommended();
+  }, [setupMode, applyRecommended]);
 
   useEffect(() => {
     if (!connected) return;
@@ -200,7 +231,9 @@ export function LaunchWizard() {
       if (!res.ok) throw new Error(json.error ?? "Registration failed");
 
       setStatus(
-        `Token created (${mint.slice(0, 8)}...). Next: add liquidity, lock LP, then PATCH launch with pool address to go fully verified.`,
+        setupMode === "recommended"
+          ? `Coin created (${mint.slice(0, 8)}…). Next step: add ${parsedLiquidity} SOL liquidity and lock the pool — then fans can stack.`
+          : `Token created (${mint.slice(0, 8)}...). Next: add liquidity, lock LP, then PATCH launch with pool address to go fully verified.`,
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Launch failed");
@@ -212,193 +245,265 @@ export function LaunchWizard() {
 
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-zinc-100">Token Configuration</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-100">
+            {setupMode === "recommended" ? "Launch your coin" : "Advanced configuration"}
+          </h2>
+          <p className="mt-0.5 text-xs text-zinc-500">
+            {setupMode === "recommended"
+              ? "Name it, connect wallet, launch — recommended safety is already on."
+              : "Full control over vesting, limits, and premiere."}
+          </p>
+        </div>
         <SafeguardBadges safeguards={safeguards} compact />
       </div>
 
+      <div className="mb-5 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+        <button
+          type="button"
+          onClick={() => setSetupMode("recommended")}
+          className={cn(
+            "inline-flex items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-medium transition",
+            setupMode === "recommended"
+              ? "bg-violet-500/15 text-violet-200"
+              : "text-zinc-500 hover:text-zinc-300",
+          )}
+        >
+          <Sparkles className="h-4 w-4" />
+          Recommended
+        </button>
+        <button
+          type="button"
+          onClick={() => setSetupMode("advanced")}
+          className={cn(
+            "inline-flex items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-medium transition",
+            setupMode === "advanced"
+              ? "bg-zinc-800 text-zinc-200"
+              : "text-zinc-500 hover:text-zinc-300",
+          )}
+        >
+          <Settings2 className="h-4 w-4" />
+          Advanced
+        </button>
+      </div>
+
+      {setupMode === "recommended" && (
+        <div className="mb-5 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5 text-xs leading-relaxed text-violet-100/90">
+          <span className="font-medium text-violet-200">Recommended pack active.</span> Artist lock,
+          buy limits, premiere countdown, and liquidity minimum are set for you. Only fill in your
+          coin name below.
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Name">
+        <Field label="Coin name">
           <input
             value={config.name}
             onChange={(e) => updateConfig({ name: e.target.value })}
             className={inputClass}
             maxLength={64}
+            placeholder="e.g. Northside Coin"
           />
         </Field>
-        <Field label="Symbol">
+        <Field label="Ticker symbol">
           <input
             value={config.symbol}
             onChange={(e) => updateConfig({ symbol: e.target.value.toUpperCase() })}
             className={inputClass}
             maxLength={10}
-          />
-        </Field>
-        <Field label="Fixed Supply" className="sm:col-span-2">
-          <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5 text-sm text-violet-200">
-            {LAUNCH_DEFAULTS.totalSupply.toLocaleString()} tokens · mint authority revoked on deploy
-          </div>
-        </Field>
-        <Field label={`Artist Allocation (max ${ARTIST_ALLOCATION_MAX_PCT}%)`}>
-          <input
-            type="number"
-            value={config.devAllocationPct}
-            onChange={(e) => updateConfig({ devAllocationPct: Number(e.target.value) })}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Max Wallet (%)">
-          <input
-            type="number"
-            step="0.1"
-            value={config.maxWalletPct}
-            onChange={(e) => updateConfig({ maxWalletPct: Number(e.target.value) })}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Vesting Cliff (days)">
-          <input
-            type="number"
-            value={config.vestingCliffDays}
-            onChange={(e) => updateConfig({ vestingCliffDays: Number(e.target.value) })}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Vesting Duration (days)">
-          <input
-            type="number"
-            value={config.vestingDurationDays}
-            onChange={(e) => updateConfig({ vestingDurationDays: Number(e.target.value) })}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Min Liquidity (SOL)">
-          <input
-            type="number"
-            value={config.minLiquiditySol}
-            onChange={(e) => updateConfig({ minLiquiditySol: Number(e.target.value) })}
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Launch Period (hours)">
-          <input
-            type="number"
-            value={config.launchPeriodHours}
-            onChange={(e) => updateConfig({ launchPeriodHours: Number(e.target.value) })}
-            className={inputClass}
+            placeholder="e.g. NORTH"
           />
         </Field>
 
-        <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
-          <label className="flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={premiereEnabled}
-              onChange={(event) => setPremiereEnabled(event.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
-            />
-            <div>
-              <p className="text-sm font-medium text-zinc-200">Premiere launch countdown</p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-                Schedule a public drop timer on the Premiere tab before trading goes live.
+        {setupMode === "recommended" ? (
+          <>
+            <Field label="SOL for the fan pool" className="sm:col-span-2">
+              <input
+                type="number"
+                min={RECOMMENDED_LAUNCH_PRESET.minLiquiditySol}
+                value={liquiditySol}
+                onChange={(e) => setLiquiditySol(e.target.value)}
+                className={inputClass}
+              />
+              <p className="mt-1.5 text-[11px] text-zinc-600">
+                Minimum {RECOMMENDED_LAUNCH_PRESET.minLiquiditySol} SOL. This is what fans trade
+                against — not money in your pocket.
               </p>
+            </Field>
+            <div className="sm:col-span-2 rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 text-xs text-zinc-500">
+              Premiere countdown: {premiereDelayHours}h · Max wallet day 1:{" "}
+              {config.maxWalletPct}% · Your share: {config.devAllocationPct}% (locked)
             </div>
-          </label>
+          </>
+        ) : (
+          <>
+            <Field label="Fixed Supply" className="sm:col-span-2">
+              <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5 text-sm text-violet-200">
+                {LAUNCH_DEFAULTS.totalSupply.toLocaleString()} tokens · mint authority revoked on
+                deploy
+              </div>
+            </Field>
+            <Field label={`Artist Allocation (max ${ARTIST_ALLOCATION_MAX_PCT}%)`}>
+              <input
+                type="number"
+                value={config.devAllocationPct}
+                onChange={(e) => updateConfig({ devAllocationPct: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Max Wallet (%)">
+              <input
+                type="number"
+                step="0.1"
+                value={config.maxWalletPct}
+                onChange={(e) => updateConfig({ maxWalletPct: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Vesting Cliff (days)">
+              <input
+                type="number"
+                value={config.vestingCliffDays}
+                onChange={(e) => updateConfig({ vestingCliffDays: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Vesting Duration (days)">
+              <input
+                type="number"
+                value={config.vestingDurationDays}
+                onChange={(e) => updateConfig({ vestingDurationDays: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Min Liquidity (SOL)">
+              <input
+                type="number"
+                value={config.minLiquiditySol}
+                onChange={(e) => updateConfig({ minLiquiditySol: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Launch Period (hours)">
+              <input
+                type="number"
+                value={config.launchPeriodHours}
+                onChange={(e) => updateConfig({ launchPeriodHours: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </Field>
 
-          {premiereEnabled && (
-            <div className="mt-4">
-              <Field label="Countdown (hours from now)">
+            <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+              <label className="flex cursor-pointer items-start gap-3">
                 <input
-                  type="number"
-                  min={1}
-                  max={168}
-                  value={premiereDelayHours}
-                  onChange={(event) => setPremiereDelayHours(event.target.value)}
-                  className={inputClass}
+                  type="checkbox"
+                  checked={premiereEnabled}
+                  onChange={(event) => setPremiereEnabled(event.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
                 />
-              </Field>
-            </div>
-          )}
-        </div>
-
-        <Field label="Initial Liquidity (SOL)" className="sm:col-span-2">
-          <input
-            type="number"
-            value={liquiditySol}
-            onChange={(e) => setLiquiditySol(e.target.value)}
-            className={inputClass}
-          />
-        </Field>
-
-        <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
-          <label className="flex cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              checked={includePartner}
-              onChange={(event) => setIncludePartner(event.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
-            />
-            <div>
-              <p className="text-sm font-medium text-zinc-200">
-                Add launch partner (optional)
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-                Memecoin advisor who helps with strategy and liquidity. Advisory only — no admin
-                keys. Max {LAUNCH_PARTNER_MAX_PCT}% allocation, same vesting rules.
-              </p>
-            </div>
-          </label>
-
-          {includePartner && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Field label="Partner name">
-                <input
-                  value={partner.displayName}
-                  onChange={(e) =>
-                    setPartner((prev) => ({ ...prev, displayName: e.target.value }))
-                  }
-                  className={inputClass}
-                  maxLength={64}
-                  placeholder="e.g. Launch advisor"
-                />
-              </Field>
-              <Field label="Partner wallet">
-                <input
-                  value={partner.wallet}
-                  onChange={(e) =>
-                    setPartner((prev) => ({ ...prev, wallet: e.target.value.trim() }))
-                  }
-                  className={inputClass}
-                  placeholder="Solana wallet address"
-                />
-              </Field>
-              <Field label={`Partner allocation (max ${LAUNCH_PARTNER_MAX_PCT}%)`}>
-                <input
-                  type="number"
-                  value={partner.allocationPct}
-                  onChange={(e) =>
-                    setPartner((prev) => ({
-                      ...prev,
-                      allocationPct: Number(e.target.value),
-                    }))
-                  }
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Partner vesting">
-                <div className="rounded-lg border border-purple-900/20 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
-                  {partner.vestingCliffDays}d cliff · {partner.vestingDurationDays}d total (matches
-                  artist lock)
+                <div>
+                  <p className="text-sm font-medium text-zinc-200">Premiere launch countdown</p>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                    Schedule a public drop timer on the Premiere tab before trading goes live.
+                  </p>
                 </div>
-              </Field>
+              </label>
+
+              {premiereEnabled && (
+                <div className="mt-4">
+                  <Field label="Countdown (hours from now)">
+                    <input
+                      type="number"
+                      min={1}
+                      max={168}
+                      value={premiereDelayHours}
+                      onChange={(event) => setPremiereDelayHours(event.target.value)}
+                      className={inputClass}
+                    />
+                  </Field>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+
+            <Field label="Initial Liquidity (SOL)" className="sm:col-span-2">
+              <input
+                type="number"
+                value={liquiditySol}
+                onChange={(e) => setLiquiditySol(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+
+            <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+              <label className="flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={includePartner}
+                  onChange={(event) => setIncludePartner(event.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
+                />
+                <div>
+                  <p className="text-sm font-medium text-zinc-200">Add launch partner (optional)</p>
+                  <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                    Memecoin advisor who helps with strategy and liquidity. Advisory only — no admin
+                    keys. Max {LAUNCH_PARTNER_MAX_PCT}% allocation, same vesting rules.
+                  </p>
+                </div>
+              </label>
+
+              {includePartner && (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Field label="Partner name">
+                    <input
+                      value={partner.displayName}
+                      onChange={(e) =>
+                        setPartner((prev) => ({ ...prev, displayName: e.target.value }))
+                      }
+                      className={inputClass}
+                      maxLength={64}
+                      placeholder="e.g. Launch advisor"
+                    />
+                  </Field>
+                  <Field label="Partner wallet">
+                    <input
+                      value={partner.wallet}
+                      onChange={(e) =>
+                        setPartner((prev) => ({ ...prev, wallet: e.target.value.trim() }))
+                      }
+                      className={inputClass}
+                      placeholder="Solana wallet address"
+                    />
+                  </Field>
+                  <Field label={`Partner allocation (max ${LAUNCH_PARTNER_MAX_PCT}%)`}>
+                    <input
+                      type="number"
+                      value={partner.allocationPct}
+                      onChange={(e) =>
+                        setPartner((prev) => ({
+                          ...prev,
+                          allocationPct: Number(e.target.value),
+                        }))
+                      }
+                      className={inputClass}
+                    />
+                  </Field>
+                  <Field label="Partner vesting">
+                    <div className="rounded-lg border border-purple-900/20 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
+                      {partner.vestingCliffDays}d cliff · {partner.vestingDurationDays}d total
+                      (matches artist lock)
+                    </div>
+                  </Field>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="mt-4 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs text-zinc-400">
-        <p>Public allocation: {publicAmount.toLocaleString()} {config.symbol || "tokens"}</p>
-        <p>Artist allocation (time-locked): {devAmount.toLocaleString()} {config.symbol || "tokens"}</p>
+        <p>Fan pool: {publicAmount.toLocaleString()} {config.symbol || "tokens"}</p>
+        <p>Your locked share: {devAmount.toLocaleString()} {config.symbol || "tokens"}</p>
         {includePartner && partner.displayName.trim() && (
           <p>
             Launch partner ({partner.displayName.trim()}):{" "}
@@ -440,7 +545,11 @@ export function LaunchWizard() {
         )}
       >
         {launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
-        {connected ? "Launch Token" : "Connect Wallet to Launch"}
+        {connected
+          ? setupMode === "recommended"
+            ? "Launch with recommended settings"
+            : "Launch Token"
+          : "Connect wallet to launch"}
       </button>
     </div>
   );

@@ -1,48 +1,39 @@
 import type { Metadata } from "next";
-import { LaunchOwnershipGuide } from "@/components/launch/LaunchOwnershipGuide";
-import { SafeguardChecklist } from "@/components/launch/SafeguardBadges";
+import { LaunchQuickStart } from "@/components/launch/LaunchQuickStart";
+import { RecommendedSettingsSummary } from "@/components/launch/RecommendedSettingsSummary";
 import { LaunchWizard } from "@/components/launch/LaunchWizard";
-import { ARTIST_ALLOCATION_MAX_PCT, LAUNCH_DEFAULTS } from "@/lib/launch/constants";
-import { buildSafeguards, defaultLaunchConfig } from "@/lib/launch/types";
 import { createPageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Launch a Token",
-  description: "Rap Dev launch wizard with artist safeguards, vesting, and fair community allocation.",
+  description: "Rap Dev launch wizard — recommended fan-safe settings or advanced controls.",
   path: "/launch",
   index: false,
 });
 
 export default function LaunchPage() {
-  const config = defaultLaunchConfig();
-  const safeguards = buildSafeguards(config);
-
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-zinc-100">Launch a Token</h1>
+        <h1 className="text-xl font-semibold text-zinc-100">Launch your coin</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Artist-owned launches with fixed supply, locked artist tokens, and fan-first safeguards.
+          Use <span className="text-violet-300">Recommended</span> if you are not sure — GroundCover
+          sets the safety rules. You keep ownership; fans see the trust panel.
         </p>
       </div>
 
-      <LaunchOwnershipGuide />
+      <LaunchQuickStart />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <LaunchWizard />
         <aside className="space-y-4">
-          <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
-            <h2 className="mb-3 text-sm font-semibold text-zinc-100">Launch Safeguards</h2>
-            <SafeguardChecklist safeguards={safeguards} />
-          </div>
-          <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4 text-xs leading-relaxed text-zinc-500">
-            <p className="mb-2 font-medium text-zinc-400">Default parameters</p>
-            <ul className="space-y-1">
-              <li>Fixed supply: {LAUNCH_DEFAULTS.totalSupply.toLocaleString()} (non-mintable)</li>
-              <li>Artist allocation: {LAUNCH_DEFAULTS.devAllocationPct}% (max {ARTIST_ALLOCATION_MAX_PCT}%)</li>
-              <li>Artist token lock: {LAUNCH_DEFAULTS.vestingCliffDays}d cliff / {LAUNCH_DEFAULTS.vestingDurationDays}d total</li>
-              <li>Min liquidity: {LAUNCH_DEFAULTS.minLiquiditySol} SOL</li>
-              <li>Max wallet: {LAUNCH_DEFAULTS.maxWalletPct}% for {LAUNCH_DEFAULTS.launchPeriodHours}h</li>
+          <RecommendedSettingsSummary />
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs leading-relaxed text-amber-100/90">
+            <p className="font-medium text-amber-100">Before you start</p>
+            <ul className="mt-2 list-inside list-disc space-y-1 text-amber-100/80">
+              <li>Connect the wallet that should own the coin</li>
+              <li>Have SOL for fees + liquidity (5+ recommended)</li>
+              <li>One live coin at a time — retire or sunset before a relaunch</li>
             </ul>
           </div>
         </aside>
