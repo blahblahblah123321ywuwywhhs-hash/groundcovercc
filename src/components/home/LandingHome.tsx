@@ -24,7 +24,7 @@ export function LandingHome() {
 
       <main className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6">
         <div className="flex flex-col items-center">
-          <BrandLogo size="landing" priority />
+          <BrandLogo size="landing" variant="web" priority />
           <h1
             className="font-trebuc mt-10 text-center text-4xl font-bold tracking-[0.32em] text-black sm:text-5xl"
             style={{ paddingLeft: "0.16em" }}

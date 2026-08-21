@@ -128,7 +128,11 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
               compact ? "gap-2.5 px-4 py-3.5" : "gap-3 px-5 py-5",
             )}
           >
-            <BrandLogo size={compact ? "sidebarDev" : "sidebar"} priority />
+            <BrandLogo
+              size={compact ? "sidebarDev" : "sidebar"}
+              variant="auto"
+              priority
+            />
             <div>
               <p className={cn("font-bold text-zinc-100", compact ? "text-sm" : "text-base")}>
                 {BRAND_NAME}

@@ -37,7 +37,7 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
     >
       <div className="w-full max-w-md rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 flex flex-col items-center text-center">
-          <BrandLogo size="login" priority className="mb-5" />
+          <BrandLogo size="login" variant="auto" priority className="mb-5" />
           <h1 className="text-2xl font-bold text-zinc-100">{BRAND_NAME}</h1>
           <p className="mt-2 text-sm text-zinc-500">
             {isNative
