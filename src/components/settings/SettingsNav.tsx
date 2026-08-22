@@ -6,30 +6,8 @@ import {
   parseSettingsHash,
   settingsSectionId,
 } from "@/lib/settings/sections";
+import { getMainScrollContainer, scrollElementInMain } from "@/lib/scroll/main-panel";
 import { cn } from "@/lib/utils";
-
-const SCROLL_OFFSET_PX = 88;
-
-function getMainScrollContainer(): HTMLElement | null {
-  return document.querySelector("main.app-main-scroll");
-}
-
-function scrollElementInMain(element: HTMLElement, offset = SCROLL_OFFSET_PX): void {
-  const container = getMainScrollContainer();
-  if (!container) {
-    element.scrollIntoView({ behavior: "smooth", block: "start" });
-    return;
-  }
-
-  const containerRect = container.getBoundingClientRect();
-  const elementRect = element.getBoundingClientRect();
-  const targetTop = container.scrollTop + (elementRect.top - containerRect.top) - offset;
-  const maxScroll = container.scrollHeight - container.clientHeight;
-  container.scrollTo({
-    top: Math.min(Math.max(0, targetTop), maxScroll),
-    behavior: "smooth",
-  });
-}
 
 export function SettingsNav() {
   const [activeId, setActiveId] = useState<string>(SETTINGS_SECTIONS[0]?.id ?? "account");

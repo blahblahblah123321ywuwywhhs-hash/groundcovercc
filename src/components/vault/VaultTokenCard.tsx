@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Gift, Layers, TrendingUp, Wallet } from "lucide-react";
+import { Gift, Layers, ShoppingBag, TrendingUp, Wallet } from "lucide-react";
 import { fanChangeLabel, fanSellButtonLabel, isCoolingOff } from "@/lib/experience/fan-copy";
 import { formatUsd } from "@/lib/format";
 import type { WalletHolding } from "@/lib/vault/types";
@@ -17,6 +17,18 @@ export function VaultTokenCard({ holding, fanMode = false }: VaultTokenCardProps
   const blocks = Math.min(8, Math.max(1, Math.ceil(Math.log10(holding.balance + 1))));
   const cooling =
     fanMode && holding.priceChange24h != null && isCoolingOff(holding.priceChange24h);
+
+  const exchange = holding.stackExchange;
+  const exchangeHref = `/token/${holding.poolAddress}#stack-exchange`;
+  const exchangeLabel = !exchange?.available
+    ? null
+    : exchange.unlocked
+      ? fanMode
+        ? "List on Exchange"
+        : "Stack Exchange"
+      : exchange.daysUntilUnlock > 0
+        ? `Exchange in ${exchange.daysUntilUnlock}d`
+        : "Stack Exchange";
 
   return (
     <div
@@ -123,6 +135,21 @@ export function VaultTokenCard({ holding, fanMode = false }: VaultTokenCardProps
           {fanMode ? "Cash out" : "Sell"}
         </Link>
       </div>
+
+      {exchangeLabel && (
+        <Link
+          href={exchangeHref}
+          className={cn(
+            "mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold transition",
+            exchange?.unlocked
+              ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-100 hover:bg-emerald-500/20"
+              : "border-violet-500/30 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20",
+          )}
+        >
+          <ShoppingBag className="h-4 w-4" />
+          {exchangeLabel}
+        </Link>
+      )}
     </div>
   );
 }

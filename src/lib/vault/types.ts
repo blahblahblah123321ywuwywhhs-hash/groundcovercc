@@ -7,6 +7,13 @@ export interface VaultEntry {
   addedAt: number;
 }
 
+export interface StackExchangeSummary {
+  available: boolean;
+  unlocked: boolean;
+  daysUntilUnlock: number;
+  tierLabel?: string;
+}
+
 export interface WalletHolding {
   mint: string;
   symbol: string;
@@ -20,6 +27,7 @@ export interface WalletHolding {
   valueUsd: number | null;
   priceUsd?: number | null;
   priceChange24h?: number | null;
+  stackExchange?: StackExchangeSummary | null;
 }
 
 export const VAULT_STORAGE_KEY = "groundcover-vault";

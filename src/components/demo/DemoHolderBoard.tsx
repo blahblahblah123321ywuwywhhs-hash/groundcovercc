@@ -1,0 +1,180 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import type { DemoHolder } from "@/lib/demo/holders";
+import { HOLDER_CATEGORY_LABELS } from "@/lib/demo/holders";
+import type { DemoTrade } from "@/lib/demo/trades";
+import { formatCompactNumber, formatUsd } from "@/lib/format";
+import { cn, percentColor } from "@/lib/utils";
+
+type BoardTab = "positions" | "orders" | "holders" | "traders" | "dev";
+
+interface DemoHolderBoardProps {
+  holders: DemoHolder[];
+  trades: DemoTrade[];
+}
+
+export function DemoHolderBoard({ holders, trades }: DemoHolderBoardProps) {
+  const [tab, setTab] = useState<BoardTab>("holders");
+
+  const tabs: { id: BoardTab; label: string; count?: number }[] = [
+    { id: "positions", label: "Positions" },
+    { id: "orders", label: "Orders" },
+    { id: "holders", label: "Holders", count: 247 },
+    { id: "traders", label: "Top Traders" },
+    { id: "dev", label: "Dev Tokens", count: 14 },
+  ];
+
+  const rows = useMemo(() => {
+    if (tab === "holders") return holders.map(toHolderRow);
+    if (tab === "traders") return trades.slice(0, 12).map(toTraderRow);
+    if (tab === "dev") return holders.filter((h) => h.category === "dev" || h.category === "lp").map(toDevRow);
+    if (tab === "orders") return trades.slice(0, 8).map(toOrderRow);
+    return holders.slice(0, 6).map(toPositionRow);
+  }, [holders, tab, trades]);
+
+  return (
+    <div className="flex min-h-[280px] flex-col border-t border-purple-900/20 bg-[#07070c]">
+      <div className="flex flex-wrap gap-1 border-b border-purple-900/20 px-2 py-2">
+        {tabs.map(({ id, label, count }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={cn(
+              "rounded-md px-3 py-1.5 text-xs font-medium transition",
+              tab === id
+                ? "bg-violet-500/15 text-violet-200"
+                : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
+            )}
+          >
+            {label}
+            {count != null && <span className="ml-1 text-zinc-600">({count})</span>}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-auto">
+        <table className="min-w-full text-left text-xs">
+          <thead className="sticky top-0 bg-[#0a0a0f] text-zinc-500">
+            <tr>
+              {columnsForTab(tab).map((col) => (
+                <th key={col} className="whitespace-nowrap px-3 py-2 font-medium">
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id} className="border-t border-purple-900/10 hover:bg-zinc-900/30">
+                {row.cells.map((cell, index) => (
+                  <td
+                    key={`${row.id}-${index}`}
+                    className={cn("whitespace-nowrap px-3 py-2 text-zinc-300", cell.className)}
+                  >
+                    {cell.value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function columnsForTab(tab: BoardTab): string[] {
+  switch (tab) {
+    case "positions":
+      return ["Wallet", "SOL Balance", "Bought", "Sold", "U. PnL", "Remaining", "Held"];
+    case "orders":
+      return ["Wallet", "Side", "Size", "Price", "Status", "Time"];
+    case "holders":
+      return ["Wallet", "SOL Balance", "Bought", "Sold", "U. PnL", "Remaining", "Funding", "Held"];
+    case "traders":
+      return ["Wallet", "Volume", "Trades", "Win rate", "PnL"];
+    default:
+      return ["Token", "Type", "Supply %", "Value", "Status"];
+  }
+}
+
+interface RowData {
+  id: string;
+  cells: { value: ReactNode; className?: string }[];
+}
+
+function toHolderRow(holder: DemoHolder): RowData {
+  const pnl = (Math.random() - 0.35) * holder.valueUsd * 0.2;
+  return {
+    id: holder.address,
+    cells: [
+      { value: holder.displayName, className: "text-zinc-100" },
+      { value: `${(Math.random() * 40 + 2).toFixed(2)} SOL`, className: "font-mono" },
+      { value: formatUsd(holder.valueUsd * 0.6, true), className: "font-mono text-emerald-400/90" },
+      { value: formatUsd(holder.valueUsd * 0.15, true), className: "font-mono text-rose-400/90" },
+      { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
+      { value: `${formatCompactNumber(holder.balanceTokens)} DEMO`, className: "font-mono" },
+      { value: "Binance", className: "text-zinc-500" },
+      { value: `${holder.percentOfSupply.toFixed(1)}% · 14d`, className: "text-zinc-500" },
+    ],
+  };
+}
+
+function toTraderRow(trade: DemoTrade, index: number): RowData {
+  const pnl = trade.side === "buy" ? trade.amountUsd * 0.12 : -trade.amountUsd * 0.08;
+  return {
+    id: trade.id,
+    cells: [
+      { value: trade.walletLabel, className: "text-zinc-100" },
+      { value: formatUsd(trade.amountUsd * (3 + index), true), className: "font-mono" },
+      { value: String(12 + index * 3), className: "font-mono" },
+      { value: `${(48 + index * 3) % 70}%`, className: "font-mono" },
+      { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
+    ],
+  };
+}
+
+function toDevRow(holder: DemoHolder): RowData {
+  return {
+    id: holder.address,
+    cells: [
+      { value: holder.displayName, className: "text-zinc-100" },
+      { value: HOLDER_CATEGORY_LABELS[holder.category], className: "capitalize text-violet-300" },
+      { value: `${holder.percentOfSupply.toFixed(1)}%`, className: "font-mono" },
+      { value: formatUsd(holder.valueUsd, true), className: "font-mono" },
+      { value: holder.category === "lp" ? "Locked" : "Vesting", className: "text-emerald-400" },
+    ],
+  };
+}
+
+function toOrderRow(trade: DemoTrade): RowData {
+  return {
+    id: `order-${trade.id}`,
+    cells: [
+      { value: trade.walletLabel, className: "text-zinc-100" },
+      { value: trade.side.toUpperCase(), className: trade.side === "buy" ? "text-emerald-400" : "text-rose-400" },
+      { value: formatUsd(trade.amountUsd, true), className: "font-mono" },
+      { value: "$0.0042", className: "font-mono" },
+      { value: "Open", className: "text-amber-300" },
+      { value: "2m ago", className: "text-zinc-500" },
+    ],
+  };
+}
+
+function toPositionRow(holder: DemoHolder): RowData {
+  const pnl = holder.valueUsd * 0.08;
+  return {
+    id: `pos-${holder.address}`,
+    cells: [
+      { value: holder.displayName, className: "text-zinc-100" },
+      { value: `${(Math.random() * 20 + 1).toFixed(2)} SOL`, className: "font-mono" },
+      { value: formatUsd(holder.valueUsd * 0.5, true), className: "font-mono" },
+      { value: formatUsd(holder.valueUsd * 0.1, true), className: "font-mono" },
+      { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
+      { value: formatCompactNumber(holder.balanceTokens), className: "font-mono" },
+      { value: "3d", className: "text-zinc-500" },
+    ],
+  };
+}

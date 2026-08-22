@@ -103,7 +103,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
       : (parseNumber(amount) * priceUsd) / 150;
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4 lg:sticky lg:top-20">
+    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
       <div className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-100/90">
         Practice mode — fake SOL & DEMO. No wallet needed. Real swaps happen on verified tokens.
       </div>

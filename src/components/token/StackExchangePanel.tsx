@@ -10,6 +10,7 @@ import type { StackListing } from "@/lib/launch/stack-exchange-store";
 import type { StackExchangeTier } from "@/lib/launch/stack-exchange";
 import { buildEscrowDepositTransaction } from "@/lib/stack-exchange/escrow-client";
 import { buildSolTransferTransaction } from "@/lib/stack-exchange/payments";
+import { scrollToHashSection } from "@/lib/scroll/main-panel";
 import { cn } from "@/lib/utils";
 
 interface StackExchangeState {
@@ -63,6 +64,12 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
   useEffect(() => {
     loadMarket();
   }, [loadMarket]);
+
+  useEffect(() => {
+    if (window.location.hash !== "#stack-exchange") return;
+    const timer = window.setTimeout(() => scrollToHashSection("stack-exchange"), 350);
+    return () => window.clearTimeout(timer);
+  }, [loading, state]);
 
   const impliedBand = useMemo(() => {
     if (!state || !tokenAmount || !askPriceSol) return null;
@@ -230,7 +237,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
   const mutedText = isAntique ? "text-amber-100/70" : "text-violet-100/70";
 
   return (
-    <div className={cn("rounded-xl border p-5", borderClass)}>
+    <div id="stack-exchange" className={cn("scroll-mt-24 rounded-xl border p-5", borderClass)}>
       <div className="flex items-start gap-3">
         {isAntique ? (
           <Tag className={cn("mt-0.5 h-5 w-5", "text-amber-300")} />

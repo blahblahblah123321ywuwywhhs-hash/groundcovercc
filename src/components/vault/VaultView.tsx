@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { CloudSun, Layers, Loader2, Wallet } from "lucide-react";
+import { CloudSun, Layers, Loader2, ShoppingBag, Wallet } from "lucide-react";
 import { VaultTokenCard } from "@/components/vault/VaultTokenCard";
 import { useExperience } from "@/lib/experience/useExperience";
 import { isCoolingOff } from "@/lib/experience/fan-copy";
@@ -14,6 +14,33 @@ import {
 } from "@/lib/vault/holdings";
 import { useVault } from "@/lib/vault/context";
 import type { WalletHolding } from "@/lib/vault/types";
+
+async function enrichStackExchange(holding: WalletHolding): Promise<WalletHolding> {
+  try {
+    const response = await fetch(
+      `/api/stack-exchange/listings?mint=${encodeURIComponent(holding.mint)}`,
+    );
+    if (!response.ok) {
+      return { ...holding, stackExchange: null };
+    }
+    const json = (await response.json()) as {
+      unlocked?: boolean;
+      daysUntilUnlock?: number;
+      tierLabel?: string;
+    };
+    return {
+      ...holding,
+      stackExchange: {
+        available: true,
+        unlocked: Boolean(json.unlocked),
+        daysUntilUnlock: json.daysUntilUnlock ?? 0,
+        tierLabel: json.tierLabel,
+      },
+    };
+  } catch {
+    return { ...holding, stackExchange: null };
+  }
+}
 
 async function enrichHolding(holding: WalletHolding): Promise<WalletHolding> {
   try {
@@ -58,7 +85,9 @@ export function VaultView() {
         fetchWalletHoldings(connection, publicKey, entries),
         connection.getBalance(publicKey),
       ]);
-      const enriched = await Promise.all(walletHoldings.map((holding) => enrichHolding(holding)));
+      const enriched = await Promise.all(
+        walletHoldings.map(async (holding) => enrichStackExchange(await enrichHolding(holding))),
+      );
       setHoldings(enriched);
       setSolBalance(lamports / LAMPORTS_PER_SOL);
     } finally {
@@ -135,6 +164,22 @@ export function VaultView() {
           </div>
         </div>
       )}
+
+      <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <ShoppingBag className="mt-0.5 h-5 w-5 shrink-0 text-violet-300" />
+            <div>
+              <p className="text-sm font-medium text-violet-100">Stack Exchange</p>
+              <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                {isFanSimple
+                  ? "Resell coins from your stack — tap List on Exchange on any coin below (opens after week 1 on that coin)."
+                  : "List holdings for SOL on each coin’s page. Use the Stack Exchange button on a coin card below."}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="SOL balance" value={`${solBalance.toFixed(4)} SOL`} />
