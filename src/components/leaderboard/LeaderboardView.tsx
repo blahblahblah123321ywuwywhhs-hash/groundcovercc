@@ -47,7 +47,7 @@ export function LeaderboardView() {
         <div>
           <h1 className="text-xl font-semibold text-zinc-100">Leaderboard</h1>
           <p className="text-sm text-zinc-500">
-            Preview rankings — live holder index coming with Stack Exchange.
+            Preview rankings — live holder index coming soon. Stack Exchange opens after week 1.
           </p>
         </div>
 

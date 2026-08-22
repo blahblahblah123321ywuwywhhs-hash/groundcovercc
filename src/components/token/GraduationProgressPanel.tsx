@@ -43,7 +43,7 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
             <h2 className="text-lg font-semibold text-amber-100">Genesis antique</h2>
             <p className="mt-2 text-sm text-amber-100/70">
               {symbol} left the live market. Chart and reference price are frozen — collector trades
-              happen in the antique lane below.
+              happen on Stack Exchange below.
             </p>
           </div>
         </div>
@@ -81,8 +81,8 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
               </p>
             )}
             <p className="mt-2 text-sm text-zinc-500">
-              Perk unlocked: <span className="text-violet-300">full Stack Exchange</span> (collector
-              listings priced in RAP — coming soon). Pool trading stays open.
+              Perk unlocked: <span className="text-violet-300">full Stack Exchange</span> — up to 5
+              collector listings with a wider RAP band. Pool trading stays open.
             </p>
           </div>
         </div>

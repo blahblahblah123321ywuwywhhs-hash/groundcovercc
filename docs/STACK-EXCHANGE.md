@@ -34,43 +34,30 @@ Plain-English plan. **Not live for new coins on day 1.** One market at launch; c
 
 | Stage | Pool (chart) | Stack Exchange |
 |-------|----------------|----------------|
-| **Launch week** (first ~24h) | ✅ Only way to trade | ❌ Closed |
-| **After launch week** | ✅ Still open | ✅ **Basic** — 1 listing, tight RAP band |
-| **Graduated (DrakeCoin)** | ✅ Still open | ✅ **Full** — more listings, wider band |
-| **Genesis antique** | ❌ Chart frozen | ✅ **Collector-only** (antique lane you have today) |
+| **First 7 days** | ✅ Only way to trade | ❌ Closed |
+| **After week 1** | ✅ Still open | ✅ **Basic** — 1 listing, tighter RAP band (0.5×–2×) |
+| **Graduated (DrakeCoin)** | ✅ Still open | ✅ **Full** — 5 listings, wider band (0.25×–4×) |
+| **Genesis antique** | ❌ Chart frozen | ✅ **Collector-only** on Stack Exchange |
 
-**Rule:** never two equal markets on day one. Pool first. Stack Exchange is a perk / phase unlock.
-
----
-
-## Hoarding vs trading
-
-| | Pool | Stack Exchange |
-|---|------|----------------|
-| Vibe | Drop energy, chart | Stack merch, resell |
-| User | "Support the artist" | "List my stack" |
-| Exit | Instant (slippage) | Set ask, wait for buyer |
-
-**My Stack** = what you own (real wallet).  
-**Leaderboard** = social flex (real holder index later; preview today).
+**Rule:** never two equal markets on day one. Pool first. Stack Exchange unlocks after **7 days**, then upgrades on graduation.
 
 ---
 
-## Supply: 1 million (future v2 launches)
+## Supply: 1 million (future launch template)
 
 **Today:** fixed **1 billion** supply (already in code).
 
-**Planned for new launches (v2):** **1 million** total — easier fan math ("I own 2,000 of 1M") and matches limited-edition feel.
-
-Do not change supply for coins already minted. New template only when we flip the constant.
+**Planned for new launches (v2 template):** **1 million** total — easier fan math. **Not** unlocked by graduation; it is a separate future mint template.
 
 ---
 
-## Not built yet (v1 checklist)
+## Built in v1
 
-- [ ] On-chain escrow for listings (antique offers today are off-platform P2P)
-- [ ] RAP index + listing band enforcement
-- [ ] UI tab on token page when tier ≠ `none`
+- [x] Stack Exchange listings API with RAP band enforcement
+- [x] Token page Stack Exchange panel (list + buy with SOL)
+- [x] Buy flow verifies SOL payment on-chain, updates RAP from sales
+- [x] 7-day unlock · basic tier · full tier on graduation · antique tier on Genesis seal
+- [ ] On-chain escrow (buyer pays SOL → seller ships tokens is still P2P after payment)
 - [ ] Wire `top10_hoarder` badge from real holder data
 - [ ] 1M supply constant for v2 launch template
 

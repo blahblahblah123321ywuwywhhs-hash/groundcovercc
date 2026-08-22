@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
-  cancelAntiqueOffer,
-  createAntiqueOffer,
-  listOpenOffersForMint,
-} from "@/lib/launch/antique-offers-store";
+  cancelStackListing,
+  createStackListing,
+  listOpenListingsForMint,
+} from "@/lib/launch/stack-exchange-store";
 import { getLaunchByMint } from "@/lib/launch/registry";
+import { canAccessStackExchange } from "@/lib/launch/stack-exchange";
 import { isChartFrozen } from "@/lib/launch/lifecycle";
 import { jsonError, rateLimit, readJsonBody, requireAuth } from "@/lib/security/api-guard";
 import { solanaAddressSchema } from "@/lib/security/validation";
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
     return jsonError("Antique market is only available for Genesis antique coins.", 404);
   }
 
-  const offers = await listOpenOffersForMint(parsedMint.data);
+  const offers = await listOpenListingsForMint(parsedMint.data);
   return NextResponse.json({
     offers,
     referencePriceUsd: launch.frozenChartPriceUsd ?? 0,
@@ -60,8 +61,8 @@ export async function POST(request: NextRequest) {
     return jsonError("Antique offers require a Genesis antique coin.", 404);
   }
 
-  const offer = await createAntiqueOffer({
-    mint: parsed.data.mint,
+  const result = await createStackListing({
+    launch,
     sellerWallet: parsed.data.sellerWallet,
     tokenAmount: parsed.data.tokenAmount,
     askPriceSol: parsed.data.askPriceSol,
@@ -69,7 +70,11 @@ export async function POST(request: NextRequest) {
     note: parsed.data.note,
   });
 
-  return NextResponse.json({ offer });
+  if ("error" in result) {
+    return jsonError(result.error, 400);
+  }
+
+  return NextResponse.json({ offer: result.listing });
 }
 
 const cancelSchema = z.object({
@@ -89,7 +94,7 @@ export async function DELETE(request: NextRequest) {
     return jsonError("Invalid cancel payload.");
   }
 
-  const ok = await cancelAntiqueOffer(parsed.data.id, parsed.data.sellerWallet);
+  const ok = await cancelStackListing(parsed.data.id, parsed.data.sellerWallet);
   if (!ok) return jsonError("Offer not found.", 404);
 
   return NextResponse.json({ ok: true });

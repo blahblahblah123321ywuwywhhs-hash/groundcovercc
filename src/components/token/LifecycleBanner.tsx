@@ -44,8 +44,8 @@ export function LifecycleBanner({ launch, successorSymbol }: LifecycleBannerProp
           <p className="font-medium">{label}</p>
           {status === "genesis_antique" && (
             <p className="text-xs opacity-80">
-              Chart sealed at ${launch.frozenChartPriceUsd?.toFixed(6) ?? "—"}. Trade in the antique
-              lane below — not on the live Jupiter market.
+              Chart sealed at ${launch.frozenChartPriceUsd?.toFixed(6) ?? "—"}. Trade on Stack Exchange
+              below — not on the live Jupiter pool.
             </p>
           )}
           {status === "archived" && (

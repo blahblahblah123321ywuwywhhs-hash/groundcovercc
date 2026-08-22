@@ -12,7 +12,7 @@ import { TradeTerminalLayout } from "@/components/trade/TradeTerminalLayout";
 import { GraduationProgressPanel } from "@/components/token/GraduationProgressPanel";
 import { LifecycleBanner } from "@/components/token/LifecycleBanner";
 import { LaunchLifecyclePanel } from "@/components/token/LaunchLifecyclePanel";
-import { AntiqueMarketPanel } from "@/components/token/AntiqueMarketPanel";
+import { StackExchangePanel } from "@/components/token/StackExchangePanel";
 import { TreasuryBuybackPanel } from "@/components/token/TreasuryBuybackPanel";
 import { SupplySplitPanel } from "@/components/token/SupplySplitPanel";
 import { TokenAboutPanel } from "@/components/token/TokenAboutPanel";
@@ -82,8 +82,7 @@ export function TokenDetailView({
         : lifecycleStatus === "sunset_closing"
           ? "Genesis closing window — sells only until the chart freezes."
           : undefined;
-  const showAntiqueMarket =
-    launch && (isChartFrozen(launch) || lifecycleStatus === "genesis_antique");
+  const showStackExchange = Boolean(launch);
   const showBuyback = launch && Boolean(launch.buybackTreasuryUnlockedAt);
 
   return (
@@ -202,12 +201,8 @@ export function TokenDetailView({
         />
       )}
 
-      {showAntiqueMarket && launch && (
-        <AntiqueMarketPanel
-          mint={launch.mint}
-          symbol={token.symbol}
-          referencePriceUsd={launch.frozenChartPriceUsd ?? token.priceUsd}
-        />
+      {showStackExchange && launch && (
+        <StackExchangePanel mint={launch.mint} symbol={token.symbol} />
       )}
 
       <HolderSafetyPanel mint={token.address} />
