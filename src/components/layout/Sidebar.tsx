@@ -94,7 +94,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const visibleCount = mainItems.length + devItems.length + (isAdmin ? 1 : 0);
   const layout = getNavLayoutScale(visibleCount, compact);
   const sidebarWidth = compact ? "w-52" : "w-60";
-  const navScrollable = visibleCount > 9;
+  const navScrollable = visibleCount > 12;
   const fillSidebar = !navScrollable;
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>

@@ -50,26 +50,28 @@ export function SettingsView() {
     metricsTab === "simplified" ? SIMPLIFIED_METRIC_OPTIONS : ADVANCED_METRIC_OPTIONS;
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 pb-8 min-h-[calc(100dvh-8rem)]">
-      <Link
-        href="/market"
-        className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back
-      </Link>
+    <div className="mx-auto w-full max-w-6xl xl:max-w-7xl">
+      <div className="space-y-6 pb-6">
+        <Link
+          href="/market"
+          className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </Link>
 
-      <div>
-        <h1 className="text-2xl font-semibold text-zinc-100">Settings</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Language, appearance, trade history, dictionary, and what shows on token pages.
-        </p>
+        <div>
+          <h1 className="text-2xl font-semibold text-zinc-100">Settings</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Language, appearance, trade history, dictionary, and what shows on token pages.
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+      <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
         <SettingsNav />
 
-        <div className="min-w-0 flex-1 space-y-6 scroll-mt-24">
+        <div className="min-w-0 space-y-6 pb-16">
           <SettingsSection
             id="account"
             icon={User}
@@ -283,7 +285,7 @@ function SettingsSection({
   return (
     <section
       id={settingsSectionId(id)}
-      className="scroll-mt-24 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5"
+      className="scroll-mt-24 rounded-2xl border border-purple-900/25 bg-[#0a0a0f]/95 p-5 lg:p-6"
     >
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">
