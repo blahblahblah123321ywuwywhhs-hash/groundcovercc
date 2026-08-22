@@ -56,7 +56,12 @@ export function LiveBubbleMap({
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [panning, setPanning] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const panSession = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
+    null,
+  );
   const initialView = defaultView ?? (isDemo ? "live" : "bubblemaps");
   const [view, setView] = useState<MapView>(initialView);
 
@@ -130,6 +135,36 @@ export function LiveBubbleMap({
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
   }, [clampZoom, view, zoomable]);
+
+  const onCanvasPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!zoomable || view !== "live") return;
+    panSession.current = {
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: pan.x,
+      originY: pan.y,
+    };
+    setPanning(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onCanvasPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!panSession.current) return;
+    setPan({
+      x: panSession.current.originX + (event.clientX - panSession.current.startX),
+      y: panSession.current.originY + (event.clientY - panSession.current.startY),
+    });
+  };
+
+  const onCanvasPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+    panSession.current = null;
+    setPanning(false);
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // ignore
+    }
+  };
 
   const mapHeight = compact ? "h-full min-h-[120px]" : "h-[420px]";
   const liveHeight = compact ? "h-full min-h-[120px]" : "min-h-[380px]";
@@ -265,12 +300,19 @@ export function LiveBubbleMap({
             className={cn(
               "relative overflow-hidden rounded-xl border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]",
               liveHeight,
-              zoomable && "cursor-zoom-in",
+              zoomable && (panning ? "cursor-grabbing" : "cursor-grab"),
             )}
+            onPointerDown={onCanvasPointerDown}
+            onPointerMove={onCanvasPointerMove}
+            onPointerUp={onCanvasPointerUp}
+            onPointerCancel={onCanvasPointerUp}
           >
             <div
               className="absolute inset-0 transition-transform duration-150 ease-out"
-              style={{ transform: `scale(${zoom})`, transformOrigin: "50% 50%" }}
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                transformOrigin: "50% 50%",
+              }}
             >
               <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_center,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
               {positioned.length === 0 && !loading ? (
@@ -308,7 +350,7 @@ export function LiveBubbleMap({
             </div>
             {zoomable && (
               <p className="pointer-events-none absolute bottom-1 right-2 text-[9px] text-zinc-600">
-                Scroll to zoom
+                Drag to pan · scroll to zoom
               </p>
             )}
           </div>

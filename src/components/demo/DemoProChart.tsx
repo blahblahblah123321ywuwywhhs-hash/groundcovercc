@@ -86,11 +86,11 @@ export function DemoProChart({
   const volumeRef = useRef<ISeriesApi<"Histogram"> | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showVolume, setShowVolume] = useState(true);
-  const [showMa7, setShowMa7] = useState(true);
+  const [showVolume, setShowVolume] = useState(false);
+  const [showMa7, setShowMa7] = useState(false);
   const [showMa25, setShowMa25] = useState(false);
-  const [showRsi, setShowRsi] = useState(true);
-  const [showMacd, setShowMacd] = useState(true);
+  const [showRsi, setShowRsi] = useState(false);
+  const [showMacd, setShowMacd] = useState(false);
   const [logScale, setLogScale] = useState(false);
   const [drawMode, setDrawMode] = useState<DrawMode>("none");
   const [drawings, setDrawings] = useState<DemoChartDrawings>({ levels: [], trendlines: [] });
@@ -314,6 +314,25 @@ export function DemoProChart({
     showVolume,
     theme,
   ]);
+
+  useEffect(() => {
+    const container = mainRef.current;
+    if (!container || !mainChartRef.current) return;
+
+    const resize = () => {
+      mainChartRef.current?.applyOptions({
+        width: Math.max(container.clientWidth, 1),
+        height: Math.max(container.clientHeight, 120),
+      });
+    };
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    if (shellRef.current) observer.observe(shellRef.current);
+    resize();
+
+    return () => observer.disconnect();
+  }, [showMacd, showRsi, showVolume, settingsOpen, drawMode]);
 
   useEffect(() => {
     if (!rsiRef.current || !showRsi) {
@@ -554,7 +573,7 @@ export function DemoProChart({
         </p>
       )}
 
-      <div className="relative min-h-[120px] flex-1 overflow-hidden">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         <div ref={mainRef} className="h-full w-full overflow-hidden" />
         <svg
           ref={overlayRef}

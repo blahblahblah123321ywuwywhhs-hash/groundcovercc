@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { GripHorizontal, Maximize2 } from "lucide-react";
+import { GripHorizontal, GripVertical, Maximize2 } from "lucide-react";
 import {
   DEMO_PANEL_LABELS,
   GRID_COLS,
@@ -26,7 +26,10 @@ interface DemoDraggableTerminalProps {
   renderPanel: (id: DemoPanelId) => ReactNode;
 }
 
-type DragMode = { kind: "move"; id: DemoPanelId } | { kind: "resize"; id: DemoPanelId };
+type DragMode =
+  | { kind: "move"; id: DemoPanelId }
+  | { kind: "resize"; id: DemoPanelId }
+  | { kind: "resize-v"; id: DemoPanelId };
 
 const PANEL_SCROLL: Partial<Record<DemoPanelId, boolean>> = {
   chart: false,
@@ -64,18 +67,22 @@ export function DemoDraggableTerminal({
     return () => window.removeEventListener("pointerup", onUp);
   }, [paletteDragId, onPaletteDrop]);
 
-  const pointerToCell = useCallback((clientX: number, clientY: number) => {
-    const grid = gridRef.current;
-    if (!grid) return { col: 1, row: 1 };
-    const rect = grid.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    const colWidth = rect.width / GRID_COLS;
-    return {
-      col: Math.max(1, Math.min(GRID_COLS, Math.floor(x / colWidth) + 1)),
-      row: Math.max(1, Math.floor(y / GRID_ROW_PX) + 1),
-    };
-  }, []);
+  const pointerToCell = useCallback(
+    (clientX: number, clientY: number) => {
+      const grid = gridRef.current;
+      if (!grid) return { col: 1, row: 1 };
+      const rect = grid.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const colWidth = rect.width / GRID_COLS;
+      const rowHeight = Math.max(rect.height / rows, GRID_ROW_PX);
+      return {
+        col: Math.max(1, Math.min(GRID_COLS, Math.floor(x / colWidth) + 1)),
+        row: Math.max(1, Math.min(rows, Math.floor(y / rowHeight) + 1)),
+      };
+    },
+    [rows],
+  );
 
   const applyPlacement = useCallback(
     (id: DemoPanelId, patch: Partial<DemoPanelPlacement>) => {
@@ -106,6 +113,17 @@ export function DemoDraggableTerminal({
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   };
 
+  const startResizeVertical = (id: DemoPanelId, event: React.PointerEvent) => {
+    if (!editMode) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const panel = layout.panels.find((entry) => entry.id === id);
+    if (!panel) return;
+    setDragMode({ kind: "resize-v", id });
+    setPreview(panel);
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+  };
+
   const onPointerMove = (event: React.PointerEvent) => {
     if (paletteDragId && editMode && !dragMode) {
       const cell = pointerToCell(event.clientX, event.clientY);
@@ -131,8 +149,17 @@ export function DemoDraggableTerminal({
       return;
     }
 
-    const colEnd = Math.max(cell.col, preview.col + mins.colSpan - 1);
     const rowEnd = Math.max(cell.row, preview.row + mins.rowSpan - 1);
+
+    if (dragMode.kind === "resize-v") {
+      setPreview({
+        ...preview,
+        rowSpan: Math.max(mins.rowSpan, rowEnd - preview.row + 1),
+      });
+      return;
+    }
+
+    const colEnd = Math.max(cell.col, preview.col + mins.colSpan - 1);
     setPreview({
       ...preview,
       colSpan: Math.min(GRID_COLS - preview.col + 1, colEnd - preview.col + 1),
@@ -180,22 +207,28 @@ export function DemoDraggableTerminal({
   };
 
   return (
-    <div className="relative">
+    <div className="relative h-full min-h-0">
       <div
         ref={gridRef}
         className={cn(
-          "relative grid grid-cols-12 content-start gap-1",
+          "relative grid h-full min-h-0 grid-cols-12 gap-px",
           editMode && "rounded-lg border border-violet-500/30 bg-violet-500/[0.03] p-1",
         )}
-        style={{ gridAutoRows: `${GRID_ROW_PX}px` }}
+        style={{
+          gridTemplateRows: editMode
+            ? `repeat(${rows}, minmax(${GRID_ROW_PX}px, 1fr))`
+            : `repeat(${rows}, minmax(0, 1fr))`,
+        }}
         onPointerMove={dragMode || paletteDragId ? onPointerMove : undefined}
         onPointerUp={dragMode || paletteDragId ? onPointerUp : undefined}
         onPointerCancel={dragMode || paletteDragId ? onPointerUp : undefined}
       >
         {editMode && (
           <div
-            className="pointer-events-none absolute inset-0 grid grid-cols-12 gap-1 p-1"
-            style={{ gridTemplateRows: `repeat(${rows}, ${GRID_ROW_PX}px)` }}
+            className="pointer-events-none absolute inset-0 grid grid-cols-12 gap-px p-1"
+            style={{
+              gridTemplateRows: `repeat(${rows}, minmax(${GRID_ROW_PX}px, 1fr))`,
+            }}
             aria-hidden
           >
             {Array.from({ length: rows * GRID_COLS }).map((_, index) => (
@@ -255,6 +288,14 @@ export function DemoDraggableTerminal({
                       {placement.colSpan}×{placement.rowSpan}
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    aria-label={`Stretch ${DEMO_PANEL_LABELS[panel.id]} vertically`}
+                    className="absolute bottom-0 left-1/2 z-30 flex h-2 w-12 -translate-x-1/2 cursor-ns-resize items-center justify-center rounded-t-md border border-violet-500/40 bg-violet-500/20 text-violet-200"
+                    onPointerDown={(event) => startResizeVertical(panel.id, event)}
+                  >
+                    <GripVertical className="h-2.5 w-2.5" />
+                  </button>
                   <button
                     type="button"
                     aria-label={`Resize ${DEMO_PANEL_LABELS[panel.id]}`}

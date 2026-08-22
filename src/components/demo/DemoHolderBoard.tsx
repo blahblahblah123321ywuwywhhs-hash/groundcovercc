@@ -30,8 +30,8 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
     if (tab === "holders") return holders.map(toHolderRow);
     if (tab === "traders") return trades.slice(0, 12).map(toTraderRow);
     if (tab === "dev") return holders.filter((h) => h.category === "dev" || h.category === "lp").map(toDevRow);
-    if (tab === "orders") return trades.slice(0, 8).map(toOrderRow);
-    return holders.slice(0, 6).map(toPositionRow);
+    if (tab === "orders") return trades.slice(0, 12).map(toOrderRow);
+    return holders.slice(0, 12).map(toPositionRow);
   }, [holders, tab, trades]);
 
   return (
@@ -60,8 +60,9 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">
-        <table className="min-w-full text-left text-xs">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-auto">
+        <table className="min-h-full min-w-full text-left text-xs">
           <thead className="sticky top-0 bg-[#0a0a0f] text-zinc-500">
             <tr>
               {columnsForTab(tab).map((col) => (
@@ -86,6 +87,7 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

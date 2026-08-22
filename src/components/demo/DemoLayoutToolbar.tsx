@@ -48,7 +48,7 @@ export function DemoLayoutToolbar({
           </div>
           <p className="text-[10px] text-zinc-500">
             {editMode
-              ? "Drag headers to move · corner grip to resize"
+              ? "Drag headers to move · bottom bar stretches height · corner resizes both"
               : "Drag and drop to optimize workflow."}
           </p>
         </div>
