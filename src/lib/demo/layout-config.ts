@@ -6,6 +6,9 @@ export type DemoPanelId =
   | "insights"
   | "trade";
 
+/** Panels pinned outside the draggable grid (always visible). */
+export const PINNED_DEMO_PANELS: DemoPanelId[] = ["tokenStrip"];
+
 export interface DemoPanelPlacement {
   id: DemoPanelId;
   col: number;
@@ -16,7 +19,7 @@ export interface DemoPanelPlacement {
 }
 
 export interface DemoLayoutConfig {
-  version: 2;
+  version: 3;
   panels: DemoPanelPlacement[];
 }
 
@@ -30,29 +33,30 @@ export const DEMO_PANEL_LABELS: Record<DemoPanelId, string> = {
 };
 
 export const GRID_COLS = 12;
+export const GRID_ROW_PX = 24;
 
 export const PANEL_MIN_SIZE: Record<DemoPanelId, { colSpan: number; rowSpan: number }> = {
   tokenStrip: { colSpan: 4, rowSpan: 2 },
-  chart: { colSpan: 4, rowSpan: 6 },
-  holderBoard: { colSpan: 4, rowSpan: 3 },
+  chart: { colSpan: 4, rowSpan: 8 },
+  holderBoard: { colSpan: 4, rowSpan: 4 },
   trade: { colSpan: 3, rowSpan: 4 },
-  insights: { colSpan: 3, rowSpan: 3 },
-  bubbleMap: { colSpan: 3, rowSpan: 3 },
+  insights: { colSpan: 3, rowSpan: 2 },
+  bubbleMap: { colSpan: 3, rowSpan: 2 },
 };
 
 export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
-  version: 2,
+  version: 3,
   panels: [
-    { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2 },
-    { id: "chart", col: 1, row: 3, colSpan: 8, rowSpan: 6 },
-    { id: "trade", col: 9, row: 3, colSpan: 4, rowSpan: 4 },
-    { id: "insights", col: 9, row: 7, colSpan: 4, rowSpan: 2 },
-    { id: "holderBoard", col: 1, row: 9, colSpan: 8, rowSpan: 3 },
-    { id: "bubbleMap", col: 9, row: 9, colSpan: 4, rowSpan: 3 },
+    { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2, hidden: false },
+    { id: "chart", col: 1, row: 1, colSpan: 8, rowSpan: 11 },
+    { id: "trade", col: 9, row: 1, colSpan: 4, rowSpan: 5 },
+    { id: "insights", col: 9, row: 6, colSpan: 4, rowSpan: 2 },
+    { id: "bubbleMap", col: 9, row: 8, colSpan: 4, rowSpan: 2 },
+    { id: "holderBoard", col: 1, row: 12, colSpan: 12, rowSpan: 5 },
   ],
 };
 
-const STORAGE_KEY = "groundcover-demo-layout";
+const STORAGE_KEY = "groundcover-demo-layout-v3";
 const ALL_PANEL_IDS: DemoPanelId[] = [
   "chart",
   "tokenStrip",
@@ -65,6 +69,8 @@ const ALL_PANEL_IDS: DemoPanelId[] = [
 interface LegacyLayoutConfig {
   order?: DemoPanelId[];
   hidden?: DemoPanelId[];
+  version?: number;
+  panels?: DemoPanelPlacement[];
 }
 
 function clampSpan(value: number, min: number, max: number): number {
@@ -78,7 +84,7 @@ function clampCol(col: number, colSpan: number): number {
 export function normalizePanelPlacement(panel: DemoPanelPlacement): DemoPanelPlacement {
   const mins = PANEL_MIN_SIZE[panel.id];
   const colSpan = clampSpan(panel.colSpan, mins.colSpan, GRID_COLS);
-  const rowSpan = clampSpan(panel.rowSpan, mins.rowSpan, 40);
+  const rowSpan = clampSpan(panel.rowSpan, mins.rowSpan, 48);
   return {
     ...panel,
     col: clampCol(panel.col, colSpan),
@@ -104,28 +110,33 @@ export function normalizeLayout(config: DemoLayoutConfig): DemoLayoutConfig {
   }
 
   return {
-    version: 2,
+    version: 3,
     panels: ALL_PANEL_IDS.map((id) => byId.get(id)!),
   };
 }
 
 function migrateLegacyLayout(legacy: LegacyLayoutConfig): DemoLayoutConfig {
+  if (legacy.panels?.length) {
+    return normalizeLayout({ version: 3, panels: legacy.panels });
+  }
   const hidden = new Set(legacy.hidden ?? []);
   const panels = DEFAULT_DEMO_LAYOUT.panels.map((panel) => ({
     ...panel,
     hidden: hidden.has(panel.id),
   }));
-  return normalizeLayout({ version: 2, panels });
+  return normalizeLayout({ version: 3, panels });
 }
 
 export function loadDemoLayout(): DemoLayoutConfig {
   if (typeof window === "undefined") return DEFAULT_DEMO_LAYOUT;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ??
+      localStorage.getItem("groundcover-demo-layout");
     if (!raw) return DEFAULT_DEMO_LAYOUT;
     const parsed = JSON.parse(raw) as DemoLayoutConfig | LegacyLayoutConfig;
-    if ("version" in parsed && parsed.version === 2) {
-      return normalizeLayout(parsed);
+    if ("panels" in parsed && parsed.panels?.length) {
+      return normalizeLayout({ version: 3, panels: parsed.panels });
     }
     return migrateLegacyLayout(parsed as LegacyLayoutConfig);
   } catch {
@@ -139,16 +150,21 @@ export function saveDemoLayout(config: DemoLayoutConfig): void {
 }
 
 export function isPanelVisible(config: DemoLayoutConfig, id: DemoPanelId): boolean {
+  if (PINNED_DEMO_PANELS.includes(id)) return true;
   const panel = config.panels.find((entry) => entry.id === id);
   return panel ? !panel.hidden : false;
 }
 
 export function visiblePanels(config: DemoLayoutConfig): DemoPanelPlacement[] {
-  return config.panels.filter((panel) => !panel.hidden);
+  return config.panels.filter(
+    (panel) => !panel.hidden && !PINNED_DEMO_PANELS.includes(panel.id),
+  );
 }
 
 export function hiddenPanels(config: DemoLayoutConfig): DemoPanelPlacement[] {
-  return config.panels.filter((panel) => panel.hidden);
+  return config.panels.filter(
+    (panel) => panel.hidden && !PINNED_DEMO_PANELS.includes(panel.id),
+  );
 }
 
 export function updatePanelPlacement(
@@ -157,7 +173,7 @@ export function updatePanelPlacement(
   patch: Partial<DemoPanelPlacement>,
 ): DemoLayoutConfig {
   return normalizeLayout({
-    version: 2,
+    version: 3,
     panels: config.panels.map((panel) =>
       panel.id === id ? normalizePanelPlacement({ ...panel, ...patch }) : panel,
     ),
@@ -169,8 +185,8 @@ export function showPanel(
   id: DemoPanelId,
   placement?: Partial<DemoPanelPlacement>,
 ): DemoLayoutConfig {
-  const maxRow = config.panels.reduce(
-    (max, panel) => (panel.hidden ? max : Math.max(max, panel.row + panel.rowSpan)),
+  const maxRow = visiblePanels(config).reduce(
+    (max, panel) => Math.max(max, panel.row + panel.rowSpan - 1),
     1,
   );
   const mins = PANEL_MIN_SIZE[id];
@@ -185,6 +201,7 @@ export function showPanel(
 }
 
 export function hidePanel(config: DemoLayoutConfig, id: DemoPanelId): DemoLayoutConfig {
+  if (PINNED_DEMO_PANELS.includes(id)) return config;
   return updatePanelPlacement(config, id, { hidden: true });
 }
 

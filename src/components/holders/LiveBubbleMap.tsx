@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ExternalLink, Minus, Plus, RefreshCw } from "lucide-react";
 import {
   HOLDER_CATEGORY_COLORS,
   HOLDER_CATEGORY_LABELS,
@@ -29,6 +29,8 @@ interface LiveBubbleMapProps {
   pollMs?: number;
   /** Shorter strip for trade terminal top row */
   compact?: boolean;
+  /** Pinch / wheel zoom on live bubble canvas */
+  zoomable?: boolean;
   /** Default tab when compact */
   defaultView?: MapView;
 }
@@ -45,6 +47,7 @@ export function LiveBubbleMap({
   refreshKey = 0,
   pollMs = 12_000,
   compact = false,
+  zoomable = false,
   defaultView,
 }: LiveBubbleMapProps) {
   const isDemo = mint === DEMO_MINT || mint.startsWith("DEMO");
@@ -52,6 +55,8 @@ export function LiveBubbleMap({
   const [bubblemapsUrl, setBubblemapsUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tick, setTick] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const initialView = defaultView ?? (isDemo ? "live" : "bubblemaps");
   const [view, setView] = useState<MapView>(initialView);
 
@@ -102,8 +107,56 @@ export function LiveBubbleMap({
       .sort((a, b) => a.z - b.z);
   }, [holders, tick]);
 
-  const mapHeight = compact ? "h-[220px]" : "h-[420px]";
-  const liveHeight = compact ? "min-h-[220px]" : "min-h-[380px]";
+  const clampZoom = useCallback((value: number) => Math.min(2.5, Math.max(0.45, value)), []);
+
+  const adjustZoom = useCallback(
+    (delta: number) => {
+      setZoom((value) => clampZoom(Number((value + delta).toFixed(2))));
+    },
+    [clampZoom],
+  );
+
+  useEffect(() => {
+    if (!zoomable || view !== "live") return;
+    const node = canvasRef.current;
+    if (!node) return;
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const delta = event.deltaY > 0 ? -0.12 : 0.12;
+      setZoom((value) => clampZoom(Number((value + delta).toFixed(2))));
+    };
+
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, [clampZoom, view, zoomable]);
+
+  const mapHeight = compact ? "h-full min-h-[120px]" : "h-[420px]";
+  const liveHeight = compact ? "h-full min-h-[120px]" : "min-h-[380px]";
+
+  const zoomControls = zoomable ? (
+    <div className="inline-flex items-center rounded-md border border-purple-900/30">
+      <button
+        type="button"
+        aria-label="Zoom out"
+        onClick={() => adjustZoom(-0.15)}
+        className="rounded-l-md px-1.5 py-1 text-zinc-400 hover:text-zinc-200"
+      >
+        <Minus className="h-3 w-3" />
+      </button>
+      <span className="min-w-[2.5rem] border-x border-purple-900/30 px-1 text-center text-[10px] text-zinc-500">
+        {Math.round(zoom * 100)}%
+      </span>
+      <button
+        type="button"
+        aria-label="Zoom in"
+        onClick={() => adjustZoom(0.15)}
+        className="rounded-r-md px-1.5 py-1 text-zinc-400 hover:text-zinc-200"
+      >
+        <Plus className="h-3 w-3" />
+      </button>
+    </div>
+  ) : null;
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
@@ -139,8 +192,9 @@ export function LiveBubbleMap({
         className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
       >
         <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
-        Refresh
+        {!compact && "Refresh"}
       </button>
+      {zoomControls}
       {(bubblemapsUrl ?? externalUrl) && (
         <a
           href={bubblemapsUrl ?? externalUrl}
@@ -156,7 +210,7 @@ export function LiveBubbleMap({
   );
 
   return (
-    <div className={cn("space-y-4", compact && "space-y-2")}>
+    <div className={cn("flex h-full min-h-0 flex-col", compact ? "gap-1" : "space-y-4")}>
       {!compact && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="max-w-xl text-xs text-zinc-500">
@@ -177,11 +231,12 @@ export function LiveBubbleMap({
       )}
 
       {compact && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
           {toolbar}
         </div>
       )}
 
+      <div className={cn("min-h-0 flex-1", compact ? "" : "")}>
       {view === "bubblemaps" ? (
         <div className="overflow-hidden rounded-2xl border border-purple-900/20 bg-[#06060a]">
           {isDemo ? (
@@ -206,43 +261,55 @@ export function LiveBubbleMap({
       ) : (
         <>
           <div
+            ref={canvasRef}
             className={cn(
-              "relative overflow-hidden rounded-2xl border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]",
+              "relative overflow-hidden rounded-xl border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]",
               liveHeight,
+              zoomable && "cursor-zoom-in",
             )}
           >
-            <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_center,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
-            {positioned.length === 0 && !loading ? (
-              <div className={cn("flex items-center justify-center text-sm text-zinc-500", liveHeight)}>
-                No holder bubble data yet.
-              </div>
-            ) : (
-              positioned.map((holder) => (
-                <div
-                  key={holder.address}
-                  title={`${holder.label} · ${holder.percent.toFixed(2)}%`}
-                  className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-white/10 text-center transition-all duration-700 ease-out"
-                  style={{
-                    left: `${holder.x}%`,
-                    top: `${holder.y}%`,
-                    width: holder.size,
-                    height: holder.size,
-                    zIndex: holder.z,
-                    filter: `blur(${Math.max(0, (120 - holder.size) / 40)}px)`,
-                    background: `radial-gradient(circle at 28% 28%, ${HOLDER_CATEGORY_COLORS[holder.category]}aa, ${HOLDER_CATEGORY_COLORS[holder.category]}22 72%)`,
-                    boxShadow: `0 0 28px ${HOLDER_CATEGORY_COLORS[holder.category]}44 inset, 0 10px 30px rgba(0,0,0,0.45), 0 0 18px ${HOLDER_CATEGORY_COLORS[holder.category]}33`,
-                    animation: "bubble-float 6s ease-in-out infinite",
-                    animationDelay: `${(holder.z % 5) * 0.35}s`,
-                  }}
-                >
-                  <span
-                    className="text-[10px] font-semibold leading-none drop-shadow"
-                    style={{ color: HOLDER_CATEGORY_COLORS[holder.category] }}
-                  >
-                    {holder.percent.toFixed(1)}%
-                  </span>
+            <div
+              className="absolute inset-0 transition-transform duration-150 ease-out"
+              style={{ transform: `scale(${zoom})`, transformOrigin: "50% 50%" }}
+            >
+              <div className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_center,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:24px_24px]" />
+              {positioned.length === 0 && !loading ? (
+                <div className={cn("flex h-full items-center justify-center text-sm text-zinc-500", liveHeight)}>
+                  No holder bubble data yet.
                 </div>
-              ))
+              ) : (
+                positioned.map((holder) => (
+                  <div
+                    key={holder.address}
+                    title={`${holder.label} · ${holder.percent.toFixed(2)}%`}
+                    className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-white/10 text-center transition-all duration-700 ease-out"
+                    style={{
+                      left: `${holder.x}%`,
+                      top: `${holder.y}%`,
+                      width: holder.size,
+                      height: holder.size,
+                      zIndex: holder.z,
+                      filter: `blur(${Math.max(0, (120 - holder.size) / 40)}px)`,
+                      background: `radial-gradient(circle at 28% 28%, ${HOLDER_CATEGORY_COLORS[holder.category]}aa, ${HOLDER_CATEGORY_COLORS[holder.category]}22 72%)`,
+                      boxShadow: `0 0 28px ${HOLDER_CATEGORY_COLORS[holder.category]}44 inset, 0 10px 30px rgba(0,0,0,0.45), 0 0 18px ${HOLDER_CATEGORY_COLORS[holder.category]}33`,
+                      animation: "bubble-float 6s ease-in-out infinite",
+                      animationDelay: `${(holder.z % 5) * 0.35}s`,
+                    }}
+                  >
+                    <span
+                      className="text-[10px] font-semibold leading-none drop-shadow"
+                      style={{ color: HOLDER_CATEGORY_COLORS[holder.category] }}
+                    >
+                      {holder.percent.toFixed(1)}%
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+            {zoomable && (
+              <p className="pointer-events-none absolute bottom-1 right-2 text-[9px] text-zinc-600">
+                Scroll to zoom
+              </p>
             )}
           </div>
 
@@ -259,6 +326,7 @@ export function LiveBubbleMap({
           `}</style>
         </>
       )}
+      </div>
 
       {!compact && (
         <div className="flex flex-wrap gap-2">

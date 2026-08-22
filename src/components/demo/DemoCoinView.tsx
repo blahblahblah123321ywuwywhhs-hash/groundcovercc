@@ -117,25 +117,34 @@ export function DemoCoinView() {
         </div>
       )}
 
-      <DemoLayoutToolbar
-        layout={layout}
-        editMode={editMode}
-        onEditModeChange={(next) => {
-          setEditMode(next);
-          if (!next) setPaletteDragId(null);
-        }}
-        onChange={setLayout}
-        onPaletteDragStart={setPaletteDragId}
-      />
+      <DemoTokenStrip token={token} stats={stats} />
 
-      <DemoDraggableTerminal
-        layout={layout}
-        editMode={editMode}
-        paletteDragId={paletteDragId}
-        onLayoutChange={setLayout}
-        onPaletteDrop={() => setPaletteDragId(null)}
-        renderPanel={(panelId) => renderPanel(panelId, panelCtx)}
-      />
+      <div className="relative pb-14">
+        <DemoDraggableTerminal
+          layout={layout}
+          editMode={editMode}
+          paletteDragId={paletteDragId}
+          onLayoutChange={setLayout}
+          onPaletteDrop={() => setPaletteDragId(null)}
+          renderPanel={(panelId) => renderPanel(panelId, panelCtx)}
+        />
+
+        <div className="pointer-events-none absolute right-0 bottom-0 z-40 w-full max-w-sm">
+          <div className="pointer-events-auto">
+            <DemoLayoutToolbar
+              layout={layout}
+              editMode={editMode}
+              onEditModeChange={(next) => {
+                setEditMode(next);
+                if (!next) setPaletteDragId(null);
+              }}
+              onChange={setLayout}
+              onPaletteDragStart={setPaletteDragId}
+              floating
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -162,8 +171,6 @@ interface PanelContext {
 
 function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
   switch (panelId) {
-    case "tokenStrip":
-      return <DemoTokenStrip token={ctx.token} stats={ctx.stats} />;
     case "chart":
       return (
         <DemoProChart
@@ -175,7 +182,7 @@ function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
         />
       );
     case "holderBoard":
-      return <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="h-full max-h-none" />;
+      return <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="h-full" />;
     case "trade":
       return (
         <DemoTradePanel
@@ -188,11 +195,11 @@ function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
     case "bubbleMap":
       return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
-          <div className="border-b border-purple-900/20 px-2 py-1 text-xs font-medium text-zinc-200">
+          <div className="shrink-0 border-b border-purple-900/20 px-2 py-1 text-xs font-medium text-zinc-200">
             Bubble map
           </div>
-          <div className="min-h-0 flex-1">
-            <LiveBubbleMap mint={DEMO_MINT} refreshKey={ctx.tradeTick} />
+          <div className="min-h-0 flex-1 overflow-hidden p-1">
+            <LiveBubbleMap mint={DEMO_MINT} refreshKey={ctx.tradeTick} compact zoomable />
           </div>
         </div>
       );
@@ -211,18 +218,16 @@ function DemoTokenStrip({
   const priceUsd = token?.priceUsd ?? 0;
 
   return (
-    <div className="h-full border border-purple-900/20 bg-[#0a0a0f] px-3 py-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <div className="shrink-0 overflow-visible rounded-lg border border-purple-900/20 bg-[#0a0a0f] px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-bold text-violet-300">
             DM
           </div>
-          <div>
-            <h1 className="text-sm font-semibold text-zinc-100">
-              {token?.name ?? "GroundCover Demo"}{" "}
-              <span className="text-zinc-500">({token?.symbol ?? "DEMO"})</span>
-            </h1>
-          </div>
+          <h1 className="text-sm font-semibold text-zinc-100">
+            {token?.name ?? "GroundCover Demo"}{" "}
+            <span className="text-zinc-500">({token?.symbol ?? "DEMO"})</span>
+          </h1>
         </div>
 
         <div className="flex items-baseline gap-2">

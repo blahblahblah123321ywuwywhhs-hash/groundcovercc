@@ -4,6 +4,7 @@ import { LayoutGrid, RotateCcw, X } from "lucide-react";
 import {
   DEFAULT_DEMO_LAYOUT,
   DEMO_PANEL_LABELS,
+  PINNED_DEMO_PANELS,
   hidePanel,
   showPanel,
   type DemoLayoutConfig,
@@ -17,6 +18,7 @@ interface DemoLayoutToolbarProps {
   onEditModeChange: (editMode: boolean) => void;
   onChange: (layout: DemoLayoutConfig) => void;
   onPaletteDragStart?: (id: DemoPanelId) => void;
+  floating?: boolean;
 }
 
 export function DemoLayoutToolbar({
@@ -25,11 +27,19 @@ export function DemoLayoutToolbar({
   onEditModeChange,
   onChange,
   onPaletteDragStart,
+  floating = false,
 }: DemoLayoutToolbarProps) {
-  const hidden = layout.panels.filter((panel) => panel.hidden);
+  const hidden = layout.panels.filter(
+    (panel) => panel.hidden && !PINNED_DEMO_PANELS.includes(panel.id),
+  );
 
   return (
-    <div className="rounded-lg border border-purple-900/25 bg-[#0a0a0f] px-2 py-1.5">
+    <div
+      className={cn(
+        "rounded-lg border border-purple-900/25 bg-[#0a0a0f]/95 p-2 shadow-lg shadow-black/40 backdrop-blur-sm",
+        floating && "ml-auto",
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
           <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
@@ -91,7 +101,7 @@ export function DemoLayoutToolbar({
           )}
           <div className="flex flex-wrap gap-1">
             {layout.panels
-              .filter((panel) => !panel.hidden)
+              .filter((panel) => !panel.hidden && !PINNED_DEMO_PANELS.includes(panel.id))
               .map((panel) => (
                 <button
                   key={panel.id}

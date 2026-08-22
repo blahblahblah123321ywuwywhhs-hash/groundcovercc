@@ -16,7 +16,7 @@ interface DemoHolderBoardProps {
 }
 
 export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardProps) {
-  const [tab, setTab] = useState<BoardTab>("holders");
+  const [tab, setTab] = useState<BoardTab>("positions");
 
   const tabs: { id: BoardTab; label: string; count?: number }[] = [
     { id: "positions", label: "Positions" },
