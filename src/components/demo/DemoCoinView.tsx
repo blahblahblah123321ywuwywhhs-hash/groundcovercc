@@ -87,12 +87,20 @@ export function DemoCoinView() {
   const priceUsd = token?.priceUsd ?? 0;
   const mainPanels = visiblePanelsInColumn(layout, "main");
   const sidePanels = visiblePanelsInColumn(layout, "side");
+  const chartHidden = layout.hidden.includes("chart");
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {error && (
         <div className="mb-3 rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
           {error}
+        </div>
+      )}
+
+      {chartHidden && (
+        <div className="mb-3 rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+          Chart panel is hidden. Open Layout on the right and re-enable{" "}
+          <strong>Chart</strong>, or click Reset.
         </div>
       )}
 

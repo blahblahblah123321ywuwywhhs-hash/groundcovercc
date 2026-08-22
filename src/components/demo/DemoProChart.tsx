@@ -93,7 +93,6 @@ export function DemoProChart({
   const [drawings, setDrawings] = useState<DemoChartDrawings>({ levels: [], trendlines: [] });
   const [pendingTrend, setPendingTrend] = useState<{ time: number; price: number } | null>(null);
   const [overlayLines, setOverlayLines] = useState<LineSegment[]>([]);
-  const [mainHeight, setMainHeight] = useState(360);
 
   const theme = DEFAULT_CHART_THEME;
   const rsiData = useMemo(() => computeRsi(data), [data]);
@@ -106,16 +105,6 @@ export function DemoProChart({
   useEffect(() => {
     saveDemoChartDrawings(drawings);
   }, [drawings]);
-
-  useEffect(() => {
-    if (!shellRef.current) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = Math.max(Math.floor(entry.contentRect.height * 0.55), 280);
-      setMainHeight(next);
-    });
-    observer.observe(shellRef.current);
-    return () => observer.disconnect();
-  }, []);
 
   const syncCharts = useCallback((source: IChartApi, targets: IChartApi[]) => {
     source.timeScale().subscribeVisibleLogicalRangeChange((range) => {
@@ -141,19 +130,62 @@ export function DemoProChart({
     rightPriceScale: { borderColor: "rgba(39, 39, 42, 0.8)" },
     timeScale: { borderColor: "rgba(39, 39, 42, 0.8)", visible: true },
     crosshair: { mode: CrosshairMode.Normal },
-    width,
-    height,
+    width: Math.max(width, 1),
+    height: Math.max(height, 280),
   });
+
+  const handleChartClickRef = useRef<(param: MouseEventParams<Time>) => void>(() => {});
+
+  const handleChartClick = useCallback(
+    (param: MouseEventParams<Time>) => {
+      if (drawMode === "none" || !param.time || !param.point || !candleRef.current) return;
+      const price = candleRef.current.coordinateToPrice(param.point.y);
+      if (price == null) return;
+      const time = param.time as unknown as number;
+
+      if (drawMode === "level") {
+        const level: HorizontalLevel = {
+          id: crypto.randomUUID(),
+          price: price as number,
+          label: "Key level",
+          color: "#fbbf24",
+        };
+        setDrawings((current) => ({ ...current, levels: [...current.levels, level] }));
+        setDrawMode("none");
+        return;
+      }
+
+      if (!pendingTrend) {
+        setPendingTrend({ time, price: price as number });
+        return;
+      }
+
+      const trend: TrendLine = {
+        id: crypto.randomUUID(),
+        time1: pendingTrend.time,
+        price1: pendingTrend.price,
+        time2: time,
+        price2: price as number,
+      };
+      setDrawings((current) => ({ ...current, trendlines: [...current.trendlines, trend] }));
+      setPendingTrend(null);
+      setDrawMode("none");
+    },
+    [drawMode, pendingTrend],
+  );
+
+  handleChartClickRef.current = handleChartClick;
 
   useEffect(() => {
     if (!mainRef.current) return;
+
     removeChart(mainChartRef);
     candleRef.current = null;
     volumeRef.current = null;
 
-    const width = mainRef.current.clientWidth;
-    const chart = createChart(mainRef.current, {
-      ...buildBaseOptions(mainHeight, width),
+    const container = mainRef.current;
+    const chart = createChart(container, {
+      ...buildBaseOptions(container.clientHeight || 360, container.clientWidth),
       rightPriceScale: {
         borderColor: "rgba(39, 39, 42, 0.8)",
         scaleMargins: { top: 0.08, bottom: showVolume ? 0.28 : 0.05 },
@@ -161,17 +193,116 @@ export function DemoProChart({
     });
     mainChartRef.current = chart;
 
-    const targets: IChartApi[] = [];
-    if (showRsi && rsiRef.current) targets.push(rsiChartRef.current!);
-    if (showMacd && macdRef.current) targets.push(macdChartRef.current!);
-    if (targets.length) syncCharts(chart, targets.filter(Boolean));
+    if (data.length > 0) {
+      const mapped = data.map((candle) => ({
+        time: candle.time as unknown as Time,
+        open: candle.open,
+        high: candle.high,
+        low: candle.low,
+        close: candle.close,
+      }));
+
+      const candles = chart.addSeries(CandlestickSeries, {
+        upColor: theme.upColor,
+        downColor: theme.downColor,
+        borderVisible: false,
+        wickUpColor: theme.wickUpColor,
+        wickDownColor: theme.wickDownColor,
+      });
+      candles.setData(mapped);
+      candleRef.current = candles;
+
+      drawings.levels.forEach((level) => {
+        candles.createPriceLine({
+          price: level.price,
+          color: level.color ?? "#fbbf24",
+          lineWidth: 2,
+          lineStyle: LineStyle.Solid,
+          axisLabelVisible: true,
+          title: level.label ?? "Level",
+        });
+      });
+
+      if (showVolume) {
+        const volumeSeries = chart.addSeries(HistogramSeries, {
+          priceFormat: { type: "volume" },
+          priceScaleId: "volume",
+        });
+        chart.priceScale("volume").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+        volumeSeries.setData(
+          data.map((candle) => ({
+            time: candle.time as unknown as Time,
+            value: candle.volume,
+            color:
+              candle.close >= candle.open ? `${theme.upColor}55` : `${theme.downColor}55`,
+          })),
+        );
+        volumeRef.current = volumeSeries;
+      }
+
+      if (showMa7) {
+        const ma7 = chart.addSeries(LineSeries, {
+          color: "#fbbf24",
+          lineWidth: 1,
+          priceLineVisible: false,
+          lastValueVisible: false,
+        });
+        ma7.setData(computeSma(data, 7));
+      }
+
+      if (showMa25) {
+        const ma25 = chart.addSeries(LineSeries, {
+          color: "#38bdf8",
+          lineWidth: 1,
+          priceLineVisible: false,
+          lastValueVisible: false,
+        });
+        ma25.setData(computeSma(data, 25));
+      }
+
+      chart.priceScale("right").applyOptions({
+        mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
+        scaleMargins: { top: 0.08, bottom: showVolume ? 0.28 : 0.05 },
+      });
+
+      chart.timeScale().fitContent();
+    }
+
+    const resize = () => {
+      if (!container || !mainChartRef.current) return;
+      mainChartRef.current.applyOptions({
+        width: Math.max(container.clientWidth, 1),
+        height: Math.max(container.clientHeight, 280),
+      });
+    };
+
+    const onClick = (param: MouseEventParams<Time>) => {
+      handleChartClickRef.current(param);
+    };
+    chart.subscribeClick(onClick);
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    window.addEventListener("resize", resize);
+    resize();
 
     return () => {
+      chart.unsubscribeClick(onClick);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
       removeChart(mainChartRef);
       candleRef.current = null;
       volumeRef.current = null;
     };
-  }, [mainHeight, showVolume, showRsi, showMacd, syncCharts]);
+  }, [
+    data,
+    drawings.levels,
+    logScale,
+    showMa25,
+    showMa7,
+    showVolume,
+    theme,
+  ]);
 
   useEffect(() => {
     if (!rsiRef.current || !showRsi) {
@@ -179,7 +310,8 @@ export function DemoProChart({
       return;
     }
     removeChart(rsiChartRef);
-    const chart = createChart(rsiRef.current, buildBaseOptions(96, rsiRef.current.clientWidth));
+    const container = rsiRef.current;
+    const chart = createChart(container, buildBaseOptions(96, container.clientWidth));
     rsiChartRef.current = chart;
 
     const rsiSeries = chart.addSeries(LineSeries, {
@@ -189,17 +321,21 @@ export function DemoProChart({
       lastValueVisible: false,
     });
     rsiSeries.setData(rsiData.map((point) => ({ time: point.time as unknown as Time, value: point.value })));
-
     rsiSeries.createPriceLine({ price: 70, color: "#52525b", lineWidth: 1, lineStyle: LineStyle.Dashed });
     rsiSeries.createPriceLine({ price: 30, color: "#52525b", lineWidth: 1, lineStyle: LineStyle.Dashed });
-
     chart.priceScale("right").applyOptions({ scaleMargins: { top: 0.1, bottom: 0.1 } });
 
-    if (mainChartRef.current) {
-      syncCharts(mainChartRef.current, [chart]);
-    }
+    if (mainChartRef.current) syncCharts(mainChartRef.current, [chart]);
 
-    return () => removeChart(rsiChartRef);
+    const resize = () => chart.applyOptions({ width: Math.max(container.clientWidth, 1) });
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    resize();
+
+    return () => {
+      observer.disconnect();
+      removeChart(rsiChartRef);
+    };
   }, [rsiData, showRsi, syncCharts]);
 
   useEffect(() => {
@@ -208,7 +344,8 @@ export function DemoProChart({
       return;
     }
     removeChart(macdChartRef);
-    const chart = createChart(macdRef.current, buildBaseOptions(88, macdRef.current.clientWidth));
+    const container = macdRef.current;
+    const chart = createChart(container, buildBaseOptions(88, container.clientWidth));
     macdChartRef.current = chart;
 
     const histogram = chart.addSeries(HistogramSeries, {
@@ -238,96 +375,18 @@ export function DemoProChart({
     });
     signalLine.setData(macdData.map((point) => ({ time: point.time as unknown as Time, value: point.signal })));
 
-    if (mainChartRef.current) {
-      syncCharts(mainChartRef.current, [chart]);
-    }
+    if (mainChartRef.current) syncCharts(mainChartRef.current, [chart]);
 
-    return () => removeChart(macdChartRef);
+    const resize = () => chart.applyOptions({ width: Math.max(container.clientWidth, 1) });
+    const observer = new ResizeObserver(resize);
+    observer.observe(container);
+    resize();
+
+    return () => {
+      observer.disconnect();
+      removeChart(macdChartRef);
+    };
   }, [macdData, showMacd, syncCharts]);
-
-  useEffect(() => {
-    const chart = mainChartRef.current;
-    if (!chart || data.length === 0) return;
-
-    for (const ref of [candleRef, volumeRef]) {
-      if (ref.current) {
-        chart.removeSeries(ref.current);
-        ref.current = null;
-      }
-    }
-
-    const mapped = data.map((candle) => ({
-      time: candle.time as unknown as Time,
-      open: candle.open,
-      high: candle.high,
-      low: candle.low,
-      close: candle.close,
-    }));
-
-    const candles = chart.addSeries(CandlestickSeries, {
-      upColor: theme.upColor,
-      downColor: theme.downColor,
-      borderVisible: false,
-      wickUpColor: theme.wickUpColor,
-      wickDownColor: theme.wickDownColor,
-    });
-    candles.setData(mapped);
-    candleRef.current = candles;
-
-    drawings.levels.forEach((level) => {
-      candles.createPriceLine({
-        price: level.price,
-        color: level.color ?? "#fbbf24",
-        lineWidth: 2,
-        lineStyle: LineStyle.Solid,
-        axisLabelVisible: true,
-        title: level.label ?? "Level",
-      });
-    });
-
-    if (showVolume) {
-      const volumeSeries = chart.addSeries(HistogramSeries, {
-        priceFormat: { type: "volume" },
-        priceScaleId: "volume",
-      });
-      chart.priceScale("volume").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
-      volumeSeries.setData(
-        data.map((candle) => ({
-          time: candle.time as unknown as Time,
-          value: candle.volume,
-          color: candle.close >= candle.open ? `${theme.upColor}55` : `${theme.downColor}55`,
-        })),
-      );
-      volumeRef.current = volumeSeries;
-    }
-
-    if (showMa7) {
-      const ma7 = chart.addSeries(LineSeries, {
-        color: "#fbbf24",
-        lineWidth: 1,
-        priceLineVisible: false,
-        lastValueVisible: false,
-      });
-      ma7.setData(computeSma(data, 7));
-    }
-
-    if (showMa25) {
-      const ma25 = chart.addSeries(LineSeries, {
-        color: "#38bdf8",
-        lineWidth: 1,
-        priceLineVisible: false,
-        lastValueVisible: false,
-      });
-      ma25.setData(computeSma(data, 25));
-    }
-
-    chart.priceScale("right").applyOptions({
-      mode: logScale ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal,
-      scaleMargins: { top: 0.08, bottom: showVolume ? 0.28 : 0.05 },
-    });
-
-    chart.timeScale().fitContent();
-  }, [data, drawings.levels, logScale, showMa25, showMa7, showVolume, theme]);
 
   const projectTrendlines = useCallback(() => {
     const chart = mainChartRef.current;
@@ -371,64 +430,7 @@ export function DemoProChart({
       chart.timeScale().unsubscribeVisibleLogicalRangeChange(redraw);
       window.removeEventListener("resize", redraw);
     };
-  }, [projectTrendlines]);
-
-  const handleChartClick = useCallback(
-    (param: MouseEventParams<Time>) => {
-      if (drawMode === "none" || !param.time || !param.point || !candleRef.current) return;
-      const price = candleRef.current.coordinateToPrice(param.point.y);
-      if (price == null) return;
-      const time = param.time as unknown as number;
-
-      if (drawMode === "level") {
-        const level: HorizontalLevel = {
-          id: crypto.randomUUID(),
-          price: price as number,
-          label: "Key level",
-          color: "#fbbf24",
-        };
-        setDrawings((current) => ({ ...current, levels: [...current.levels, level] }));
-        setDrawMode("none");
-        return;
-      }
-
-      if (!pendingTrend) {
-        setPendingTrend({ time, price: price as number });
-        return;
-      }
-
-      const trend: TrendLine = {
-        id: crypto.randomUUID(),
-        time1: pendingTrend.time,
-        price1: pendingTrend.price,
-        time2: time,
-        price2: price as number,
-      };
-      setDrawings((current) => ({ ...current, trendlines: [...current.trendlines, trend] }));
-      setPendingTrend(null);
-      setDrawMode("none");
-    },
-    [drawMode, pendingTrend],
-  );
-
-  useEffect(() => {
-    const chart = mainChartRef.current;
-    if (!chart) return;
-    chart.subscribeClick(handleChartClick);
-    return () => chart.unsubscribeClick(handleChartClick);
-  }, [handleChartClick]);
-
-  useEffect(() => {
-    const onResize = () => {
-      const width = mainRef.current?.clientWidth ?? 0;
-      mainChartRef.current?.applyOptions({ width, height: mainHeight });
-      rsiChartRef.current?.applyOptions({ width, height: 96 });
-      macdChartRef.current?.applyOptions({ width, height: 88 });
-      projectTrendlines();
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [mainHeight, projectTrendlines]);
+  }, [projectTrendlines, data]);
 
   const clearDrawings = () => {
     setDrawings({ levels: [], trendlines: [] });
@@ -521,8 +523,8 @@ export function DemoProChart({
         </p>
       )}
 
-      <div className="relative min-h-0 flex-1">
-        <div ref={mainRef} className="h-full w-full" style={{ minHeight: mainHeight }} />
+      <div className="relative min-h-[360px] flex-1">
+        <div ref={mainRef} className="absolute inset-0 min-h-[360px] w-full" />
         <svg
           ref={overlayRef}
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -545,19 +547,24 @@ export function DemoProChart({
             Loading chart…
           </div>
         )}
+        {!loading && data.length === 0 && (
+          <div className="absolute inset-0 flex items-center justify-center text-sm text-zinc-500">
+            Chart data unavailable.
+          </div>
+        )}
       </div>
 
       {showRsi && (
         <div className="border-t border-purple-900/20">
           <p className="px-3 py-1 text-[10px] uppercase tracking-wide text-zinc-600">RSI (14)</p>
-          <div ref={rsiRef} className="w-full" />
+          <div ref={rsiRef} className="h-24 w-full" />
         </div>
       )}
 
       {showMacd && (
         <div className="border-t border-purple-900/20">
           <p className="px-3 py-1 text-[10px] uppercase tracking-wide text-zinc-600">MACD</p>
-          <div ref={macdRef} className="w-full" />
+          <div ref={macdRef} className="h-[88px] w-full" />
         </div>
       )}
     </div>

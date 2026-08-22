@@ -27,15 +27,31 @@ export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
 
 const STORAGE_KEY = "groundcover-demo-layout";
 
+const ALL_PANEL_IDS: DemoPanelId[] = [
+  "chart",
+  "tokenStrip",
+  "holderBoard",
+  "trade",
+  "insights",
+  "bubbleMap",
+];
+
 export function loadDemoLayout(): DemoLayoutConfig {
   if (typeof window === "undefined") return DEFAULT_DEMO_LAYOUT;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_DEMO_LAYOUT;
     const parsed = JSON.parse(raw) as Partial<DemoLayoutConfig>;
+    const order = (parsed.order ?? DEFAULT_DEMO_LAYOUT.order).filter((id): id is DemoPanelId =>
+      ALL_PANEL_IDS.includes(id as DemoPanelId),
+    );
+    const hidden = (parsed.hidden ?? []).filter((id): id is DemoPanelId =>
+      ALL_PANEL_IDS.includes(id as DemoPanelId),
+    );
+    const mergedOrder = [...new Set([...order, ...DEFAULT_DEMO_LAYOUT.order])];
     return {
-      order: parsed.order?.length ? parsed.order : DEFAULT_DEMO_LAYOUT.order,
-      hidden: parsed.hidden ?? [],
+      order: mergedOrder.length ? mergedOrder : DEFAULT_DEMO_LAYOUT.order,
+      hidden,
     };
   } catch {
     return DEFAULT_DEMO_LAYOUT;
