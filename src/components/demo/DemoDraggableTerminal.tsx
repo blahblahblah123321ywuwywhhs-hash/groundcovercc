@@ -15,7 +15,7 @@ import {
 } from "@/lib/demo/layout-config";
 import { cn } from "@/lib/utils";
 
-const ROW_PX = 28;
+const ROW_PX = 24;
 
 interface DemoDraggableTerminalProps {
   layout: DemoLayoutConfig;

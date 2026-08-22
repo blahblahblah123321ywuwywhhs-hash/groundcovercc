@@ -29,11 +29,18 @@ export function DemoLayoutToolbar({
   const hidden = layout.panels.filter((panel) => panel.hidden);
 
   return (
-    <div className="rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2">
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
-          <LayoutGrid className="h-3.5 w-3.5 text-violet-300" />
-          Workspace
+    <div className="rounded-lg border border-purple-900/25 bg-[#0a0a0f] px-2 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
+            <LayoutGrid className="h-3.5 w-3.5 text-violet-300" />
+            Workspace
+          </div>
+          <p className="text-[10px] text-zinc-500">
+            {editMode
+              ? "Drag headers to move · corner grip to resize"
+              : "Drag and drop to optimize workflow."}
+          </p>
         </div>
         <div className="flex items-center gap-1">
           <button
@@ -59,14 +66,11 @@ export function DemoLayoutToolbar({
         </div>
       </div>
 
-      {editMode ? (
-        <>
-          <p className="mb-2 text-[10px] leading-relaxed text-violet-200/90">
-            Drag panel headers to move. Grab the corner grip to resize. Mix panels however you like.
-          </p>
+      {editMode && (
+        <div className="mt-1.5 space-y-1.5 border-t border-purple-900/20 pt-1.5">
           {hidden.length > 0 && (
-            <div className="mb-1">
-              <p className="mb-1 text-[10px] text-zinc-500">Hidden panels — drag onto grid or click to restore</p>
+            <div>
+              <p className="mb-1 text-[10px] text-zinc-500">Hidden panels</p>
               <div className="flex flex-wrap gap-1">
                 {hidden.map((panel) => (
                   <button
@@ -74,7 +78,6 @@ export function DemoLayoutToolbar({
                     type="button"
                     onClick={() => onChange(showPanel(layout, panel.id))}
                     onPointerDown={(event) => {
-                      if (!editMode) return;
                       event.preventDefault();
                       onPaletteDragStart?.(panel.id);
                     }}
@@ -101,11 +104,7 @@ export function DemoLayoutToolbar({
                 </button>
               ))}
           </div>
-        </>
-      ) : (
-        <p className="text-[10px] text-zinc-500">
-          Hit Customize to drag and resize panels like an After Effects workspace.
-        </p>
+        </div>
       )}
     </div>
   );

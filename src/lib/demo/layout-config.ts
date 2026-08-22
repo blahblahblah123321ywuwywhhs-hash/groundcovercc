@@ -44,11 +44,11 @@ export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
   version: 2,
   panels: [
     { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2 },
-    { id: "chart", col: 1, row: 3, colSpan: 8, rowSpan: 10 },
-    { id: "trade", col: 9, row: 3, colSpan: 4, rowSpan: 6 },
-    { id: "insights", col: 9, row: 9, colSpan: 4, rowSpan: 4 },
-    { id: "holderBoard", col: 1, row: 13, colSpan: 8, rowSpan: 5 },
-    { id: "bubbleMap", col: 9, row: 13, colSpan: 4, rowSpan: 5 },
+    { id: "chart", col: 1, row: 3, colSpan: 8, rowSpan: 7 },
+    { id: "trade", col: 9, row: 3, colSpan: 4, rowSpan: 5 },
+    { id: "insights", col: 9, row: 8, colSpan: 4, rowSpan: 3 },
+    { id: "holderBoard", col: 1, row: 10, colSpan: 8, rowSpan: 4 },
+    { id: "bubbleMap", col: 9, row: 11, colSpan: 4, rowSpan: 3 },
   ],
 };
 
