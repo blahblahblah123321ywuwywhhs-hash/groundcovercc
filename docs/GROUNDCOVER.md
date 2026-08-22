@@ -64,6 +64,8 @@ Web app must be deployed before iOS production builds. iOS app = native shell lo
 | `ADMIN_EMAILS` | Comma-separated Google emails for `/admin` + auto Rap Dev access |
 | `PLATFORM_FEE_BPS` | Trade fee in basis points (default `30` = 0.30%) |
 | `PLATFORM_FEE_WALLET` | Solana wallet that receives Jupiter platform fees |
+| `STACK_EXCHANGE_ESCROW_SECRET` | Base58 or JSON byte array for Stack Exchange escrow wallet (server-only) |
+| `CRON_SECRET` | Bearer token for `/api/cron/*` graduation + genesis sunset jobs |
 | `STRIPE_SECRET_KEY` | Optional — Stripe Connect for admin bank linking at `/admin/payouts` |
 | `SPOTIFY_CLIENT_ID` | Optional — artist name/followers via Spotify Web API |
 | `SPOTIFY_CLIENT_SECRET` | Optional — pair with client ID above |

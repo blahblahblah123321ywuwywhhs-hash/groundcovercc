@@ -8,6 +8,7 @@ import { formatUsd } from "@/lib/format";
 import type { RapSnapshot } from "@/lib/launch/rap";
 import type { StackListing } from "@/lib/launch/stack-exchange-store";
 import type { StackExchangeTier } from "@/lib/launch/stack-exchange";
+import { buildEscrowDepositTransaction } from "@/lib/stack-exchange/escrow-client";
 import { buildSolTransferTransaction } from "@/lib/stack-exchange/payments";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ interface StackExchangeState {
   rapBand: { minMultiple: number; maxMultiple: number };
   referencePriceUsd: number;
   listings: StackListing[];
+  escrowEnabled?: boolean;
+  escrowWallet?: string | null;
 }
 
 interface StackExchangePanelProps {
@@ -74,7 +77,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
   }, [askPriceSol, state, tokenAmount]);
 
   const postListing = async () => {
-    if (!publicKey) {
+    if (!publicKey || !signTransaction) {
       setError("Connect wallet to list from your stack.");
       return;
     }
@@ -93,6 +96,23 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
     setMessage(null);
     setError(null);
     try {
+      let depositSignature: string | undefined;
+
+      if (state.escrowEnabled && state.escrowWallet) {
+        const transaction = await buildEscrowDepositTransaction({
+          connection,
+          mint: new PublicKey(mint),
+          seller: publicKey,
+          escrowWallet: new PublicKey(state.escrowWallet),
+          tokenAmount,
+        });
+        const signed = await signTransaction(transaction);
+        depositSignature = await connection.sendRawTransaction(signed.serialize(), {
+          skipPreflight: false,
+        });
+        await connection.confirmTransaction(depositSignature, "confirmed");
+      }
+
       const response = await fetch("/api/stack-exchange/listings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -102,6 +122,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
           tokenAmount,
           askPriceSol: sol,
           note: note.trim() || undefined,
+          depositSignature,
         }),
       });
       const json = (await response.json()) as { error?: string };
@@ -109,7 +130,11 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
       setTokenAmount("");
       setAskPriceSol("");
       setNote("");
-      setMessage("Listing posted on Stack Exchange.");
+      setMessage(
+        state.escrowEnabled
+          ? "Listing live — tokens held in escrow until sold or cancelled."
+          : "Listing posted on Stack Exchange.",
+      );
       await loadMarket();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to post listing");
@@ -133,10 +158,14 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
     setError(null);
 
     try {
+      const payTo = state?.escrowEnabled && listing.escrow && state.escrowWallet
+        ? new PublicKey(state.escrowWallet)
+        : new PublicKey(listing.sellerWallet);
+
       const transaction = await buildSolTransferTransaction({
         connection,
         sender: publicKey,
-        recipient: new PublicKey(listing.sellerWallet),
+        recipient: payTo,
         solAmount: listing.askPriceSol,
       });
 
@@ -158,10 +187,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
       const json = (await response.json()) as { error?: string; message?: string };
       if (!response.ok) throw new Error(json.error ?? "Purchase verification failed");
 
-      setMessage(
-        json.message ??
-          "Payment sent. Ask the seller to transfer tokens to your wallet.",
-      );
+      setMessage(json.message ?? "Purchase complete.");
       await loadMarket();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Purchase failed");
@@ -185,7 +211,11 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
       });
       const json = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(json.error ?? "Failed to cancel listing");
-      setMessage("Listing cancelled.");
+      setMessage(
+        listing.escrow
+          ? "Listing cancelled — tokens returned to your wallet."
+          : "Listing cancelled.",
+      );
       await loadMarket();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to cancel listing");
@@ -219,6 +249,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
               {formatUsd(state.rap.rapUsdPerToken)}) · band {state.rapBand.minMultiple}×–
               {state.rapBand.maxMultiple}× · max {state.maxOpenListings} open listing
               {state.maxOpenListings === 1 ? "" : "s"}
+              {state.escrowEnabled ? " · escrow on" : ""}
             </p>
           )}
         </div>
@@ -255,6 +286,11 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                         {Number(listing.tokenAmount).toLocaleString()} {symbol}
                       </span>
                       <span className="ml-2 text-violet-200">{listing.askPriceSol} SOL</span>
+                      {listing.escrow && (
+                        <span className="ml-2 text-[10px] uppercase tracking-wide text-emerald-400/80">
+                          Escrow
+                        </span>
+                      )}
                       {listing.note && (
                         <span className="ml-2 text-xs text-zinc-500">{listing.note}</span>
                       )}
@@ -276,7 +312,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                           disabled={!connected || buyingId === listing.id}
                           className="rounded-md bg-violet-500/20 px-2.5 py-1 text-xs font-medium text-violet-200 hover:bg-violet-500/30 disabled:opacity-60"
                         >
-                          {buyingId === listing.id ? "Paying…" : "Buy with SOL"}
+                          {buyingId === listing.id ? "Buying…" : "Buy with SOL"}
                         </button>
                       )}
                     </div>
@@ -325,11 +361,17 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                 disabled={submitting || !connected}
                 className="mt-3 rounded-lg bg-violet-500/20 px-4 py-2 text-sm font-medium text-violet-100 transition hover:bg-violet-500/30 disabled:opacity-60"
               >
-                {submitting ? "Posting…" : "List from my stack"}
+                {submitting
+                  ? state.escrowEnabled
+                    ? "Depositing & listing…"
+                    : "Posting…"
+                  : "List from my stack"}
               </button>
               <p className="mt-2 text-xs text-zinc-500">
-                Buyers pay SOL on-chain to your wallet. You send tokens to the buyer after payment.
-                Graduated coins unlock full Stack Exchange (more listings, wider RAP band).
+                {state.escrowEnabled
+                  ? "Tokens go into escrow when you list. Buyers pay SOL — you get paid and they get tokens automatically."
+                  : "Buyers pay SOL on-chain. You send tokens to the buyer after payment."}
+                {" "}Graduated coins unlock full Stack Exchange (more listings, wider RAP band).
               </p>
             </>
           )}

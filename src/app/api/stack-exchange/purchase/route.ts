@@ -4,6 +4,11 @@ import { fulfillStackListing, getListingById } from "@/lib/launch/stack-exchange
 import { canAccessStackExchange } from "@/lib/launch/stack-exchange";
 import { getLaunchByMint } from "@/lib/launch/registry";
 import { getRpcConnection } from "@/lib/solana";
+import {
+  getStackExchangeEscrowAddress,
+  isStackExchangeEscrowEnabled,
+} from "@/lib/stack-exchange/escrow-config";
+import { settleEscrowPurchase } from "@/lib/stack-exchange/escrow";
 import { verifySolPayment } from "@/lib/stack-exchange/payments";
 import { jsonError, rateLimit, readJsonBody, requireAuth } from "@/lib/security/api-guard";
 import { solanaAddressSchema } from "@/lib/security/validation";
@@ -40,6 +45,39 @@ export async function POST(request: NextRequest) {
   }
 
   const connection = getRpcConnection();
+  const escrowEnabled = isStackExchangeEscrowEnabled();
+  const escrowWallet = getStackExchangeEscrowAddress();
+
+  if (escrowEnabled && listing.escrow && escrowWallet) {
+    const settlement = await settleEscrowPurchase({
+      connection,
+      listing,
+      buyerWallet: parsed.data.buyerWallet,
+      paymentSignature: parsed.data.paymentSignature,
+    });
+
+    if ("error" in settlement) {
+      return jsonError(settlement.error, 400);
+    }
+
+    const result = await fulfillStackListing({
+      id: listing.id,
+      buyerWallet: parsed.data.buyerWallet,
+      paymentSignature: parsed.data.paymentSignature,
+      settlementSignature: settlement.settlementSignature,
+    });
+
+    if ("error" in result) {
+      return jsonError(result.error, 400);
+    }
+
+    return NextResponse.json({
+      listing: result.listing,
+      message: "Purchase complete — SOL sent to seller and tokens delivered to your wallet.",
+      settlementSignature: settlement.settlementSignature,
+    });
+  }
+
   const paymentOk = await verifySolPayment({
     connection,
     signature: parsed.data.paymentSignature,

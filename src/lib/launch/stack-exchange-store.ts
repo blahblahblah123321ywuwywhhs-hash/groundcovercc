@@ -11,6 +11,7 @@ import {
   type StackExchangeTier,
 } from "@/lib/launch/stack-exchange";
 import type { RegisteredLaunch } from "@/lib/launch/types";
+import { isStackExchangeEscrowEnabled } from "@/lib/stack-exchange/escrow-config";
 
 const LISTINGS_FILE = "stack-exchange-listings.json";
 
@@ -25,8 +26,11 @@ export interface StackListing {
   note?: string;
   createdAt: number;
   status: "open" | "filled" | "cancelled";
+  escrow?: boolean;
+  depositSignature?: string;
   buyerWallet?: string;
   paymentSignature?: string;
+  settlementSignature?: string;
   filledAt?: number;
 }
 
@@ -92,6 +96,7 @@ export async function createStackListing(params: {
   askPriceSol: number;
   referencePriceUsd: number;
   note?: string;
+  depositSignature?: string;
   now?: number;
 }): Promise<{ listing: StackListing } | { error: string }> {
   const now = params.now ?? Date.now();
@@ -124,6 +129,11 @@ export async function createStackListing(params: {
   if (!validation.ok) return { error: validation.reason };
 
   const rows = await readJsonArray<StackListing>(LISTINGS_FILE);
+  const escrow = isStackExchangeEscrowEnabled();
+  if (escrow && !params.depositSignature) {
+    return { error: "Deposit tokens to escrow before listing." };
+  }
+
   const listing: StackListing = {
     id: `stack-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     mint: params.launch.mint,
@@ -135,6 +145,8 @@ export async function createStackListing(params: {
     note: params.note,
     createdAt: now,
     status: "open",
+    escrow,
+    depositSignature: params.depositSignature,
   };
 
   rows.push(listing);
@@ -155,6 +167,7 @@ export async function fulfillStackListing(params: {
   id: string;
   buyerWallet: string;
   paymentSignature: string;
+  settlementSignature?: string;
 }): Promise<{ listing: StackListing } | { error: string }> {
   const rows = await readJsonArray<StackListing>(LISTINGS_FILE);
   const index = rows.findIndex((row) => row.id === params.id && row.status === "open");
@@ -171,6 +184,7 @@ export async function fulfillStackListing(params: {
     status: "filled",
     buyerWallet: params.buyerWallet,
     paymentSignature: params.paymentSignature,
+    settlementSignature: params.settlementSignature,
     filledAt,
   };
 

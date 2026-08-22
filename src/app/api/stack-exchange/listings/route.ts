@@ -14,10 +14,17 @@ import {
 import {
   cancelStackListing,
   createStackListing,
+  getListingById,
   listOpenListingsForMint,
 } from "@/lib/launch/stack-exchange-store";
 import { getLaunchByMint } from "@/lib/launch/registry";
 import { isChartFrozen } from "@/lib/launch/lifecycle";
+import {
+  getStackExchangeEscrowAddress,
+  isStackExchangeEscrowEnabled,
+} from "@/lib/stack-exchange/escrow-config";
+import { verifyTokenDepositToEscrow, refundEscrowListing } from "@/lib/stack-exchange/escrow";
+import { getRpcConnection } from "@/lib/solana";
 import { jsonError, rateLimit, readJsonBody, requireAuth } from "@/lib/security/api-guard";
 import { solanaAddressSchema } from "@/lib/security/validation";
 
@@ -62,6 +69,8 @@ export async function GET(request: NextRequest) {
     rapBand: band,
     referencePriceUsd: refUsd,
     listings,
+    escrowEnabled: isStackExchangeEscrowEnabled(),
+    escrowWallet: getStackExchangeEscrowAddress(),
   });
 }
 
@@ -71,6 +80,7 @@ const createSchema = z.object({
   tokenAmount: z.string().regex(/^\d+$/),
   askPriceSol: z.number().positive().max(1_000_000),
   note: z.string().trim().max(200).optional(),
+  depositSignature: z.string().min(32).max(128).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -100,6 +110,23 @@ export async function POST(request: NextRequest) {
   const token = await fetchTokenDetail(launch.poolAddress ?? launch.mint);
   const refUsd = referencePriceUsd(launch, token?.priceUsd ?? launch.frozenChartPriceUsd ?? 0);
 
+  if (isStackExchangeEscrowEnabled()) {
+    if (!parsed.data.depositSignature) {
+      return jsonError("Deposit tokens to escrow before listing.", 400);
+    }
+    const connection = getRpcConnection();
+    const depositOk = await verifyTokenDepositToEscrow({
+      connection,
+      signature: parsed.data.depositSignature,
+      mint: parsed.data.mint,
+      sellerWallet: parsed.data.sellerWallet,
+      tokenAmount: parsed.data.tokenAmount,
+    });
+    if (!depositOk) {
+      return jsonError("Could not verify token deposit to escrow.", 400);
+    }
+  }
+
   const result = await createStackListing({
     launch,
     sellerWallet: parsed.data.sellerWallet,
@@ -107,6 +134,7 @@ export async function POST(request: NextRequest) {
     askPriceSol: parsed.data.askPriceSol,
     referencePriceUsd: refUsd,
     note: parsed.data.note,
+    depositSignature: parsed.data.depositSignature,
   });
 
   if ("error" in result) {
@@ -131,6 +159,19 @@ export async function DELETE(request: NextRequest) {
   const parsed = cancelSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return jsonError("Invalid cancel payload.");
+  }
+
+  const listing = await getListingById(parsed.data.id);
+  if (!listing || listing.sellerWallet !== parsed.data.sellerWallet || listing.status !== "open") {
+    return jsonError("Listing not found.", 404);
+  }
+
+  if (listing.escrow && listing.depositSignature) {
+    const connection = getRpcConnection();
+    const refund = await refundEscrowListing({ connection, listing });
+    if ("error" in refund) {
+      return jsonError(refund.error, 400);
+    }
   }
 
   const ok = await cancelStackListing(parsed.data.id, parsed.data.sellerWallet);

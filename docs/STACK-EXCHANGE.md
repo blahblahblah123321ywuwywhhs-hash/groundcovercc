@@ -57,7 +57,7 @@ Plain-English plan. **Not live for new coins on day 1.** One market at launch; c
 - [x] Token page Stack Exchange panel (list + buy with SOL)
 - [x] Buy flow verifies SOL payment on-chain, updates RAP from sales
 - [x] 7-day unlock · basic tier · full tier on graduation · antique tier on Genesis seal
-- [ ] On-chain escrow (buyer pays SOL → seller ships tokens is still P2P after payment)
+- [x] Escrow settlement (tokens in escrow on list · buyer pays SOL · auto-deliver tokens + pay seller)
 - [ ] Wire `top10_hoarder` badge from real holder data
 - [ ] 1M supply constant for v2 launch template
 
