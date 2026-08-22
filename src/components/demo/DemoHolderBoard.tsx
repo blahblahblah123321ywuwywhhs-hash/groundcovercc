@@ -12,9 +12,10 @@ type BoardTab = "positions" | "orders" | "holders" | "traders" | "dev";
 interface DemoHolderBoardProps {
   holders: DemoHolder[];
   trades: DemoTrade[];
+  className?: string;
 }
 
-export function DemoHolderBoard({ holders, trades }: DemoHolderBoardProps) {
+export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardProps) {
   const [tab, setTab] = useState<BoardTab>("holders");
 
   const tabs: { id: BoardTab; label: string; count?: number }[] = [
@@ -34,15 +35,20 @@ export function DemoHolderBoard({ holders, trades }: DemoHolderBoardProps) {
   }, [holders, tab, trades]);
 
   return (
-    <div className="flex min-h-[280px] flex-col border-t border-purple-900/20 bg-[#07070c]">
-      <div className="flex flex-wrap gap-1 border-b border-purple-900/20 px-2 py-2">
+    <div
+      className={cn(
+        "relative flex h-full min-h-0 flex-col overflow-hidden border border-purple-900/20 bg-[#07070c]",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap gap-0.5 border-b border-purple-900/20 px-2 py-1">
         {tabs.map(({ id, label, count }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "rounded-md px-3 py-1.5 text-xs font-medium transition",
+              "rounded-md px-2 py-1 text-[11px] font-medium transition",
               tab === id
                 ? "bg-violet-500/15 text-violet-200"
                 : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
@@ -59,7 +65,7 @@ export function DemoHolderBoard({ holders, trades }: DemoHolderBoardProps) {
           <thead className="sticky top-0 bg-[#0a0a0f] text-zinc-500">
             <tr>
               {columnsForTab(tab).map((col) => (
-                <th key={col} className="whitespace-nowrap px-3 py-2 font-medium">
+                <th key={col} className="whitespace-nowrap px-2 py-1 font-medium">
                   {col}
                 </th>
               ))}
@@ -71,7 +77,7 @@ export function DemoHolderBoard({ holders, trades }: DemoHolderBoardProps) {
                 {row.cells.map((cell, index) => (
                   <td
                     key={`${row.id}-${index}`}
-                    className={cn("whitespace-nowrap px-3 py-2 text-zinc-300", cell.className)}
+                    className={cn("whitespace-nowrap px-2 py-1 text-zinc-300", cell.className)}
                   >
                     {cell.value}
                   </td>

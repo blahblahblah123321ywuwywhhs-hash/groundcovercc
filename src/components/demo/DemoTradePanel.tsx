@@ -103,12 +103,12 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
       : (parseNumber(amount) * priceUsd) / 150;
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
-      <div className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-100/90">
-        Practice mode — fake SOL & DEMO. No wallet needed. Real swaps happen on verified tokens.
+    <div className="rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2.5">
+      <div className="mb-2 rounded-md border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[10px] leading-snug text-sky-100/90">
+        Practice mode — fake SOL & DEMO. No wallet needed.
       </div>
 
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-zinc-100">Trade</h3>
         <button
           type="button"
@@ -124,7 +124,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
         </button>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+      <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
         {(
           [
             { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
@@ -136,7 +136,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-sm font-medium transition",
+              "inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition",
               tab === id
                 ? "bg-violet-500/15 text-violet-300"
                 : "text-zinc-500 hover:text-zinc-300",
@@ -174,7 +174,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
         </div>
       ) : (
         <>
-          <div className="mb-3 flex items-center justify-between rounded-lg border border-purple-900/25 bg-zinc-900/30 px-3 py-2 text-xs">
+          <div className="mb-2 flex items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-xs">
             <span className="text-zinc-500">Balance</span>
             <span className="font-mono text-zinc-200">
               {side === "buy"
@@ -183,14 +183,14 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
             </span>
           </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+          <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
             {(["buy", "sell"] as const).map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setSide(value)}
                 className={cn(
-                  "rounded-md py-2 text-sm font-medium capitalize transition",
+                  "rounded-md py-1.5 text-xs font-medium capitalize transition",
                   side === value
                     ? value === "buy"
                       ? "bg-violet-500/15 text-violet-300"
@@ -217,7 +217,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
           </div>
 
           {side === "buy" ? (
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-2 flex flex-wrap gap-1">
               {QUICK_BUY.map((value) => (
                 <button
                   key={value}
@@ -230,7 +230,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
               ))}
             </div>
           ) : (
-            <div className="mb-3 flex flex-wrap gap-2">
+            <div className="mb-2 flex flex-wrap gap-1">
               {SELL_PCT.map((value) => (
                 <button
                   key={value}
@@ -248,10 +248,10 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             inputMode="decimal"
-            className="mb-4 w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+            className="mb-2 w-full rounded-md border border-purple-900/30 bg-zinc-900/70 px-2.5 py-1.5 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
           />
 
-          <div className="mb-4 space-y-2 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs">
+          <div className="mb-2 space-y-1 rounded-md border border-purple-900/25 bg-zinc-900/30 p-2 text-[11px]">
             <div className="flex justify-between text-zinc-400">
               <span>You receive</span>
               <span className="font-mono text-zinc-200">
@@ -275,7 +275,7 @@ export function DemoTradePanel({ priceUsd, onTrade }: DemoTradePanelProps) {
             type="button"
             onClick={execute}
             disabled={busy || parseNumber(amount) <= 0}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-violet-500 py-2 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {side === "buy" ? "Buy DEMO" : "Sell DEMO"}

@@ -6,9 +6,18 @@ export type DemoPanelId =
   | "insights"
   | "trade";
 
+export interface DemoPanelPlacement {
+  id: DemoPanelId;
+  col: number;
+  row: number;
+  colSpan: number;
+  rowSpan: number;
+  hidden?: boolean;
+}
+
 export interface DemoLayoutConfig {
-  order: DemoPanelId[];
-  hidden: DemoPanelId[];
+  version: 2;
+  panels: DemoPanelPlacement[];
 }
 
 export const DEMO_PANEL_LABELS: Record<DemoPanelId, string> = {
@@ -20,13 +29,30 @@ export const DEMO_PANEL_LABELS: Record<DemoPanelId, string> = {
   trade: "Trade panel",
 };
 
+export const GRID_COLS = 12;
+
+export const PANEL_MIN_SIZE: Record<DemoPanelId, { colSpan: number; rowSpan: number }> = {
+  tokenStrip: { colSpan: 4, rowSpan: 2 },
+  chart: { colSpan: 4, rowSpan: 6 },
+  holderBoard: { colSpan: 4, rowSpan: 3 },
+  trade: { colSpan: 3, rowSpan: 4 },
+  insights: { colSpan: 3, rowSpan: 3 },
+  bubbleMap: { colSpan: 3, rowSpan: 3 },
+};
+
 export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
-  order: ["tokenStrip", "chart", "holderBoard", "trade", "insights", "bubbleMap"],
-  hidden: [],
+  version: 2,
+  panels: [
+    { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2 },
+    { id: "chart", col: 1, row: 3, colSpan: 8, rowSpan: 10 },
+    { id: "trade", col: 9, row: 3, colSpan: 4, rowSpan: 6 },
+    { id: "insights", col: 9, row: 9, colSpan: 4, rowSpan: 4 },
+    { id: "holderBoard", col: 1, row: 13, colSpan: 8, rowSpan: 5 },
+    { id: "bubbleMap", col: 9, row: 13, colSpan: 4, rowSpan: 5 },
+  ],
 };
 
 const STORAGE_KEY = "groundcover-demo-layout";
-
 const ALL_PANEL_IDS: DemoPanelId[] = [
   "chart",
   "tokenStrip",
@@ -36,23 +62,72 @@ const ALL_PANEL_IDS: DemoPanelId[] = [
   "bubbleMap",
 ];
 
+interface LegacyLayoutConfig {
+  order?: DemoPanelId[];
+  hidden?: DemoPanelId[];
+}
+
+function clampSpan(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function clampCol(col: number, colSpan: number): number {
+  return Math.max(1, Math.min(GRID_COLS - colSpan + 1, col));
+}
+
+export function normalizePanelPlacement(panel: DemoPanelPlacement): DemoPanelPlacement {
+  const mins = PANEL_MIN_SIZE[panel.id];
+  const colSpan = clampSpan(panel.colSpan, mins.colSpan, GRID_COLS);
+  const rowSpan = clampSpan(panel.rowSpan, mins.rowSpan, 40);
+  return {
+    ...panel,
+    col: clampCol(panel.col, colSpan),
+    row: Math.max(1, panel.row),
+    colSpan,
+    rowSpan,
+  };
+}
+
+export function normalizeLayout(config: DemoLayoutConfig): DemoLayoutConfig {
+  const byId = new Map<DemoPanelId, DemoPanelPlacement>();
+
+  for (const panel of config.panels) {
+    if (!ALL_PANEL_IDS.includes(panel.id)) continue;
+    byId.set(panel.id, normalizePanelPlacement(panel));
+  }
+
+  for (const id of ALL_PANEL_IDS) {
+    if (!byId.has(id)) {
+      const fallback = DEFAULT_DEMO_LAYOUT.panels.find((panel) => panel.id === id);
+      if (fallback) byId.set(id, normalizePanelPlacement({ ...fallback }));
+    }
+  }
+
+  return {
+    version: 2,
+    panels: ALL_PANEL_IDS.map((id) => byId.get(id)!),
+  };
+}
+
+function migrateLegacyLayout(legacy: LegacyLayoutConfig): DemoLayoutConfig {
+  const hidden = new Set(legacy.hidden ?? []);
+  const panels = DEFAULT_DEMO_LAYOUT.panels.map((panel) => ({
+    ...panel,
+    hidden: hidden.has(panel.id),
+  }));
+  return normalizeLayout({ version: 2, panels });
+}
+
 export function loadDemoLayout(): DemoLayoutConfig {
   if (typeof window === "undefined") return DEFAULT_DEMO_LAYOUT;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_DEMO_LAYOUT;
-    const parsed = JSON.parse(raw) as Partial<DemoLayoutConfig>;
-    const order = (parsed.order ?? DEFAULT_DEMO_LAYOUT.order).filter((id): id is DemoPanelId =>
-      ALL_PANEL_IDS.includes(id as DemoPanelId),
-    );
-    const hidden = (parsed.hidden ?? []).filter((id): id is DemoPanelId =>
-      ALL_PANEL_IDS.includes(id as DemoPanelId),
-    );
-    const mergedOrder = [...new Set([...order, ...DEFAULT_DEMO_LAYOUT.order])];
-    return {
-      order: mergedOrder.length ? mergedOrder : DEFAULT_DEMO_LAYOUT.order,
-      hidden,
-    };
+    const parsed = JSON.parse(raw) as DemoLayoutConfig | LegacyLayoutConfig;
+    if ("version" in parsed && parsed.version === 2) {
+      return normalizeLayout(parsed);
+    }
+    return migrateLegacyLayout(parsed as LegacyLayoutConfig);
   } catch {
     return DEFAULT_DEMO_LAYOUT;
   }
@@ -60,29 +135,62 @@ export function loadDemoLayout(): DemoLayoutConfig {
 
 export function saveDemoLayout(config: DemoLayoutConfig): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeLayout(config)));
 }
 
 export function isPanelVisible(config: DemoLayoutConfig, id: DemoPanelId): boolean {
-  return !config.hidden.includes(id);
+  const panel = config.panels.find((entry) => entry.id === id);
+  return panel ? !panel.hidden : false;
 }
 
-export type DemoPanelColumn = "main" | "side";
+export function visiblePanels(config: DemoLayoutConfig): DemoPanelPlacement[] {
+  return config.panels.filter((panel) => !panel.hidden);
+}
 
-export const DEMO_PANEL_COLUMN: Record<DemoPanelId, DemoPanelColumn> = {
-  chart: "main",
-  tokenStrip: "main",
-  holderBoard: "main",
-  trade: "side",
-  insights: "side",
-  bubbleMap: "side",
-};
+export function hiddenPanels(config: DemoLayoutConfig): DemoPanelPlacement[] {
+  return config.panels.filter((panel) => panel.hidden);
+}
 
-export function visiblePanelsInColumn(
+export function updatePanelPlacement(
   config: DemoLayoutConfig,
-  column: DemoPanelColumn,
-): DemoPanelId[] {
-  return config.order.filter(
-    (id) => DEMO_PANEL_COLUMN[id] === column && isPanelVisible(config, id),
+  id: DemoPanelId,
+  patch: Partial<DemoPanelPlacement>,
+): DemoLayoutConfig {
+  return normalizeLayout({
+    version: 2,
+    panels: config.panels.map((panel) =>
+      panel.id === id ? normalizePanelPlacement({ ...panel, ...patch }) : panel,
+    ),
+  });
+}
+
+export function showPanel(
+  config: DemoLayoutConfig,
+  id: DemoPanelId,
+  placement?: Partial<DemoPanelPlacement>,
+): DemoLayoutConfig {
+  const maxRow = config.panels.reduce(
+    (max, panel) => (panel.hidden ? max : Math.max(max, panel.row + panel.rowSpan)),
+    1,
+  );
+  const mins = PANEL_MIN_SIZE[id];
+  const existing = config.panels.find((panel) => panel.id === id);
+  return updatePanelPlacement(config, id, {
+    hidden: false,
+    col: placement?.col ?? 1,
+    row: placement?.row ?? maxRow + 1,
+    colSpan: placement?.colSpan ?? existing?.colSpan ?? mins.colSpan,
+    rowSpan: placement?.rowSpan ?? existing?.rowSpan ?? mins.rowSpan,
+  });
+}
+
+export function hidePanel(config: DemoLayoutConfig, id: DemoPanelId): DemoLayoutConfig {
+  return updatePanelPlacement(config, id, { hidden: true });
+}
+
+export function gridRowCount(config: DemoLayoutConfig): number {
+  return visiblePanels(config).reduce(
+    (max, panel) => Math.max(max, panel.row + panel.rowSpan),
+    8,
   );
 }

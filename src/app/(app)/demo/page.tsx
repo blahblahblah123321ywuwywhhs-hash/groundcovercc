@@ -16,7 +16,7 @@ export default function DemoPage() {
       <Suspense fallback={null}>
         <MobileNav />
       </Suspense>
-      <div className="-m-4 flex min-h-[calc(100dvh-4.5rem)] flex-col lg:-m-6">
+      <div className="-m-4 lg:-m-6">
         <DemoCoinView />
       </div>
     </>

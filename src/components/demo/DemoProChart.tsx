@@ -32,6 +32,9 @@ import { cn } from "@/lib/utils";
 
 type DrawMode = "none" | "level" | "trendline";
 
+const RSI_CHART_HEIGHT = 52;
+const MACD_CHART_HEIGHT = 44;
+
 interface DemoProChartProps {
   data: OhlcvCandle[];
   timeframe: ChartTimeframe;
@@ -118,20 +121,28 @@ export function DemoProChart({
     ref.current = null;
   };
 
-  const buildBaseOptions = (height: number, width: number) => ({
+  const buildBaseOptions = (
+    height: number,
+    width: number,
+    options?: { hideTimeScale?: boolean; hideLogo?: boolean },
+  ) => ({
     layout: {
       background: { type: ColorType.Solid, color: "transparent" },
       textColor: "#71717a",
+      ...(options?.hideLogo ? { attributionLogo: false } : {}),
     },
     grid: {
       vertLines: { color: "rgba(39, 39, 42, 0.35)" },
       horzLines: { color: "rgba(39, 39, 42, 0.35)" },
     },
     rightPriceScale: { borderColor: "rgba(39, 39, 42, 0.8)" },
-    timeScale: { borderColor: "rgba(39, 39, 42, 0.8)", visible: true },
+    timeScale: {
+      borderColor: "rgba(39, 39, 42, 0.8)",
+      visible: !options?.hideTimeScale,
+    },
     crosshair: { mode: CrosshairMode.Normal },
     width: Math.max(width, 1),
-    height: Math.max(height, 280),
+    height: Math.max(Math.round(height), 1),
   });
 
   const handleChartClickRef = useRef<(param: MouseEventParams<Time>) => void>(() => {});
@@ -185,7 +196,7 @@ export function DemoProChart({
 
     const container = mainRef.current;
     const chart = createChart(container, {
-      ...buildBaseOptions(container.clientHeight || 360, container.clientWidth),
+      ...buildBaseOptions(Math.max(container.clientHeight, 120), container.clientWidth),
       rightPriceScale: {
         borderColor: "rgba(39, 39, 42, 0.8)",
         scaleMargins: { top: 0.08, bottom: showVolume ? 0.28 : 0.05 },
@@ -272,7 +283,7 @@ export function DemoProChart({
       if (!container || !mainChartRef.current) return;
       mainChartRef.current.applyOptions({
         width: Math.max(container.clientWidth, 1),
-        height: Math.max(container.clientHeight, 280),
+        height: Math.max(container.clientHeight, 120),
       });
     };
 
@@ -311,7 +322,13 @@ export function DemoProChart({
     }
     removeChart(rsiChartRef);
     const container = rsiRef.current;
-    const chart = createChart(container, buildBaseOptions(96, container.clientWidth));
+    const chart = createChart(
+      container,
+      buildBaseOptions(RSI_CHART_HEIGHT, container.clientWidth, {
+        hideTimeScale: true,
+        hideLogo: true,
+      }),
+    );
     rsiChartRef.current = chart;
 
     const rsiSeries = chart.addSeries(LineSeries, {
@@ -327,7 +344,11 @@ export function DemoProChart({
 
     if (mainChartRef.current) syncCharts(mainChartRef.current, [chart]);
 
-    const resize = () => chart.applyOptions({ width: Math.max(container.clientWidth, 1) });
+    const resize = () =>
+      chart.applyOptions({
+        width: Math.max(container.clientWidth, 1),
+        height: RSI_CHART_HEIGHT,
+      });
     const observer = new ResizeObserver(resize);
     observer.observe(container);
     resize();
@@ -345,7 +366,13 @@ export function DemoProChart({
     }
     removeChart(macdChartRef);
     const container = macdRef.current;
-    const chart = createChart(container, buildBaseOptions(88, container.clientWidth));
+    const chart = createChart(
+      container,
+      buildBaseOptions(MACD_CHART_HEIGHT, container.clientWidth, {
+        hideTimeScale: true,
+        hideLogo: true,
+      }),
+    );
     macdChartRef.current = chart;
 
     const histogram = chart.addSeries(HistogramSeries, {
@@ -377,7 +404,11 @@ export function DemoProChart({
 
     if (mainChartRef.current) syncCharts(mainChartRef.current, [chart]);
 
-    const resize = () => chart.applyOptions({ width: Math.max(container.clientWidth, 1) });
+    const resize = () =>
+      chart.applyOptions({
+        width: Math.max(container.clientWidth, 1),
+        height: MACD_CHART_HEIGHT,
+      });
     const observer = new ResizeObserver(resize);
     observer.observe(container);
     resize();
@@ -442,11 +473,11 @@ export function DemoProChart({
     <div
       ref={shellRef}
       className={cn(
-        "flex min-h-[420px] flex-1 flex-col border-b border-purple-900/20 bg-[#07070c]",
+        "relative isolate flex h-full min-h-0 flex-col overflow-hidden border-b border-purple-900/20 bg-[#07070c]",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-900/20 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-purple-900/20 px-2 py-1">
         <div className="flex flex-wrap items-center gap-1">
           {CHART_TIMEFRAMES.map(({ label }) => (
             <button
@@ -505,7 +536,7 @@ export function DemoProChart({
       </div>
 
       {settingsOpen && (
-        <div className="flex flex-wrap gap-2 border-b border-purple-900/20 px-3 py-2">
+        <div className="flex flex-wrap gap-1.5 border-b border-purple-900/20 px-2 py-1">
           <StudyChip active={showVolume} label="Volume" onClick={() => setShowVolume((v) => !v)} />
           <StudyChip active={showMa7} label="MA7" onClick={() => setShowMa7((v) => !v)} />
           <StudyChip active={showMa25} label="MA25" onClick={() => setShowMa25((v) => !v)} />
@@ -516,15 +547,15 @@ export function DemoProChart({
       )}
 
       {(drawMode !== "none" || pendingTrend) && (
-        <p className="border-b border-violet-500/20 bg-violet-500/10 px-3 py-1.5 text-[11px] text-violet-200">
+        <p className="border-b border-violet-500/20 bg-violet-500/10 px-2 py-1 text-[10px] text-violet-200">
           {drawMode === "level" && "Click the chart to place a horizontal key level."}
           {drawMode === "trendline" && !pendingTrend && "Click start point, then click end point for trendline."}
           {pendingTrend && "Select the second point to finish the trendline."}
         </p>
       )}
 
-      <div className="relative min-h-[360px] flex-1">
-        <div ref={mainRef} className="absolute inset-0 min-h-[360px] w-full" />
+      <div className="relative min-h-[120px] flex-1 overflow-hidden">
+        <div ref={mainRef} className="h-full w-full overflow-hidden" />
         <svg
           ref={overlayRef}
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -555,16 +586,16 @@ export function DemoProChart({
       </div>
 
       {showRsi && (
-        <div className="border-t border-purple-900/20">
-          <p className="px-3 py-1 text-[10px] uppercase tracking-wide text-zinc-600">RSI (14)</p>
-          <div ref={rsiRef} className="h-24 w-full" />
+        <div className="shrink-0 overflow-hidden border-t border-purple-900/20">
+          <p className="px-2 py-0.5 text-[9px] uppercase tracking-wide text-zinc-600">RSI (14)</p>
+          <div ref={rsiRef} className="h-[52px] w-full overflow-hidden" />
         </div>
       )}
 
       {showMacd && (
-        <div className="border-t border-purple-900/20">
-          <p className="px-3 py-1 text-[10px] uppercase tracking-wide text-zinc-600">MACD</p>
-          <div ref={macdRef} className="h-[88px] w-full" />
+        <div className="shrink-0 overflow-hidden border-t border-purple-900/20">
+          <p className="px-2 py-0.5 text-[9px] uppercase tracking-wide text-zinc-600">MACD</p>
+          <div ref={macdRef} className="h-[44px] w-full overflow-hidden" />
         </div>
       )}
     </div>
