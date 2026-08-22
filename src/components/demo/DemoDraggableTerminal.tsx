@@ -164,12 +164,11 @@ export function DemoDraggableTerminal({
       <div
         ref={gridRef}
         className={cn(
-          "relative grid grid-cols-12 gap-1",
+          "relative grid grid-cols-12 content-start gap-1",
           editMode && "rounded-lg border border-violet-500/30 bg-violet-500/[0.03] p-1",
         )}
         style={{
           gridAutoRows: `${ROW_PX}px`,
-          minHeight: rows * ROW_PX,
         }}
         onPointerMove={
           dragMode || paletteDragId ? onPointerMove : undefined

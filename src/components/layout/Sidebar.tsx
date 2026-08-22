@@ -24,35 +24,33 @@ function SidebarToggleButton({
   toggleSidebar,
 }: Pick<SidebarControl, "visible" | "toggleSidebar"> & { compact: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={toggleSidebar}
+    <div
       className={cn(
-        "sidebar-toggle fixed top-1/2 z-50 hidden -translate-y-1/2 lg:flex",
-        visible
-          ? cn(
-              compact ? "left-52" : "left-60",
-              "-translate-x-1/2 rounded-lg border border-purple-900/40",
-            )
-          : "left-0 translate-x-0 rounded-r-lg border border-l-0 border-purple-900/40",
-        "bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 hover:border-violet-500/40 hover:text-violet-300",
+        "group/toggle fixed top-0 z-50 hidden h-dvh w-5 lg:block",
+        visible ? (compact ? "left-[calc(13rem-10px)]" : "left-[calc(15rem-10px)]") : "left-0",
       )}
-      aria-label={visible ? "Hide navigation" : "Show navigation"}
-      title={visible ? "Hide sidebar" : "Show sidebar"}
     >
-      <span
+      <button
+        type="button"
+        onClick={toggleSidebar}
         className={cn(
-          "flex items-center justify-center",
+          "sidebar-toggle absolute top-1/2 flex -translate-y-1/2 items-center justify-center opacity-0 transition-[opacity,transform,border-color,color] duration-200 group-hover/toggle:opacity-100 focus-visible:opacity-100",
+          visible
+            ? "-translate-x-1/2 rounded-lg border border-purple-900/40"
+            : "translate-x-0 rounded-r-lg border border-l-0 border-purple-900/40",
           compact ? "h-8 w-8" : "h-10 w-10",
+          "bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 hover:border-violet-500/40 hover:text-violet-300",
         )}
+        aria-label={visible ? "Hide navigation" : "Show navigation"}
+        title={visible ? "Hide sidebar" : "Show sidebar"}
       >
         {visible ? (
           <ChevronLeft className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
         ) : (
           <ChevronRight className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
         )}
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }
 
