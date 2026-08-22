@@ -5,14 +5,20 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Bell,
+  BookOpen,
   Globe,
+  History,
   LayoutGrid,
   Palette,
   SlidersHorizontal,
   User,
 } from "lucide-react";
+import { DictionaryPanel } from "@/components/dictionary/DictionaryPanel";
+import { HistoryView } from "@/components/history/HistoryView";
 import { MetricCheckbox } from "@/components/settings/MetricCheckbox";
+import { SettingsNav } from "@/components/settings/SettingsNav";
 import { useSettings } from "@/lib/settings/context";
+import { settingsSectionId } from "@/lib/settings/sections";
 import { ALL_NAV_ITEMS } from "@/lib/navigation";
 import {
   ADVANCED_METRIC_OPTIONS,
@@ -44,7 +50,7 @@ export function SettingsView() {
     metricsTab === "simplified" ? SIMPLIFIED_METRIC_OPTIONS : ADVANCED_METRIC_OPTIONS;
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 pb-8 min-h-[calc(100dvh-8rem)]">
+    <div className="mx-auto w-full max-w-5xl space-y-6 pb-8 min-h-[calc(100dvh-8rem)]">
       <Link
         href="/market"
         className="inline-flex items-center gap-2 text-sm text-zinc-400 transition hover:text-zinc-200"
@@ -56,182 +62,229 @@ export function SettingsView() {
       <div>
         <h1 className="text-2xl font-semibold text-zinc-100">Settings</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Language, appearance, alerts, and what shows on token pages.
+          Language, appearance, trade history, dictionary, and what shows on token pages.
         </p>
       </div>
 
-      <SettingsSection icon={User} title="Account" description="Profile, username, banner, and bio.">
-        <Link
-          href="/profile/edit"
-          className="inline-flex rounded-xl border border-purple-900/30 bg-zinc-900/40 px-4 py-2.5 text-sm text-violet-300 transition hover:border-violet-500/30 hover:text-violet-200"
-        >
-          Edit profile
-        </Link>
-      </SettingsSection>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+        <SettingsNav />
 
-      <SettingsSection icon={Globe} title="Language & region" description="Display language and quote currency.">
-        <SelectRow
-          label="Language"
-          value={settings.language}
-          onChange={(value) => updateSettings({ language: value as AppLanguage })}
-          options={LANGUAGE_OPTIONS.map(({ id, label }) => ({ value: id, label }))}
-        />
-        <SelectRow
-          label="Currency"
-          value={settings.currency}
-          onChange={(value) => updateSettings({ currency: value as AppCurrency })}
-          options={CURRENCY_OPTIONS.map(({ id, label }) => ({ value: id, label }))}
-        />
-      </SettingsSection>
-
-      <SettingsSection icon={Palette} title="Appearance" description="How GroundCover looks on your device.">
-        <SelectRow
-          label="Chart theme"
-          value={settings.chartTheme}
-          onChange={(value) => updateSettings({ chartTheme: value as ChartThemePreference })}
-          options={[
-            { value: "dark", label: "Dark" },
-            { value: "light", label: "Light" },
-            { value: "system", label: "System" },
-          ]}
-        />
-        <ToggleRow
-          label="Compact layout"
-          description="Tighter spacing on feeds and tables."
-          checked={settings.compactLayout}
-          onChange={(checked) => updateSettings({ compactLayout: checked })}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        icon={Bell}
-        title="Notifications"
-        description="Alerts from artists you follow on Premiere."
-      >
-        <ToggleRow
-          label="Premiere alerts"
-          description="Premiere drops from followed artists in your bell feed."
-          checked={settings.premiereAlerts}
-          onChange={(checked) => updateSettings({ premiereAlerts: checked })}
-        />
-        <ToggleRow
-          label="Announcement alerts"
-          description="Videos and live streams from followed artists."
-          checked={settings.announcementAlerts}
-          onChange={(checked) => updateSettings({ announcementAlerts: checked })}
-        />
-        <ToggleRow
-          label="Beat drop bid alerts"
-          description="When someone outbids you on an unreleased snippet."
-          checked={settings.snippetBidAlerts}
-          onChange={(checked) => updateSettings({ snippetBidAlerts: checked })}
-        />
-        <ToggleRow
-          label="Price alert sounds"
-          description="Play a sound on big moves (coming soon)."
-          checked={settings.priceAlertSounds}
-          onChange={(checked) => updateSettings({ priceAlertSounds: checked })}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        icon={LayoutGrid}
-        title="Sidebar navigation"
-        description="Hide items you do not use. Remaining links auto-scale to fill the sidebar."
-      >
-        <ul className="space-y-2">
-          {ALL_NAV_ITEMS.map(({ href, label, pinned, devOnly }) => (
-            <li key={href}>
-              <MetricCheckbox
-                label={`${label}${devOnly ? " (Rap Dev)" : ""}${pinned ? " — pinned" : ""}`}
-                checked={pinned ? true : isNavItemVisible(href)}
-                onChange={(checked) => toggleNavItem(href, checked)}
-                disabled={Boolean(pinned)}
-              />
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          onClick={resetNavItems}
-          className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
-        >
-          Reset sidebar to default
-        </button>
-      </SettingsSection>
-
-      <SettingsSection icon={LayoutGrid} title="Data" description="Refresh and cache behavior.">
-        <ToggleRow
-          label="Auto-refresh market data"
-          description="Keep bubbles and feeds updating in the background."
-          checked={settings.autoRefreshFeed}
-          onChange={(checked) => updateSettings({ autoRefreshFeed: checked })}
-        />
-        <button
-          type="button"
-          onClick={() => {
-            if (typeof window !== "undefined") {
-              window.localStorage.removeItem("groundcover-search-history");
-              window.localStorage.removeItem("groundcover-watchlist");
-            }
-          }}
-          className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-rose-500/30 hover:text-rose-300"
-        >
-          Clear local watchlist & search history
-        </button>
-      </SettingsSection>
-
-      <SettingsSection
-        icon={SlidersHorizontal}
-        title="Token page metrics"
-        description={`${enabledCount} metric${enabledCount === 1 ? "" : "s"} visible on token pages.`}
-      >
-        <div className="mb-3 flex rounded-lg border border-purple-900/25 p-1">
-          {(["simplified", "advanced"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setMetricsTab(value)}
-              className={cn(
-                "flex-1 rounded-md py-2 text-xs font-medium capitalize transition",
-                metricsTab === value
-                  ? "bg-violet-500/15 text-violet-200"
-                  : "text-zinc-500 hover:text-zinc-300",
-              )}
+        <div className="min-w-0 flex-1 space-y-6 scroll-mt-24">
+          <SettingsSection
+            id="account"
+            icon={User}
+            title="Account"
+            description="Profile, username, banner, and bio."
+          >
+            <Link
+              href="/profile/edit"
+              className="inline-flex rounded-xl border border-purple-900/30 bg-zinc-900/40 px-4 py-2.5 text-sm text-violet-300 transition hover:border-violet-500/30 hover:text-violet-200"
             >
-              {value}
+              Edit profile
+            </Link>
+          </SettingsSection>
+
+          <SettingsSection
+            id="language"
+            icon={Globe}
+            title="Language & region"
+            description="Display language and quote currency."
+          >
+            <SelectRow
+              label="Language"
+              value={settings.language}
+              onChange={(value) => updateSettings({ language: value as AppLanguage })}
+              options={LANGUAGE_OPTIONS.map(({ id, label }) => ({ value: id, label }))}
+            />
+            <SelectRow
+              label="Currency"
+              value={settings.currency}
+              onChange={(value) => updateSettings({ currency: value as AppCurrency })}
+              options={CURRENCY_OPTIONS.map(({ id, label }) => ({ value: id, label }))}
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            id="appearance"
+            icon={Palette}
+            title="Appearance"
+            description="How GroundCover looks on your device."
+          >
+            <SelectRow
+              label="Chart theme"
+              value={settings.chartTheme}
+              onChange={(value) => updateSettings({ chartTheme: value as ChartThemePreference })}
+              options={[
+                { value: "dark", label: "Dark" },
+                { value: "light", label: "Light" },
+                { value: "system", label: "System" },
+              ]}
+            />
+            <ToggleRow
+              label="Compact layout"
+              description="Tighter spacing on feeds and tables."
+              checked={settings.compactLayout}
+              onChange={(checked) => updateSettings({ compactLayout: checked })}
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            id="notifications"
+            icon={Bell}
+            title="Notifications"
+            description="Alerts from artists you follow on Premiere."
+          >
+            <ToggleRow
+              label="Premiere alerts"
+              description="Premiere drops from followed artists in your bell feed."
+              checked={settings.premiereAlerts}
+              onChange={(checked) => updateSettings({ premiereAlerts: checked })}
+            />
+            <ToggleRow
+              label="Announcement alerts"
+              description="Videos and live streams from followed artists."
+              checked={settings.announcementAlerts}
+              onChange={(checked) => updateSettings({ announcementAlerts: checked })}
+            />
+            <ToggleRow
+              label="Beat drop bid alerts"
+              description="When someone outbids you on an unreleased snippet."
+              checked={settings.snippetBidAlerts}
+              onChange={(checked) => updateSettings({ snippetBidAlerts: checked })}
+            />
+            <ToggleRow
+              label="Price alert sounds"
+              description="Play a sound on big moves (coming soon)."
+              checked={settings.priceAlertSounds}
+              onChange={(checked) => updateSettings({ priceAlertSounds: checked })}
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            id="sidebar"
+            icon={LayoutGrid}
+            title="Sidebar navigation"
+            description="Hide items you do not use. Remaining links auto-scale to fill the sidebar."
+          >
+            <ul className="space-y-2">
+              {ALL_NAV_ITEMS.map(({ href, label, pinned, devOnly }) => (
+                <li key={href}>
+                  <MetricCheckbox
+                    label={`${label}${devOnly ? " (Rap Dev)" : ""}${pinned ? " — pinned" : ""}`}
+                    checked={pinned ? true : isNavItemVisible(href)}
+                    onChange={(checked) => toggleNavItem(href, checked)}
+                    disabled={Boolean(pinned)}
+                  />
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              onClick={resetNavItems}
+              className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
+            >
+              Reset sidebar to default
             </button>
-          ))}
+          </SettingsSection>
+
+          <SettingsSection
+            id="history"
+            icon={History}
+            title="Trade history"
+            description="Your wins, losses, buys, sells, and sends in one feed."
+          >
+            <HistoryView embedded />
+          </SettingsSection>
+
+          <SettingsSection
+            id="dictionary"
+            icon={BookOpen}
+            title="Dictionary"
+            description="Memecoin and trading terms explained in plain language."
+          >
+            <DictionaryPanel embedded />
+          </SettingsSection>
+
+          <SettingsSection id="data" icon={LayoutGrid} title="Data" description="Refresh and cache behavior.">
+            <ToggleRow
+              label="Auto-refresh market data"
+              description="Keep bubbles and feeds updating in the background."
+              checked={settings.autoRefreshFeed}
+              onChange={(checked) => updateSettings({ autoRefreshFeed: checked })}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.localStorage.removeItem("groundcover-search-history");
+                  window.localStorage.removeItem("groundcover-watchlist");
+                }
+              }}
+              className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-rose-500/30 hover:text-rose-300"
+            >
+              Clear local watchlist & search history
+            </button>
+          </SettingsSection>
+
+          <SettingsSection
+            id="metrics"
+            icon={SlidersHorizontal}
+            title="Token page metrics"
+            description={`${enabledCount} metric${enabledCount === 1 ? "" : "s"} visible on token pages.`}
+          >
+            <div className="mb-3 flex rounded-lg border border-purple-900/25 p-1">
+              {(["simplified", "advanced"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setMetricsTab(value)}
+                  className={cn(
+                    "flex-1 rounded-md py-2 text-xs font-medium capitalize transition",
+                    metricsTab === value
+                      ? "bg-violet-500/15 text-violet-200"
+                      : "text-zinc-500 hover:text-zinc-300",
+                  )}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <ul className="space-y-2">
+              {metricOptions.map(({ key, label }) => (
+                <li key={key}>
+                  <MetricCheckbox
+                    label={label}
+                    checked={enabledMetrics[key]}
+                    onChange={(checked) => toggleMetric(key, checked)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </SettingsSection>
         </div>
-        <ul className="space-y-2">
-          {metricOptions.map(({ key, label }) => (
-            <li key={key}>
-              <MetricCheckbox
-                label={label}
-                checked={enabledMetrics[key]}
-                onChange={(checked) => toggleMetric(key, checked)}
-              />
-            </li>
-          ))}
-        </ul>
-      </SettingsSection>
+      </div>
     </div>
   );
 }
 
 function SettingsSection({
+  id,
   icon: Icon,
   title,
   description,
   children,
 }: {
+  id: string;
   icon: typeof Globe;
   title: string;
   description: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <section
+      id={settingsSectionId(id)}
+      className="scroll-mt-24 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5"
+    >
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">
           <Icon className="h-4 w-4" />

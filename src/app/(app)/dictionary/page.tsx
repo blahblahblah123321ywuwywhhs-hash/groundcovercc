@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { DictionaryPanel } from "@/components/dictionary/DictionaryPanel";
-import { MobileNav } from "@/components/layout/MobileNav";
+import { SettingsSectionRedirect } from "@/components/settings/SettingsSectionRedirect";
 import { createPageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = createPageMetadata({
@@ -11,12 +9,5 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default function DictionaryPage() {
-  return (
-    <>
-      <Suspense fallback={null}>
-        <MobileNav />
-      </Suspense>
-      <DictionaryPanel />
-    </>
-  );
+  return <SettingsSectionRedirect section="dictionary" />;
 }

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { DICTIONARY_TERMS } from "@/lib/dictionary/terms";
 
-export function DictionaryPanel() {
+export function DictionaryPanel({ embedded = false }: { embedded?: boolean }) {
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState<string | null>(DICTIONARY_TERMS[0]?.term ?? null);
 
@@ -20,12 +20,14 @@ export function DictionaryPanel() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-100">Dictionary</h1>
-        <p className="text-sm text-zinc-500">
-          Memecoin and trading terms explained in plain language.
-        </p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-xl font-semibold text-zinc-100">Dictionary</h1>
+          <p className="text-sm text-zinc-500">
+            Memecoin and trading terms explained in plain language.
+          </p>
+        </div>
+      )}
 
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />

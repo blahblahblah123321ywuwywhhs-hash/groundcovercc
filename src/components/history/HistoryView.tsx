@@ -11,7 +11,7 @@ import {
 import { formatUsd } from "@/lib/format";
 import { cn, percentColor } from "@/lib/utils";
 
-export function HistoryView() {
+export function HistoryView({ embedded = false }: { embedded?: boolean }) {
   const [entries, setEntries] = useState<TradeHistoryEntry[]>([]);
 
   useEffect(() => {
@@ -25,10 +25,14 @@ export function HistoryView() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold text-zinc-100">Trade History</h1>
-        <p className="text-sm text-zinc-500">Your wins, losses, buys, sells, and sends in one feed.</p>
-      </div>
+      {!embedded && (
+        <div>
+          <h1 className="text-xl font-semibold text-zinc-100">Trade History</h1>
+          <p className="text-sm text-zinc-500">
+            Your wins, losses, buys, sells, and sends in one feed.
+          </p>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat label="Wins" value={String(summary.wins)} />

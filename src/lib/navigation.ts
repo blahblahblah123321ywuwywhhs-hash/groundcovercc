@@ -1,7 +1,5 @@
 import {
-  BookOpen,
   Coins,
-  History,
   Layers,
   Megaphone,
   Music2,
@@ -34,8 +32,6 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/demo", label: "Demo Coin", icon: Sparkles, bookmarkFont: true },
   { href: "/vault", label: "My Vault", icon: Layers, bookmarkFont: true },
   { href: "/watchlist", label: "Watchlist", icon: Star, bookmarkFont: true },
-  { href: "/history", label: "History", icon: History, bookmarkFont: true },
-  { href: "/dictionary", label: "Dictionary", icon: BookOpen, bookmarkFont: true },
 ];
 
 export const DEV_NAV: NavItem[] = [
@@ -77,6 +73,17 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
     };
   }
 
+  if (visibleCount <= 4) {
+    return {
+      navGap: "gap-2",
+      navPadding: "px-3 py-5",
+      itemClass: "gap-4 rounded-xl px-4 py-4",
+      iconClass: "h-5 w-5",
+      bookmarkText: "font-bookmark text-xl",
+      regularText: "text-lg",
+    };
+  }
+
   if (visibleCount <= 6) {
     return {
       navGap: "gap-1.5",
@@ -85,6 +92,17 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       iconClass: "h-5 w-5",
       bookmarkText: "font-bookmark text-lg",
       regularText: "text-base",
+    };
+  }
+
+  if (visibleCount <= 8) {
+    return {
+      navGap: "gap-1.5",
+      navPadding: "px-3 py-3.5",
+      itemClass: "gap-3 rounded-xl px-4 py-3",
+      iconClass: "h-4 w-4",
+      bookmarkText: "font-bookmark text-base",
+      regularText: "text-sm",
     };
   }
 
@@ -108,7 +126,5 @@ export const MOBILE_NAV = MAIN_NAV.filter((item) =>
     "/beat-drops",
     "/vault",
     "/watchlist",
-    "/history",
-    "/dictionary",
   ].includes(item.href),
 );

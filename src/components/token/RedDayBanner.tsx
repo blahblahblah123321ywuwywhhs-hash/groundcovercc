@@ -28,7 +28,7 @@ export function RedDayBanner({ priceChange24h, artistName }: RedDayBannerProps) 
             for {artist} — you don&apos;t have to stare at the chart.
           </p>
           <Link
-            href="/dictionary"
+            href="/settings#dictionary"
             className="mt-3 inline-flex text-xs text-sky-300/90 hover:text-sky-200 hover:underline"
           >
             What&apos;s a cooling off day? →

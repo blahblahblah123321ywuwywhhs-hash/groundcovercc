@@ -94,12 +94,14 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const visibleCount = mainItems.length + devItems.length + (isAdmin ? 1 : 0);
   const layout = getNavLayoutScale(visibleCount, compact);
   const sidebarWidth = compact ? "w-52" : "w-60";
-  const navScrollable = visibleCount > 8;
+  const navScrollable = visibleCount > 9;
+  const fillSidebar = !navScrollable;
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>
     cn(
       "flex shrink-0 items-center transition-colors",
       layout.itemClass,
+      fillSidebar && "min-h-0 flex-1",
       bookmarkFont ? layout.bookmarkText : layout.regularText,
       active
         ? "bg-violet-500/10 text-violet-300"
@@ -147,6 +149,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
             className={cn(
               "flex min-h-0 flex-1 flex-col",
               navScrollable ? "overflow-y-auto scrollbar-none" : "overflow-hidden",
+              fillSidebar && "justify-stretch",
               layout.navGap,
               layout.navPadding,
             )}

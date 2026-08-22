@@ -105,14 +105,11 @@ export function createDefaultNavVisibility(): Record<string, boolean> {
     { href: "/demo" },
     { href: "/vault" },
     { href: "/watchlist" },
-    { href: "/history" },
-    { href: "/dictionary" },
     { href: "/launch" },
   ]) {
     visibility[href] = true;
   }
   visibility["/demo"] = false;
-  visibility["/history"] = false;
   return visibility;
 }
 

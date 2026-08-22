@@ -74,7 +74,7 @@ export function TokenTrustPanel({ trust, compact = false }: TokenTrustPanelProps
           )}
           {compact && (
             <Link
-              href="/dictionary"
+              href="/settings#dictionary"
               className="mt-3 inline-flex text-xs text-violet-400 hover:underline"
             >
               What does this mean?
