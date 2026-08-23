@@ -17,7 +17,7 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
   const [tab, setTab] = useState<CornerTab>("insightx");
 
   return (
-    <div className="w-full shrink-0 overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
+    <div className="w-full shrink-0 overflow-hidden bg-[#0a0a0f]">
       <div className="flex shrink-0 gap-0.5 border-b border-purple-900/20 p-1">
         {(
           [

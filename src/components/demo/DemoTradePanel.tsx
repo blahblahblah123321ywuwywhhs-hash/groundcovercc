@@ -106,17 +106,20 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
   return (
     <div
       className={cn(
-        "flex h-full max-h-full flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]",
-        compact ? "p-2" : "p-2.5",
+        "flex flex-col overflow-hidden",
+        compact
+          ? "h-auto shrink-0 p-2.5"
+          : "h-full max-h-full rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2.5",
       )}
     >
       {compact ? (
-        <div className="flex h-full min-h-0 flex-col overflow-hidden">
-          <div className="flex shrink-0 items-center justify-between gap-2">
-            <div className="min-w-0">
-              <h3 className="text-xs font-semibold leading-none text-zinc-100">Trade</h3>
-              <p className="mt-0.5 truncate text-[9px] text-sky-200/70">Practice · no wallet</p>
-            </div>
+        <div className="flex flex-col gap-2">
+          <div className="rounded-md border border-sky-500/20 bg-sky-500/10 px-2 py-1.5 text-[10px] leading-snug text-sky-100/90">
+            Practice mode — fake SOL &amp; DEMO. No wallet needed.
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-zinc-100">Trade</h3>
             <button
               type="button"
               onClick={() => {
@@ -124,14 +127,14 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 refresh();
                 setStatus("Reset to 10 SOL.");
               }}
-              className="inline-flex shrink-0 items-center gap-0.5 text-[10px] text-zinc-500 hover:text-zinc-300"
+              className="inline-flex items-center gap-1 text-[10px] text-zinc-500 hover:text-zinc-300"
             >
               <RefreshCw className="h-3 w-3" />
               Reset
             </button>
           </div>
 
-          <div className="mt-1.5 grid shrink-0 grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
             {(
               [
                 { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
@@ -143,7 +146,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 type="button"
                 onClick={() => setTab(id)}
                 className={cn(
-                  "inline-flex items-center justify-center gap-1 rounded-md py-1 text-[10px] font-medium transition",
+                  "inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition",
                   tab === id
                     ? "bg-violet-500/15 text-violet-300"
                     : "text-zinc-500 hover:text-zinc-300",
@@ -156,9 +159,9 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
           </div>
 
           {tab === "deposit" ? (
-            <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2">
-              <div className="flex min-h-0 flex-1 flex-col justify-center rounded-md border border-purple-900/25 bg-zinc-900/30 p-3">
-                <p className="text-[10px] text-zinc-500">Practice SOL balance</p>
+            <div className="space-y-2">
+              <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 p-3">
+                <p className="text-xs text-zinc-500">Practice SOL balance</p>
                 <p className="mt-1 font-mono text-lg text-zinc-100">
                   {(portfolio?.sol ?? 0).toFixed(4)} SOL
                 </p>
@@ -170,14 +173,14 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                   refresh();
                   setStatus("Refilled 10 SOL.");
                 }}
-                className="shrink-0 rounded-md border border-violet-500/30 bg-violet-500/10 py-2.5 text-xs text-violet-200 hover:bg-violet-500/20"
+                className="w-full rounded-md border border-violet-500/30 bg-violet-500/10 py-2 text-xs text-violet-200 hover:bg-violet-500/20"
               >
                 Refill 10 SOL
               </button>
             </div>
           ) : (
-            <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-              <div className="flex shrink-0 items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-xs">
                 <span className="text-zinc-500">Balance</span>
                 <span className="font-mono text-zinc-200">
                   {side === "buy"
@@ -186,14 +189,14 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 </span>
               </div>
 
-              <div className="grid shrink-0 grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+              <div className="grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
                 {(["buy", "sell"] as const).map((value) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => setSide(value)}
                     className={cn(
-                      "rounded-md py-1.5 text-[10px] font-medium capitalize transition",
+                      "rounded-md py-1.5 text-xs font-medium capitalize transition",
                       side === value
                         ? value === "buy"
                           ? "bg-violet-500/15 text-violet-300"
@@ -206,64 +209,79 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 ))}
               </div>
 
-              <div className="grid shrink-0 grid-cols-4 gap-1">
-                {(side === "buy" ? QUICK_BUY : SELL_PCT.map(String)).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() =>
-                      side === "buy" ? setAmount(value) : setPct(Number(value))
-                    }
-                    className="rounded-md border border-purple-900/30 py-1.5 text-[10px] text-zinc-500 hover:text-zinc-300"
-                  >
-                    {side === "buy" ? `${value}` : `${value}%`}
-                  </button>
-                ))}
+              <div className="flex items-center justify-between">
+                <label className="text-[10px] uppercase tracking-wide text-zinc-500">
+                  {side === "buy" ? "Pay (SOL)" : "Sell (DEMO)"}
+                </label>
+                <button
+                  type="button"
+                  onClick={setMax}
+                  className="text-[10px] text-violet-400 hover:text-violet-300"
+                >
+                  Max
+                </button>
               </div>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-                <div className="flex min-h-0 flex-1 items-stretch gap-1.5">
-                  <input
-                    value={amount}
-                    onChange={(event) => setAmount(event.target.value)}
-                    inputMode="decimal"
-                    className="min-h-0 min-w-0 flex-1 rounded-md border border-purple-900/30 bg-zinc-900/70 px-2 py-2 font-mono text-base text-zinc-100 outline-none focus:border-violet-500/50"
-                  />
-                  <button
-                    type="button"
-                    onClick={setMax}
-                    className="flex shrink-0 items-center self-stretch px-1 text-[10px] text-violet-400 hover:text-violet-300"
-                  >
-                    Max
-                  </button>
+              {side === "buy" ? (
+                <div className="grid grid-cols-4 gap-1">
+                  {QUICK_BUY.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setAmount(value)}
+                      className="rounded-md border border-purple-900/30 px-1 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
+                    >
+                      {value} SOL
+                    </button>
+                  ))}
                 </div>
-
-                <div className="shrink-0 rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-2 text-[10px] text-zinc-400">
-                  <div className="flex justify-between">
-                    <span>You receive</span>
-                    <span className="font-mono text-zinc-200">
-                      {Number.isFinite(estimated) ? estimated.toFixed(0) : "0"}{" "}
-                      {side === "buy" ? "DEMO" : "SOL"}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex justify-between">
-                    <span>Demo price</span>
-                    <span className="font-mono text-zinc-200">${priceUsd.toFixed(6)}</span>
-                  </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-1">
+                  {SELL_PCT.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setPct(value)}
+                      className="rounded-md border border-purple-900/30 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
+                    >
+                      {value}%
+                    </button>
+                  ))}
                 </div>
+              )}
 
-                {status && (
-                  <p className="shrink-0 rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-1 text-[10px] text-violet-300">
-                    {status}
-                  </p>
-                )}
+              <input
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+                inputMode="decimal"
+                className="w-full rounded-md border border-purple-900/30 bg-zinc-900/70 px-2 py-2 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+              />
+
+              <div className="space-y-0.5 rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[11px]">
+                <div className="flex justify-between text-zinc-400">
+                  <span>You receive</span>
+                  <span className="font-mono text-zinc-200">
+                    {Number.isFinite(estimated) ? estimated.toFixed(0) : "0"}{" "}
+                    {side === "buy" ? "DEMO" : "SOL"}
+                  </span>
+                </div>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Demo price</span>
+                  <span className="font-mono text-zinc-200">${priceUsd.toFixed(6)}</span>
+                </div>
               </div>
+
+              {status && (
+                <p className="rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-1.5 text-[10px] text-violet-300">
+                  {status}
+                </p>
+              )}
 
               <button
                 type="button"
                 onClick={execute}
                 disabled={busy || parseNumber(amount) <= 0}
-                className="flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-violet-500 py-2.5 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-md bg-violet-500 py-2.5 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {side === "buy" ? "Buy DEMO" : "Sell DEMO"}
