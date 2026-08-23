@@ -230,7 +230,7 @@ export function LiveBubbleMap({
         {!compact && "Refresh"}
       </button>
       {zoomControls}
-      {(bubblemapsUrl ?? externalUrl) && (
+      {!compact && (bubblemapsUrl ?? externalUrl) && (
         <a
           href={bubblemapsUrl ?? externalUrl}
           target="_blank"

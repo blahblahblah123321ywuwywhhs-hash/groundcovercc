@@ -12,9 +12,10 @@ interface DemoInsightsPanelProps {
     devPct: number;
     lpPct: number;
   };
+  className?: string;
 }
 
-export function DemoInsightsPanel({ stats }: DemoInsightsPanelProps) {
+export function DemoInsightsPanel({ stats, className }: DemoInsightsPanelProps) {
   const [open, setOpen] = useState(true);
 
   if (!open) {
@@ -30,7 +31,7 @@ export function DemoInsightsPanel({ stats }: DemoInsightsPanelProps) {
   }
 
   return (
-    <div className="rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2">
+    <div className={cn("rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2", className)}>
       <div className="mb-1.5 flex items-center justify-between">
         <h3 className="text-xs font-medium text-zinc-200">Insight</h3>
         <button

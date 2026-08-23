@@ -119,30 +119,30 @@ export function DemoCoinView() {
 
       <DemoTokenStrip token={token} stats={stats} />
 
-      <div className="relative min-h-0 flex-1 overflow-hidden pb-12">
-        <DemoDraggableTerminal
-          layout={layout}
-          editMode={editMode}
-          paletteDragId={paletteDragId}
-          onLayoutChange={setLayout}
-          onPaletteDrop={() => setPaletteDragId(null)}
-          renderPanel={(panelId) => renderPanel(panelId, panelCtx)}
-        />
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden">
+        <div className="min-h-0 flex-1">
+          <DemoDraggableTerminal
+            layout={layout}
+            editMode={editMode}
+            paletteDragId={paletteDragId}
+            onLayoutChange={setLayout}
+            onPaletteDrop={() => setPaletteDragId(null)}
+            renderPanel={(panelId) => renderPanel(panelId, panelCtx)}
+          />
+        </div>
 
-        <div className="pointer-events-none absolute right-0 bottom-0 z-40 w-full max-w-sm">
-          <div className="pointer-events-auto">
-            <DemoLayoutToolbar
-              layout={layout}
-              editMode={editMode}
-              onEditModeChange={(next) => {
-                setEditMode(next);
-                if (!next) setPaletteDragId(null);
-              }}
-              onChange={setLayout}
-              onPaletteDragStart={setPaletteDragId}
-              floating
-            />
-          </div>
+        <div className="shrink-0">
+          <DemoLayoutToolbar
+            layout={layout}
+            editMode={editMode}
+            onEditModeChange={(next) => {
+              setEditMode(next);
+              if (!next) setPaletteDragId(null);
+            }}
+            onChange={setLayout}
+            onPaletteDragStart={setPaletteDragId}
+            floating
+          />
         </div>
       </div>
     </div>
@@ -185,7 +185,7 @@ function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
       return <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="h-full" />;
     case "trade":
       return (
-        <div className="h-full min-h-0 overflow-hidden">
+        <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden">
           <DemoTradePanel
             priceUsd={ctx.priceUsd}
             onTrade={() => ctx.setTradeTick((value) => value + 1)}
@@ -194,8 +194,8 @@ function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
       );
     case "insights":
       return (
-        <div className="flex h-full min-h-0 flex-col overflow-hidden">
-          <DemoInsightsPanel stats={ctx.stats} />
+        <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden">
+          <DemoInsightsPanel stats={ctx.stats} className="h-full" />
         </div>
       );
     case "bubbleMap":
