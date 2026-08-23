@@ -96,7 +96,7 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
 function columnsForTab(tab: BoardTab): string[] {
   switch (tab) {
     case "positions":
-      return ["Wallet", "SOL Balance", "Bought", "Sold", "U. PnL", "Remaining", "Held"];
+      return ["Wallet", "SOL Balance", "Bought", "Sold", "U. PnL", "Remaining"];
     case "orders":
       return ["Wallet", "Side", "Size", "Price", "Status", "Time"];
     case "holders":
@@ -181,8 +181,14 @@ function toPositionRow(holder: DemoHolder): RowData {
       { value: formatUsd(holder.valueUsd * 0.5, true), className: "font-mono" },
       { value: formatUsd(holder.valueUsd * 0.1, true), className: "font-mono" },
       { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
-      { value: formatCompactNumber(holder.balanceTokens), className: "font-mono" },
-      { value: "3d", className: "text-zinc-500" },
+      {
+        value: (
+          <span>
+            <span className="font-mono">{formatCompactNumber(holder.balanceTokens)}</span>
+            <span className="text-zinc-600"> · 3d</span>
+          </span>
+        ),
+      },
     ],
   };
 }

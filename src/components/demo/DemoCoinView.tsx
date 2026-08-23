@@ -89,6 +89,16 @@ export function DemoCoinView() {
 
   const priceUsd = token?.priceUsd ?? 0;
   const chartHidden = !isPanelVisible(layout, "chart");
+  const layoutToolbarProps = {
+    layout,
+    editMode,
+    onEditModeChange: (next: boolean) => {
+      setEditMode(next);
+      if (!next) setPaletteDragId(null);
+    },
+    onChange: setLayout,
+    onPaletteDragStart: setPaletteDragId,
+  };
   const panelCtx = {
     token,
     stats,
@@ -127,21 +137,7 @@ export function DemoCoinView() {
             paletteDragId={paletteDragId}
             onLayoutChange={setLayout}
             onPaletteDrop={() => setPaletteDragId(null)}
-            renderPanel={(panelId) => renderPanel(panelId, panelCtx)}
-          />
-        </div>
-
-        <div className="shrink-0">
-          <DemoLayoutToolbar
-            layout={layout}
-            editMode={editMode}
-            onEditModeChange={(next) => {
-              setEditMode(next);
-              if (!next) setPaletteDragId(null);
-            }}
-            onChange={setLayout}
-            onPaletteDragStart={setPaletteDragId}
-            floating
+            renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutToolbarProps)}
           />
         </div>
       </div>
@@ -169,7 +165,17 @@ interface PanelContext {
   setTradeTick: React.Dispatch<React.SetStateAction<number>>;
 }
 
-function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
+function renderPanel(
+  panelId: DemoPanelId,
+  ctx: PanelContext,
+  toolbar: {
+    layout: DemoLayoutConfig;
+    editMode: boolean;
+    onEditModeChange: (next: boolean) => void;
+    onChange: (layout: DemoLayoutConfig) => void;
+    onPaletteDragStart: (id: DemoPanelId) => void;
+  },
+) {
   switch (panelId) {
     case "chart":
       return (
@@ -182,7 +188,12 @@ function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
         />
       );
     case "holderBoard":
-      return <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="h-full" />;
+      return (
+        <div className="flex h-full min-h-0 flex-col overflow-hidden">
+          <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="min-h-0 flex-1 border-0" />
+          <DemoLayoutToolbar {...toolbar} compact embedded />
+        </div>
+      );
     case "trade":
       return (
         <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden">
