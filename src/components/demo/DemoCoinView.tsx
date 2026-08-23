@@ -12,6 +12,7 @@ import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import type { DemoHolder } from "@/lib/demo/holders";
 import {
+  DEFAULT_DEMO_LAYOUT,
   isPanelVisible,
   loadDemoLayout,
   saveDemoLayout,
@@ -40,7 +41,11 @@ export function DemoCoinView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tradeTick, setTradeTick] = useState(0);
-  const [layout, setLayout] = useState<DemoLayoutConfig>(() => loadDemoLayout());
+  const [layout, setLayout] = useState<DemoLayoutConfig>(DEFAULT_DEMO_LAYOUT);
+
+  useEffect(() => {
+    setLayout(loadDemoLayout());
+  }, []);
   const [editMode, setEditMode] = useState(false);
   const [paletteDragId, setPaletteDragId] = useState<DemoPanelId | null>(null);
 
@@ -196,7 +201,7 @@ function renderPanel(
       );
     case "trade":
       return (
-        <div className="h-full min-h-0 overflow-hidden">
+        <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DemoTradePanel
             priceUsd={ctx.priceUsd}
             onTrade={() => ctx.setTradeTick((value) => value + 1)}

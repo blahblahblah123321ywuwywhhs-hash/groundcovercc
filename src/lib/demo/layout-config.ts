@@ -19,7 +19,7 @@ export interface DemoPanelPlacement {
 }
 
 export interface DemoLayoutConfig {
-  version: 13;
+  version: 14;
   panels: DemoPanelPlacement[];
 }
 
@@ -45,20 +45,23 @@ export const PANEL_MIN_SIZE: Record<DemoPanelId, { colSpan: number; rowSpan: num
   bubbleMap: { colSpan: 3, rowSpan: 3 },
 };
 
-/** Right stack: trade then compact bubble tile directly underneath. */
+/**
+ * Default terminal: chart + trade share top row band; positions + small bubble share bottom band.
+ * Trade stretches full height beside chart (no dead gap above bubble).
+ */
 export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
-  version: 13,
+  version: 14,
   panels: [
     { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2, hidden: false },
     { id: "chart", col: 1, row: 1, colSpan: 8, rowSpan: 13 },
-    { id: "trade", col: 9, row: 1, colSpan: 4, rowSpan: 7 },
-    { id: "bubbleMap", col: 9, row: 8, colSpan: 4, rowSpan: 6 },
-    { id: "holderBoard", col: 1, row: 14, colSpan: 8, rowSpan: 8 },
+    { id: "trade", col: 9, row: 1, colSpan: 4, rowSpan: 13 },
+    { id: "holderBoard", col: 1, row: 14, colSpan: 8, rowSpan: 7 },
+    { id: "bubbleMap", col: 9, row: 14, colSpan: 4, rowSpan: 7 },
     { id: "socials", col: 9, row: 20, colSpan: 4, rowSpan: 2, hidden: true },
   ],
 };
 
-const STORAGE_KEY = "groundcover-demo-layout-v13";
+const STORAGE_KEY = "groundcover-demo-layout-v14";
 const RIGHT_COLUMN_START = 9;
 const ALL_PANEL_IDS: DemoPanelId[] = [
   "chart",
@@ -119,7 +122,7 @@ export function normalizeLayout(config: DemoLayoutConfig): DemoLayoutConfig {
   }
 
   return repairRightColumnOverlap({
-    version: 13,
+    version: 14,
     panels: ALL_PANEL_IDS.map((id) => byId.get(id)!),
   });
 }
@@ -145,14 +148,14 @@ function repairRightColumnOverlap(config: DemoLayoutConfig): DemoLayoutConfig {
 
 function migrateLegacyLayout(legacy: LegacyLayoutConfig): DemoLayoutConfig {
   if (legacy.panels?.length) {
-    return normalizeLayout({ version: 13, panels: legacy.panels as DemoPanelPlacement[] });
+    return normalizeLayout({ version: 14, panels: legacy.panels as DemoPanelPlacement[] });
   }
   const hidden = new Set(legacy.hidden ?? []);
   const panels = DEFAULT_DEMO_LAYOUT.panels.map((panel) => ({
     ...panel,
     hidden: hidden.has(panel.id),
   }));
-  return normalizeLayout({ version: 13, panels });
+  return normalizeLayout({ version: 14, panels });
 }
 
 export function loadDemoLayout(): DemoLayoutConfig {
@@ -160,6 +163,7 @@ export function loadDemoLayout(): DemoLayoutConfig {
   try {
     const raw =
       localStorage.getItem(STORAGE_KEY) ??
+      localStorage.getItem("groundcover-demo-layout-v13") ??
       localStorage.getItem("groundcover-demo-layout-v12") ??
       localStorage.getItem("groundcover-demo-layout-v11") ??
       localStorage.getItem("groundcover-demo-layout-v10") ??
@@ -170,8 +174,8 @@ export function loadDemoLayout(): DemoLayoutConfig {
     if (!raw) return DEFAULT_DEMO_LAYOUT;
     const parsed = JSON.parse(raw) as DemoLayoutConfig | LegacyLayoutConfig;
     if ("panels" in parsed && parsed.panels?.length) {
-      if ("version" in parsed && parsed.version === 13) {
-        return normalizeLayout({ version: 13, panels: parsed.panels as DemoPanelPlacement[] });
+      if ("version" in parsed && parsed.version === 14) {
+        return normalizeLayout({ version: 14, panels: parsed.panels as DemoPanelPlacement[] });
       }
       return DEFAULT_DEMO_LAYOUT;
     }
@@ -210,7 +214,7 @@ export function updatePanelPlacement(
   patch: Partial<DemoPanelPlacement>,
 ): DemoLayoutConfig {
   return normalizeLayout({
-    version: 13,
+    version: 14,
     panels: config.panels.map((panel) =>
       panel.id === id ? normalizePanelPlacement({ ...panel, ...patch }) : panel,
     ),

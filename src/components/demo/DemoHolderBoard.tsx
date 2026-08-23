@@ -27,7 +27,7 @@ export function DemoHolderBoard({ holders, trades, className, compact = false }:
     { id: "dev", label: "Dev Tokens", count: 14 },
   ];
 
-  const rowLimit = compact ? 8 : 12;
+  const rowLimit = compact ? 6 : 12;
 
   const rows = useMemo(() => {
     if (tab === "holders") return holders.slice(0, rowLimit).map(toHolderRow);

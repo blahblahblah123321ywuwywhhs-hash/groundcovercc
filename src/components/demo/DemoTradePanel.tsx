@@ -107,15 +107,15 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
     <div
       className={cn(
         "flex h-full max-h-full flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]",
-        compact ? "p-1.5" : "p-2.5",
+        compact ? "p-2" : "p-2.5",
       )}
     >
       {compact ? (
         <>
-          <div className="mb-1 flex items-center justify-between gap-2">
+          <div className="flex shrink-0 items-center justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="text-[11px] font-semibold leading-none text-zinc-100">Trade</h3>
-              <p className="mt-0.5 truncate text-[8px] text-sky-200/70">Practice · no wallet</p>
+              <h3 className="text-xs font-semibold leading-none text-zinc-100">Trade</h3>
+              <p className="mt-0.5 truncate text-[9px] text-sky-200/70">Practice · no wallet</p>
             </div>
             <button
               type="button"
@@ -124,14 +124,14 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 refresh();
                 setStatus("Reset to 10 SOL.");
               }}
-              className="inline-flex shrink-0 items-center gap-0.5 text-[9px] text-zinc-500 hover:text-zinc-300"
+              className="inline-flex shrink-0 items-center gap-0.5 text-[10px] text-zinc-500 hover:text-zinc-300"
             >
-              <RefreshCw className="h-2.5 w-2.5" />
+              <RefreshCw className="h-3 w-3" />
               Reset
             </button>
           </div>
 
-          <div className="mb-1 grid grid-cols-2 gap-0.5 rounded-md border border-purple-900/30 p-0.5">
+          <div className="mt-1.5 grid shrink-0 grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
             {(
               [
                 { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
@@ -143,23 +143,25 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 type="button"
                 onClick={() => setTab(id)}
                 className={cn(
-                  "inline-flex items-center justify-center gap-0.5 rounded-md py-0.5 text-[9px] font-medium transition",
+                  "inline-flex items-center justify-center gap-1 rounded-md py-1 text-[10px] font-medium transition",
                   tab === id
                     ? "bg-violet-500/15 text-violet-300"
                     : "text-zinc-500 hover:text-zinc-300",
                 )}
               >
-                <Icon className="h-3 w-3" />
+                <Icon className="h-3.5 w-3.5" />
                 {label}
               </button>
             ))}
           </div>
 
           {tab === "deposit" ? (
-            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 text-[10px]">
-              <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 p-2">
-                <p className="text-[9px] text-zinc-500">Practice SOL</p>
-                <p className="font-mono text-base text-zinc-100">{(portfolio?.sol ?? 0).toFixed(4)} SOL</p>
+            <div className="mt-2 flex min-h-0 flex-1 flex-col justify-between gap-3">
+              <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 p-3">
+                <p className="text-[10px] text-zinc-500">Practice SOL balance</p>
+                <p className="mt-1 font-mono text-lg text-zinc-100">
+                  {(portfolio?.sol ?? 0).toFixed(4)} SOL
+                </p>
               </div>
               <button
                 type="button"
@@ -168,91 +170,104 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                   refresh();
                   setStatus("Refilled 10 SOL.");
                 }}
-                className="rounded-md border border-violet-500/30 bg-violet-500/10 py-1.5 text-[10px] text-violet-200 hover:bg-violet-500/20"
+                className="shrink-0 rounded-md border border-violet-500/30 bg-violet-500/10 py-2.5 text-xs text-violet-200 hover:bg-violet-500/20"
               >
                 Refill 10 SOL
               </button>
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden">
-              <div className="flex items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-1.5 py-0.5 text-[9px]">
-                <span className="text-zinc-500">Balance</span>
-                <span className="font-mono text-zinc-200">
-                  {side === "buy"
-                    ? `${(portfolio?.sol ?? 0).toFixed(3)} SOL`
-                    : `${(portfolio?.demoTokens ?? 0).toFixed(0)} DEMO`}
-                </span>
+            <div className="mt-2 flex min-h-0 flex-1 flex-col justify-between gap-2">
+              <div className="shrink-0 space-y-2">
+                <div className="flex items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
+                  <span className="text-zinc-500">Balance</span>
+                  <span className="font-mono text-zinc-200">
+                    {side === "buy"
+                      ? `${(portfolio?.sol ?? 0).toFixed(4)} SOL`
+                      : `${(portfolio?.demoTokens ?? 0).toFixed(0)} DEMO`}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+                  {(["buy", "sell"] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setSide(value)}
+                      className={cn(
+                        "rounded-md py-1.5 text-[10px] font-medium capitalize transition",
+                        side === value
+                          ? value === "buy"
+                            ? "bg-violet-500/15 text-violet-300"
+                            : "bg-rose-500/15 text-rose-300"
+                          : "text-zinc-500 hover:text-zinc-300",
+                      )}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-4 gap-1">
+                  {(side === "buy" ? QUICK_BUY : SELL_PCT.map(String)).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() =>
+                        side === "buy" ? setAmount(value) : setPct(Number(value))
+                      }
+                      className="rounded-md border border-purple-900/30 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
+                    >
+                      {side === "buy" ? `${value}` : `${value}%`}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-0.5 rounded-md border border-purple-900/30 p-0.5">
-                {(["buy", "sell"] as const).map((value) => (
+              <div className="flex min-h-0 flex-1 flex-col justify-center gap-2">
+                <div className="flex items-center gap-1.5">
+                  <input
+                    value={amount}
+                    onChange={(event) => setAmount(event.target.value)}
+                    inputMode="decimal"
+                    className="min-h-[2.25rem] min-w-0 flex-1 rounded-md border border-purple-900/30 bg-zinc-900/70 px-2 py-1.5 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+                  />
                   <button
-                    key={value}
                     type="button"
-                    onClick={() => setSide(value)}
-                    className={cn(
-                      "rounded-md py-0.5 text-[9px] font-medium capitalize transition",
-                      side === value
-                        ? value === "buy"
-                          ? "bg-violet-500/15 text-violet-300"
-                          : "bg-rose-500/15 text-rose-300"
-                        : "text-zinc-500 hover:text-zinc-300",
-                    )}
+                    onClick={setMax}
+                    className="shrink-0 text-[10px] text-violet-400 hover:text-violet-300"
                   >
-                    {value}
+                    Max
                   </button>
-                ))}
+                </div>
+
+                <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px] text-zinc-400">
+                  <div className="flex justify-between">
+                    <span>You receive</span>
+                    <span className="font-mono text-zinc-200">
+                      {Number.isFinite(estimated) ? estimated.toFixed(0) : "0"}{" "}
+                      {side === "buy" ? "DEMO" : "SOL"}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 flex justify-between">
+                    <span>Demo price</span>
+                    <span className="font-mono text-zinc-200">${priceUsd.toFixed(6)}</span>
+                  </div>
+                </div>
+
+                {status && (
+                  <p className="rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-1 text-[10px] text-violet-300">
+                    {status}
+                  </p>
+                )}
               </div>
-
-              <div className="grid grid-cols-4 gap-0.5">
-                {(side === "buy" ? QUICK_BUY : SELL_PCT.map(String)).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() =>
-                      side === "buy" ? setAmount(value) : setPct(Number(value))
-                    }
-                    className="rounded border border-purple-900/30 py-0.5 text-[8px] text-zinc-500 hover:text-zinc-300"
-                  >
-                    {side === "buy" ? `${value}` : `${value}%`}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1">
-                <input
-                  value={amount}
-                  onChange={(event) => setAmount(event.target.value)}
-                  inputMode="decimal"
-                  className="min-w-0 flex-1 rounded-md border border-purple-900/30 bg-zinc-900/70 px-1.5 py-0.5 font-mono text-[10px] text-zinc-100 outline-none focus:border-violet-500/50"
-                />
-                <button
-                  type="button"
-                  onClick={setMax}
-                  className="shrink-0 text-[9px] text-violet-400 hover:text-violet-300"
-                >
-                  Max
-                </button>
-              </div>
-
-              <p className="truncate text-[8px] text-zinc-500">
-                → {Number.isFinite(estimated) ? estimated.toFixed(0) : "0"}{" "}
-                {side === "buy" ? "DEMO" : "SOL"} · ${priceUsd.toFixed(6)}
-              </p>
-
-              {status && (
-                <p className="truncate rounded border border-violet-500/20 bg-violet-500/10 px-1.5 py-0.5 text-[8px] text-violet-300">
-                  {status}
-                </p>
-              )}
 
               <button
                 type="button"
                 onClick={execute}
                 disabled={busy || parseNumber(amount) <= 0}
-                className="mt-auto flex w-full items-center justify-center gap-1 rounded-md bg-violet-500 py-1.5 text-[10px] font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
+                className="flex w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-violet-500 py-2.5 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
               >
-                {busy && <Loader2 className="h-3 w-3 animate-spin" />}
+                {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {side === "buy" ? "Buy DEMO" : "Sell DEMO"}
               </button>
             </div>
