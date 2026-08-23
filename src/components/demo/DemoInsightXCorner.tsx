@@ -10,14 +10,14 @@ type CornerTab = "insightx" | "bmtools";
 
 interface DemoInsightXCornerProps {
   refreshKey?: number;
+  className?: string;
 }
 
-/** Small Insight X tile — map only; socials live in the right rail footer. */
-export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) {
+export function DemoInsightXCorner({ refreshKey = 0, className }: DemoInsightXCornerProps) {
   const [tab, setTab] = useState<CornerTab>("insightx");
 
   return (
-    <div className="w-full shrink-0 overflow-hidden bg-[#0a0a0f]">
+    <div className={cn("flex min-h-0 flex-col overflow-hidden bg-[#0a0a0f]", className)}>
       <div className="flex shrink-0 gap-0.5 border-b border-purple-900/20 p-1">
         {(
           [
@@ -41,16 +41,16 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
         ))}
       </div>
 
-      <div className="p-1">
-        <div className="h-[100px] overflow-hidden rounded-md border border-purple-900/20 bg-[#06060a]">
+      <div className="flex min-h-0 flex-1 flex-col p-1">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-md border border-purple-900/20 bg-[#06060a]">
           {tab === "insightx" ? (
-            <InsightXBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact corner />
+            <InsightXBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact fill />
           ) : (
             <LiveBubbleMap
               mint={DEMO_MINT}
               refreshKey={refreshKey}
               compact
-              corner
+              fill
               zoomable
               defaultView="live"
             />

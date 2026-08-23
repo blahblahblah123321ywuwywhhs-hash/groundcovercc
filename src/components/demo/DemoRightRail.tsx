@@ -10,17 +10,15 @@ interface DemoRightRailProps {
   onTrade: () => void;
 }
 
-/** Axiom-style right stack: compact trade, bubble map, socials pinned bottom. */
+/** Fills remaining rail height below trade panel. */
 export function DemoRightRail({ priceUsd, tradeTick, onTrade }: DemoRightRailProps) {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
       <DemoTradePanel priceUsd={priceUsd} onTrade={onTrade} compact />
 
-      <div className="shrink-0 border-t border-purple-900/20">
-        <DemoInsightXCorner refreshKey={tradeTick} />
-      </div>
+      <DemoInsightXCorner refreshKey={tradeTick} className="min-h-0 flex-1 border-t border-purple-900/20" />
 
-      <DemoSocialLogos className="mt-auto shrink-0" />
+      <DemoSocialLogos className="shrink-0" />
     </div>
   );
 }

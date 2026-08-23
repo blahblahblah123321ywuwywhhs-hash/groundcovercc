@@ -11,6 +11,7 @@ interface InsightXBubbleMapProps {
   refreshKey?: number;
   compact?: boolean;
   corner?: boolean;
+  fill?: boolean;
 }
 
 export function InsightXBubbleMap({
@@ -18,6 +19,7 @@ export function InsightXBubbleMap({
   refreshKey = 0,
   compact = false,
   corner = false,
+  fill = false,
 }: InsightXBubbleMapProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const panSession = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
@@ -55,7 +57,10 @@ export function InsightXBubbleMap({
     return clusters.map((cluster, index) => {
       const angle = (index / Math.max(clusters.length, 1)) * Math.PI * 2;
       const radius = 22 + index * 7;
-      const size = Math.max(corner ? 28 : compact ? 44 : 56, Math.sqrt(cluster.pct) * (corner ? 24 : 42));
+      const size = Math.max(
+        fill ? 36 : corner ? 28 : compact ? 44 : 56,
+        Math.sqrt(cluster.pct) * (fill ? 34 : corner ? 24 : 42),
+      );
       return {
         id: `${cluster.cluster_addresses[0]?.address ?? index}`,
         pct: cluster.pct,
@@ -66,7 +71,7 @@ export function InsightXBubbleMap({
         z: Math.round(size),
       };
     });
-  }, [compact, corner, payload?.data.clusters]);
+  }, [compact, corner, fill, payload?.data.clusters]);
 
   const clampZoom = useCallback((value: number) => Math.min(2.5, Math.max(0.45, value)), []);
 
@@ -113,7 +118,7 @@ export function InsightXBubbleMap({
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col", compact ? "gap-0.5" : "gap-2")}>
-      {!corner && (
+      {!corner && !fill && (
       <div className="flex shrink-0 items-center justify-end gap-1">
         <button
           type="button"
@@ -151,7 +156,7 @@ export function InsightXBubbleMap({
         ref={canvasRef}
         className={cn(
           "relative overflow-hidden rounded-lg border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.16),transparent_60%),#06060a]",
-          corner ? "h-full min-h-0" : "min-h-0 flex-1",
+          corner || fill ? "h-full min-h-0 flex-1" : "min-h-0 flex-1",
           panning ? "cursor-grabbing" : "cursor-grab",
         )}
         onPointerDown={onCanvasPointerDown}

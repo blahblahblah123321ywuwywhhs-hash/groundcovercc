@@ -31,6 +31,8 @@ interface LiveBubbleMapProps {
   compact?: boolean;
   /** Fixed small corner tile (demo terminal) */
   corner?: boolean;
+  /** Expand to fill parent height (demo right rail) */
+  fill?: boolean;
   /** Pinch / wheel zoom on live bubble canvas */
   zoomable?: boolean;
   /** Default tab when compact */
@@ -50,6 +52,7 @@ export function LiveBubbleMap({
   pollMs = 12_000,
   compact = false,
   corner = false,
+  fill = false,
   zoomable = false,
   defaultView,
 }: LiveBubbleMapProps) {
@@ -100,9 +103,13 @@ export function LiveBubbleMap({
     return holders
       .map((holder, index) => {
         const percent = jitterPercent(holder.percent, now + index * 500);
-        const size = Math.max(corner ? 28 : compact ? 44 : 56, Math.sqrt(percent) * (corner ? 22 : 46));
+        const size = Math.max(
+          fill ? 36 : corner ? 28 : compact ? 44 : 56,
+          Math.sqrt(percent) * (fill ? 34 : corner ? 22 : 46),
+        );
         const angle = (index / Math.max(holders.length, 1)) * Math.PI * 2 + tick * 0.08;
-        const radius = 28 + index * 8 + Math.sin(tick * 0.15 + index) * 8;
+        const spread = fill ? 38 : 28;
+        const radius = spread + index * (fill ? 10 : 8) + Math.sin(tick * 0.15 + index) * (fill ? 10 : 8);
         return {
           ...holder,
           percent,
@@ -113,7 +120,7 @@ export function LiveBubbleMap({
         };
       })
       .sort((a, b) => a.z - b.z);
-  }, [corner, compact, holders, tick]);
+  }, [corner, compact, fill, holders, tick]);
 
   const clampZoom = useCallback((value: number) => Math.min(2.5, Math.max(0.45, value)), []);
 
@@ -169,8 +176,8 @@ export function LiveBubbleMap({
     }
   };
 
-  const mapHeight = corner ? "h-full" : compact ? "h-full min-h-[120px]" : "h-[420px]";
-  const liveHeight = corner ? "h-full" : compact ? "h-full min-h-[120px]" : "min-h-[380px]";
+  const mapHeight = fill ? "h-full" : corner ? "h-full" : compact ? "h-full min-h-[120px]" : "h-[420px]";
+  const liveHeight = fill ? "h-full min-h-0" : corner ? "h-full" : compact ? "h-full min-h-[120px]" : "min-h-[380px]";
 
   const zoomControls = zoomable ? (
     <div className="inline-flex items-center rounded-md border border-purple-900/30">
@@ -268,13 +275,13 @@ export function LiveBubbleMap({
         </div>
       )}
 
-      {compact && !corner && (
+      {compact && !corner && !fill && (
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
           {toolbar}
         </div>
       )}
 
-      <div className={cn("min-h-0 flex-1", compact ? "" : "")}>
+      <div className={cn("min-h-0 flex-1", fill && "h-full")}>
       {view === "bubblemaps" ? (
         <div className="overflow-hidden rounded-2xl border border-purple-900/20 bg-[#06060a]">
           {isDemo ? (
@@ -351,7 +358,7 @@ export function LiveBubbleMap({
                 ))
               )}
             </div>
-            {zoomable && !corner && (
+            {zoomable && !corner && !fill && (
               <p className="pointer-events-none absolute bottom-1 right-2 text-[9px] text-zinc-600">
                 Drag to pan · scroll to zoom
               </p>
