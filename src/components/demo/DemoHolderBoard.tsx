@@ -27,7 +27,7 @@ export function DemoHolderBoard({ holders, trades, className, compact = false }:
     { id: "dev", label: "Dev Tokens", count: 14 },
   ];
 
-  const rowLimit = compact ? 6 : 12;
+  const rowLimit = compact ? 4 : 12;
 
   const rows = useMemo(() => {
     if (tab === "holders") return holders.slice(0, rowLimit).map(toHolderRow);
@@ -69,7 +69,7 @@ export function DemoHolderBoard({ holders, trades, className, compact = false }:
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className={cn("min-h-0 flex-1", compact ? "overflow-auto" : "overflow-auto")}>
+        <div className="min-h-0 flex-1 overflow-hidden">
         <table className={cn("min-w-full text-left", compact ? "text-[10px]" : "text-xs")}>
           <thead className="sticky top-0 bg-[#0a0a0f] text-zinc-500">
             <tr>

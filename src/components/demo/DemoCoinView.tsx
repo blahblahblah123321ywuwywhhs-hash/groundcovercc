@@ -120,7 +120,7 @@ export function DemoCoinView() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-1 overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col gap-1 overflow-hidden px-2 py-1.5 lg:px-3 lg:py-2">
       {error && (
         <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-2 text-sm text-rose-300">
           {error}
@@ -235,27 +235,27 @@ function DemoTokenStrip({
   const priceUsd = token?.priceUsd ?? 0;
 
   return (
-    <div className="shrink-0 overflow-visible rounded-lg border border-purple-900/20 bg-[#0a0a0f] px-3 py-2">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-xs font-bold text-violet-300">
+    <div className="shrink-0 overflow-hidden rounded-lg border border-purple-900/20 bg-[#0a0a0f] px-2.5 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-[10px] font-bold text-violet-300">
             DM
           </div>
-          <h1 className="text-sm font-semibold text-zinc-100">
+          <h1 className="text-xs font-semibold text-zinc-100">
             {token?.name ?? "GroundCover Demo"}{" "}
             <span className="text-zinc-500">({token?.symbol ?? "DEMO"})</span>
           </h1>
         </div>
 
-        <div className="flex items-baseline gap-2">
-          <p className="text-lg font-semibold text-zinc-100">{formatUsd(priceUsd)}</p>
-          <p className={`text-xs ${percentColor(token?.priceChange24h ?? 0)}`}>
+        <div className="flex items-baseline gap-1.5">
+          <p className="text-base font-semibold text-zinc-100">{formatUsd(priceUsd)}</p>
+          <p className={`text-[10px] ${percentColor(token?.priceChange24h ?? 0)}`}>
             {formatPercent(token?.priceChange24h ?? 0)} 24h
           </p>
         </div>
       </div>
 
-      <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
+      <div className="mt-1.5 grid grid-cols-3 gap-1 sm:grid-cols-6">
         <MiniStat label="MC" value={formatUsd(token?.marketCapUsd ?? 0, true)} />
         <MiniStat label="Liquidity" value={formatUsd(token?.liquidityUsd ?? 0, true)} />
         <MiniStat label="Volume" value={formatUsd(token?.volume24hUsd ?? 0, true)} />
@@ -269,9 +269,9 @@ function DemoTokenStrip({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-purple-900/20 bg-zinc-900/30 px-2 py-1">
-      <p className="text-[9px] uppercase tracking-wide text-zinc-500">{label}</p>
-      <p className="font-mono text-xs text-zinc-100">{value}</p>
+    <div className="rounded-md border border-purple-900/20 bg-zinc-900/30 px-1.5 py-0.5">
+      <p className="text-[8px] uppercase tracking-wide text-zinc-500">{label}</p>
+      <p className="font-mono text-[11px] text-zinc-100">{value}</p>
     </div>
   );
 }
