@@ -37,7 +37,10 @@ export function DemoTerminalFooter({
 
         <div className="my-1.5 w-px shrink-0 bg-purple-900/40" aria-hidden />
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 px-2">
+        <div
+          className="flex min-w-0 flex-1 select-none items-center justify-end gap-2 px-2"
+          aria-label="Site links and legal"
+        >
           <DemoSocialLogos inline />
         </div>
       </div>

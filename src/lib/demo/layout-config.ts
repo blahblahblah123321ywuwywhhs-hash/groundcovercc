@@ -4,7 +4,6 @@ export type DemoPanelId =
   | "holderBoard"
   | "bubbleMap"
   | "rightRail"
-  | "socials"
   | "trade";
 
 export type HolderBoardTabId = "positions" | "orders" | "holders" | "traders" | "dev";
@@ -43,7 +42,7 @@ export interface DemoPanelPlacement {
 }
 
 export interface DemoLayoutConfig {
-  version: 16;
+  version: 17;
   panels: DemoPanelPlacement[];
   holderBoardTabs: HolderBoardTabConfig[];
 }
@@ -54,7 +53,6 @@ export const DEMO_PANEL_LABELS: Record<DemoPanelId, string> = {
   holderBoard: "Holder board",
   bubbleMap: "Insight X",
   rightRail: "Trade + Insight X",
-  socials: "Socials",
   trade: "Trade panel",
 };
 
@@ -67,7 +65,6 @@ export const PANEL_MIN_SIZE: Record<DemoPanelId, { colSpan: number; rowSpan: num
   chart: { colSpan: 4, rowSpan: 8 },
   holderBoard: { colSpan: 4, rowSpan: 5 },
   trade: { colSpan: 3, rowSpan: 6 },
-  socials: { colSpan: 3, rowSpan: 2 },
   bubbleMap: { colSpan: 3, rowSpan: 3 },
   rightRail: { colSpan: 3, rowSpan: 10 },
 };
@@ -76,7 +73,7 @@ export const PANEL_MIN_SIZE: Record<DemoPanelId, { colSpan: number; rowSpan: num
  * Default terminal: chart + positions left; unified right rail (trade, bubble, socials bottom).
  */
 export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
-  version: 16,
+  version: 17,
   holderBoardTabs: DEFAULT_HOLDER_BOARD_TABS.map((tab) => ({ ...tab })),
   panels: [
     { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2, hidden: false },
@@ -85,11 +82,10 @@ export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
     { id: "holderBoard", col: 1, row: 14, colSpan: 8, rowSpan: 7 },
     { id: "trade", col: 9, row: 1, colSpan: 4, rowSpan: 13, hidden: true },
     { id: "bubbleMap", col: 9, row: 14, colSpan: 4, rowSpan: 7, hidden: true },
-    { id: "socials", col: 9, row: 20, colSpan: 4, rowSpan: 2, hidden: true },
   ],
 };
 
-const STORAGE_KEY = "groundcover-demo-layout-v16";
+const STORAGE_KEY = "groundcover-demo-layout-v17";
 const RIGHT_COLUMN_START = 9;
 const ALL_PANEL_IDS: DemoPanelId[] = [
   "chart",
@@ -97,7 +93,6 @@ const ALL_PANEL_IDS: DemoPanelId[] = [
   "holderBoard",
   "trade",
   "rightRail",
-  "socials",
   "bubbleMap",
 ];
 
@@ -171,6 +166,7 @@ export function normalizePanelPlacement(panel: DemoPanelPlacement): DemoPanelPla
 
 function sanitizeLegacyPanel(panel: DemoPanelPlacement): DemoPanelPlacement | null {
   if (panel.id === ("insights" as DemoPanelId)) return null;
+  if (panel.id === ("socials" as DemoPanelId)) return null;
   if (!ALL_PANEL_IDS.includes(panel.id)) return null;
   return normalizePanelPlacement(panel);
 }
@@ -191,7 +187,7 @@ export function normalizeLayout(config: DemoLayoutConfig): DemoLayoutConfig {
   }
 
   return repairRightColumnOverlap({
-    version: 16,
+    version: 17,
     panels: ALL_PANEL_IDS.map((id) => byId.get(id)!),
     holderBoardTabs: normalizeHolderBoardTabs(config.holderBoardTabs),
   });
@@ -219,7 +215,7 @@ function repairRightColumnOverlap(config: DemoLayoutConfig): DemoLayoutConfig {
 function migrateLegacyLayout(legacy: LegacyLayoutConfig): DemoLayoutConfig {
   if (legacy.panels?.length) {
     return normalizeLayout({
-      version: 16,
+      version: 17,
       panels: legacy.panels as DemoPanelPlacement[],
       holderBoardTabs: legacy.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
     });
@@ -230,7 +226,7 @@ function migrateLegacyLayout(legacy: LegacyLayoutConfig): DemoLayoutConfig {
     hidden: hidden.has(panel.id),
   }));
   return normalizeLayout({
-    version: 16,
+    version: 17,
     panels,
     holderBoardTabs: legacy.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
   });
@@ -254,16 +250,16 @@ export function loadDemoLayout(): DemoLayoutConfig {
     if (!raw) return DEFAULT_DEMO_LAYOUT;
     const parsed = JSON.parse(raw) as DemoLayoutConfig | LegacyLayoutConfig;
     if ("panels" in parsed && parsed.panels?.length) {
-      if ("version" in parsed && parsed.version === 16) {
+      if ("version" in parsed && parsed.version === 17) {
         return normalizeLayout({
-          version: 16,
+          version: 17,
           panels: parsed.panels as DemoPanelPlacement[],
           holderBoardTabs: parsed.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
         });
       }
-      if ("version" in parsed && parsed.version === 15) {
+      if ("version" in parsed && (parsed.version === 16 || parsed.version === 15)) {
         return normalizeLayout({
-          version: 16,
+          version: 17,
           panels: parsed.panels as DemoPanelPlacement[],
           holderBoardTabs: parsed.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
         });
