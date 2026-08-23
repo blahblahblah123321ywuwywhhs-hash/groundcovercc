@@ -120,7 +120,7 @@ export function DemoCoinView() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2 overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col gap-1 overflow-hidden">
       {error && (
         <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-2 text-sm text-rose-300">
           {error}
@@ -135,17 +135,15 @@ export function DemoCoinView() {
 
       <DemoTokenStrip token={token} stats={stats} />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-hidden">
-        <div className="min-h-0 flex-1">
-          <DemoDraggableTerminal
-            layout={layout}
-            editMode={editMode}
-            paletteDragId={paletteDragId}
-            onLayoutChange={setLayout}
-            onPaletteDrop={() => setPaletteDragId(null)}
-            renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutToolbarProps)}
-          />
-        </div>
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <DemoDraggableTerminal
+          layout={layout}
+          editMode={editMode}
+          paletteDragId={paletteDragId}
+          onLayoutChange={setLayout}
+          onPaletteDrop={() => setPaletteDragId(null)}
+          renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutToolbarProps)}
+        />
       </div>
     </div>
   );
