@@ -4,9 +4,14 @@ import { LayoutGrid, RotateCcw, X } from "lucide-react";
 import {
   DEFAULT_DEMO_LAYOUT,
   DEMO_PANEL_LABELS,
+  HOLDER_BOARD_TAB_LABELS,
   PINNED_DEMO_PANELS,
+  hiddenHolderBoardTabs,
+  hideHolderBoardTab,
   hidePanel,
+  showHolderBoardTab,
   showPanel,
+  visibleHolderBoardTabs,
   type DemoLayoutConfig,
   type DemoPanelId,
 } from "@/lib/demo/layout-config";
@@ -57,7 +62,7 @@ export function DemoLayoutToolbar({
             {!compact && (
             <p className="truncate text-[9px] text-zinc-500">
               {editMode
-                ? "Drag panel headers · stretch bottom bar · corner grip"
+                ? "Drag panel headers · drag board tabs · stretch grips"
                 : "Drag and drop to optimize workflow"}
             </p>
             )}
@@ -131,6 +136,37 @@ export function DemoLayoutToolbar({
                   </button>
                 ))}
             </div>
+          </div>
+
+          <div>
+            <p className="mb-1 text-[10px] text-zinc-500">Board tabs — drag in table header or click to hide</p>
+            <div className="flex flex-wrap gap-1">
+              {visibleHolderBoardTabs(layout).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onChange(hideHolderBoardTab(layout, tab.id))}
+                  className="inline-flex items-center gap-1 rounded-md border border-purple-900/40 bg-zinc-900/40 px-2 py-1 text-[10px] text-zinc-300 hover:text-zinc-100"
+                >
+                  <X className="h-3 w-3" />
+                  {HOLDER_BOARD_TAB_LABELS[tab.id]}
+                </button>
+              ))}
+            </div>
+            {hiddenHolderBoardTabs(layout).length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {hiddenHolderBoardTabs(layout).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onChange(showHolderBoardTab(layout, tab.id))}
+                    className="rounded-md border border-dashed border-violet-500/40 bg-violet-500/10 px-2 py-1 text-[10px] font-medium text-violet-200 hover:bg-violet-500/20"
+                  >
+                    + {HOLDER_BOARD_TAB_LABELS[tab.id]}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

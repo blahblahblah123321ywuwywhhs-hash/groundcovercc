@@ -1,45 +1,87 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { GripVertical } from "lucide-react";
 import type { DemoHolder } from "@/lib/demo/holders";
 import { HOLDER_CATEGORY_LABELS } from "@/lib/demo/holders";
 import type { DemoTrade } from "@/lib/demo/trades";
+import {
+  HOLDER_BOARD_TAB_LABELS,
+  reorderHolderBoardTabs,
+  visibleHolderBoardTabs,
+  type DemoLayoutConfig,
+  type HolderBoardTabId,
+} from "@/lib/demo/layout-config";
 import { formatCompactNumber, formatUsd } from "@/lib/format";
 import { cn, percentColor } from "@/lib/utils";
-
-type BoardTab = "positions" | "orders" | "holders" | "traders" | "dev";
 
 interface DemoHolderBoardProps {
   holders: DemoHolder[];
   trades: DemoTrade[];
+  layout: DemoLayoutConfig;
+  editMode?: boolean;
+  onLayoutChange?: (layout: DemoLayoutConfig) => void;
   className?: string;
   compact?: boolean;
 }
 
-export function DemoHolderBoard({ holders, trades, className, compact = false }: DemoHolderBoardProps) {
-  const [tab, setTab] = useState<BoardTab>("positions");
+const TAB_COUNTS: Partial<Record<HolderBoardTabId, number>> = {
+  holders: 247,
+  dev: 14,
+};
 
-  const tabs: { id: BoardTab; label: string; count?: number }[] = [
-    { id: "positions", label: "Positions" },
-    { id: "orders", label: "Orders" },
-    { id: "holders", label: "Holders", count: 247 },
-    { id: "traders", label: "Top Traders" },
-    { id: "dev", label: "Dev Tokens", count: 14 },
-  ];
+const MIN_ROW_PX = { compact: 22, full: 28 } as const;
 
-  const rowLimit = compact ? 4 : 12;
+export function DemoHolderBoard({
+  holders,
+  trades,
+  layout,
+  editMode = false,
+  onLayoutChange,
+  className,
+  compact = false,
+}: DemoHolderBoardProps) {
+  const tabs = visibleHolderBoardTabs(layout);
+  const [tab, setTab] = useState<HolderBoardTabId>(tabs[0]?.id ?? "positions");
+  const [dragTabId, setDragTabId] = useState<HolderBoardTabId | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [bodyHeight, setBodyHeight] = useState(0);
 
-  const rows = useMemo(() => {
-    if (tab === "holders") return holders.slice(0, rowLimit).map(toHolderRow);
-    if (tab === "traders") return trades.slice(0, rowLimit).map(toTraderRow);
+  useEffect(() => {
+    const node = bodyRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setBodyHeight(entry.contentRect.height);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!tabs.some((entry) => entry.id === tab)) {
+      setTab(tabs[0]?.id ?? "positions");
+    }
+  }, [tab, tabs]);
+
+  const minRowPx = compact ? MIN_ROW_PX.compact : MIN_ROW_PX.full;
+  const maxRows = Math.max(1, bodyHeight > 0 ? Math.floor(bodyHeight / minRowPx) : 1);
+
+  const allRows = useMemo(() => {
+    if (tab === "holders") return holders.map(toHolderRow);
+    if (tab === "traders") return trades.map(toTraderRow);
     if (tab === "dev")
-      return holders
-        .filter((h) => h.category === "dev" || h.category === "lp")
-        .slice(0, rowLimit)
-        .map(toDevRow);
-    if (tab === "orders") return trades.slice(0, rowLimit).map(toOrderRow);
-    return holders.slice(0, rowLimit).map((holder, index) => toPositionRow(holder, index));
-  }, [holders, tab, trades, rowLimit]);
+      return holders.filter((h) => h.category === "dev" || h.category === "lp").map(toDevRow);
+    if (tab === "orders") return trades.map(toOrderRow);
+    return holders.map((holder, index) => toPositionRow(holder, index));
+  }, [holders, tab, trades]);
+
+  const rows = useMemo(() => allRows.slice(0, maxRows), [allRows, maxRows]);
+  const columns = columnsForTab(tab);
+
+  const moveTab = (fromId: HolderBoardTabId, toId: HolderBoardTabId) => {
+    if (!onLayoutChange || fromId === toId) return;
+    onLayoutChange(reorderHolderBoardTabs(layout, fromId, toId));
+  };
 
   return (
     <div
@@ -48,64 +90,115 @@ export function DemoHolderBoard({ holders, trades, className, compact = false }:
         className,
       )}
     >
-      <div className={cn("flex flex-wrap gap-0.5 border-b border-purple-900/20 px-2", compact ? "py-0.5" : "py-1")}>
-        {tabs.map(({ id, label, count }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={cn(
-              "rounded-md font-medium transition",
-              compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]",
-              tab === id
-                ? "bg-violet-500/15 text-violet-200"
-                : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
-            )}
-          >
-            {label}
-            {count != null && <span className="ml-1 text-zinc-600">({count})</span>}
-          </button>
-        ))}
+      <div
+        className={cn(
+          "flex flex-wrap gap-0.5 border-b border-purple-900/20 px-2",
+          compact ? "py-0.5" : "py-1",
+          editMode && "bg-violet-500/[0.04]",
+        )}
+      >
+        {tabs.map(({ id }) => {
+          const label = HOLDER_BOARD_TAB_LABELS[id];
+          const count = TAB_COUNTS[id];
+          const dragging = dragTabId === id;
+
+          return (
+            <button
+              key={id}
+              type="button"
+              draggable={editMode}
+              onClick={() => {
+                if (!editMode) setTab(id);
+              }}
+              onDragStart={(event) => {
+                if (!editMode) return;
+                setDragTabId(id);
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", id);
+              }}
+              onDragEnd={() => setDragTabId(null)}
+              onDragOver={(event) => {
+                if (!editMode || !dragTabId) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+              }}
+              onDrop={(event) => {
+                if (!editMode || !dragTabId) return;
+                event.preventDefault();
+                moveTab(dragTabId, id);
+                setDragTabId(null);
+              }}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-md font-medium transition",
+                compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]",
+                tab === id && !editMode
+                  ? "bg-violet-500/15 text-violet-200"
+                  : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
+                editMode && "cursor-grab border border-dashed border-violet-500/30 bg-violet-500/10 text-violet-100 active:cursor-grabbing",
+                dragging && "opacity-50",
+              )}
+            >
+              {editMode && <GripVertical className="h-3 w-3 shrink-0 text-violet-300/80" />}
+              {label}
+              {count != null && <span className="ml-1 text-zinc-600">({count})</span>}
+            </button>
+          );
+        })}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="min-h-0 flex-1 overflow-hidden">
-        <table className={cn("min-w-full text-left", compact ? "text-[10px]" : "text-xs")}>
-          <thead className="sticky top-0 bg-[#0a0a0f] text-zinc-500">
-            <tr>
-              {columnsForTab(tab).map((col) => (
-                <th key={col} className={cn("whitespace-nowrap px-2 font-medium", compact ? "py-0.5" : "py-1")}>
-                  {col}
-                </th>
+      {editMode && (
+        <p className="border-b border-purple-900/15 px-2 py-0.5 text-[9px] text-violet-200/80">
+          Drag tabs to reorder · manage visibility in Workspace below
+        </p>
+      )}
+
+      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div
+          className={cn(
+            "grid shrink-0 bg-[#0a0a0f] text-zinc-500",
+            compact ? "text-[10px]" : "text-xs",
+          )}
+          style={{ gridTemplateColumns: gridColumns(columns.length) }}
+        >
+          {columns.map((col) => (
+            <div key={col} className={cn("whitespace-nowrap px-2 font-medium", compact ? "py-0.5" : "py-1")}>
+              {col}
+            </div>
+          ))}
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {rows.map((row) => (
+            <div
+              key={row.id}
+              className="grid min-h-0 flex-1 items-center border-t border-purple-900/10 hover:bg-zinc-900/30"
+              style={{ gridTemplateColumns: gridColumns(columns.length) }}
+            >
+              {row.cells.map((cell, index) => (
+                <div
+                  key={`${row.id}-${index}`}
+                  className={cn(
+                    "truncate whitespace-nowrap px-2 text-zinc-300",
+                    compact ? "text-[10px]" : "text-xs",
+                    cell.className,
+                  )}
+                >
+                  {cell.value}
+                </div>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id} className="border-t border-purple-900/10 hover:bg-zinc-900/30">
-                {row.cells.map((cell, index) => (
-                  <td
-                    key={`${row.id}-${index}`}
-                    className={cn(
-                      "whitespace-nowrap px-2 text-zinc-300",
-                      compact ? "py-0.5" : "py-1",
-                      cell.className,
-                    )}
-                  >
-                    {cell.value}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 }
 
-function columnsForTab(tab: BoardTab): string[] {
+function gridColumns(count: number): string {
+  return `repeat(${count}, minmax(0, 1fr))`;
+}
+
+function columnsForTab(tab: HolderBoardTabId): string[] {
   switch (tab) {
     case "positions":
       return ["Wallet", "SOL Balance", "Bought", "Sold", "U. PnL", "Remaining"];

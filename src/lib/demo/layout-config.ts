@@ -7,6 +7,29 @@ export type DemoPanelId =
   | "socials"
   | "trade";
 
+export type HolderBoardTabId = "positions" | "orders" | "holders" | "traders" | "dev";
+
+export interface HolderBoardTabConfig {
+  id: HolderBoardTabId;
+  hidden?: boolean;
+}
+
+export const HOLDER_BOARD_TAB_LABELS: Record<HolderBoardTabId, string> = {
+  positions: "Positions",
+  orders: "Orders",
+  holders: "Holders",
+  traders: "Top Traders",
+  dev: "Dev Tokens",
+};
+
+export const DEFAULT_HOLDER_BOARD_TABS: HolderBoardTabConfig[] = [
+  { id: "positions" },
+  { id: "orders" },
+  { id: "holders" },
+  { id: "traders" },
+  { id: "dev" },
+];
+
 /** Panels pinned outside the draggable grid (always visible). */
 export const PINNED_DEMO_PANELS: DemoPanelId[] = ["tokenStrip"];
 
@@ -20,8 +43,9 @@ export interface DemoPanelPlacement {
 }
 
 export interface DemoLayoutConfig {
-  version: 15;
+  version: 16;
   panels: DemoPanelPlacement[];
+  holderBoardTabs: HolderBoardTabConfig[];
 }
 
 export const DEMO_PANEL_LABELS: Record<DemoPanelId, string> = {
@@ -52,7 +76,8 @@ export const PANEL_MIN_SIZE: Record<DemoPanelId, { colSpan: number; rowSpan: num
  * Default terminal: chart + positions left; unified right rail (trade, bubble, socials bottom).
  */
 export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
-  version: 15,
+  version: 16,
+  holderBoardTabs: DEFAULT_HOLDER_BOARD_TABS.map((tab) => ({ ...tab })),
   panels: [
     { id: "tokenStrip", col: 1, row: 1, colSpan: 12, rowSpan: 2, hidden: false },
     { id: "chart", col: 1, row: 1, colSpan: 8, rowSpan: 13 },
@@ -64,7 +89,7 @@ export const DEFAULT_DEMO_LAYOUT: DemoLayoutConfig = {
   ],
 };
 
-const STORAGE_KEY = "groundcover-demo-layout-v15";
+const STORAGE_KEY = "groundcover-demo-layout-v16";
 const RIGHT_COLUMN_START = 9;
 const ALL_PANEL_IDS: DemoPanelId[] = [
   "chart",
@@ -81,6 +106,46 @@ interface LegacyLayoutConfig {
   hidden?: DemoPanelId[];
   version?: number;
   panels?: DemoPanelPlacement[];
+  holderBoardTabs?: HolderBoardTabConfig[];
+}
+
+const ALL_HOLDER_BOARD_TAB_IDS: HolderBoardTabId[] = [
+  "positions",
+  "orders",
+  "holders",
+  "traders",
+  "dev",
+];
+
+function normalizeHolderBoardTabs(tabs?: HolderBoardTabConfig[]): HolderBoardTabConfig[] {
+  const byId = new Map<HolderBoardTabId, HolderBoardTabConfig>();
+
+  for (const tab of tabs ?? []) {
+    if (!ALL_HOLDER_BOARD_TAB_IDS.includes(tab.id)) continue;
+    byId.set(tab.id, { id: tab.id, hidden: tab.hidden });
+  }
+
+  for (const id of ALL_HOLDER_BOARD_TAB_IDS) {
+    if (!byId.has(id)) {
+      byId.set(id, { id, hidden: false });
+    }
+  }
+
+  const ordered = tabs?.length
+    ? [
+        ...tabs
+          .map((tab) => byId.get(tab.id))
+          .filter((tab): tab is HolderBoardTabConfig => Boolean(tab)),
+        ...ALL_HOLDER_BOARD_TAB_IDS.filter((id) => !tabs.some((tab) => tab.id === id)).map((id) => byId.get(id)!),
+      ]
+    : ALL_HOLDER_BOARD_TAB_IDS.map((id) => byId.get(id)!);
+
+  const seen = new Set<HolderBoardTabId>();
+  return ordered.filter((tab) => {
+    if (seen.has(tab.id)) return false;
+    seen.add(tab.id);
+    return true;
+  });
 }
 
 function clampSpan(value: number, min: number, max: number): number {
@@ -126,8 +191,9 @@ export function normalizeLayout(config: DemoLayoutConfig): DemoLayoutConfig {
   }
 
   return repairRightColumnOverlap({
-    version: 15,
+    version: 16,
     panels: ALL_PANEL_IDS.map((id) => byId.get(id)!),
+    holderBoardTabs: normalizeHolderBoardTabs(config.holderBoardTabs),
   });
 }
 
@@ -152,14 +218,22 @@ function repairRightColumnOverlap(config: DemoLayoutConfig): DemoLayoutConfig {
 
 function migrateLegacyLayout(legacy: LegacyLayoutConfig): DemoLayoutConfig {
   if (legacy.panels?.length) {
-    return normalizeLayout({ version: 15, panels: legacy.panels as DemoPanelPlacement[] });
+    return normalizeLayout({
+      version: 16,
+      panels: legacy.panels as DemoPanelPlacement[],
+      holderBoardTabs: legacy.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
+    });
   }
   const hidden = new Set(legacy.hidden ?? []);
   const panels = DEFAULT_DEMO_LAYOUT.panels.map((panel) => ({
     ...panel,
     hidden: hidden.has(panel.id),
   }));
-  return normalizeLayout({ version: 15, panels });
+  return normalizeLayout({
+    version: 16,
+    panels,
+    holderBoardTabs: legacy.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
+  });
 }
 
 export function loadDemoLayout(): DemoLayoutConfig {
@@ -167,6 +241,7 @@ export function loadDemoLayout(): DemoLayoutConfig {
   try {
     const raw =
       localStorage.getItem(STORAGE_KEY) ??
+      localStorage.getItem("groundcover-demo-layout-v15") ??
       localStorage.getItem("groundcover-demo-layout-v14") ??
       localStorage.getItem("groundcover-demo-layout-v13") ??
       localStorage.getItem("groundcover-demo-layout-v12") ??
@@ -179,8 +254,19 @@ export function loadDemoLayout(): DemoLayoutConfig {
     if (!raw) return DEFAULT_DEMO_LAYOUT;
     const parsed = JSON.parse(raw) as DemoLayoutConfig | LegacyLayoutConfig;
     if ("panels" in parsed && parsed.panels?.length) {
+      if ("version" in parsed && parsed.version === 16) {
+        return normalizeLayout({
+          version: 16,
+          panels: parsed.panels as DemoPanelPlacement[],
+          holderBoardTabs: parsed.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
+        });
+      }
       if ("version" in parsed && parsed.version === 15) {
-        return normalizeLayout({ version: 15, panels: parsed.panels as DemoPanelPlacement[] });
+        return normalizeLayout({
+          version: 16,
+          panels: parsed.panels as DemoPanelPlacement[],
+          holderBoardTabs: parsed.holderBoardTabs ?? DEFAULT_HOLDER_BOARD_TABS,
+        });
       }
       return DEFAULT_DEMO_LAYOUT;
     }
@@ -219,11 +305,71 @@ export function updatePanelPlacement(
   patch: Partial<DemoPanelPlacement>,
 ): DemoLayoutConfig {
   return normalizeLayout({
-    version: 15,
+    ...config,
     panels: config.panels.map((panel) =>
       panel.id === id ? normalizePanelPlacement({ ...panel, ...patch }) : panel,
     ),
   });
+}
+
+export function getHolderBoardTabs(config: DemoLayoutConfig): HolderBoardTabConfig[] {
+  return normalizeHolderBoardTabs(config.holderBoardTabs);
+}
+
+export function visibleHolderBoardTabs(config: DemoLayoutConfig): HolderBoardTabConfig[] {
+  return getHolderBoardTabs(config).filter((tab) => !tab.hidden);
+}
+
+export function hiddenHolderBoardTabs(config: DemoLayoutConfig): HolderBoardTabConfig[] {
+  return getHolderBoardTabs(config).filter((tab) => tab.hidden);
+}
+
+export function reorderHolderBoardTabs(
+  config: DemoLayoutConfig,
+  fromId: HolderBoardTabId,
+  toId: HolderBoardTabId,
+): DemoLayoutConfig {
+  const tabs = getHolderBoardTabs(config);
+  const fromIndex = tabs.findIndex((tab) => tab.id === fromId);
+  const toIndex = tabs.findIndex((tab) => tab.id === toId);
+  if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return config;
+  const next = [...tabs];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return normalizeLayout({ ...config, holderBoardTabs: next });
+}
+
+export function hideHolderBoardTab(
+  config: DemoLayoutConfig,
+  id: HolderBoardTabId,
+): DemoLayoutConfig {
+  const visible = visibleHolderBoardTabs(config);
+  if (visible.length <= 1) return config;
+  return normalizeLayout({
+    ...config,
+    holderBoardTabs: getHolderBoardTabs(config).map((tab) =>
+      tab.id === id ? { ...tab, hidden: true } : tab,
+    ),
+  });
+}
+
+export function showHolderBoardTab(
+  config: DemoLayoutConfig,
+  id: HolderBoardTabId,
+): DemoLayoutConfig {
+  return normalizeLayout({
+    ...config,
+    holderBoardTabs: getHolderBoardTabs(config).map((tab) =>
+      tab.id === id ? { ...tab, hidden: false } : tab,
+    ),
+  });
+}
+
+export function setHolderBoardTabs(
+  config: DemoLayoutConfig,
+  tabs: HolderBoardTabConfig[],
+): DemoLayoutConfig {
+  return normalizeLayout({ ...config, holderBoardTabs: tabs });
 }
 
 export function showPanel(

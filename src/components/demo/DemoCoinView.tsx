@@ -194,7 +194,15 @@ function renderPanel(
     case "holderBoard":
       return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
-          <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="min-h-0 flex-1 border-0" compact />
+          <DemoHolderBoard
+            holders={ctx.holders}
+            trades={ctx.trades}
+            layout={toolbar.layout}
+            editMode={toolbar.editMode}
+            onLayoutChange={toolbar.onChange}
+            className="min-h-0 flex-1 border-0"
+            compact
+          />
           <DemoLayoutToolbar {...toolbar} embedded compact />
         </div>
       );
