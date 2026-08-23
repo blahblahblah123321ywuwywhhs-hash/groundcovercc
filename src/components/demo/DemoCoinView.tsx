@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
+import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
 import { DemoDraggableTerminal } from "@/components/demo/DemoDraggableTerminal";
 import { DemoHolderBoard } from "@/components/demo/DemoHolderBoard";
-import { DemoInsightsPanel } from "@/components/demo/DemoInsightsPanel";
 import { DemoLayoutToolbar } from "@/components/demo/DemoLayoutToolbar";
 import { DemoProChart } from "@/components/demo/DemoProChart";
+import { DemoSocialsPanel } from "@/components/demo/DemoSocialsPanel";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import type { DemoHolder } from "@/lib/demo/holders";
@@ -192,23 +192,10 @@ function renderPanel(panelId: DemoPanelId, ctx: PanelContext) {
           />
         </div>
       );
-    case "insights":
-      return (
-        <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden">
-          <DemoInsightsPanel stats={ctx.stats} className="h-full" />
-        </div>
-      );
     case "bubbleMap":
-      return (
-        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
-          <div className="shrink-0 border-b border-purple-900/20 px-2 py-1 text-xs font-medium text-zinc-200">
-            Bubble map
-          </div>
-          <div className="min-h-0 flex-1 overflow-hidden p-1">
-            <LiveBubbleMap mint={DEMO_MINT} refreshKey={ctx.tradeTick} compact zoomable />
-          </div>
-        </div>
-      );
+      return <DemoInsightXCorner refreshKey={ctx.tradeTick} />;
+    case "socials":
+      return <DemoSocialsPanel className="h-full" />;
     default:
       return null;
   }
