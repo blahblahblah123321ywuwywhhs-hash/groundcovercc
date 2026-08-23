@@ -5,7 +5,7 @@ import { sanitizeMintParam } from "@/lib/security/validation";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<{ pool: string }> },
+  { params }: { params: Promise<{ mint: string }> },
 ) {
   const authResult = await requireAuth();
   if (!authResult.ok) return authResult.response;
@@ -13,7 +13,7 @@ export async function GET(
   const limited = rateLimit(request, authResult.session.userId);
   if (limited) return limited;
 
-  const { pool: rawPool } = await params;
+  const { mint: rawPool } = await params;
   const pool = sanitizeMintParam(rawPool);
 
   if (!pool) {
