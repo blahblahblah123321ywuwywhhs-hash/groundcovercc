@@ -13,12 +13,12 @@ interface DemoInsightXCornerProps {
   refreshKey?: number;
 }
 
-/** Compact corner widget — map stays small; grid cell can be taller. */
+/** Small corner tile: tabs → map → socials, no filler space. */
 export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) {
   const [tab, setTab] = useState<CornerTab>("insightx");
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
+    <div className="w-full shrink-0 overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
       <div className="flex shrink-0 gap-0.5 border-b border-purple-900/20 p-1">
         {(
           [
@@ -42,10 +42,8 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
         ))}
       </div>
 
-      <div className="min-h-0 flex-1" aria-hidden />
-
-      <div className="shrink-0 p-1">
-        <div className="h-[118px] overflow-hidden rounded-md border border-purple-900/20 bg-[#06060a]">
+      <div className="p-1">
+        <div className="h-[100px] overflow-hidden rounded-md border border-purple-900/20 bg-[#06060a]">
           {tab === "insightx" ? (
             <InsightXBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact corner />
           ) : (

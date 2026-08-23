@@ -31,6 +31,8 @@ type DragMode =
   | { kind: "resize"; id: DemoPanelId }
   | { kind: "resize-v"; id: DemoPanelId };
 
+const PANEL_FIT_CONTENT: DemoPanelId[] = ["bubbleMap"];
+
 const PANEL_SCROLL: Partial<Record<DemoPanelId, boolean>> = {
   chart: false,
   holderBoard: false,
@@ -258,6 +260,7 @@ export function DemoDraggableTerminal({
           const placement = displayPanel(panel);
           const dragging = dragMode?.id === panel.id;
           const scrollable = PANEL_SCROLL[panel.id] ?? true;
+          const fitContent = PANEL_FIT_CONTENT.includes(panel.id);
 
           return (
             <div
@@ -265,6 +268,7 @@ export function DemoDraggableTerminal({
               className={cn(
                 "relative min-h-0 min-w-0",
                 scrollable ? "overflow-auto" : "overflow-hidden",
+                fitContent && !editMode && "flex flex-col justify-start",
                 editMode && "rounded-md ring-1 ring-purple-900/40",
                 dragging && "z-20 opacity-50 ring-2 ring-violet-400",
                 !editMode && "z-0",
@@ -307,7 +311,14 @@ export function DemoDraggableTerminal({
                 </>
               )}
 
-              <div className={cn("h-full min-h-0", editMode && "pt-6")}>{renderPanel(panel.id)}</div>
+              <div
+                className={cn(
+                  fitContent ? "h-fit w-full shrink-0" : "h-full min-h-0",
+                  editMode && "pt-6",
+                )}
+              >
+                {renderPanel(panel.id)}
+              </div>
             </div>
           );
         })}
