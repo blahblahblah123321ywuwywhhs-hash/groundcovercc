@@ -60,12 +60,18 @@ export function DemoLayoutToolbar({
         floating && !embedded && !footerStrip && "ml-auto",
       )}
     >
-      <div className={cn("flex items-center justify-between gap-3", compact && "gap-2")}>
+      <div
+        className={cn(
+          "flex items-center gap-2",
+          footerStrip ? "justify-start" : "justify-between gap-3",
+          compact && !footerStrip && "gap-2",
+        )}
+      >
         <div className="flex min-w-0 items-center gap-1.5">
           <LayoutGrid className={cn("shrink-0 text-violet-300", compact ? "h-3 w-3" : "h-3.5 w-3.5")} />
           <div className="min-w-0">
             <p className={cn("font-medium text-zinc-200", compact ? "text-[10px]" : "text-[11px]")}>Workspace</p>
-            {!compact && (
+            {!compact && !footerStrip && (
             <p className="truncate text-[9px] text-zinc-500">
               {editMode
                 ? "Drag panel headers · drag board tabs · stretch grips"
@@ -73,7 +79,32 @@ export function DemoLayoutToolbar({
             </p>
             )}
           </div>
+          {footerStrip && (
+            <div className="ml-1 flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onChange(DEFAULT_DEMO_LAYOUT)}
+                className="inline-flex items-center gap-1 rounded-md border border-purple-900/40 bg-zinc-900/50 px-2 py-0.5 text-[10px] font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-zinc-100"
+              >
+                <RotateCcw className="h-2.5 w-2.5" />
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => onEditModeChange(!editMode)}
+                className={cn(
+                  "rounded-md px-2 py-0.5 text-[10px] font-semibold transition",
+                  editMode
+                    ? "bg-violet-500 text-black hover:bg-violet-400"
+                    : "border border-violet-500/40 bg-violet-500/15 text-violet-200 hover:bg-violet-500/25",
+                )}
+              >
+                {editMode ? "Done" : "Customize"}
+              </button>
+            </div>
+          )}
         </div>
+        {!footerStrip && (
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
@@ -100,6 +131,7 @@ export function DemoLayoutToolbar({
             {editMode ? "Done" : "Customize"}
           </button>
         </div>
+        )}
       </div>
 
       {editMode && (

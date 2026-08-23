@@ -22,7 +22,7 @@ export function DemoTerminalFooter({
   return (
     <div className="shrink-0 overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
       <div className="flex items-stretch">
-        <div className="min-w-0 flex-1">
+        <div className="shrink-0">
           <DemoLayoutToolbar
             layout={layout}
             editMode={editMode}
@@ -37,7 +37,7 @@ export function DemoTerminalFooter({
 
         <div className="my-1.5 w-px shrink-0 bg-purple-900/40" aria-hidden />
 
-        <div className="flex shrink-0 items-center px-2">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 px-2">
           <DemoSocialLogos inline />
         </div>
       </div>
