@@ -51,7 +51,9 @@ export function DemoLayoutToolbar({
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-zinc-200">Workspace</p>
             <p className="truncate text-[9px] text-zinc-500">
-              {editMode ? "Drag panel headers · stretch bottom bar · corner grip" : "Customize layout"}
+              {editMode
+                ? "Drag panel headers · stretch bottom bar · corner grip"
+                : "Drag and drop to optimize workflow"}
             </p>
           </div>
         </div>

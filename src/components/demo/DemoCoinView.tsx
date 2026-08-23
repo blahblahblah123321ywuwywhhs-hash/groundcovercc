@@ -7,7 +7,7 @@ import { DemoDraggableTerminal } from "@/components/demo/DemoDraggableTerminal";
 import { DemoHolderBoard } from "@/components/demo/DemoHolderBoard";
 import { DemoLayoutToolbar } from "@/components/demo/DemoLayoutToolbar";
 import { DemoProChart } from "@/components/demo/DemoProChart";
-import { DemoSocialsPanel } from "@/components/demo/DemoSocialsPanel";
+import { DemoSocialLogos } from "@/components/demo/DemoSocialLogos";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import type { DemoHolder } from "@/lib/demo/holders";
@@ -207,7 +207,7 @@ function renderPanel(
     case "bubbleMap":
       return <DemoInsightXCorner refreshKey={ctx.tradeTick} />;
     case "socials":
-      return <DemoSocialsPanel className="h-full" />;
+      return <DemoSocialLogos className="h-full border border-purple-900/25 bg-[#0a0a0f] rounded-lg" />;
     default:
       return null;
   }

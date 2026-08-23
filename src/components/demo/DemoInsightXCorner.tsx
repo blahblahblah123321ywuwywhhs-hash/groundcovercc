@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { InsightXBubbleMap } from "@/components/holders/InsightXBubbleMap";
 import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
+import { DemoSocialLogos } from "@/components/demo/DemoSocialLogos";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,8 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
           <LiveBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact zoomable defaultView="live" />
         )}
       </div>
+
+      <DemoSocialLogos />
     </div>
   );
 }

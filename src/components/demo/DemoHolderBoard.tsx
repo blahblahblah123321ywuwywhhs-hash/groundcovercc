@@ -31,7 +31,7 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
     if (tab === "traders") return trades.slice(0, 12).map(toTraderRow);
     if (tab === "dev") return holders.filter((h) => h.category === "dev" || h.category === "lp").map(toDevRow);
     if (tab === "orders") return trades.slice(0, 12).map(toOrderRow);
-    return holders.slice(0, 12).map(toPositionRow);
+    return holders.slice(0, 12).map((holder, index) => toPositionRow(holder, index));
   }, [holders, tab, trades]);
 
   return (
@@ -171,8 +171,17 @@ function toOrderRow(trade: DemoTrade): RowData {
   };
 }
 
-function toPositionRow(holder: DemoHolder): RowData {
+function heldDaysBadge(days: string) {
+  return (
+    <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-fuchsia-500/20 px-1 text-[9px] font-semibold text-fuchsia-200 ring-1 ring-fuchsia-400/35">
+      {days}
+    </span>
+  );
+}
+
+function toPositionRow(holder: DemoHolder, index: number): RowData {
   const pnl = holder.valueUsd * 0.08;
+  const heldDays = ["3d", "7d", "14d", "21d", "1d"][index % 5];
   return {
     id: `pos-${holder.address}`,
     cells: [
@@ -183,9 +192,9 @@ function toPositionRow(holder: DemoHolder): RowData {
       { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
       {
         value: (
-          <span>
-            <span className="font-mono">{formatCompactNumber(holder.balanceTokens)}</span>
-            <span className="text-zinc-600"> · 3d</span>
+          <span className="inline-flex items-center gap-1.5">
+            {heldDaysBadge(heldDays)}
+            <span className="font-mono text-zinc-300">{formatCompactNumber(holder.balanceTokens)}</span>
           </span>
         ),
       },
