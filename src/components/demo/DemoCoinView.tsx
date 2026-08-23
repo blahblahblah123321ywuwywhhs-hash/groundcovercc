@@ -191,15 +191,16 @@ function renderPanel(
       return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="min-h-0 flex-1 border-0" />
-          <DemoLayoutToolbar {...toolbar} compact embedded />
+          <DemoLayoutToolbar {...toolbar} embedded />
         </div>
       );
     case "trade":
       return (
-        <div className="h-full min-h-0 overflow-y-auto overflow-x-hidden">
+        <div className="h-full min-h-0 overflow-hidden">
           <DemoTradePanel
             priceUsd={ctx.priceUsd}
             onTrade={() => ctx.setTradeTick((value) => value + 1)}
+            compact
           />
         </div>
       );
