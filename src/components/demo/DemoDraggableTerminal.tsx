@@ -37,6 +37,7 @@ const PANEL_SCROLL: Partial<Record<DemoPanelId, boolean>> = {
   chart: false,
   holderBoard: false,
   trade: false,
+  rightRail: false,
   socials: false,
   bubbleMap: false,
 };

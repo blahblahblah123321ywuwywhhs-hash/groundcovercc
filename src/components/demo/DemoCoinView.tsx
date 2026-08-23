@@ -8,6 +8,7 @@ import { DemoHolderBoard } from "@/components/demo/DemoHolderBoard";
 import { DemoLayoutToolbar } from "@/components/demo/DemoLayoutToolbar";
 import { DemoProChart } from "@/components/demo/DemoProChart";
 import { DemoSocialLogos } from "@/components/demo/DemoSocialLogos";
+import { DemoRightRail } from "@/components/demo/DemoRightRail";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import type { DemoHolder } from "@/lib/demo/holders";
@@ -198,6 +199,14 @@ function renderPanel(
           <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="min-h-0 flex-1 border-0" compact />
           <DemoLayoutToolbar {...toolbar} embedded compact />
         </div>
+      );
+    case "rightRail":
+      return (
+        <DemoRightRail
+          priceUsd={ctx.priceUsd}
+          tradeTick={ctx.tradeTick}
+          onTrade={() => ctx.setTradeTick((value) => value + 1)}
+        />
       );
     case "trade":
       return (

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { InsightXBubbleMap } from "@/components/holders/InsightXBubbleMap";
 import { LiveBubbleMap } from "@/components/holders/LiveBubbleMap";
-import { DemoSocialLogos } from "@/components/demo/DemoSocialLogos";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +12,7 @@ interface DemoInsightXCornerProps {
   refreshKey?: number;
 }
 
-/** Small corner tile: tabs → map → socials, no filler space. */
+/** Small Insight X tile — map only; socials live in the right rail footer. */
 export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) {
   const [tab, setTab] = useState<CornerTab>("insightx");
 
@@ -58,8 +57,6 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
           )}
         </div>
       </div>
-
-      <DemoSocialLogos />
     </div>
   );
 }
