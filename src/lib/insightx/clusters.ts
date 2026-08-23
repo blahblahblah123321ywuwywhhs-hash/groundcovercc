@@ -67,7 +67,8 @@ export async function fetchInsightXClusters(mint: string): Promise<InsightXClust
 export function clusterColor(tags?: string[]): string {
   const tag = tags?.[0]?.toLowerCase() ?? "";
   if (tag.includes("dev")) return HOLDER_CATEGORY_COLORS.dev;
-  if (tag.includes("sniper") || tag.includes("bundler")) return HOLDER_CATEGORY_COLORS.sniper;
+  if (tag.includes("sniper")) return HOLDER_CATEGORY_COLORS.sniper;
+  if (tag.includes("bundler")) return HOLDER_CATEGORY_COLORS.bundler;
   if (tag.includes("lp") || tag.includes("pool")) return HOLDER_CATEGORY_COLORS.lp;
   if (tag.includes("whale")) return HOLDER_CATEGORY_COLORS.whale;
   return "#a78bfa";
