@@ -26,6 +26,8 @@ interface DemoLayoutToolbarProps {
   floating?: boolean;
   compact?: boolean;
   embedded?: boolean;
+  /** Strip styling for unified bottom footer bar. */
+  footerStrip?: boolean;
 }
 
 export function DemoLayoutToolbar({
@@ -37,6 +39,7 @@ export function DemoLayoutToolbar({
   floating = false,
   compact = false,
   embedded = false,
+  footerStrip = false,
 }: DemoLayoutToolbarProps) {
   const hidden = layout.panels.filter(
     (panel) => panel.hidden && !PINNED_DEMO_PANELS.includes(panel.id),
@@ -45,13 +48,16 @@ export function DemoLayoutToolbar({
   return (
     <div
       className={cn(
-        "border-purple-900/25 bg-[#0a0a0f]",
-        embedded
-          ? compact
-            ? "relative z-10 shrink-0 border-t px-2 py-1"
-            : "relative z-10 shrink-0 border-t px-2 py-1.5"
-          : "rounded-lg border p-2 shadow-lg shadow-black/40",
-        floating && !embedded && "ml-auto",
+        footerStrip
+          ? "px-2 py-1"
+          : "border-purple-900/25 bg-[#0a0a0f]",
+        !footerStrip &&
+          (embedded
+            ? compact
+              ? "relative z-10 shrink-0 border-t px-2 py-1"
+              : "relative z-10 shrink-0 border-t px-2 py-1.5"
+            : "rounded-lg border p-2 shadow-lg shadow-black/40"),
+        floating && !embedded && !footerStrip && "ml-auto",
       )}
     >
       <div className={cn("flex items-center justify-between gap-3", compact && "gap-2")}>

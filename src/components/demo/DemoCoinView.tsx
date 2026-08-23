@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { DemoTerminalFooter } from "@/components/demo/DemoTerminalFooter";
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
 import { DemoDraggableTerminal } from "@/components/demo/DemoDraggableTerminal";
 import { DemoHolderBoard } from "@/components/demo/DemoHolderBoard";
-import { DemoLayoutToolbar } from "@/components/demo/DemoLayoutToolbar";
 import { DemoProChart } from "@/components/demo/DemoProChart";
 import { DemoSocialLogos } from "@/components/demo/DemoSocialLogos";
 import { DemoRightRail } from "@/components/demo/DemoRightRail";
@@ -145,6 +145,8 @@ export function DemoCoinView() {
           renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutToolbarProps)}
         />
       </div>
+
+      <DemoTerminalFooter {...layoutToolbarProps} />
     </div>
   );
 }
@@ -193,18 +195,15 @@ function renderPanel(
       );
     case "holderBoard":
       return (
-        <div className="flex h-full min-h-0 flex-col overflow-hidden">
-          <DemoHolderBoard
-            holders={ctx.holders}
-            trades={ctx.trades}
-            layout={toolbar.layout}
-            editMode={toolbar.editMode}
-            onLayoutChange={toolbar.onChange}
-            className="min-h-0 flex-1 border-0"
-            compact
-          />
-          <DemoLayoutToolbar {...toolbar} embedded compact />
-        </div>
+        <DemoHolderBoard
+          holders={ctx.holders}
+          trades={ctx.trades}
+          layout={toolbar.layout}
+          editMode={toolbar.editMode}
+          onLayoutChange={toolbar.onChange}
+          className="h-full border-0"
+          compact
+        />
       );
     case "rightRail":
       return (

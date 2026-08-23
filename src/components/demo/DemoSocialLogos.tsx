@@ -10,10 +10,16 @@ const SOCIALS = [
   { label: "Website", href: "https://groundcover.app", icon: Globe },
 ] as const;
 
-export function DemoSocialLogos({ className }: { className?: string }) {
+export function DemoSocialLogos({
+  className,
+  inline = false,
+}: {
+  className?: string;
+  inline?: boolean;
+}) {
   return (
-    <div className={cn("shrink-0 border-t border-zinc-600/50 px-2 py-1", className)}>
-      <div className="flex items-center justify-center gap-1">
+    <div className={cn(inline ? "shrink-0" : "shrink-0 border-t border-zinc-600/50 px-2 py-1", className)}>
+      <div className={cn("flex items-center gap-1", inline ? "justify-end" : "justify-center")}>
         {SOCIALS.map(({ label, href, icon: Icon }) => (
           <a
             key={label}

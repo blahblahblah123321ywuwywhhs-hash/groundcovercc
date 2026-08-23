@@ -1,7 +1,6 @@
 "use client";
 
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
-import { DemoSocialLogos } from "@/components/demo/DemoSocialLogos";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
 
 interface DemoRightRailProps {
@@ -17,8 +16,6 @@ export function DemoRightRail({ priceUsd, tradeTick, onTrade }: DemoRightRailPro
       <DemoTradePanel priceUsd={priceUsd} onTrade={onTrade} compact />
 
       <DemoInsightXCorner refreshKey={tradeTick} className="min-h-0 flex-1 border-t border-purple-900/20" />
-
-      <DemoSocialLogos className="shrink-0" />
     </div>
   );
 }
