@@ -12,8 +12,8 @@ const SOCIALS = [
 
 export function DemoSocialLogos({ className }: { className?: string }) {
   return (
-    <div className={cn("shrink-0 border-t border-zinc-600/50 px-2 py-1.5", className)}>
-      <div className="flex items-center justify-center gap-1.5">
+    <div className={cn("shrink-0 border-t border-zinc-600/50 px-2 py-1", className)}>
+      <div className="flex items-center justify-center gap-1">
         {SOCIALS.map(({ label, href, icon: Icon }) => (
           <a
             key={label}
@@ -22,9 +22,9 @@ export function DemoSocialLogos({ className }: { className?: string }) {
             rel="noreferrer"
             aria-label={label}
             title={label}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-purple-900/30 bg-zinc-900/50 text-violet-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-200"
+            className="flex h-7 w-7 items-center justify-center rounded-md border border-purple-900/30 bg-zinc-900/50 text-violet-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-200"
           >
-            <Icon className="h-3.5 w-3.5" />
+            <Icon className="h-3 w-3" />
           </a>
         ))}
       </div>

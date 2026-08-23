@@ -13,6 +13,7 @@ interface DemoInsightXCornerProps {
   refreshKey?: number;
 }
 
+/** Compact corner widget — map stays small; grid cell can be taller. */
 export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) {
   const [tab, setTab] = useState<CornerTab>("insightx");
 
@@ -30,7 +31,7 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "rounded-md px-2 py-1 text-[11px] font-medium transition",
+              "rounded-md px-2 py-0.5 text-[10px] font-medium transition",
               tab === id
                 ? "bg-violet-500/15 text-violet-200"
                 : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
@@ -41,12 +42,23 @@ export function DemoInsightXCorner({ refreshKey = 0 }: DemoInsightXCornerProps) 
         ))}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden p-1">
-        {tab === "insightx" ? (
-          <InsightXBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact />
-        ) : (
-          <LiveBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact zoomable defaultView="live" />
-        )}
+      <div className="min-h-0 flex-1" aria-hidden />
+
+      <div className="shrink-0 p-1">
+        <div className="h-[118px] overflow-hidden rounded-md border border-purple-900/20 bg-[#06060a]">
+          {tab === "insightx" ? (
+            <InsightXBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact corner />
+          ) : (
+            <LiveBubbleMap
+              mint={DEMO_MINT}
+              refreshKey={refreshKey}
+              compact
+              corner
+              zoomable
+              defaultView="live"
+            />
+          )}
+        </div>
       </div>
 
       <DemoSocialLogos />

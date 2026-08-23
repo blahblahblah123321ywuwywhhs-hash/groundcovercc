@@ -10,9 +10,15 @@ interface InsightXBubbleMapProps {
   mint: string;
   refreshKey?: number;
   compact?: boolean;
+  corner?: boolean;
 }
 
-export function InsightXBubbleMap({ mint, refreshKey = 0, compact = false }: InsightXBubbleMapProps) {
+export function InsightXBubbleMap({
+  mint,
+  refreshKey = 0,
+  compact = false,
+  corner = false,
+}: InsightXBubbleMapProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const panSession = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(
     null,
@@ -49,7 +55,7 @@ export function InsightXBubbleMap({ mint, refreshKey = 0, compact = false }: Ins
     return clusters.map((cluster, index) => {
       const angle = (index / Math.max(clusters.length, 1)) * Math.PI * 2;
       const radius = 22 + index * 7;
-      const size = Math.max(compact ? 44 : 56, Math.sqrt(cluster.pct) * 42);
+      const size = Math.max(corner ? 28 : compact ? 44 : 56, Math.sqrt(cluster.pct) * (corner ? 24 : 42));
       return {
         id: `${cluster.cluster_addresses[0]?.address ?? index}`,
         pct: cluster.pct,
@@ -60,7 +66,7 @@ export function InsightXBubbleMap({ mint, refreshKey = 0, compact = false }: Ins
         z: Math.round(size),
       };
     });
-  }, [compact, payload?.data.clusters]);
+  }, [compact, corner, payload?.data.clusters]);
 
   const clampZoom = useCallback((value: number) => Math.min(2.5, Math.max(0.45, value)), []);
 
@@ -106,7 +112,8 @@ export function InsightXBubbleMap({ mint, refreshKey = 0, compact = false }: Ins
   };
 
   return (
-    <div className={cn("flex h-full min-h-0 flex-col", compact ? "gap-1" : "gap-2")}>
+    <div className={cn("flex h-full min-h-0 flex-col", compact ? "gap-0.5" : "gap-2")}>
+      {!corner && (
       <div className="flex shrink-0 items-center justify-end gap-1">
         <button
           type="button"
@@ -138,11 +145,13 @@ export function InsightXBubbleMap({ mint, refreshKey = 0, compact = false }: Ins
           </button>
         </div>
       </div>
+      )}
 
       <div
         ref={canvasRef}
         className={cn(
-          "relative min-h-0 flex-1 overflow-hidden rounded-lg border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.16),transparent_60%),#06060a]",
+          "relative overflow-hidden rounded-lg border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.16),transparent_60%),#06060a]",
+          corner ? "h-full min-h-0" : "min-h-0 flex-1",
           panning ? "cursor-grabbing" : "cursor-grab",
         )}
         onPointerDown={onCanvasPointerDown}
@@ -191,16 +200,18 @@ export function InsightXBubbleMap({ mint, refreshKey = 0, compact = false }: Ins
                     boxShadow: `0 0 24px ${color}44 inset, 0 8px 24px rgba(0,0,0,0.45)`,
                   }}
                 >
-                  <span className="text-[10px] font-semibold leading-none" style={{ color }}>
+                  <span className={cn("font-semibold leading-none", corner ? "text-[8px]" : "text-[10px]")} style={{ color }}>
                     {cluster.pct.toFixed(1)}%
                   </span>
                 </div>
               );
             })}
         </div>
+        {!corner && (
         <p className="pointer-events-none absolute bottom-1 right-2 text-[9px] text-zinc-600">
           InsightX · drag to pan
         </p>
+        )}
       </div>
     </div>
   );

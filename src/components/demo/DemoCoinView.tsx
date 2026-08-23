@@ -190,8 +190,8 @@ function renderPanel(
     case "holderBoard":
       return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
-          <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="min-h-0 flex-1 border-0" />
-          <DemoLayoutToolbar {...toolbar} embedded />
+          <DemoHolderBoard holders={ctx.holders} trades={ctx.trades} className="min-h-0 flex-1 border-0" compact />
+          <DemoLayoutToolbar {...toolbar} embedded compact />
         </div>
       );
     case "trade":

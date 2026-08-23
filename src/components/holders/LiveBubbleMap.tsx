@@ -29,6 +29,8 @@ interface LiveBubbleMapProps {
   pollMs?: number;
   /** Shorter strip for trade terminal top row */
   compact?: boolean;
+  /** Fixed small corner tile (demo terminal) */
+  corner?: boolean;
   /** Pinch / wheel zoom on live bubble canvas */
   zoomable?: boolean;
   /** Default tab when compact */
@@ -47,6 +49,7 @@ export function LiveBubbleMap({
   refreshKey = 0,
   pollMs = 12_000,
   compact = false,
+  corner = false,
   zoomable = false,
   defaultView,
 }: LiveBubbleMapProps) {
@@ -97,7 +100,7 @@ export function LiveBubbleMap({
     return holders
       .map((holder, index) => {
         const percent = jitterPercent(holder.percent, now + index * 500);
-        const size = Math.max(56, Math.sqrt(percent) * 46);
+        const size = Math.max(corner ? 28 : compact ? 44 : 56, Math.sqrt(percent) * (corner ? 22 : 46));
         const angle = (index / Math.max(holders.length, 1)) * Math.PI * 2 + tick * 0.08;
         const radius = 28 + index * 8 + Math.sin(tick * 0.15 + index) * 8;
         return {
@@ -110,7 +113,7 @@ export function LiveBubbleMap({
         };
       })
       .sort((a, b) => a.z - b.z);
-  }, [holders, tick]);
+  }, [corner, compact, holders, tick]);
 
   const clampZoom = useCallback((value: number) => Math.min(2.5, Math.max(0.45, value)), []);
 
@@ -166,8 +169,8 @@ export function LiveBubbleMap({
     }
   };
 
-  const mapHeight = compact ? "h-full min-h-[120px]" : "h-[420px]";
-  const liveHeight = compact ? "h-full min-h-[120px]" : "min-h-[380px]";
+  const mapHeight = corner ? "h-full" : compact ? "h-full min-h-[120px]" : "h-[420px]";
+  const liveHeight = corner ? "h-full" : compact ? "h-full min-h-[120px]" : "min-h-[380px]";
 
   const zoomControls = zoomable ? (
     <div className="inline-flex items-center rounded-md border border-purple-900/30">
@@ -265,7 +268,7 @@ export function LiveBubbleMap({
         </div>
       )}
 
-      {compact && (
+      {compact && !corner && (
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
           {toolbar}
         </div>
@@ -339,7 +342,7 @@ export function LiveBubbleMap({
                     }}
                   >
                     <span
-                      className="text-[10px] font-semibold leading-none drop-shadow"
+                      className={cn("font-semibold leading-none drop-shadow", corner ? "text-[8px]" : "text-[10px]")}
                       style={{ color: HOLDER_CATEGORY_COLORS[holder.category] }}
                     >
                       {holder.percent.toFixed(1)}%
@@ -348,7 +351,7 @@ export function LiveBubbleMap({
                 ))
               )}
             </div>
-            {zoomable && (
+            {zoomable && !corner && (
               <p className="pointer-events-none absolute bottom-1 right-2 text-[9px] text-zinc-600">
                 Drag to pan · scroll to zoom
               </p>

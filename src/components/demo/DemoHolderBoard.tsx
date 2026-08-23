@@ -13,9 +13,10 @@ interface DemoHolderBoardProps {
   holders: DemoHolder[];
   trades: DemoTrade[];
   className?: string;
+  compact?: boolean;
 }
 
-export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardProps) {
+export function DemoHolderBoard({ holders, trades, className, compact = false }: DemoHolderBoardProps) {
   const [tab, setTab] = useState<BoardTab>("positions");
 
   const tabs: { id: BoardTab; label: string; count?: number }[] = [
@@ -26,13 +27,19 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
     { id: "dev", label: "Dev Tokens", count: 14 },
   ];
 
+  const rowLimit = compact ? 8 : 12;
+
   const rows = useMemo(() => {
-    if (tab === "holders") return holders.map(toHolderRow);
-    if (tab === "traders") return trades.slice(0, 12).map(toTraderRow);
-    if (tab === "dev") return holders.filter((h) => h.category === "dev" || h.category === "lp").map(toDevRow);
-    if (tab === "orders") return trades.slice(0, 12).map(toOrderRow);
-    return holders.slice(0, 12).map((holder, index) => toPositionRow(holder, index));
-  }, [holders, tab, trades]);
+    if (tab === "holders") return holders.slice(0, rowLimit).map(toHolderRow);
+    if (tab === "traders") return trades.slice(0, rowLimit).map(toTraderRow);
+    if (tab === "dev")
+      return holders
+        .filter((h) => h.category === "dev" || h.category === "lp")
+        .slice(0, rowLimit)
+        .map(toDevRow);
+    if (tab === "orders") return trades.slice(0, rowLimit).map(toOrderRow);
+    return holders.slice(0, rowLimit).map((holder, index) => toPositionRow(holder, index));
+  }, [holders, tab, trades, rowLimit]);
 
   return (
     <div
@@ -41,14 +48,15 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
         className,
       )}
     >
-      <div className="flex flex-wrap gap-0.5 border-b border-purple-900/20 px-2 py-1">
+      <div className={cn("flex flex-wrap gap-0.5 border-b border-purple-900/20 px-2", compact ? "py-0.5" : "py-1")}>
         {tabs.map(({ id, label, count }) => (
           <button
             key={id}
             type="button"
             onClick={() => setTab(id)}
             className={cn(
-              "rounded-md px-2 py-1 text-[11px] font-medium transition",
+              "rounded-md font-medium transition",
+              compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]",
               tab === id
                 ? "bg-violet-500/15 text-violet-200"
                 : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
@@ -61,12 +69,12 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="min-h-0 flex-1 overflow-auto">
-        <table className="min-h-full min-w-full text-left text-xs">
+        <div className={cn("min-h-0 flex-1", compact ? "overflow-auto" : "overflow-auto")}>
+        <table className={cn("min-w-full text-left", compact ? "text-[10px]" : "text-xs")}>
           <thead className="sticky top-0 bg-[#0a0a0f] text-zinc-500">
             <tr>
               {columnsForTab(tab).map((col) => (
-                <th key={col} className="whitespace-nowrap px-2 py-1 font-medium">
+                <th key={col} className={cn("whitespace-nowrap px-2 font-medium", compact ? "py-0.5" : "py-1")}>
                   {col}
                 </th>
               ))}
@@ -78,7 +86,11 @@ export function DemoHolderBoard({ holders, trades, className }: DemoHolderBoardP
                 {row.cells.map((cell, index) => (
                   <td
                     key={`${row.id}-${index}`}
-                    className={cn("whitespace-nowrap px-2 py-1 text-zinc-300", cell.className)}
+                    className={cn(
+                      "whitespace-nowrap px-2 text-zinc-300",
+                      compact ? "py-0.5" : "py-1",
+                      cell.className,
+                    )}
                   >
                     {cell.value}
                   </td>
