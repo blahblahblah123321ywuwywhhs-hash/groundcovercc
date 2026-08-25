@@ -16,6 +16,7 @@ import {
   type Time,
 } from "lightweight-charts";
 import { Eraser, Minus, Settings2, TrendingUp } from "lucide-react";
+import { TVChartContainer, isTradingViewLibraryInstalled } from "@/components/charts/TVChartContainer";
 import { computeMacd, computeRsi } from "@/lib/chart/indicators";
 import { CHART_TIMEFRAMES } from "@/lib/chart/timeframes";
 import {
@@ -66,7 +67,44 @@ function computeSma(data: OhlcvCandle[], period: number) {
   return points;
 }
 
-export function DemoProChart({
+export function DemoProChart(props: DemoProChartProps) {
+  const [engine, setEngine] = useState<"checking" | "tradingview" | "lightweight">("checking");
+
+  useEffect(() => {
+    isTradingViewLibraryInstalled().then((installed) => {
+      setEngine(installed ? "tradingview" : "lightweight");
+    });
+  }, []);
+
+  if (engine === "checking") {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-0 items-center justify-center border-b border-purple-900/20 bg-[#07070c] text-sm text-zinc-500",
+          props.className,
+        )}
+      >
+        Loading chart…
+      </div>
+    );
+  }
+
+  if (engine === "tradingview") {
+    return (
+      <TVChartContainer
+        symbol="GROUNDCOVER:DEMO"
+        timeframe={props.timeframe}
+        onTimeframeChange={props.onTimeframeChange}
+        className={props.className}
+        onUnavailable={() => setEngine("lightweight")}
+      />
+    );
+  }
+
+  return <DemoLightweightChart {...props} />;
+}
+
+function DemoLightweightChart({
   data,
   timeframe,
   onTimeframeChange,
