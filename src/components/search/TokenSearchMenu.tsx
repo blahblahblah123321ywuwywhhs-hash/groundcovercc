@@ -174,7 +174,7 @@ export function TokenSearchMenu() {
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-xl border border-purple-900/25 bg-[#08080d] shadow-2xl shadow-black/60">
+        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 min-w-[22rem] overflow-hidden rounded-xl border border-purple-900/25 bg-[#08080d] shadow-2xl shadow-black/60 sm:min-w-[28rem]">
           <div className="flex flex-wrap gap-2 border-b border-purple-900/20 p-3">
             {TABS.map(({ id, label }) => (
               <button
@@ -254,54 +254,59 @@ export function TokenSearchMenu() {
                   key={`${token.poolAddress}-${token.symbol}`}
                   type="button"
                   onClick={() => openToken(token)}
-                  className="flex w-full items-center gap-3 border-b border-purple-900/10 px-3 py-3 text-left transition hover:bg-violet-500/5"
+                  className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2.5 border-b border-purple-900/10 px-3 py-2.5 text-left text-sm transition hover:bg-violet-500/5 min-[520px]:grid-cols-[2.5rem_minmax(0,1fr)_9.5rem_4.25rem_auto]"
                 >
                   <TokenAvatar token={token} />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 overflow-hidden">
+                    <div className="flex min-w-0 items-center gap-1.5">
                       <span
                         className={cn(
-                          "font-semibold",
+                          "shrink-0 text-[11px] font-semibold leading-none",
                           token.symbol === "SOL"
-                            ? "rounded-full bg-violet-500 px-2 py-0.5 text-xs text-black"
-                            : "text-zinc-100",
+                            ? "rounded-full bg-violet-500 px-2 py-0.5 text-black"
+                            : "rounded-md border border-purple-900/30 bg-zinc-900/80 px-1.5 py-0.5 text-zinc-100",
                         )}
                       >
                         {token.symbol}
                       </span>
-                      <span className="truncate text-xs text-zinc-500">{token.name}</span>
+                      <span className="min-w-0 truncate text-[11px] text-zinc-500">{token.name}</span>
                       {token.symbol !== "SOL" && (
                         <button
                           type="button"
                           onClick={(event) => copyMint(event, token.address)}
-                          className="text-zinc-600 hover:text-zinc-400"
+                          className="shrink-0 text-zinc-600 hover:text-zinc-400"
                           aria-label="Copy contract address"
                         >
                           <Copy className="h-3 w-3" />
                         </button>
                       )}
                       {copiedMint === token.address && (
-                        <span className="text-[10px] text-emerald-400">Copied</span>
+                        <span className="shrink-0 text-[10px] text-emerald-400">Copied</span>
                       )}
                     </div>
-                    <p className="mt-0.5 font-mono text-[10px] text-zinc-600">
+                    <p className="mt-1 truncate font-mono text-[10px] leading-none text-zinc-600">
                       {shortenAddress(token.address, 4)}
                     </p>
+                    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-zinc-500 min-[520px]:hidden">
+                      <span>MC {metricUsd(token.marketCapUsd)}</span>
+                      <span>V {metricUsd(token.volume24hUsd)}</span>
+                      <span>L {metricUsd(token.liquidityUsd)}</span>
+                    </div>
                   </div>
 
-                  <div className="hidden grid-cols-3 gap-3 text-right sm:grid">
+                  <div className="hidden shrink-0 grid-cols-3 gap-3 text-right min-[520px]:grid">
                     <Metric label="MC" value={metricUsd(token.marketCapUsd)} />
                     <Metric label="V" value={metricUsd(token.volume24hUsd)} />
                     <Metric label="L" value={metricUsd(token.liquidityUsd)} />
                   </div>
 
-                  <div className="hidden text-right sm:block">
-                    <p className={`text-xs font-mono ${percentColor(token.priceChange24h)}`}>
+                  <div className="hidden shrink-0 text-right min-[520px]:block">
+                    <p className={`text-xs font-mono leading-none ${percentColor(token.priceChange24h)}`}>
                       {token.priceChange24h === 0
                         ? "0%"
                         : `${token.priceChange24h > 0 ? "+" : ""}${token.priceChange24h.toFixed(1)}%`}
                     </p>
-                    <p className="text-[10px] text-zinc-600">
+                    <p className="mt-1 text-[10px] leading-none text-zinc-600">
                       {token.txns24h === 0 ? "0 txns" : `${formatCompactNumber(token.txns24h)} txns`}
                     </p>
                   </div>
@@ -319,10 +324,10 @@ export function TokenSearchMenu() {
                       <button
                         type="button"
                         onClick={(event) => quickBuy(event, token)}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-500/90 text-black transition hover:bg-sky-400"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/90 text-black transition hover:bg-sky-400"
                         aria-label={`Quick buy ${token.symbol}`}
                       >
-                        <Zap className="h-4 w-4" />
+                        <Zap className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   )}
@@ -360,9 +365,9 @@ function TokenAvatar({ token }: { token: TokenRow }) {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <p className="text-[10px] text-zinc-600">{label}</p>
-      <p className="font-mono text-xs text-zinc-200">{value}</p>
+    <div className="min-w-[2.5rem]">
+      <p className="text-[10px] leading-none text-zinc-600">{label}</p>
+      <p className="mt-1 truncate font-mono text-[11px] leading-none text-zinc-200">{value}</p>
     </div>
   );
 }
