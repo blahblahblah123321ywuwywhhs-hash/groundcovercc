@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="h-full overflow-hidden bg-[#030305] font-sans font-bold text-zinc-100">
+      <body className="h-full overflow-hidden bg-[#030305] font-sans text-zinc-100">
         <JsonLd />
         <ClientErrorHandler />
         <NativeAppProvider>

@@ -18,7 +18,7 @@ export function NativeBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-purple-900/30 bg-[#06060a]/95 backdrop-blur-xl lg:hidden native-bottom-nav"
+      className="font-proxima-regular fixed inset-x-0 bottom-0 z-30 border-t border-purple-900/30 bg-[#06060a]/95 backdrop-blur-xl lg:hidden native-bottom-nav"
       aria-label="Main navigation"
     >
       <div className="mx-auto flex max-w-lg items-stretch justify-around px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
@@ -29,7 +29,7 @@ export function NativeBottomNav() {
               key={href}
               href={href}
               className={cn(
-                "flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] font-medium transition",
+                "flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[10px] transition",
                 active ? "text-violet-300" : "text-zinc-500 hover:text-zinc-300",
               )}
             >

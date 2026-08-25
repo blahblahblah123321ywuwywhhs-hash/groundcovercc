@@ -116,7 +116,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
       <div className="h-dvh overflow-hidden">
         <aside
           className={cn(
-            "sidebar-panel flex h-dvh flex-col overflow-hidden border-r border-purple-900/25 bg-[#06060a]",
+            "sidebar-panel font-proxima-regular flex h-dvh flex-col overflow-hidden border-r border-purple-900/25 bg-[#06060a]",
             sidebarWidth,
             visible ? "translate-x-0" : "-translate-x-full",
           )}
