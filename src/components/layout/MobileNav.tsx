@@ -74,21 +74,20 @@ export function MobileNav() {
         )}
       >
         <div className="flex gap-2 overflow-x-auto pb-1">
-          {navItems.map(({ href, label, icon: Icon, bookmarkFont }) => (
+          {navItems.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
               onClick={scheduleHide}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-sm transition",
-                bookmarkFont && "font-bookmark",
+                "font-proxima-regular inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-sm transition",
                 isNavActive(pathname, href)
                   ? "border-violet-500/30 bg-violet-500/10 text-violet-300"
                   : "border-purple-900/25 text-zinc-500 hover:text-zinc-300",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
-              {getNavLabel({ href, label, icon: Icon, bookmarkFont }, isFanSimple)}
+              {getNavLabel({ href, label, icon: Icon }, isFanSimple)}
             </Link>
           ))}
         </div>

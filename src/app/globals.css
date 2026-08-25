@@ -38,10 +38,23 @@ body {
 
 @font-face {
   font-family: "Proxima Nova";
+  src: url("/fonts/ProximaNovaRegular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Proxima Nova";
   src: url("/fonts/ProximaNovaBold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
+}
+
+.font-proxima-regular {
+  font-family: "Proxima Nova", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
 }
 
 .font-trebuc,
@@ -96,7 +109,14 @@ html.native-app body {
 }
 
 .sidebar-panel {
+  font-family: "Proxima Nova", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
   transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-panel .font-bookmark,
+.sidebar-panel .font-bold {
+  font-weight: 400;
 }
 
 .sidebar-toggle {

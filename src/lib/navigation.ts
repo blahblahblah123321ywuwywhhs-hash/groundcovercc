@@ -68,7 +68,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       navPadding: "px-2.5 py-3",
       itemClass: "gap-2.5 rounded-lg px-3 py-2.5",
       iconClass: "h-4 w-4",
-      bookmarkText: "font-bookmark text-base",
+      bookmarkText: "text-base",
       regularText: "text-sm",
     };
   }
@@ -79,7 +79,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       navPadding: "px-3 py-5",
       itemClass: "gap-4 rounded-xl px-4 py-4",
       iconClass: "h-5 w-5",
-      bookmarkText: "font-bookmark text-xl",
+      bookmarkText: "text-xl",
       regularText: "text-lg",
     };
   }
@@ -90,7 +90,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       navPadding: "px-3 py-4",
       itemClass: "gap-3.5 rounded-xl px-4 py-3.5",
       iconClass: "h-5 w-5",
-      bookmarkText: "font-bookmark text-lg",
+      bookmarkText: "text-lg",
       regularText: "text-base",
     };
   }
@@ -101,7 +101,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
       navPadding: "px-3 py-3.5",
       itemClass: "gap-3 rounded-xl px-4 py-3",
       iconClass: "h-4 w-4",
-      bookmarkText: "font-bookmark text-base",
+      bookmarkText: "text-base",
       regularText: "text-sm",
     };
   }
@@ -111,7 +111,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
     navPadding: "px-3 py-3",
     itemClass: "gap-3 rounded-xl px-4 py-2.5",
     iconClass: "h-4 w-4",
-    bookmarkText: "font-bookmark text-base",
+    bookmarkText: "text-base",
     regularText: "text-sm",
   };
 }

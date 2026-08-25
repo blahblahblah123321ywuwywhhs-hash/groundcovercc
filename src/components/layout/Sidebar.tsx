@@ -134,7 +134,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
               priority
             />
             <div>
-              <p className={cn("font-bold text-zinc-100", compact ? "text-sm" : "text-base")}>
+              <p className={cn("text-zinc-100", compact ? "text-sm" : "text-base")}>
                 {BRAND_NAME}
               </p>
               <p className={cn("text-zinc-500", compact ? "text-xs" : "text-sm")}>
