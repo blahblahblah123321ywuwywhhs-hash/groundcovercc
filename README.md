@@ -18,7 +18,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Optional RPC: `NEXT_PUBLIC_RPC_URL` in `.env.local`
+Optional server RPC: `RPC_URL` in `.env.local` (Helius/QuickNode — never use `NEXT_PUBLIC_`)
 
 ## Stack
 

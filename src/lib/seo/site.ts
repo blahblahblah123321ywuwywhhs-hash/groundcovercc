@@ -88,6 +88,11 @@ export function getRootMetadata(): Metadata {
     formatDetection: {
       telephone: false,
     },
+    icons: {
+      icon: [{ url: "/favicon.png", type: "image/png" }],
+      apple: [{ url: "/brand/groundcover-logo-mobile.png", type: "image/png" }],
+      shortcut: ["/favicon.png"],
+    },
   };
 }
 

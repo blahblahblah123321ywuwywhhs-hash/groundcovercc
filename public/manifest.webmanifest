@@ -9,15 +9,16 @@
   "orientation": "portrait-primary",
   "icons": [
     {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/brand/groundcover-logo-mobile.png",
       "sizes": "591x422",
       "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icon",
-      "sizes": "32x32",
-      "type": "image/png"
+      "purpose": "maskable"
     }
   ]
 }

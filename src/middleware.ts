@@ -3,11 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
 import { isAdminEmail } from "@/lib/users/admin";
 import { resolveAccountEmail } from "@/lib/users/session-email";
+import {
+  isStagingProtectionEnabled,
+  isValidStagingAccessCookie,
+  STAGING_ACCESS_COOKIE,
+} from "@/lib/security/auth-rate-limit";
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC_PATHS = ["/", "/login", "/select-mode"];
+const PUBLIC_PATHS = ["/", "/login", "/select-mode", "/staging-access"];
 const AUTH_API_PREFIX = "/api/auth";
+const STAGING_API_PREFIX = "/api/staging";
 const DEV_ONLY_PATHS = ["/launch"];
 
 const SENSITIVE_QUERY_KEYS = new Set([
@@ -43,6 +49,23 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
+function enforceStagingAccess(request: NextRequest): NextResponse | null {
+  if (!isStagingProtectionEnabled()) return null;
+
+  const { pathname } = request.nextUrl;
+  if (pathname === "/staging-access" || pathname.startsWith(STAGING_API_PREFIX)) {
+    return null;
+  }
+
+  const password = process.env.STAGING_ACCESS_PASSWORD?.trim();
+  const cookie = request.cookies.get(STAGING_ACCESS_COOKIE)?.value;
+  if (isValidStagingAccessCookie(cookie, password)) return null;
+
+  const redirectUrl = new URL("/staging-access", request.url);
+  redirectUrl.searchParams.set("from", pathname);
+  return applySecurityHeaders(NextResponse.redirect(redirectUrl));
+}
+
 function stripSensitiveQueryParams(request: NextRequest): NextResponse | null {
   const { pathname, searchParams } = request.nextUrl;
   if (pathname.startsWith(AUTH_API_PREFIX)) return null;
@@ -66,12 +89,16 @@ export default auth((request) => {
   const stripped = stripSensitiveQueryParams(request);
   if (stripped) return stripped;
 
+  const stagingGate = enforceStagingAccess(request);
+  if (stagingGate) return stagingGate;
+
   const { pathname } = request.nextUrl;
   const session = request.auth;
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path);
   const isAuthApi = pathname.startsWith(AUTH_API_PREFIX);
+  const isStagingApi = pathname.startsWith(STAGING_API_PREFIX);
 
-  if (isAuthApi) {
+  if (isAuthApi || isStagingApi) {
     return applySecurityHeaders(NextResponse.next());
   }
 

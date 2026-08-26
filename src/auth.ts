@@ -1,10 +1,16 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { headers } from "next/headers";
 import { authConfig } from "@/auth.config";
 import { normalizeEmail } from "@/lib/auth/email-normalize";
 import { verifyPassword } from "@/lib/auth/password";
 import { isUserMode } from "@/lib/auth/types";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
+import {
+  checkAuthRateLimit,
+  clearAuthRateLimit,
+  getClientIp,
+} from "@/lib/security/auth-rate-limit";
 import {
   getUserByEmail,
   getUserById,
@@ -29,11 +35,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (!email || !password) return null;
 
+        const headerList = await headers();
+        const ip = getClientIp(headerList);
+        const limited = checkAuthRateLimit({ action: "login", ip, email });
+        if (!limited.allowed) return null;
+
         const user = await getUserByEmail(email);
         if (!user?.passwordHash) return null;
 
         const valid = await verifyPassword(password, user.passwordHash);
         if (!valid) return null;
+
+        clearAuthRateLimit({ action: "login", ip, email });
 
         return {
           id: user.id,

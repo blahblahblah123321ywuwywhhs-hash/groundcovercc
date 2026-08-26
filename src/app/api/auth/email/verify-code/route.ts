@@ -4,11 +4,16 @@ import {
   consumeVerificationCode,
   createSetupToken,
 } from "@/lib/auth/verification-store";
-import { jsonError, rateLimit, readJsonBody } from "@/lib/security/api-guard";
+import {
+  authRateLimitResponse,
+  checkAuthRateLimit,
+  clearAuthRateLimit,
+  getClientIp,
+} from "@/lib/security/auth-rate-limit";
+import { jsonError, readJsonBody } from "@/lib/security/api-guard";
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, undefined, 20);
-  if (limited) return limited;
+  const ip = getClientIp(request.headers);
 
   const bodyResult = await readJsonBody<unknown>(request);
   if (!bodyResult.ok) return bodyResult.response;
@@ -17,8 +22,16 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return jsonError("Invalid verification code.");
 
   const { email, code } = parsed.data;
+
+  const limited = checkAuthRateLimit({ action: "verifyCode", ip, email });
+  if (!limited.allowed) {
+    return authRateLimitResponse(limited.retryAfterSec, limited.reason);
+  }
+
   const valid = await consumeVerificationCode(email, code);
   if (!valid) return jsonError("Incorrect or expired verification code.");
+
+  clearAuthRateLimit({ action: "verifyCode", ip, email });
 
   const setupToken = await createSetupToken(email);
   return NextResponse.json({ setupToken });

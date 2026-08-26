@@ -15,10 +15,8 @@ import { clusterApiUrl } from "@solana/web3.js";
 import "@solana/wallet-adapter-react-ui/styles.css";
 
 export function SolanaWalletProvider({ children }: { children: ReactNode }) {
-  const endpoint = useMemo(() => {
-    const custom = process.env.NEXT_PUBLIC_RPC_URL?.trim();
-    return custom || clusterApiUrl("mainnet-beta");
-  }, []);
+  // Browser wallet reads use the public Solana RPC. Paid Helius keys stay server-side in RPC_URL.
+  const endpoint = useMemo(() => clusterApiUrl("mainnet-beta"), []);
 
   const wallets = useMemo(
     () => [new PhantomWalletAdapter(), new SolflareWalletAdapter()],

@@ -2,12 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { emailRegisterSchema } from "@/lib/auth/email-validation";
 import { hashPassword, validatePasswordStrength } from "@/lib/auth/password";
 import { consumeSetupToken } from "@/lib/auth/verification-store";
-import { jsonError, rateLimit, readJsonBody } from "@/lib/security/api-guard";
+import {
+  authRateLimitResponse,
+  checkAuthRateLimit,
+  getClientIp,
+} from "@/lib/security/auth-rate-limit";
+import { jsonError, readJsonBody } from "@/lib/security/api-guard";
 import { registerEmailUser } from "@/lib/users/registry";
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, undefined, 10);
-  if (limited) return limited;
+  const ip = getClientIp(request.headers);
+  const limited = checkAuthRateLimit({ action: "register", ip });
+  if (!limited.allowed) {
+    return authRateLimitResponse(limited.retryAfterSec, limited.reason);
+  }
 
   const bodyResult = await readJsonBody<unknown>(request);
   if (!bodyResult.ok) return bodyResult.response;

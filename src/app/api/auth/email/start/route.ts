@@ -5,12 +5,20 @@ import {
   generateVerificationCode,
   storeVerificationCode,
 } from "@/lib/auth/verification-store";
-import { jsonError, rateLimit, readJsonBody } from "@/lib/security/api-guard";
+import {
+  authRateLimitResponse,
+  checkAuthRateLimit,
+  getClientIp,
+} from "@/lib/security/auth-rate-limit";
+import { jsonError, readJsonBody } from "@/lib/security/api-guard";
 import { getUserByEmail } from "@/lib/users/registry";
 
 export async function POST(request: NextRequest) {
-  const limited = rateLimit(request, undefined, 12);
-  if (limited) return limited;
+  const ip = getClientIp(request.headers);
+  const limited = checkAuthRateLimit({ action: "emailStart", ip });
+  if (!limited.allowed) {
+    return authRateLimitResponse(limited.retryAfterSec, limited.reason);
+  }
 
   const bodyResult = await readJsonBody<unknown>(request);
   if (!bodyResult.ok) return bodyResult.response;
@@ -19,6 +27,11 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return jsonError("Enter a valid email address.");
 
   const email = parsed.data.email;
+  const emailLimited = checkAuthRateLimit({ action: "emailStart", ip, email });
+  if (!emailLimited.allowed) {
+    return authRateLimitResponse(emailLimited.retryAfterSec, emailLimited.reason);
+  }
+
   const existing = await getUserByEmail(email);
 
   if (existing?.passwordHash) {

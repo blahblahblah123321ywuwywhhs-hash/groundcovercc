@@ -1,4 +1,5 @@
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
+import { getInsightXEmbedId } from "@/lib/env/public";
 
 /** Real Solana mint shown in demo — practice DEMO mint has no InsightX atlas. */
 export const DEMO_INSIGHTX_REFERENCE_MINT =
@@ -18,7 +19,7 @@ export function getInsightXAtlasEmbedUrl(
   const address = resolveInsightXMint(mint);
   const params = new URLSearchParams();
 
-  const embedId = process.env.NEXT_PUBLIC_INSIGHTX_EMBED_ID?.trim();
+  const embedId = getInsightXEmbedId();
   if (embedId) params.set("embed_id", embedId);
 
   if (options?.compact) {

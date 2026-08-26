@@ -19,7 +19,7 @@ interface InsightXBubbleMapProps {
   fill?: boolean;
 }
 
-const HAS_EMBED_ID = Boolean(process.env.NEXT_PUBLIC_INSIGHTX_EMBED_ID?.trim());
+import { getInsightXEmbedId } from "@/lib/env/public";
 
 export function InsightXBubbleMap({
   mint,
@@ -41,7 +41,7 @@ export function InsightXBubbleMap({
   const [iframeFailed, setIframeFailed] = useState(false);
 
   const isDemo = mint === DEMO_MINT || mint.startsWith("DEMO");
-  const useIframe = HAS_EMBED_ID && !iframeFailed;
+  const useIframe = Boolean(getInsightXEmbedId()) && !iframeFailed;
   const embedUrl = useMemo(
     () => getInsightXAtlasEmbedUrl(mint, { compact: compact || fill || corner, refreshKey }),
     [mint, compact, corner, fill, refreshKey],
