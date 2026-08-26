@@ -25,9 +25,11 @@ export async function GET(request: NextRequest) {
       ? users.filter((user) => user.rapDevStatus === "pending")
       : users;
 
-  return NextResponse.json({
-    users: filtered.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0)),
-  });
+  const safeUsers = filtered
+    .sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
+    .map(({ passwordHash: _passwordHash, ...user }) => user);
+
+  return NextResponse.json({ users: safeUsers });
 }
 
 const patchSchema = z.object({

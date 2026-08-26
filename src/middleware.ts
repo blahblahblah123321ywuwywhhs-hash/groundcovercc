@@ -13,6 +13,7 @@ const { auth } = NextAuth(authConfig);
 
 const PUBLIC_PATHS = ["/", "/login", "/select-mode", "/staging-access"];
 const AUTH_API_PREFIX = "/api/auth";
+const CRON_API_PREFIX = "/api/cron";
 const STAGING_API_PREFIX = "/api/staging";
 const DEV_ONLY_PATHS = ["/launch"];
 
@@ -98,7 +99,7 @@ export default auth((request) => {
   const isAuthApi = pathname.startsWith(AUTH_API_PREFIX);
   const isStagingApi = pathname.startsWith(STAGING_API_PREFIX);
 
-  if (isAuthApi || isStagingApi) {
+  if (isAuthApi || isStagingApi || pathname.startsWith(CRON_API_PREFIX)) {
     return applySecurityHeaders(NextResponse.next());
   }
 

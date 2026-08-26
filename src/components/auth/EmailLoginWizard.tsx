@@ -32,7 +32,7 @@ export function EmailLoginWizard() {
       return;
     }
 
-    router.push("/");
+    router.push("/select-mode");
     router.refresh();
   };
 
@@ -48,18 +48,13 @@ export function EmailLoginWizard() {
         body: JSON.stringify({ email }),
       });
       const json = (await response.json()) as {
-        flow?: "login" | "signup";
+        ok?: boolean;
         devCode?: string;
         error?: string;
       };
 
-      if (!response.ok) {
+      if (!response.ok || !json.ok) {
         throw new Error(json.error ?? "Could not continue with that email.");
-      }
-
-      if (json.flow === "login") {
-        setStep("login");
-        return;
       }
 
       if (json.devCode) setDevCode(json.devCode);
@@ -168,6 +163,10 @@ export function EmailLoginWizard() {
     <div className="space-y-4">
       {step === "email" && (
         <>
+          <p className="text-left text-sm text-zinc-400">
+            New here? Enter your email and we&apos;ll send a verification code. Already have a
+            password? You can sign in on the next step.
+          </p>
           <label className="block text-left text-xs font-medium uppercase tracking-wide text-zinc-500">
             Email
             <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5">
@@ -189,7 +188,7 @@ export function EmailLoginWizard() {
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            Continue
+            Continue with email
           </button>
         </>
       )}
@@ -197,7 +196,8 @@ export function EmailLoginWizard() {
       {step === "code" && (
         <>
           <p className="text-left text-sm text-zinc-400">
-            We sent a 6-digit code to <span className="text-zinc-200">{email}</span>.
+            If you&apos;re creating an account, enter the 6-digit code we sent to{" "}
+            <span className="text-zinc-200">{email}</span>.
           </p>
           {devCode && (
             <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-left text-xs text-amber-200">
@@ -234,6 +234,17 @@ export function EmailLoginWizard() {
             className="w-full text-sm text-zinc-500 transition hover:text-violet-300 disabled:opacity-60"
           >
             Resend code
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setCode("");
+              setStep("login");
+            }}
+            className="w-full text-sm text-violet-400 transition hover:text-violet-300"
+          >
+            I already have a password — sign in
           </button>
         </>
       )}

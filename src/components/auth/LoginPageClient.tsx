@@ -42,7 +42,7 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
           <p className="mt-2 text-sm text-zinc-500">
             {isNative
               ? "Follow rappers. Discover coins. Stack what you like."
-              : "Sign in or create an account"}
+              : "Create an account with email, or sign in with Google"}
           </p>
         </div>
 
@@ -51,6 +51,10 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
             {errorMessage}
           </div>
         )}
+
+        <p className="mb-4 text-center text-xs font-medium uppercase tracking-wide text-zinc-600">
+          Email sign up or log in
+        </p>
 
         <EmailLoginWizard />
 
@@ -62,7 +66,11 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
               <div className="h-px flex-1 bg-purple-900/30" />
             </div>
 
-            <OAuthSignInButtons providers={oauthProviders} />
+            <p className="mb-3 text-center text-xs text-zinc-500">
+              Google creates your account instantly — no password needed.
+            </p>
+
+            <OAuthSignInButtons providers={oauthProviders} callbackUrl="/select-mode" />
           </>
         )}
 

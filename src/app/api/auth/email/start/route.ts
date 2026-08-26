@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
   const existing = await getUserByEmail(email);
 
   if (existing?.passwordHash) {
-    return NextResponse.json({ flow: "login" as const });
+    return NextResponse.json({ ok: true as const });
   }
 
   const code = generateVerificationCode();
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
   try {
     const delivery = await sendVerificationCodeEmail(email, code);
     return NextResponse.json({
-      flow: "signup" as const,
+      ok: true as const,
       ...(delivery.devMode ? { devCode: code } : {}),
     });
   } catch (err) {
