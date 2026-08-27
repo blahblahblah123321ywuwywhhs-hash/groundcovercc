@@ -63,7 +63,7 @@ export const BADGE_CATALOG: Record<string, BadgeDefinition> = {
     kind: "platform",
     rarity: "uncommon",
     label: "Beat producer",
-    description: "Sold or won a Beat Drop auction on GroundCover.",
+    description: "Sold or won a beat announcement auction on GroundCover.",
   },
 };
 

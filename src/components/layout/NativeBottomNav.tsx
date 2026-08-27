@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/market", label: "Discover", icon: Sparkles },
   { href: "/premiere", label: "Drops", icon: Rocket },
-  { href: "/beat-drops", label: "Beats", icon: Music2 },
+  { href: "/beat-drops", label: "Announce", icon: Music2 },
   { href: "/vault", label: "Stack", icon: Layers },
 ] as const;
 

@@ -17,6 +17,7 @@ import {
   type MetricKey,
   type TerminalSettings,
 } from "@/lib/settings/types";
+import { applyBackgroundTheme } from "@/lib/settings/background-themes";
 
 interface SettingsContextValue {
   settings: TerminalSettings;
@@ -38,6 +39,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setSettings(loadSettings());
   }, []);
+
+  useEffect(() => {
+    applyBackgroundTheme(settings.backgroundTheme, settings.customBackgroundColor);
+  }, [settings.backgroundTheme, settings.customBackgroundColor]);
 
   const persist = useCallback((next: TerminalSettings) => {
     saveSettings(next);

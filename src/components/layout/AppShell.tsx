@@ -12,7 +12,7 @@ import { useSidebarToggle } from "./useSidebarToggle";
 
 function LoadingShell() {
   return (
-    <div className="flex h-dvh items-center justify-center bg-[#030305] text-zinc-500">
+    <div className="flex h-dvh items-center justify-center bg-background text-zinc-500">
       Loading…
     </div>
   );
@@ -34,7 +34,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#030305] text-zinc-100">
+    <div className="flex h-dvh overflow-hidden bg-background text-zinc-100">
       <Sidebar {...sidebar} />
       <FanExperienceShell />
 
@@ -43,7 +43,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
         <main
           ref={mainRef}
           className={cn(
-            "app-main-scroll min-h-0 flex-1 bg-[#030305]",
+            "app-main-scroll min-h-0 flex-1 bg-background",
             isDemoPage
               ? "overflow-hidden p-0"
               : "overflow-y-auto overscroll-y-contain p-4 lg:p-6",

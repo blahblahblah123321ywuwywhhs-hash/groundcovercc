@@ -1,5 +1,13 @@
 export type DisplayMode = "simplified" | "advanced";
 
+import type { BackgroundThemeId } from "@/lib/settings/background-themes";
+import {
+  DEFAULT_BACKGROUND_THEME_ID,
+  DEFAULT_CUSTOM_BACKGROUND_COLOR,
+} from "@/lib/settings/background-themes";
+
+export type { BackgroundThemeId };
+
 export type SimplifiedMetricKey =
   | "price"
   | "marketCap"
@@ -85,6 +93,8 @@ export interface TerminalSettings {
   language: AppLanguage;
   currency: AppCurrency;
   chartTheme: ChartThemePreference;
+  backgroundTheme: BackgroundThemeId;
+  customBackgroundColor: string;
   compactLayout: boolean;
   premiereAlerts: boolean;
   announcementAlerts: boolean;
@@ -128,12 +138,14 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 }
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
-  settingsVersion: 3,
+  settingsVersion: 4,
   enabledMetrics: createDefaultEnabledMetrics(),
   navVisibility: createDefaultNavVisibility(),
   language: "en",
   currency: "usd",
   chartTheme: "dark",
+  backgroundTheme: DEFAULT_BACKGROUND_THEME_ID,
+  customBackgroundColor: DEFAULT_CUSTOM_BACKGROUND_COLOR,
   compactLayout: false,
   premiereAlerts: true,
   announcementAlerts: true,
@@ -178,15 +190,19 @@ function migrateLegacySettings(
       navVisibility["/dictionary"] = true;
     }
 
+    const settingsVersion = 4;
+
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
-      settingsVersion: 3,
+      settingsVersion,
       enabledMetrics: {
         ...createDefaultEnabledMetrics(),
         ...parsed.enabledMetrics,
       },
       navVisibility,
+      backgroundTheme: parsed.backgroundTheme ?? DEFAULT_BACKGROUND_THEME_ID,
+      customBackgroundColor: parsed.customBackgroundColor ?? DEFAULT_CUSTOM_BACKGROUND_COLOR,
     };
   }
 

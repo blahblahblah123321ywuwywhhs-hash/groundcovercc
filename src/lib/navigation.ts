@@ -28,7 +28,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/announcements", label: "Announcements", icon: Megaphone, bookmarkFont: true },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, bookmarkFont: true },
   { href: "/premiere", label: "Premiere", icon: Rocket, bookmarkFont: true },
-  { href: "/beat-drops", label: "Beat Drops", icon: Music2, bookmarkFont: true },
+  { href: "/beat-drops", label: "Beat Announcements", icon: Music2, bookmarkFont: true },
   { href: "/demo", label: "Demo Coin", icon: Sparkles, bookmarkFont: true },
   { href: "/vault", label: "My Vault", icon: Layers, bookmarkFont: true },
   { href: "/watchlist", label: "Watchlist", icon: Star, bookmarkFont: true },

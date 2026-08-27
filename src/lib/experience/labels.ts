@@ -7,7 +7,7 @@ export const FAN_NAV_LABELS: Record<string, string> = {
   "/announcements": "Artist updates",
   "/leaderboard": "Leaderboard",
   "/premiere": "New drops",
-  "/beat-drops": "Beat drops",
+  "/beat-drops": "Beat announcements",
   "/demo": "Practice",
   "/vault": "My stack",
   "/watchlist": "Saved",

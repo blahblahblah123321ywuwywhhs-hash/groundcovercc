@@ -35,7 +35,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
       return;
     }
     if (!title.trim()) {
-      setError("Add a title for your drop.");
+      setError("Add a title for your announcement.");
       return;
     }
 
@@ -57,16 +57,16 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
       });
 
       const json = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(json.error ?? "Could not publish drop.");
+      if (!response.ok) throw new Error(json.error ?? "Could not publish announcement.");
 
-      setSuccess("Beat drop is live — fans can bid now.");
+      setSuccess("Beat announcement is live — fans can bid now.");
       setTitle("");
       setDescription("");
       setFile(null);
       setCropPayload(null);
       onCreated();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not publish drop.");
+      setError(err instanceof Error ? err.message : "Could not publish announcement.");
     } finally {
       setBusy(false);
     }
@@ -74,7 +74,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
 
   return (
     <div className="rounded-2xl border border-violet-500/20 bg-[#0a0a0f] p-5">
-      <h2 className="text-base font-semibold text-zinc-100">Drop a beat or snippet</h2>
+      <h2 className="text-base font-semibold text-zinc-100">Announce a beat or snippet</h2>
       <p className="mt-1 text-sm text-zinc-500">
         Upload unreleased audio, crop the preview, and open bidding for fans.
       </p>
@@ -133,7 +133,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
             onChange={(event) => setDescription(event.target.value)}
             maxLength={300}
             rows={2}
-            placeholder="What's this drop about?"
+            placeholder="What's this announcement about?"
             className="w-full resize-none rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
           />
         </Field>
@@ -170,7 +170,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          Publish drop & open bids
+          Publish announcement & open bids
         </button>
       </div>
     </div>

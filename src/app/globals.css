@@ -11,9 +11,31 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-panel: var(--panel);
   --color-foreground: var(--foreground);
   --font-sans: "Proxima Nova Bold", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Proxima Nova Bold", ui-sans-serif, system-ui, sans-serif;
+}
+
+.bg-app {
+  background-color: var(--background);
+}
+
+.bg-app-panel {
+  background-color: var(--panel);
+}
+
+/* Keep legacy hardcoded surfaces in sync with the selected theme */
+.bg-\[\#030305\] {
+  background-color: var(--background) !important;
+}
+
+.bg-\[\#0a0a0f\] {
+  background-color: var(--panel) !important;
+}
+
+.border-\[\#0a0a0f\] {
+  border-color: var(--panel) !important;
 }
 
 * {

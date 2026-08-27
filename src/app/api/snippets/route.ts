@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
 
   const parsed = createSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
-    return jsonError("Invalid beat drop payload.");
+    return jsonError("Invalid beat announcement payload.");
   }
 
   if (parsed.data.cropEndMs <= parsed.data.cropStartMs) {
@@ -91,7 +91,7 @@ export async function DELETE(request: NextRequest) {
   if (!id) return jsonError("Missing snippet id.");
 
   const removed = await deleteBeatSnippet(id, devResult.session.userId);
-  if (!removed) return jsonError("Beat drop not found.", 404);
+  if (!removed) return jsonError("Beat announcement not found.", 404);
 
   return NextResponse.json({ ok: true });
 }

@@ -14,6 +14,7 @@ import {
   User,
 } from "lucide-react";
 import { DictionaryPanel } from "@/components/dictionary/DictionaryPanel";
+import { BackgroundThemePicker } from "@/components/settings/BackgroundThemePicker";
 import { HistoryView } from "@/components/history/HistoryView";
 import { MetricCheckbox } from "@/components/settings/MetricCheckbox";
 import { SettingsNav } from "@/components/settings/SettingsNav";
@@ -122,6 +123,14 @@ export function SettingsView() {
                 { value: "system", label: "System" },
               ]}
             />
+            <BackgroundThemePicker
+              themeId={settings.backgroundTheme}
+              customColor={settings.customBackgroundColor}
+              onThemeChange={(backgroundTheme) => updateSettings({ backgroundTheme })}
+              onCustomColorChange={(customBackgroundColor) =>
+                updateSettings({ backgroundTheme: "custom", customBackgroundColor })
+              }
+            />
             <ToggleRow
               label="Compact layout"
               description="Tighter spacing on feeds and tables."
@@ -149,7 +158,7 @@ export function SettingsView() {
               onChange={(checked) => updateSettings({ announcementAlerts: checked })}
             />
             <ToggleRow
-              label="Beat drop bid alerts"
+              label="Beat announcement bid alerts"
               description="When someone outbids you on an unreleased snippet."
               checked={settings.snippetBidAlerts}
               onChange={(checked) => updateSettings({ snippetBidAlerts: checked })}
@@ -285,7 +294,7 @@ function SettingsSection({
   return (
     <section
       id={settingsSectionId(id)}
-      className="scroll-mt-24 rounded-2xl border border-purple-900/25 bg-[#0a0a0f]/95 p-5 lg:p-6"
+      className="scroll-mt-24 rounded-2xl border border-purple-900/25 bg-app-panel/95 p-5 lg:p-6"
     >
       <div className="mb-4 flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">
