@@ -7,7 +7,7 @@ import {
   isStagingProtectionEnabled,
   isValidStagingAccessCookie,
   STAGING_ACCESS_COOKIE,
-} from "@/lib/security/auth-rate-limit";
+} from "@/lib/security/staging-access";
 
 const { auth } = NextAuth(authConfig);
 
@@ -50,7 +50,7 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
-function enforceStagingAccess(request: NextRequest): NextResponse | null {
+async function enforceStagingAccess(request: NextRequest): Promise<NextResponse | null> {
   if (!isStagingProtectionEnabled()) return null;
 
   const { pathname } = request.nextUrl;
@@ -60,7 +60,7 @@ function enforceStagingAccess(request: NextRequest): NextResponse | null {
 
   const password = process.env.STAGING_ACCESS_PASSWORD?.trim();
   const cookie = request.cookies.get(STAGING_ACCESS_COOKIE)?.value;
-  if (isValidStagingAccessCookie(cookie, password)) return null;
+  if (await isValidStagingAccessCookie(cookie, password)) return null;
 
   const redirectUrl = new URL("/staging-access", request.url);
   redirectUrl.searchParams.set("from", pathname);
@@ -86,11 +86,11 @@ function stripSensitiveQueryParams(request: NextRequest): NextResponse | null {
   return applySecurityHeaders(NextResponse.redirect(url));
 }
 
-export default auth((request) => {
+export default auth(async (request) => {
   const stripped = stripSensitiveQueryParams(request);
   if (stripped) return stripped;
 
-  const stagingGate = enforceStagingAccess(request);
+  const stagingGate = await enforceStagingAccess(request);
   if (stagingGate) return stagingGate;
 
   const { pathname } = request.nextUrl;

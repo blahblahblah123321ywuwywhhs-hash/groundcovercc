@@ -1,4 +1,16 @@
-import { createHash, timingSafeEqual } from "crypto";
+import {
+  STAGING_ACCESS_COOKIE,
+  isStagingProtectionEnabled,
+  isValidStagingAccessCookie,
+  stagingAccessCookieValue,
+} from "@/lib/security/staging-access";
+
+export {
+  STAGING_ACCESS_COOKIE,
+  isStagingProtectionEnabled,
+  isValidStagingAccessCookie,
+  stagingAccessCookieValue,
+};
 
 interface AuthBucket {
   count: number;
@@ -91,30 +103,3 @@ export function authRateLimitResponse(retryAfterSec: number, reason: string) {
     },
   );
 }
-
-export function stagingAccessCookieValue(password: string): string {
-  return createHash("sha256").update(`groundcover-staging:${password}`).digest("hex");
-}
-
-export function isValidStagingAccessCookie(
-  cookieValue: string | undefined,
-  password: string | undefined,
-): boolean {
-  if (!cookieValue || !password) return false;
-  const expected = stagingAccessCookieValue(password);
-  try {
-    return timingSafeEqual(Buffer.from(cookieValue), Buffer.from(expected));
-  } catch {
-    return false;
-  }
-}
-
-export function isStagingProtectionEnabled(): boolean {
-  const password = process.env.STAGING_ACCESS_PASSWORD?.trim();
-  if (!password) return false;
-  if (process.env.STAGING_PROTECTION === "true") return true;
-  if (process.env.VERCEL_ENV === "preview") return true;
-  return false;
-}
-
-export const STAGING_ACCESS_COOKIE = "gc-staging-access";

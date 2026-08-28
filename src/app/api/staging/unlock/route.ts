@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(STAGING_ACCESS_COOKIE, stagingAccessCookieValue(expected), {
+  response.cookies.set(STAGING_ACCESS_COOKIE, await stagingAccessCookieValue(expected), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
