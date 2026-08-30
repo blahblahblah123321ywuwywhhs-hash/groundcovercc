@@ -99,3 +99,55 @@ export async function markAccrualsPaidOut(params: {
   if (count > 0) await writeJsonArray(FILE, next);
   return count;
 }
+
+export interface PlatformFeeLedgerSummary {
+  totalAccruals: number;
+  platformShareLamports: number;
+  artistShareLamports: number;
+  unpaidArtistShareLamports: number;
+  paidArtistShareLamports: number;
+  last30DaysPlatformShareLamports: number;
+  recentAccruals: GraduationFeeAccrual[];
+}
+
+export async function getPlatformFeeLedgerSummary(
+  now = Date.now(),
+): Promise<PlatformFeeLedgerSummary> {
+  const rows = await readJsonArray<GraduationFeeAccrual>(FILE);
+  const thirtyDaysAgo = now - 30 * 86_400_000;
+
+  let platformShareLamports = 0;
+  let artistShareLamports = 0;
+  let unpaidArtistShareLamports = 0;
+  let paidArtistShareLamports = 0;
+  let last30DaysPlatformShareLamports = 0;
+
+  for (const row of rows) {
+    const platform = Number(row.platformFeeAmount);
+    const artist = Number(row.artistFeeAmount);
+    if (Number.isFinite(platform)) {
+      platformShareLamports += platform;
+      if (row.accruedAt >= thirtyDaysAgo) {
+        last30DaysPlatformShareLamports += platform;
+      }
+    }
+    if (Number.isFinite(artist)) {
+      artistShareLamports += artist;
+      if (row.paidOutAt) {
+        paidArtistShareLamports += artist;
+      } else {
+        unpaidArtistShareLamports += artist;
+      }
+    }
+  }
+
+  return {
+    totalAccruals: rows.length,
+    platformShareLamports,
+    artistShareLamports,
+    unpaidArtistShareLamports,
+    paidArtistShareLamports,
+    last30DaysPlatformShareLamports,
+    recentAccruals: [...rows].sort((a, b) => b.accruedAt - a.accruedAt).slice(0, 8),
+  };
+}

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/admin", label: "Users", exact: true },
+  { href: "/admin/metrics", label: "Metrics", exact: false },
   { href: "/admin/payouts", label: "Payouts & earnings", exact: false },
   { href: "/admin/graduation-fees", label: "Graduation fees", exact: false },
 ] as const;
