@@ -86,6 +86,10 @@ export type AppLanguage = "en" | "es" | "fr" | "pt";
 export type AppCurrency = "usd" | "eur" | "gbp" | "sol";
 export type ChartThemePreference = "dark" | "light" | "system";
 
+export type BuyOrderPresets = [string, string, string, string];
+
+export const DEFAULT_BUY_ORDER_PRESETS: BuyOrderPresets = ["0.1", "0.25", "0.5", "1"];
+
 export interface TerminalSettings {
   settingsVersion: number;
   enabledMetrics: EnabledMetrics;
@@ -96,6 +100,7 @@ export interface TerminalSettings {
   backgroundTheme: BackgroundThemeId;
   customBackgroundColor: string;
   compactLayout: boolean;
+  buyOrderPresets: BuyOrderPresets;
   premiereAlerts: boolean;
   announcementAlerts: boolean;
   snippetBidAlerts: boolean;
@@ -138,7 +143,7 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 }
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
-  settingsVersion: 4,
+  settingsVersion: 5,
   enabledMetrics: createDefaultEnabledMetrics(),
   navVisibility: createDefaultNavVisibility(),
   language: "en",
@@ -147,6 +152,7 @@ export const DEFAULT_SETTINGS: TerminalSettings = {
   backgroundTheme: DEFAULT_BACKGROUND_THEME_ID,
   customBackgroundColor: DEFAULT_CUSTOM_BACKGROUND_COLOR,
   compactLayout: false,
+  buyOrderPresets: [...DEFAULT_BUY_ORDER_PRESETS],
   premiereAlerts: true,
   announcementAlerts: true,
   snippetBidAlerts: true,
@@ -190,7 +196,7 @@ function migrateLegacySettings(
       navVisibility["/dictionary"] = true;
     }
 
-    const settingsVersion = 4;
+    const settingsVersion = 5;
 
     return {
       ...DEFAULT_SETTINGS,
@@ -203,6 +209,7 @@ function migrateLegacySettings(
       navVisibility,
       backgroundTheme: parsed.backgroundTheme ?? DEFAULT_BACKGROUND_THEME_ID,
       customBackgroundColor: parsed.customBackgroundColor ?? DEFAULT_CUSTOM_BACKGROUND_COLOR,
+      buyOrderPresets: normalizeBuyOrderPresets(parsed.buyOrderPresets),
     };
   }
 
@@ -242,6 +249,20 @@ export function saveSettings(settings: TerminalSettings): void {
 
 export function countEnabledMetrics(enabledMetrics: EnabledMetrics): number {
   return Object.values(enabledMetrics).filter(Boolean).length;
+}
+
+export function normalizeBuyOrderPresets(value: unknown): BuyOrderPresets {
+  if (!Array.isArray(value) || value.length !== 4) {
+    return [...DEFAULT_BUY_ORDER_PRESETS];
+  }
+
+  return value.map((entry, index) => {
+    const parsed = Number.parseFloat(String(entry).trim());
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_BUY_ORDER_PRESETS[index] ?? "0.25";
+    }
+    return String(parsed);
+  }) as BuyOrderPresets;
 }
 
 // Backwards-compatible exports used elsewhere

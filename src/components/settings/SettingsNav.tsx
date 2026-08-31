@@ -18,10 +18,15 @@ export function SettingsNav() {
   }, []);
 
   const scrollToSection = useCallback((id: string) => {
-    const element = document.getElementById(settingsSectionId(id));
-    if (element) scrollElementInMain(element);
     setActiveId(id);
     window.history.replaceState(null, "", `#${id}`);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const element = document.getElementById(settingsSectionId(id));
+        if (element) scrollElementInMain(element);
+      });
+    });
   }, []);
 
   useEffect(() => {

@@ -7,14 +7,18 @@ export function getMainScrollContainer(): HTMLElement | null {
 export function scrollElementInMain(element: HTMLElement, offset = SCROLL_OFFSET_PX): void {
   const container = getMainScrollContainer();
   if (!container) {
-    element.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Body scroll is disabled app-wide; retry once the main scroller mounts.
+    requestAnimationFrame(() => {
+      const retry = getMainScrollContainer();
+      if (retry) scrollElementInMain(element, offset);
+    });
     return;
   }
 
   const containerRect = container.getBoundingClientRect();
   const elementRect = element.getBoundingClientRect();
   const targetTop = container.scrollTop + (elementRect.top - containerRect.top) - offset;
-  const maxScroll = container.scrollHeight - container.clientHeight;
+  const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
   container.scrollTo({
     top: Math.min(Math.max(0, targetTop), maxScroll),
     behavior: "smooth",

@@ -209,6 +209,7 @@ function renderPanel(
           timeframe={ctx.timeframe}
           onTimeframeChange={ctx.setTimeframe}
           loading={ctx.loading}
+          liveMarket
           className="h-full border-b-0"
         />
       );

@@ -1,7 +1,7 @@
 import type { OhlcvCandle } from "@/lib/types";
 
-/** Rough price impact: ~0.08% per practice SOL traded. */
-const IMPACT_BPS_PER_SOL = 8;
+/** Visible practice impact: ~0.35% per SOL traded on the demo chart. */
+const IMPACT_PCT_PER_SOL = 0.35;
 
 export interface DemoTradeImpact {
   side: "buy" | "sell";
@@ -24,7 +24,7 @@ export function applyDemoTradeToCandles(
   const last = next[next.length - 1];
   if (!last) return { candles: next, priceUsd: 0 };
 
-  const impactPct = ((side === "buy" ? 1 : -1) * solAmount * IMPACT_BPS_PER_SOL) / 100;
+  const impactPct = (side === "buy" ? 1 : -1) * solAmount * IMPACT_PCT_PER_SOL;
   const newClose = Math.max(last.close * (1 + impactPct / 100), 0.000001);
 
   last.close = newClose;

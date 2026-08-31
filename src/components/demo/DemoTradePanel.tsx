@@ -15,9 +15,9 @@ import {
 import type { DemoTradeImpact } from "@/lib/demo/market";
 import { recordTrade } from "@/lib/trades/history";
 import { parseNumber } from "@/lib/format";
+import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
 
-const QUICK_BUY = ["0.1", "0.25", "0.5", "1"] as const;
 const SELL_PCT = [25, 50, 100] as const;
 
 interface DemoTradePanelProps {
@@ -29,6 +29,8 @@ interface DemoTradePanelProps {
 type Tab = "swap" | "deposit";
 
 export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTradePanelProps) {
+  const { settings } = useSettings();
+  const quickBuy = settings.buyOrderPresets;
   const [tab, setTab] = useState<Tab>("swap");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("0.25");
@@ -116,6 +118,9 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
   const practiceSol = portfolio?.sol ?? 0;
   const practiceDemo = portfolio?.demoTokens ?? 0;
   const sellBlocked = side === "sell" && practiceDemo <= 0;
+  const buyBlocked = side === "buy" && practiceSol <= 0;
+  const parsedAmount = parseNumber(amount);
+  const tradeBlocked = sellBlocked || buyBlocked || parsedAmount <= 0;
 
   return (
     <div
@@ -244,7 +249,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
               {side === "buy" ? (
                 <div className="grid grid-cols-4 gap-1">
-                  {QUICK_BUY.map((value) => (
+                  {quickBuy.map((value) => (
                     <button
                       key={value}
                       type="button"
@@ -291,6 +296,12 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 </div>
               </div>
 
+              {buyBlocked && (
+                <p className="rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1.5 text-[10px] text-amber-200">
+                  Out of practice SOL. Open the Deposit tab and tap Refill, or hit Reset above.
+                </p>
+              )}
+
               {sellBlocked && (
                 <p className="rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1.5 text-[10px] text-amber-200">
                   You need DEMO coins before you can sell. Switch to Buy and swap some practice SOL
@@ -307,7 +318,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
               <button
                 type="button"
                 onClick={execute}
-                disabled={busy || parseNumber(amount) <= 0 || sellBlocked}
+                disabled={busy || tradeBlocked}
                 className="flex w-full items-center justify-center gap-1.5 rounded-md bg-violet-500 py-2.5 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -439,7 +450,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
           {side === "buy" ? (
             <div className="mb-2 flex flex-wrap gap-1">
-              {QUICK_BUY.map((value) => (
+              {quickBuy.map((value) => (
                 <button
                   key={value}
                   type="button"
@@ -502,7 +513,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
           <button
             type="button"
             onClick={execute}
-            disabled={busy || parseNumber(amount) <= 0 || sellBlocked}
+            disabled={busy || tradeBlocked}
             className="flex w-full items-center justify-center gap-2 rounded-md bg-violet-500 py-2 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}

@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Palette,
   SlidersHorizontal,
+  TrendingUp,
   User,
   type LucideIcon,
 } from "lucide-react";
@@ -20,6 +21,7 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
   { id: "account", label: "Account", icon: User },
   { id: "language", label: "Language", icon: Globe },
   { id: "appearance", label: "Appearance", icon: Palette },
+  { id: "trading", label: "Trading", icon: TrendingUp },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "sidebar", label: "Sidebar", icon: LayoutGrid },
   { id: "history", label: "Trade history", icon: History },

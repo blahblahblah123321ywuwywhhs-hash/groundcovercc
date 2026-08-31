@@ -11,10 +11,12 @@ import {
   LayoutGrid,
   Palette,
   SlidersHorizontal,
+  TrendingUp,
   User,
 } from "lucide-react";
 import { DictionaryPanel } from "@/components/dictionary/DictionaryPanel";
 import { BackgroundThemePicker } from "@/components/settings/BackgroundThemePicker";
+import { BuyPresetsEditor } from "@/components/settings/BuyPresetsEditor";
 import { HistoryView } from "@/components/history/HistoryView";
 import { MetricCheckbox } from "@/components/settings/MetricCheckbox";
 import { SettingsNav } from "@/components/settings/SettingsNav";
@@ -29,6 +31,7 @@ import {
   type AppCurrency,
   type AppLanguage,
   type ChartThemePreference,
+  normalizeBuyOrderPresets,
 } from "@/lib/settings/types";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +75,7 @@ export function SettingsView() {
       <div className="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-10">
         <SettingsNav />
 
-        <div className="min-w-0 space-y-6 pb-16">
+        <div className="min-w-0 space-y-6 pb-16 min-h-[calc(100vh-12rem)]">
           <SettingsSection
             id="account"
             icon={User}
@@ -136,6 +139,20 @@ export function SettingsView() {
               description="Tighter spacing on feeds and tables."
               checked={settings.compactLayout}
               onChange={(checked) => updateSettings({ compactLayout: checked })}
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            id="trading"
+            icon={TrendingUp}
+            title="Trading"
+            description="Customize quick-buy SOL buttons on swap panels."
+          >
+            <BuyPresetsEditor
+              presets={settings.buyOrderPresets}
+              onChange={(buyOrderPresets) =>
+                updateSettings({ buyOrderPresets: normalizeBuyOrderPresets(buyOrderPresets) })
+              }
             />
           </SettingsSection>
 

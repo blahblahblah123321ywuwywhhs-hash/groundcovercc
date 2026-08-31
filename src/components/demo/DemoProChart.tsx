@@ -42,6 +42,8 @@ interface DemoProChartProps {
   onTimeframeChange?: (timeframe: ChartTimeframe) => void;
   loading?: boolean;
   className?: string;
+  /** Practice trades update candles in React — TV library cannot follow those live updates. */
+  liveMarket?: boolean;
 }
 
 interface LineSegment {
@@ -71,10 +73,14 @@ export function DemoProChart(props: DemoProChartProps) {
   const [engine, setEngine] = useState<"checking" | "tradingview" | "lightweight">("checking");
 
   useEffect(() => {
+    if (props.liveMarket) {
+      setEngine("lightweight");
+      return;
+    }
     isTradingViewLibraryInstalled().then((installed) => {
       setEngine(installed ? "tradingview" : "lightweight");
     });
-  }, []);
+  }, [props.liveMarket]);
 
   if (engine === "checking") {
     return (

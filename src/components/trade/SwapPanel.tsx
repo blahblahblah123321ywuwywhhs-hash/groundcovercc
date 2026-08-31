@@ -14,6 +14,7 @@ import { notifyVaultRefresh } from "@/lib/vault/holdings";
 import { recordTrade } from "@/lib/trades/history";
 import { useVault } from "@/lib/vault/context";
 import { useExperience } from "@/lib/experience/useExperience";
+import { useSettings } from "@/lib/settings/context";
 import {
   estimatePlatformFeeLamports,
   getPlatformFeeBps,
@@ -22,10 +23,8 @@ import {
   fanBuyButtonLabel,
   fanSellButtonLabel,
   fanSideLabel,
-  FAN_STARTER_SOL_AMOUNTS,
   hasCompletedRealBuy,
   markRealBuyCompleted,
-  PRO_TRADE_SOL_AMOUNTS,
 } from "@/lib/experience/fan-copy";
 import { cn } from "@/lib/utils";
 
@@ -63,6 +62,7 @@ export function SwapPanel({
   const { connection } = useConnection();
   const { addEntry } = useVault();
   const { isFanSimple } = useExperience();
+  const { settings } = useSettings();
   const [side, setSide] = useState<Side>(initialSide);
   const [amount, setAmount] = useState("0.1");
   const [firstBuyDone, setFirstBuyDone] = useState(() =>
@@ -81,7 +81,7 @@ export function SwapPanel({
 
   const inputMint = side === "buy" ? SOL_MINT : token.address;
   const outputMint = side === "buy" ? token.address : SOL_MINT;
-  const quickBuyAmounts = isFanSimple ? FAN_STARTER_SOL_AMOUNTS : PRO_TRADE_SOL_AMOUNTS;
+  const quickBuyAmounts = settings.buyOrderPresets;
   const showFirstBuyHint = isFanSimple && side === "buy" && !firstBuyDone;
 
   const rawAmount = useMemo(() => {
