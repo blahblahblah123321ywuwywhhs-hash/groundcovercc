@@ -2,11 +2,12 @@
 
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
+import type { DemoTradeImpact } from "@/lib/demo/market";
 
 interface DemoRightRailProps {
   priceUsd: number;
   tradeTick: number;
-  onTrade: () => void;
+  onTrade: (trade: DemoTradeImpact) => void;
 }
 
 /** Fills remaining rail height below trade panel. */

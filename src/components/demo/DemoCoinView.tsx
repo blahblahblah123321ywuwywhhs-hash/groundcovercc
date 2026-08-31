@@ -10,6 +10,7 @@ import { DemoProChart } from "@/components/demo/DemoProChart";
 import { DemoRightRail } from "@/components/demo/DemoRightRail";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
 import { DEMO_MINT } from "@/lib/demo/demo-coin";
+import { applyDemoTradeToCandles, solNotionalFromTrade, type DemoTradeImpact } from "@/lib/demo/market";
 import type { DemoHolder } from "@/lib/demo/holders";
 import {
   DEFAULT_DEMO_LAYOUT,
@@ -84,6 +85,23 @@ export function DemoCoinView() {
     saveDemoLayout(layout);
   }, [layout]);
 
+  const handleDemoTrade = useCallback(
+    (trade: DemoTradeImpact) => {
+      setTradeTick((value) => value + 1);
+      const solAmount = solNotionalFromTrade(trade);
+      setCandles((previous) => {
+        const { candles, priceUsd: nextPrice } = applyDemoTradeToCandles(
+          previous,
+          trade.side,
+          solAmount,
+        );
+        setToken((current) => (current ? { ...current, priceUsd: nextPrice } : current));
+        return candles;
+      });
+    },
+    [],
+  );
+
   if (loading && !token) {
     return (
       <div className="flex justify-center py-16 text-zinc-500">
@@ -116,6 +134,7 @@ export function DemoCoinView() {
     priceUsd,
     tradeTick,
     setTradeTick,
+    onDemoTrade: handleDemoTrade,
   };
 
   return (
@@ -168,6 +187,7 @@ interface PanelContext {
   priceUsd: number;
   tradeTick: number;
   setTradeTick: React.Dispatch<React.SetStateAction<number>>;
+  onDemoTrade: (trade: DemoTradeImpact) => void;
 }
 
 function renderPanel(
@@ -209,7 +229,7 @@ function renderPanel(
         <DemoRightRail
           priceUsd={ctx.priceUsd}
           tradeTick={ctx.tradeTick}
-          onTrade={() => ctx.setTradeTick((value) => value + 1)}
+          onTrade={ctx.onDemoTrade}
         />
       );
     case "trade":
@@ -217,7 +237,7 @@ function renderPanel(
         <div className="flex h-full min-h-0 flex-col overflow-hidden">
           <DemoTradePanel
             priceUsd={ctx.priceUsd}
-            onTrade={() => ctx.setTradeTick((value) => value + 1)}
+            onTrade={ctx.onDemoTrade}
             compact
           />
         </div>

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "GroundCover Phantom Bridge",
+  "version": "1.0.0",
+  "description": "Connect Phantom wallet to GroundCover without embedding wallet code in the web app.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://groundcover-five.vercel.app/*",
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://groundcover-five.vercel.app/*",
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["page-bridge.js"],
+      "matches": [
+        "https://groundcover-five.vercel.app/*",
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*"
+      ]
+    }
+  ]
+}

@@ -6,10 +6,13 @@ import {
   demoBuy,
   demoSell,
   loadDemoPortfolio,
+  refillDemoSol,
   resetDemoPortfolio,
   saveDemoPortfolio,
+  DEMO_PORTFOLIO_CHANGED_EVENT,
   type DemoPortfolio,
 } from "@/lib/demo/portfolio";
+import type { DemoTradeImpact } from "@/lib/demo/market";
 import { recordTrade } from "@/lib/trades/history";
 import { parseNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,7 +22,7 @@ const SELL_PCT = [25, 50, 100] as const;
 
 interface DemoTradePanelProps {
   priceUsd: number;
-  onTrade?: () => void;
+  onTrade?: (trade: DemoTradeImpact) => void;
   compact?: boolean;
 }
 
@@ -35,6 +38,13 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
   useEffect(() => {
     setPortfolio(loadDemoPortfolio());
+    const refreshPortfolio = () => setPortfolio(loadDemoPortfolio());
+    window.addEventListener(DEMO_PORTFOLIO_CHANGED_EVENT, refreshPortfolio);
+    window.addEventListener("storage", refreshPortfolio);
+    return () => {
+      window.removeEventListener(DEMO_PORTFOLIO_CHANGED_EVENT, refreshPortfolio);
+      window.removeEventListener("storage", refreshPortfolio);
+    };
   }, []);
 
   const refresh = () => setPortfolio(loadDemoPortfolio());
@@ -76,10 +86,10 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
     });
     setStatus(
       side === "buy"
-        ? `Practice buy — ${parsed.toFixed(4)} SOL → DEMO`
-        : `Practice sell — ${parsed.toFixed(0)} DEMO → SOL`,
+        ? `Practice buy — ${parsed.toFixed(4)} SOL → ${estimatedOut.toFixed(0)} DEMO`
+        : `Practice sell — ${parsed.toFixed(0)} DEMO → ${estimatedOut.toFixed(4)} SOL`,
     );
-    onTrade?.();
+    onTrade?.({ side, amountIn: parsed, amountOut: estimatedOut });
     setBusy(false);
   };
 
@@ -102,6 +112,10 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
     side === "buy"
       ? (parseNumber(amount) * 150) / priceUsd
       : (parseNumber(amount) * priceUsd) / 150;
+
+  const practiceSol = portfolio?.sol ?? 0;
+  const practiceDemo = portfolio?.demoTokens ?? 0;
+  const sellBlocked = side === "sell" && practiceDemo <= 0;
 
   return (
     <div
@@ -169,24 +183,30 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
               <button
                 type="button"
                 onClick={() => {
-                  resetDemoPortfolio();
+                  refillDemoSol();
                   refresh();
-                  setStatus("Refilled 10 SOL.");
+                  setStatus("Refilled practice SOL to 10.");
                 }}
                 className="w-full rounded-md border border-violet-500/30 bg-violet-500/10 py-2 text-xs text-violet-200 hover:bg-violet-500/20"
               >
-                Refill 10 SOL
+                Refill to 10 SOL
               </button>
+              <p className="text-[10px] leading-snug text-zinc-500">
+                Refill only tops up practice SOL. Your DEMO balance stays put. Use the Swap tab to
+                buy and sell coins.
+              </p>
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-xs">
-                <span className="text-zinc-500">Balance</span>
-                <span className="font-mono text-zinc-200">
-                  {side === "buy"
-                    ? `${(portfolio?.sol ?? 0).toFixed(4)} SOL`
-                    : `${(portfolio?.demoTokens ?? 0).toFixed(0)} DEMO`}
-                </span>
+              <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
+                <div className="flex justify-between text-zinc-500">
+                  <span>Practice SOL</span>
+                  <span className="font-mono text-zinc-200">{practiceSol.toFixed(4)}</span>
+                </div>
+                <div className="mt-1 flex justify-between text-zinc-500">
+                  <span>DEMO coins</span>
+                  <span className="font-mono text-zinc-200">{practiceDemo.toFixed(0)}</span>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
@@ -211,7 +231,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
               <div className="flex items-center justify-between">
                 <label className="text-[10px] uppercase tracking-wide text-zinc-500">
-                  {side === "buy" ? "Pay (SOL)" : "Sell (DEMO)"}
+                  {side === "buy" ? "Pay (practice SOL)" : "Sell (DEMO coins)"}
                 </label>
                 <button
                   type="button"
@@ -271,6 +291,13 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 </div>
               </div>
 
+              {sellBlocked && (
+                <p className="rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1.5 text-[10px] text-amber-200">
+                  You need DEMO coins before you can sell. Switch to Buy and swap some practice SOL
+                  first.
+                </p>
+              )}
+
               {status && (
                 <p className="rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-1.5 text-[10px] text-violet-300">
                   {status}
@@ -280,7 +307,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
               <button
                 type="button"
                 onClick={execute}
-                disabled={busy || parseNumber(amount) <= 0}
+                disabled={busy || parseNumber(amount) <= 0 || sellBlocked}
                 className="flex w-full items-center justify-center gap-1.5 rounded-md bg-violet-500 py-2.5 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -349,30 +376,32 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             </p>
           </div>
           <p className="text-xs leading-relaxed text-zinc-500">
-            Demo deposit = your practice stack. Hit Reset to refill 10 SOL, then swap into DEMO on
-            the Swap tab.
+            Practice money only — not your real Phantom wallet. Refill tops up fake SOL. Use the Swap
+            tab to buy and sell DEMO coins.
           </p>
           <button
             type="button"
             onClick={() => {
-              resetDemoPortfolio();
+              refillDemoSol();
               refresh();
-              setStatus("Deposited 10 practice SOL.");
+              setStatus("Refilled practice SOL to 10.");
             }}
             className="w-full rounded-lg border border-violet-500/30 bg-violet-500/10 py-2.5 text-sm text-violet-200 hover:bg-violet-500/20"
           >
-            Refill 10 SOL
+            Refill to 10 SOL
           </button>
         </div>
       ) : (
         <>
-          <div className="mb-2 flex items-center justify-between rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
-            <span className="text-zinc-500">Balance</span>
-            <span className="font-mono text-zinc-200">
-              {side === "buy"
-                ? `${(portfolio?.sol ?? 0).toFixed(4)} SOL`
-                : `${(portfolio?.demoTokens ?? 0).toFixed(0)} DEMO`}
-            </span>
+          <div className="mb-2 rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
+            <div className="flex justify-between text-zinc-500">
+              <span>Practice SOL</span>
+              <span className="font-mono text-zinc-200">{practiceSol.toFixed(4)}</span>
+            </div>
+            <div className="mt-1 flex justify-between text-zinc-500">
+              <span>DEMO coins</span>
+              <span className="font-mono text-zinc-200">{practiceDemo.toFixed(0)}</span>
+            </div>
           </div>
 
           <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
@@ -397,7 +426,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
           <div className="mb-2 flex items-center justify-between">
             <label className="text-xs uppercase tracking-wide text-zinc-500">
-              {side === "buy" ? "Pay (SOL)" : "Sell (DEMO)"}
+              {side === "buy" ? "Pay (practice SOL)" : "Sell (DEMO coins)"}
             </label>
             <button
               type="button"
@@ -457,6 +486,13 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             </div>
           </div>
 
+          {sellBlocked && (
+            <p className="mb-3 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-2 text-xs text-amber-200">
+              You need DEMO coins before you can sell. Switch to Buy and swap some practice SOL
+              first.
+            </p>
+          )}
+
           {status && (
             <p className="mb-3 rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-2 text-xs text-violet-300">
               {status}
@@ -466,7 +502,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
           <button
             type="button"
             onClick={execute}
-            disabled={busy || parseNumber(amount) <= 0}
+            disabled={busy || parseNumber(amount) <= 0 || sellBlocked}
             className="flex w-full items-center justify-center gap-2 rounded-md bg-violet-500 py-2 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
