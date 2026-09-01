@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { DemoTerminalFooter } from "@/components/demo/DemoTerminalFooter";
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
@@ -52,10 +52,11 @@ export function DemoCoinView() {
   }, []);
   const [editMode, setEditMode] = useState(false);
   const [paletteDragId, setPaletteDragId] = useState<DemoPanelId | null>(null);
+  const hasLoadedRef = useRef(false);
 
   const loadDemo = useCallback(async () => {
-    setLoading(true);
     setError(null);
+    if (!hasLoadedRef.current) setLoading(true);
 
     try {
       const response = await fetch(`/api/demo?timeframe=${timeframe}`);
@@ -68,11 +69,21 @@ export function DemoCoinView() {
         error?: string;
       };
       if (!response.ok) throw new Error(json.error ?? "Failed to load demo coin");
-      setToken(json.token ?? null);
+
+      const seedPrice = json.candles?.[json.candles.length - 1]?.close ?? DEMO_TOKEN.priceUsd;
+      setToken((current) => {
+        const base = json.token ?? current ?? DEMO_TOKEN;
+        return {
+          ...base,
+          priceUsd: seedPrice,
+          marketCapUsd: seedPrice * DEMO_MC_PER_PRICE,
+        };
+      });
       setCandles(json.candles ?? []);
       setHolders(json.holders ?? []);
       setTrades(json.trades ?? []);
       if (json.stats) setStats(json.stats);
+      hasLoadedRef.current = true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load demo coin");
     } finally {
@@ -88,22 +99,30 @@ export function DemoCoinView() {
     saveDemoLayout(layout);
   }, [layout]);
 
-  const applyMarketPulse = useCallback((side: "buy" | "sell", solAmount: number) => {
-    setCandles((previous) => {
-      if (previous.length === 0) return previous;
-      const { candles, priceUsd: nextPrice } = applyDemoTradeToCandles(previous, side, solAmount);
-      setToken((current) =>
-        current
-          ? {
-              ...current,
-              priceUsd: nextPrice,
-              marketCapUsd: nextPrice * DEMO_MC_PER_PRICE,
-            }
-          : current,
-      );
-      return candles;
-    });
-  }, []);
+  const applyMarketPulse = useCallback(
+    (side: "buy" | "sell", solAmount: number) => {
+      setCandles((previous) => {
+        if (previous.length === 0) return previous;
+        const { candles, priceUsd: nextPrice } = applyDemoTradeToCandles(
+          previous,
+          side,
+          solAmount,
+          timeframe,
+        );
+        setToken((current) =>
+          current
+            ? {
+                ...current,
+                priceUsd: nextPrice,
+                marketCapUsd: nextPrice * DEMO_MC_PER_PRICE,
+              }
+            : current,
+        );
+        return candles;
+      });
+    },
+    [timeframe],
+  );
 
   const handleDemoTrade = useCallback(
     (trade: DemoTradeImpact) => {
@@ -139,7 +158,12 @@ export function DemoCoinView() {
         let volumeBump = 0;
 
         for (const trade of pulse.trades) {
-          const result = applyDemoTradeToCandles(nextCandles, trade.side, trade.amountUsd / 150);
+          const result = applyDemoTradeToCandles(
+            nextCandles,
+            trade.side,
+            trade.amountUsd / 150,
+            timeframe,
+          );
           nextCandles = result.candles;
           nextPrice = result.priceUsd;
           volumeBump += trade.amountUsd;
@@ -163,7 +187,7 @@ export function DemoCoinView() {
     }, DEMO_BOT_TICK_MS);
 
     return () => window.clearInterval(timer);
-  }, [loading, candles.length, timeframe]);
+  }, [loading, timeframe]);
 
   if (loading && !token) {
     return (
@@ -281,6 +305,7 @@ function renderPanel(
         <DemoHolderBoard
           holders={ctx.holders}
           trades={ctx.trades}
+          priceUsd={ctx.priceUsd}
           layout={toolbar.layout}
           editMode={toolbar.editMode}
           onLayoutChange={toolbar.onChange}

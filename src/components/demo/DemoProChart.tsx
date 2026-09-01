@@ -129,6 +129,7 @@ function DemoLightweightChart({
   const macdChartRef = useRef<IChartApi | null>(null);
   const candleRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const volumeRef = useRef<ISeriesApi<"Histogram"> | null>(null);
+  const liveCandleCountRef = useRef(0);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showVolume, setShowVolume] = useState(false);
@@ -351,6 +352,7 @@ function DemoLightweightChart({
       removeChart(mainChartRef);
       candleRef.current = null;
       volumeRef.current = null;
+      liveCandleCountRef.current = 0;
     };
   }, [
     chartInitKey,
@@ -361,6 +363,29 @@ function DemoLightweightChart({
 
   useEffect(() => {
     if (!liveMarket || !candleRef.current || data.length === 0) return;
+
+    const mapped = data.map((candle) => ({
+      time: candle.time as unknown as Time,
+      open: candle.open,
+      high: candle.high,
+      low: candle.low,
+      close: candle.close,
+    }));
+
+    const volumeMapped = data.map((candle) => ({
+      time: candle.time as unknown as Time,
+      value: candle.volume,
+      color:
+        candle.close >= candle.open ? `${theme.upColor}55` : `${theme.downColor}55`,
+    }));
+
+    if (data.length !== liveCandleCountRef.current) {
+      candleRef.current.setData(mapped);
+      volumeRef.current?.setData(volumeMapped);
+      liveCandleCountRef.current = data.length;
+      mainChartRef.current?.timeScale().scrollToRealTime();
+      return;
+    }
 
     const last = data[data.length - 1];
     if (!last) return;
@@ -373,14 +398,7 @@ function DemoLightweightChart({
       close: last.close,
     });
 
-    if (volumeRef.current) {
-      volumeRef.current.update({
-        time: last.time as unknown as Time,
-        value: last.volume,
-        color:
-          last.close >= last.open ? `${theme.upColor}55` : `${theme.downColor}55`,
-      });
-    }
+    volumeRef.current?.update(volumeMapped[volumeMapped.length - 1]!);
   }, [data, liveMarket, theme.downColor, theme.upColor]);
 
   useEffect(() => {

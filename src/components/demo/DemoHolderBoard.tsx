@@ -6,6 +6,12 @@ import type { DemoHolder } from "@/lib/demo/holders";
 import { HOLDER_CATEGORY_LABELS } from "@/lib/demo/holders";
 import type { DemoTrade } from "@/lib/demo/trades";
 import {
+  computeDemoPnl,
+  DEMO_PORTFOLIO_CHANGED_EVENT,
+  loadDemoPortfolio,
+  type DemoPortfolio,
+} from "@/lib/demo/portfolio";
+import {
   HOLDER_BOARD_TAB_LABELS,
   reorderHolderBoardTabs,
   visibleHolderBoardTabs,
@@ -18,6 +24,7 @@ import { cn, percentColor } from "@/lib/utils";
 interface DemoHolderBoardProps {
   holders: DemoHolder[];
   trades: DemoTrade[];
+  priceUsd: number;
   layout: DemoLayoutConfig;
   editMode?: boolean;
   onLayoutChange?: (layout: DemoLayoutConfig) => void;
@@ -35,6 +42,7 @@ const MIN_ROW_PX = { compact: 22, full: 28 } as const;
 export function DemoHolderBoard({
   holders,
   trades,
+  priceUsd,
   layout,
   editMode = false,
   onLayoutChange,
@@ -46,6 +54,16 @@ export function DemoHolderBoard({
   const [dragTabId, setDragTabId] = useState<HolderBoardTabId | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const [bodyHeight, setBodyHeight] = useState(0);
+  const [portfolio, setPortfolio] = useState<DemoPortfolio | null>(null);
+
+  useEffect(() => {
+    const refresh = () => setPortfolio(loadDemoPortfolio());
+    refresh();
+    window.addEventListener(DEMO_PORTFOLIO_CHANGED_EVENT, refresh);
+    return () => window.removeEventListener(DEMO_PORTFOLIO_CHANGED_EVENT, refresh);
+  }, []);
+
+  const pnl = computeDemoPnl(portfolio ?? loadDemoPortfolio(), priceUsd);
 
   useEffect(() => {
     const node = bodyRef.current;
@@ -72,8 +90,15 @@ export function DemoHolderBoard({
     if (tab === "dev")
       return holders.filter((h) => h.category === "dev" || h.category === "lp").map(toDevRow);
     if (tab === "orders") return trades.map(toOrderRow);
+    if (tab === "positions") {
+      const pf = portfolio ?? loadDemoPortfolio();
+      const rows: RowData[] = [];
+      if (pf.demoTokens > 0) rows.push(toUserPositionRow(pf, priceUsd));
+      rows.push(...holders.map((holder, index) => toPositionRow(holder, index)));
+      return rows;
+    }
     return holders.map((holder, index) => toPositionRow(holder, index));
-  }, [holders, tab, trades]);
+  }, [holders, portfolio, priceUsd, tab, trades]);
 
   const rows = useMemo(() => allRows.slice(0, maxRows), [allRows, maxRows]);
   const columns = columnsForTab(tab);
@@ -92,11 +117,12 @@ export function DemoHolderBoard({
     >
       <div
         className={cn(
-          "flex flex-wrap gap-0.5 border-b border-purple-900/20 px-2",
+          "flex items-center justify-between gap-2 border-b border-purple-900/20 px-2",
           compact ? "py-0.5" : "py-1",
           editMode && "bg-violet-500/[0.04]",
         )}
       >
+        <div className="flex min-w-0 flex-wrap gap-0.5">
         {tabs.map(({ id }) => {
           const label = HOLDER_BOARD_TAB_LABELS[id];
           const count = TAB_COUNTS[id];
@@ -144,6 +170,26 @@ export function DemoHolderBoard({
             </button>
           );
         })}
+        </div>
+
+        <div
+          className={cn(
+            "shrink-0 rounded-md border px-2 py-0.5 text-right",
+            pnl.totalUsd >= 0
+              ? "border-emerald-500/25 bg-emerald-500/10"
+              : "border-rose-500/25 bg-rose-500/10",
+            compact ? "text-[10px]" : "text-[11px]",
+          )}
+        >
+          <p className="text-[8px] uppercase tracking-wide text-zinc-500">Your PnL</p>
+          <p className={cn("font-mono font-semibold", percentColor(pnl.totalUsd))}>
+            {formatUsd(pnl.totalUsd, true)}
+            <span className="ml-1 font-normal text-zinc-400">
+              ({pnl.totalPct >= 0 ? "+" : ""}
+              {pnl.totalPct.toFixed(1)}%)
+            </span>
+          </p>
+        </div>
       </div>
 
       {editMode && (
@@ -282,6 +328,28 @@ function heldDaysBadge(days: string) {
       {days}
     </span>
   );
+}
+
+function toUserPositionRow(portfolio: DemoPortfolio, priceUsd: number): RowData {
+  const pnl = computeDemoPnl(portfolio, priceUsd);
+  return {
+    id: "your-practice-position",
+    cells: [
+      { value: "You (practice)", className: "text-violet-200 font-medium" },
+      { value: `${portfolio.sol.toFixed(4)} SOL`, className: "font-mono" },
+      { value: formatUsd(portfolio.costBasisUsd, true), className: "font-mono text-emerald-400/90" },
+      { value: formatUsd(Math.max(0, portfolio.realizedPnlUsd), true), className: "font-mono text-rose-400/90" },
+      { value: formatUsd(pnl.unrealizedUsd, true), className: cn("font-mono", percentColor(pnl.unrealizedUsd)) },
+      {
+        value: (
+          <span className="inline-flex items-center gap-1.5">
+            {heldDaysBadge("live")}
+            <span className="font-mono text-zinc-300">{formatCompactNumber(portfolio.demoTokens)}</span>
+          </span>
+        ),
+      },
+    ],
+  };
 }
 
 function toPositionRow(holder: DemoHolder, index: number): RowData {

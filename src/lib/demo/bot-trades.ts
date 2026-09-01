@@ -26,9 +26,9 @@ function pickWallet(): string {
 }
 
 function rollSolAmount(): number {
-  if (Math.random() > 0.94) return 12 + Math.random() * 38;
-  if (Math.random() > 0.75) return 2.5 + Math.random() * 7.5;
-  return 0.08 + Math.random() * 2.2;
+  if (Math.random() > 0.96) return 6 + Math.random() * 14;
+  if (Math.random() > 0.8) return 1.2 + Math.random() * 3.5;
+  return 0.05 + Math.random() * 1.1;
 }
 
 function buildTrade(
@@ -48,9 +48,9 @@ function buildTrade(
   };
 }
 
-/** One rapid market pulse — usually 1–3 fake buys/sells. */
+/** One rapid market pulse — usually 1–2 fake buys/sells. */
 export function rollDemoBotPulse(priceUsd: number, sequence: number): DemoBotPulse {
-  const burst = Math.random() > 0.55 ? 1 : Math.random() > 0.5 ? 2 : 3;
+  const burst = Math.random() > 0.35 ? 1 : 2;
   const trades: DemoTrade[] = [];
   let side: "buy" | "sell" = "buy";
   let solAmount = 0;
@@ -74,4 +74,4 @@ export function rollDemoBotPulse(priceUsd: number, sequence: number): DemoBotPul
   };
 }
 
-export const DEMO_BOT_TICK_MS = 260;
+export const DEMO_BOT_TICK_MS = 420;
