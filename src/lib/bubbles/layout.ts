@@ -1,5 +1,7 @@
 import type { TokenRow } from "@/lib/types";
 import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
+import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
+import { artistBubbleSizeValue } from "@/lib/bubbles/filters";
 import { getBubbleChange, getBubbleSizeValue, radiusFromValue, type BubbleMetric, type BubbleTimeframe } from "./metrics";
 
 export interface BubbleNode {
@@ -76,13 +78,15 @@ export function packBubbleNodes(
   return nodes;
 }
 
-const ARTIST_BUBBLE_RADIUS = 46;
+const ARTIST_MIN_RADIUS = 38;
+const ARTIST_MAX_RADIUS = 58;
 
 export function packArtistBubbleNodes(
   artists: SpotifyBrowseArtist[],
   width: number,
   height: number,
   existing: BubbleNode[],
+  sizeBy: ArtistBubbleFilter = "monthlyListeners",
 ): BubbleNode[] {
   if (width <= 0 || height <= 0 || artists.length === 0) return [];
 
@@ -90,9 +94,16 @@ export function packArtistBubbleNodes(
   const cx = width / 2;
   const cy = height / 2;
   const nodes: BubbleNode[] = [];
+  const sizeValues = artists.map((artist) => artistBubbleSizeValue(artist, sizeBy));
+  const maxValue = Math.max(...sizeValues, 1);
 
   for (const artist of artists) {
-    const r = ARTIST_BUBBLE_RADIUS;
+    const r = radiusFromValue(
+      artistBubbleSizeValue(artist, sizeBy),
+      maxValue,
+      ARTIST_MIN_RADIUS,
+      ARTIST_MAX_RADIUS,
+    );
     let placed = false;
 
     for (let attempt = 0; attempt < 900 && !placed; attempt += 1) {

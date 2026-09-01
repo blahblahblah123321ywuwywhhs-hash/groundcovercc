@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { REFRESH_INTERVAL_MS } from "@/lib/constants";
 import {
   packArtistBubbleNodes,
@@ -13,7 +13,19 @@ import {
   type BubbleNode,
 } from "@/lib/bubbles/layout";
 import {
-  METRIC_LABELS,
+  ARTIST_FILTER_OPTIONS,
+  BUBBLE_COUNT_OPTIONS,
+  COIN_FILTER_OPTIONS,
+  artistBubbleCaption,
+  filterArtists,
+  filterCoinTokens,
+  type ArtistBubbleFilter,
+  type BubbleCountFilter,
+  type CoinBubbleFilter,
+} from "@/lib/bubbles/filters";
+import {
+  BUBBLE_METRICS,
+  BUBBLE_SIZE_LABELS,
   TIMEFRAME_LABELS,
   type BubbleFeedTab,
   type BubbleMetric,
@@ -21,12 +33,12 @@ import {
 } from "@/lib/bubbles/metrics";
 import type { TokenRow } from "@/lib/types";
 import { PracticeModeCard } from "@/components/home/PracticeModeCard";
+import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
 import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
-const METRICS: BubbleMetric[] = ["mc", "volume", "liquidity"];
 const FEED_TAB: BubbleFeedTab = "verified";
 
 const ARTIST_RING = "rgba(167,139,250,0.55)";
@@ -56,25 +68,43 @@ export function CryptoBubblesHome() {
     loading: artistsLoading,
     error: artistsError,
     source: artistsSource,
-    selectedLabel,
     reload: reloadArtists,
   } = useGenreArtists();
+
+  const genreOptions = useMemo(
+    () => genres.map((genre) => ({ id: genre.id, label: genre.label })),
+    [genres],
+  );
 
   const [tokens, setTokens] = useState<TokenRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<BubbleTimeframe>("day");
-  const [metric, setMetric] = useState<BubbleMetric>("mc");
-  const [metricOpen, setMetricOpen] = useState(false);
-  const [genreOpen, setGenreOpen] = useState(false);
+  const [sizeMetric, setSizeMetric] = useState<BubbleMetric>("mc");
+  const [coinFilter, setCoinFilter] = useState<CoinBubbleFilter>("marketCap");
+  const [artistFilter, setArtistFilter] = useState<ArtistBubbleFilter>("monthlyListeners");
+  const [bubbleCount, setBubbleCount] = useState<BubbleCountFilter>("12");
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
   const [, setTick] = useState(0);
+
+  const filteredTokens = useMemo(
+    () => filterCoinTokens(tokens, coinFilter, bubbleCount),
+    [tokens, coinFilter, bubbleCount],
+  );
+
+  const filteredArtists = useMemo(
+    () => filterArtists(artists, artistFilter, bubbleCount),
+    [artists, artistFilter, bubbleCount],
+  );
 
   const loadTokens = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams({ tab: FEED_TAB, sort: metric === "volume" ? "volume" : "mc" });
+      const params = new URLSearchParams({
+        tab: FEED_TAB,
+        sort: coinFilter === "volume" ? "volume" : "mc",
+      });
       const response = await fetch(`/api/tokens?${params.toString()}`);
       const json = (await response.json()) as { tokens?: TokenRow[]; error?: string };
       if (!response.ok) throw new Error(json.error ?? "Failed to load coins");
@@ -85,7 +115,7 @@ export function CryptoBubblesHome() {
     } finally {
       setLoading(false);
     }
-  }, [metric]);
+  }, [coinFilter]);
 
   useEffect(() => {
     loadTokens();
@@ -108,21 +138,30 @@ export function CryptoBubblesHome() {
   useEffect(() => {
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return;
     const tokenNodes = packBubbleNodes(
-      tokens,
+      filteredTokens,
       canvasSize.width,
       canvasSize.height,
-      metric,
+      sizeMetric,
       timeframe,
     );
     const artistNodes = packArtistBubbleNodes(
-      artists,
+      filteredArtists,
       canvasSize.width,
       canvasSize.height,
       tokenNodes,
+      artistFilter,
     );
     nodesRef.current = [...tokenNodes, ...artistNodes];
     setTick((value) => value + 1);
-  }, [tokens, artists, canvasSize.width, canvasSize.height, metric, timeframe]);
+  }, [
+    filteredTokens,
+    filteredArtists,
+    canvasSize.width,
+    canvasSize.height,
+    sizeMetric,
+    timeframe,
+    artistFilter,
+  ]);
 
   useEffect(() => {
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return;
@@ -141,7 +180,15 @@ export function CryptoBubblesHome() {
     return () => {
       if (frameRef.current != null) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [canvasSize.width, canvasSize.height, tokens, artists, metric, timeframe]);
+  }, [
+    canvasSize.width,
+    canvasSize.height,
+    filteredTokens,
+    filteredArtists,
+    sizeMetric,
+    timeframe,
+    artistFilter,
+  ]);
 
   const nodes = nodesRef.current;
 
@@ -149,43 +196,12 @@ export function CryptoBubblesHome() {
     router.push(`/token/${token.poolAddress}`);
   };
 
-  const genrePicker = (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setGenreOpen((open) => !open)}
-        className="inline-flex items-center gap-2 rounded-full border border-purple-900/30 bg-zinc-900/60 px-3 py-1.5 text-sm text-zinc-200"
-      >
-        {selectedLabel}
-        <ChevronDown className="h-4 w-4 text-zinc-500" />
-      </button>
-      {genreOpen && (
-        <div className="absolute left-0 top-full z-20 mt-2 max-h-64 min-w-[10rem] overflow-y-auto rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-xl">
-          {genres.map((genre) => (
-            <button
-              key={genre.id}
-              type="button"
-              onClick={() => {
-                setGenreId(genre.id);
-                setGenreOpen(false);
-              }}
-              className={cn(
-                "block w-full px-3 py-2 text-left text-sm hover:bg-violet-500/10",
-                genreId === genre.id ? "text-violet-300" : "text-zinc-300",
-              )}
-            >
-              {genre.label}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  const showEmpty = !loading && !artistsLoading && nodes.length === 0;
 
-  const toolbar = useMemo(
-    () => (
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-purple-900/20 px-4 py-3 lg:px-6">
-        {isDesktopWeb ? (
+  return (
+    <div className="-mx-4 flex h-[calc(100dvh-5.5rem)] flex-col overflow-hidden lg:-mx-6">
+      <div className="space-y-2 border-b border-purple-900/20 px-4 py-3 lg:px-6">
+        {isDesktopWeb && (
           <div className="flex flex-wrap items-center gap-2">
             {TIMEFRAMES.map((value) => (
               <button
@@ -203,56 +219,57 @@ export function CryptoBubblesHome() {
               </button>
             ))}
           </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            {genrePicker}
-            <p className="text-xs text-zinc-500">Purple = artists · green/red = coins</p>
-          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          {isDesktopWeb && genrePicker}
-
-          {isDesktopWeb && (
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setMetricOpen((open) => !open)}
-                className="inline-flex items-center gap-2 rounded-full border border-purple-900/30 bg-zinc-900/60 px-3 py-1.5 text-sm text-zinc-200"
-              >
-                {METRIC_LABELS[metric]}
-                <ChevronDown className="h-4 w-4 text-zinc-500" />
-              </button>
-              {metricOpen && (
-                <div className="absolute right-0 top-full z-20 mt-2 min-w-[12rem] overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-xl">
-                  {METRICS.map((value) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => {
-                        setMetric(value);
-                        setMetricOpen(false);
-                      }}
-                      className={cn(
-                        "block w-full px-3 py-2 text-left text-sm hover:bg-violet-500/10",
-                        metric === value ? "text-violet-300" : "text-zinc-300",
-                      )}
-                    >
-                      {METRIC_LABELS[value]}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+          {genreOptions.length > 0 && (
+            <BubbleFilterDropdown
+              label="Genre"
+              value={genreId}
+              options={genreOptions}
+              onChange={setGenreId}
+              compact={!isDesktopWeb}
+            />
           )}
-
+          <BubbleFilterDropdown
+            label="Artists"
+            value={artistFilter}
+            options={ARTIST_FILTER_OPTIONS}
+            onChange={setArtistFilter}
+            compact={!isDesktopWeb}
+          />
+          <BubbleFilterDropdown
+            label="Coins"
+            value={coinFilter}
+            options={COIN_FILTER_OPTIONS}
+            onChange={setCoinFilter}
+            compact={!isDesktopWeb}
+          />
+          <BubbleFilterDropdown
+            label="Size"
+            value={sizeMetric}
+            options={BUBBLE_METRICS.map((metric) => ({
+              id: metric,
+              label: BUBBLE_SIZE_LABELS[metric],
+            }))}
+            onChange={setSizeMetric}
+            compact={!isDesktopWeb}
+          />
+          <BubbleFilterDropdown
+            label="Show"
+            value={bubbleCount}
+            options={BUBBLE_COUNT_OPTIONS}
+            onChange={setBubbleCount}
+            align="right"
+            compact={!isDesktopWeb}
+          />
           <button
             type="button"
             onClick={() => {
               loadTokens();
               reloadArtists();
             }}
-            className="rounded-full border border-purple-900/30 p-2 text-zinc-400 hover:text-zinc-200"
+            className="ml-auto rounded-full border border-purple-900/30 p-2 text-zinc-400 hover:text-zinc-200"
             aria-label="Refresh market"
           >
             <RefreshCw
@@ -260,36 +277,17 @@ export function CryptoBubblesHome() {
             />
           </button>
         </div>
+
+        {!isDesktopWeb && (
+          <p className="text-xs text-zinc-500">Purple = artists · green/red = coins</p>
+        )}
       </div>
-    ),
-    [
-      artistsLoading,
-      genreId,
-      genreOpen,
-      genres,
-      isDesktopWeb,
-      loadTokens,
-      loading,
-      metric,
-      metricOpen,
-      reloadArtists,
-      selectedLabel,
-      setGenreId,
-      timeframe,
-    ],
-  );
-
-  const showEmpty = !loading && !artistsLoading && nodes.length === 0;
-
-  return (
-    <div className="-mx-4 flex h-[calc(100dvh-5.5rem)] flex-col overflow-hidden lg:-mx-6">
-      {toolbar}
 
       {isFanSimple && <PracticeModeCard />}
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-300">
-          Verified coins + artists by genre
+          Filter bubbles with the menus above
         </span>
         {artistsSource === "fallback" && (
           <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
@@ -319,12 +317,13 @@ export function CryptoBubblesHome() {
           </div>
         ) : showEmpty ? (
           <div className="flex h-full items-center justify-center text-sm text-zinc-500">
-            No coins or artists to display yet.
+            No coins or artists match these filters.
           </div>
         ) : (
           nodes.map((node) => {
             if (node.kind === "artist" && node.artist) {
               const artist = node.artist;
+              const caption = artistBubbleCaption(artist, artistFilter);
               return (
                 <a
                   key={node.id}
@@ -341,7 +340,7 @@ export function CryptoBubblesHome() {
                     background: ARTIST_FILL,
                     boxShadow: `0 0 28px ${ARTIST_GLOW}, inset 0 0 18px rgba(255,255,255,0.04)`,
                   }}
-                  title={`${artist.name} · ${artist.genreLabel}`}
+                  title={`${artist.name} · ${caption}`}
                 >
                   <div className="relative mb-1 h-8 w-8 overflow-hidden rounded-full bg-black/30">
                     {artist.imageUrl ? (
@@ -362,7 +361,7 @@ export function CryptoBubblesHome() {
                     {artist.name.split(" ")[0]}
                   </span>
                   <span className="mt-1 max-w-[5.5rem] truncate px-1 text-[10px] text-violet-300/90">
-                    {artist.genreLabel}
+                    {caption}
                   </span>
                 </a>
               );

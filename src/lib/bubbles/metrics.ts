@@ -4,6 +4,8 @@ export type BubbleTimeframe = "hour" | "day" | "week" | "month" | "year";
 export type BubbleMetric = "mc" | "volume" | "liquidity";
 export type BubbleFeedTab = "verified" | "trending" | "new";
 
+export const BUBBLE_METRICS: BubbleMetric[] = ["mc", "volume", "liquidity"];
+
 export const TIMEFRAME_LABELS: Record<BubbleTimeframe, string> = {
   hour: "Hour",
   day: "Day",
@@ -13,10 +15,12 @@ export const TIMEFRAME_LABELS: Record<BubbleTimeframe, string> = {
 };
 
 export const METRIC_LABELS: Record<BubbleMetric, string> = {
-  mc: "Market Cap & Day",
-  volume: "Volume & Day",
-  liquidity: "Liquidity & Day",
+  mc: "Market cap",
+  volume: "Volume",
+  liquidity: "Liquidity",
 };
+
+export const BUBBLE_SIZE_LABELS: Record<BubbleMetric, string> = METRIC_LABELS;
 
 const TIMEFRAME_SCALE: Record<BubbleTimeframe, number> = {
   hour: 0.18,

@@ -37,7 +37,7 @@ export function useGenreArtists(initialGenreId = "hip-hop") {
     setError(null);
 
     try {
-      const params = new URLSearchParams({ genre: nextGenreId });
+      const params = new URLSearchParams({ genre: nextGenreId, limit: "24" });
       const response = await fetch(`/api/spotify/artists?${params.toString()}`);
       const json = (await response.json()) as {
         artists?: SpotifyBrowseArtist[];
