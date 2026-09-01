@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { REFRESH_INTERVAL_MS } from "@/lib/constants";
 import type { TokenRow } from "@/lib/types";
+import { GenreArtistExplorer } from "@/components/trade/GenreArtistExplorer";
 import { TokenTable } from "./TokenTable";
 
 export function DiscoveryFeed() {
@@ -56,6 +57,8 @@ export function DiscoveryFeed() {
             : "Only platform-verified tokens with safeguards enabled."}
         </p>
       </div>
+
+      <GenreArtistExplorer />
 
       {error && (
         <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">

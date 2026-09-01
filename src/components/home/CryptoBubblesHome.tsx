@@ -17,6 +17,7 @@ import {
 } from "@/lib/bubbles/metrics";
 import type { TokenRow } from "@/lib/types";
 import { PracticeModeCard } from "@/components/home/PracticeModeCard";
+import { GenreArtistExplorer } from "@/components/trade/GenreArtistExplorer";
 import { useExperience } from "@/lib/experience/useExperience";
 import { cn, percentColor } from "@/lib/utils";
 
@@ -207,6 +208,10 @@ export function CryptoBubblesHome() {
             Try practice mode
           </Link>
         )}
+      </div>
+
+      <div className="border-b border-purple-900/15 px-4 py-3 lg:px-6">
+        <GenreArtistExplorer compact />
       </div>
 
       {error && (
