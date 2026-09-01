@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { FanExperienceShell } from "./FanExperienceShell";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
+import { SiteSocialBar } from "./SiteSocialBar";
 import { useExperience } from "@/lib/experience/useExperience";
 import { cn } from "@/lib/utils";
 import { useAutoHideScrollbar } from "./useAutoHideScrollbar";
@@ -53,6 +54,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
+        <SiteSocialBar />
       </div>
     </div>
   );

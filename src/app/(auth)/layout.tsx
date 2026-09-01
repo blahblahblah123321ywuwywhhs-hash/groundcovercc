@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
+import { SiteSocialBar } from "@/components/layout/SiteSocialBar";
 import { createPageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = createPageMetadata({
@@ -9,5 +10,10 @@ export const metadata: Metadata = createPageMetadata({
 });
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
-  return <Suspense fallback={null}>{children}</Suspense>;
+  return (
+    <>
+      <Suspense fallback={null}>{children}</Suspense>
+      <SiteSocialBar fixed />
+    </>
+  );
 }
