@@ -15,7 +15,7 @@ import {
   User,
 } from "lucide-react";
 import { DictionaryPanel } from "@/components/dictionary/DictionaryPanel";
-import { BackgroundThemePicker } from "@/components/settings/BackgroundThemePicker";
+import { ThemeEditorPanel } from "@/components/settings/ThemeEditorPanel";
 import { BuyPresetsEditor } from "@/components/settings/BuyPresetsEditor";
 import { HistoryView } from "@/components/history/HistoryView";
 import { MetricCheckbox } from "@/components/settings/MetricCheckbox";
@@ -126,12 +126,13 @@ export function SettingsView() {
                 { value: "system", label: "System" },
               ]}
             />
-            <BackgroundThemePicker
-              themeId={settings.backgroundTheme}
-              customColor={settings.customBackgroundColor}
-              onThemeChange={(backgroundTheme) => updateSettings({ backgroundTheme })}
-              onCustomColorChange={(customBackgroundColor) =>
-                updateSettings({ backgroundTheme: "custom", customBackgroundColor })
+            <ThemeEditorPanel
+              theme={settings.terminalTheme}
+              onChange={(terminalTheme) =>
+                updateSettings({
+                  terminalTheme,
+                  backgroundTheme: terminalTheme.interfacePreset,
+                })
               }
             />
             <ToggleRow

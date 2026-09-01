@@ -1,12 +1,20 @@
 export type DisplayMode = "simplified" | "advanced";
 
-import type { BackgroundThemeId } from "@/lib/settings/background-themes";
+import type { BackgroundThemeId, SurfaceColors } from "@/lib/settings/background-themes";
 import {
   DEFAULT_BACKGROUND_THEME_ID,
   DEFAULT_CUSTOM_BACKGROUND_COLOR,
+  normalizeSurfaceColors,
+  surfacesForTheme,
 } from "@/lib/settings/background-themes";
+import {
+  DEFAULT_TERMINAL_THEME,
+  normalizeTerminalTheme,
+  themeFromSurfaceColors,
+  type TerminalTheme,
+} from "@/lib/settings/terminal-theme";
 
-export type { BackgroundThemeId };
+export type { BackgroundThemeId, SurfaceColors, TerminalTheme };
 
 export type SimplifiedMetricKey =
   | "price"
@@ -99,6 +107,7 @@ export interface TerminalSettings {
   chartTheme: ChartThemePreference;
   backgroundTheme: BackgroundThemeId;
   customBackgroundColor: string;
+  terminalTheme: TerminalTheme;
   compactLayout: boolean;
   buyOrderPresets: BuyOrderPresets;
   premiereAlerts: boolean;
@@ -143,7 +152,7 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 }
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
-  settingsVersion: 5,
+  settingsVersion: 7,
   enabledMetrics: createDefaultEnabledMetrics(),
   navVisibility: createDefaultNavVisibility(),
   language: "en",
@@ -151,6 +160,7 @@ export const DEFAULT_SETTINGS: TerminalSettings = {
   chartTheme: "dark",
   backgroundTheme: DEFAULT_BACKGROUND_THEME_ID,
   customBackgroundColor: DEFAULT_CUSTOM_BACKGROUND_COLOR,
+  terminalTheme: structuredClone(DEFAULT_TERMINAL_THEME),
   compactLayout: false,
   buyOrderPresets: [...DEFAULT_BUY_ORDER_PRESETS],
   premiereAlerts: true,
@@ -177,7 +187,9 @@ export const CURRENCY_OPTIONS: { id: AppCurrency; label: string }[] = [
 export const SETTINGS_STORAGE_KEY = "groundcover-settings";
 
 function migrateLegacySettings(
-  parsed: Partial<TerminalSettings & { displayMode?: DisplayMode }>,
+  parsed: Partial<
+    TerminalSettings & { displayMode?: DisplayMode; surfaceColors?: SurfaceColors }
+  >,
 ): TerminalSettings {
   if (parsed.enabledMetrics) {
     const version = parsed.settingsVersion ?? 1;
@@ -196,7 +208,25 @@ function migrateLegacySettings(
       navVisibility["/dictionary"] = true;
     }
 
-    const settingsVersion = 5;
+    const settingsVersion = 7;
+
+    const backgroundTheme = parsed.backgroundTheme ?? DEFAULT_BACKGROUND_THEME_ID;
+    const customBackgroundColor = parsed.customBackgroundColor ?? DEFAULT_CUSTOM_BACKGROUND_COLOR;
+
+    let terminalTheme = DEFAULT_TERMINAL_THEME;
+    if (parsed.terminalTheme) {
+      terminalTheme = normalizeTerminalTheme(parsed.terminalTheme);
+    } else if (parsed.settingsVersion && parsed.settingsVersion >= 6 && parsed.surfaceColors) {
+      terminalTheme = themeFromSurfaceColors(
+        normalizeSurfaceColors(parsed.surfaceColors),
+        backgroundTheme,
+      );
+    } else {
+      terminalTheme = themeFromSurfaceColors(
+        surfacesForTheme(backgroundTheme, customBackgroundColor),
+        backgroundTheme,
+      );
+    }
 
     return {
       ...DEFAULT_SETTINGS,
@@ -207,8 +237,9 @@ function migrateLegacySettings(
         ...parsed.enabledMetrics,
       },
       navVisibility,
-      backgroundTheme: parsed.backgroundTheme ?? DEFAULT_BACKGROUND_THEME_ID,
-      customBackgroundColor: parsed.customBackgroundColor ?? DEFAULT_CUSTOM_BACKGROUND_COLOR,
+      backgroundTheme: terminalTheme.interfacePreset,
+      customBackgroundColor,
+      terminalTheme,
       buyOrderPresets: normalizeBuyOrderPresets(parsed.buyOrderPresets),
     };
   }

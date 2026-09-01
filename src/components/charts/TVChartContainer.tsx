@@ -157,12 +157,12 @@ export function TVChartContainer({
   return (
     <div
       className={cn(
-        "relative flex h-full min-h-0 flex-col overflow-hidden bg-[#07070c]",
+        "relative flex h-full min-h-0 flex-col overflow-hidden bg-app-chart",
         className,
       )}
     >
       {status === "loading" && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#07070c] text-sm text-zinc-500">
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-app-chart text-sm text-zinc-500">
           Loading TradingView…
         </div>
       )}

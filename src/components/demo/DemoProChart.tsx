@@ -26,7 +26,8 @@ import {
   type HorizontalLevel,
   type TrendLine,
 } from "@/lib/demo/chart-drawings";
-import { DEFAULT_CHART_THEME } from "@/lib/demo/types";
+import { type ChartTheme } from "@/lib/demo/types";
+import { useSettings } from "@/lib/settings/context";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import type { OhlcvCandle } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -86,7 +87,7 @@ export function DemoProChart(props: DemoProChartProps) {
     return (
       <div
         className={cn(
-          "flex h-full min-h-0 items-center justify-center border-b border-purple-900/20 bg-[#07070c] text-sm text-zinc-500",
+          "flex h-full min-h-0 items-center justify-center border-b border-purple-900/20 bg-app-chart text-sm text-zinc-500",
           props.className,
         )}
       >
@@ -143,7 +144,17 @@ function DemoLightweightChart({
   const [pendingTrend, setPendingTrend] = useState<{ time: number; price: number } | null>(null);
   const [overlayLines, setOverlayLines] = useState<LineSegment[]>([]);
 
-  const theme = DEFAULT_CHART_THEME;
+  const { settings } = useSettings();
+  const theme = useMemo<ChartTheme>(() => {
+    const { candle } = settings.terminalTheme;
+    return {
+      upColor: candle.up,
+      downColor: candle.down,
+      wickUpColor: candle.wickUp,
+      wickDownColor: candle.wickDown,
+      lineColor: settings.terminalTheme.text.accent,
+    };
+  }, [settings.terminalTheme]);
   const rsiData = useMemo(() => computeRsi(data), [data]);
   const macdData = useMemo(() => computeMacd(data), [data]);
 
@@ -603,7 +614,7 @@ function DemoLightweightChart({
     <div
       ref={shellRef}
       className={cn(
-        "relative isolate flex h-full min-h-0 flex-col overflow-hidden border-b border-purple-900/20 bg-[#07070c]",
+        "relative isolate flex h-full min-h-0 flex-col overflow-hidden border-b border-purple-900/20 bg-app-chart",
         className,
       )}
     >
@@ -704,7 +715,7 @@ function DemoLightweightChart({
           ))}
         </svg>
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#07070c]/80 text-sm text-zinc-500">
+          <div className="absolute inset-0 flex items-center justify-center bg-app-chart/80 text-sm text-zinc-500">
             Loading chart…
           </div>
         )}

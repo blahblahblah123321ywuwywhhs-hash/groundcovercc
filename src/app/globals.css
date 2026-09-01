@@ -6,6 +6,27 @@
   --accent: #8b5cf6;
   --accent-hover: #a78bfa;
   --panel: #0a0a0f;
+  --surface-sidebar: #06060a;
+  --surface-header: #08080d;
+  --surface-chart: #07070c;
+  --surface-table: #07070c;
+  --surface-tertiary: #101114;
+  --stroke-primary: #22242d;
+  --stroke-secondary: #323542;
+  --border-subtle: #1f1f23;
+  --surface-chart-gradient-top: #121218;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-accent: #c4b5fd;
+  --action-buy: #34d399;
+  --action-sell: #fb7185;
+  --candle-up: #a78bfa;
+  --candle-down: #fb7185;
+  --candle-wick-up: #a78bfa;
+  --candle-wick-down: #fb7185;
+  --traffic-success: #34d399;
+  --traffic-warning: #fbbf24;
+  --traffic-error: #fb7185;
   --border: rgba(88, 28, 135, 0.25);
 }
 
@@ -25,9 +46,45 @@
   background-color: var(--panel);
 }
 
+.bg-app-sidebar {
+  background-color: var(--surface-sidebar);
+}
+
+.bg-app-header {
+  background-color: color-mix(in srgb, var(--surface-header) 92%, transparent);
+}
+
+.bg-app-chart {
+  background-color: var(--surface-chart);
+}
+
+html[data-chart-fill="gradient"] .bg-app-chart {
+  background: linear-gradient(
+    180deg,
+    var(--surface-chart-gradient-top) 0%,
+    var(--surface-chart) 100%
+  );
+}
+
+.bg-app-table {
+  background-color: var(--surface-table);
+}
+
 /* Keep legacy hardcoded surfaces in sync with the selected theme */
 .bg-\[\#030305\] {
   background-color: var(--background) !important;
+}
+
+.bg-\[\#06060a\] {
+  background-color: var(--surface-sidebar) !important;
+}
+
+.bg-\[\#07070c\] {
+  background-color: var(--surface-chart) !important;
+}
+
+.bg-\[\#08080d\] {
+  background-color: var(--surface-header) !important;
 }
 
 .bg-\[\#0a0a0f\] {

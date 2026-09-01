@@ -14,7 +14,7 @@ export function Header() {
   const { isFanSimple, isNative } = useExperience();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-purple-900/25 bg-[#08080d]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-purple-900/25 bg-app-header backdrop-blur-xl">
       <div className="flex items-center gap-3 px-4 py-3 lg:px-6">
         {session?.user ? (
           <Suspense fallback={null}>

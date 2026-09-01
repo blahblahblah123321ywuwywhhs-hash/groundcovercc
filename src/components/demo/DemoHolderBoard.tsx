@@ -111,7 +111,7 @@ export function DemoHolderBoard({
   return (
     <div
       className={cn(
-        "relative flex h-full min-h-0 flex-col overflow-hidden border border-purple-900/20 bg-[#07070c]",
+        "relative flex h-full min-h-0 flex-col overflow-hidden border border-purple-900/20 bg-app-table",
         className,
       )}
     >
@@ -201,7 +201,7 @@ export function DemoHolderBoard({
       <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div
           className={cn(
-            "grid shrink-0 bg-[#0a0a0f] text-zinc-500",
+            "grid shrink-0 bg-app-panel text-zinc-500",
             compact ? "text-[10px]" : "text-xs",
           )}
           style={{ gridTemplateColumns: gridColumns(columns.length) }}
