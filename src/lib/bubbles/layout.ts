@@ -1,9 +1,12 @@
 import type { TokenRow } from "@/lib/types";
+import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import { getBubbleChange, getBubbleSizeValue, radiusFromValue, type BubbleMetric, type BubbleTimeframe } from "./metrics";
 
 export interface BubbleNode {
   id: string;
-  token: TokenRow;
+  kind: "token" | "artist";
+  token?: TokenRow;
+  artist?: SpotifyBrowseArtist;
   x: number;
   y: number;
   vx: number;
@@ -57,6 +60,7 @@ export function packBubbleNodes(
 
       nodes.push({
         id: token.poolAddress,
+        kind: "token",
         token,
         x,
         y,
@@ -64,6 +68,56 @@ export function packBubbleNodes(
         vy: (Math.random() - 0.5) * 0.4,
         r,
         changePct: getBubbleChange(token, timeframe),
+      });
+      placed = true;
+    }
+  }
+
+  return nodes;
+}
+
+const ARTIST_BUBBLE_RADIUS = 46;
+
+export function packArtistBubbleNodes(
+  artists: SpotifyBrowseArtist[],
+  width: number,
+  height: number,
+  existing: BubbleNode[],
+): BubbleNode[] {
+  if (width <= 0 || height <= 0 || artists.length === 0) return [];
+
+  const padding = 12;
+  const cx = width / 2;
+  const cy = height / 2;
+  const nodes: BubbleNode[] = [];
+
+  for (const artist of artists) {
+    const r = ARTIST_BUBBLE_RADIUS;
+    let placed = false;
+
+    for (let attempt = 0; attempt < 900 && !placed; attempt += 1) {
+      const angle = attempt * 2.399963 + Math.PI / 5;
+      const dist = Math.sqrt(attempt) * 7;
+      const x = cx + Math.cos(angle) * dist;
+      const y = cy + Math.sin(angle) * dist;
+
+      if (x - r < padding || x + r > width - padding || y - r < padding || y + r > height - padding) {
+        continue;
+      }
+
+      const allNodes = [...existing, ...nodes];
+      if (allNodes.some((node) => overlaps(node, x, y, r))) continue;
+
+      nodes.push({
+        id: `artist-${artist.id}`,
+        kind: "artist",
+        artist,
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r,
+        changePct: 0,
       });
       placed = true;
     }
