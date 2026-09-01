@@ -18,12 +18,12 @@ export interface NavItem {
   icon: LucideIcon;
   devOnly?: boolean;
   bookmarkFont?: boolean;
-  /** Cannot be hidden in settings (e.g. Trade home). */
+  /** Cannot be hidden in settings (e.g. Market home). */
   pinned?: boolean;
 }
 
 export const MAIN_NAV: NavItem[] = [
-  { href: "/market", label: "Trade", icon: Shield, bookmarkFont: true, pinned: true },
+  { href: "/market", label: "Market", icon: Shield, bookmarkFont: true, pinned: true },
   { href: "/feed", label: "Feed", icon: Newspaper, bookmarkFont: true },
   { href: "/announcements", label: "Announcements", icon: Megaphone, bookmarkFont: true },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, bookmarkFont: true },
