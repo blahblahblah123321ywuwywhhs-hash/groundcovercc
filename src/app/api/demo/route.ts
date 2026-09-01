@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { generateDemoOhlcv, DEMO_TOKEN } from "@/lib/demo/demo-coin";
 import { getDemoHolders, getHolderStats } from "@/lib/demo/holders";
 import type { ChartTimeframe } from "@/lib/demo/types";
+import { CHART_TIMEFRAME_LABELS } from "@/lib/chart/timeframes";
 import { fetchTopHoldersLeaderboard } from "@/lib/demo/leaderboard";
 import { generateDemoTrades } from "@/lib/demo/trades";
 import { jsonError, rateLimit, requireAuth } from "@/lib/security/api-guard";
 
-const TIMEFRAMES: ChartTimeframe[] = ["5m", "15m", "1h", "4h", "1D"];
+const TIMEFRAMES = CHART_TIMEFRAME_LABELS;
 
 export async function GET(request: NextRequest) {
   const authResult = await requireAuth();

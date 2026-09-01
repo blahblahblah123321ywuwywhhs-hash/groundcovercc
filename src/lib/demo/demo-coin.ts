@@ -1,3 +1,4 @@
+import { getDemoCandleCount, getDemoIntervalSec } from "@/lib/chart/timeframes";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
 import type { ChartTimeframe } from "@/lib/demo/types";
 
@@ -23,22 +24,6 @@ export const DEMO_TOKEN: TokenDetail = {
   pairCreatedAt: Date.now() - 14 * 86_400_000,
 };
 
-const TIMEFRAME_MINUTES: Record<ChartTimeframe, number> = {
-  "5m": 5,
-  "15m": 15,
-  "1h": 60,
-  "4h": 240,
-  "1D": 1440,
-};
-
-const CANDLE_COUNTS: Record<ChartTimeframe, number> = {
-  "5m": 120,
-  "15m": 96,
-  "1h": 72,
-  "4h": 60,
-  "1D": 90,
-};
-
 function seededRandom(seed: number): () => number {
   let state = seed;
   return () => {
@@ -51,23 +36,24 @@ export function generateDemoOhlcv(
   timeframe: ChartTimeframe = "5m",
   basePrice = DEMO_TOKEN.priceUsd,
 ): OhlcvCandle[] {
-  const intervalSec = TIMEFRAME_MINUTES[timeframe] * 60;
-  const count = CANDLE_COUNTS[timeframe];
+  const intervalSec = getDemoIntervalSec(timeframe);
+  const count = getDemoCandleCount(timeframe);
   const rand = seededRandom(intervalSec + count);
   const now = Math.floor(Date.now() / 1000);
   const start = now - count * intervalSec;
+  const driftScale = Math.min(1, intervalSec / 300);
 
   let price = basePrice * 0.72;
   const candles: OhlcvCandle[] = [];
 
   for (let index = 0; index < count; index += 1) {
-    const drift = (rand() - 0.46) * 0.035;
+    const drift = (rand() - 0.46) * 0.035 * driftScale;
     const open = price;
     const close = Math.max(open * (1 + drift), 0.00001);
     const wick = Math.abs(drift) * open * (0.4 + rand() * 0.8);
     const high = Math.max(open, close) + wick;
     const low = Math.min(open, close) - wick * 0.6;
-    const volume = 12_000 + rand() * 85_000;
+    const volume = (12_000 + rand() * 85_000) * Math.max(0.15, driftScale);
 
     candles.push({
       time: start + index * intervalSec,

@@ -6,6 +6,8 @@ type ResolveCallback = (symbolInfo: Record<string, unknown>) => void;
 type ErrorCallback = (reason: string) => void;
 
 const TIMEFRAME_TO_TV: Record<ChartTimeframe, string> = {
+  "1s": "1S",
+  "1m": "1",
   "5m": "5",
   "15m": "15",
   "1h": "60",
@@ -14,6 +16,8 @@ const TIMEFRAME_TO_TV: Record<ChartTimeframe, string> = {
 };
 
 const TV_TO_TIMEFRAME: Record<string, ChartTimeframe> = {
+  "1S": "1s",
+  "1": "1m",
   "5": "5m",
   "15": "15m",
   "60": "1h",

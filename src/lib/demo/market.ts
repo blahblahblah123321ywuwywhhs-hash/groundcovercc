@@ -1,15 +1,8 @@
+import { getDemoIntervalSec } from "@/lib/chart/timeframes";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import type { OhlcvCandle } from "@/lib/types";
 
-const TIMEFRAME_SEC: Record<ChartTimeframe, number> = {
-  "5m": 300,
-  "15m": 900,
-  "1h": 3600,
-  "4h": 14400,
-  "1D": 86400,
-};
-
-const MAX_CANDLES = 120;
+const MAX_CANDLES = 300;
 /** Small per-trade impact so candles stay realistic at high bot frequency. */
 const IMPACT_PCT_PER_SOL = 0.055;
 
@@ -19,9 +12,7 @@ export interface DemoTradeImpact {
   amountOut: number;
 }
 
-export function getDemoIntervalSec(timeframe: ChartTimeframe): number {
-  return TIMEFRAME_SEC[timeframe];
-}
+export { getDemoIntervalSec };
 
 /** Close finished candles and append new ones so the chart doesn't become one giant bar. */
 export function advanceDemoCandles(
@@ -36,12 +27,13 @@ export function advanceDemoCandles(
   let last = next[next.length - 1];
   if (!last) return next;
 
+  const driftScale = Math.min(1, intervalSec / 300);
   let cursor = last.time;
   while (cursor + intervalSec <= now) {
     const open = last.close;
-    const drift = (Math.random() - 0.47) * 0.022;
+    const drift = (Math.random() - 0.47) * 0.022 * driftScale;
     const close = Math.max(open * (1 + drift), 0.000001);
-    const wick = open * (0.0015 + Math.random() * 0.006);
+    const wick = open * (0.0015 + Math.random() * 0.006) * Math.max(0.2, driftScale);
 
     const candle: OhlcvCandle = {
       time: cursor + intervalSec,
@@ -49,7 +41,7 @@ export function advanceDemoCandles(
       close,
       high: Math.max(open, close) + wick,
       low: Math.min(open, close) - wick * 0.85,
-      volume: 6_000 + Math.random() * 32_000,
+      volume: (6_000 + Math.random() * 32_000) * Math.max(0.15, driftScale),
     };
 
     next.push(candle);
