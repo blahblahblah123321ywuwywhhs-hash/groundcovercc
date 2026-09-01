@@ -17,6 +17,7 @@ import {
   BUBBLE_COUNT_OPTIONS,
   COIN_FILTER_OPTIONS,
   artistBubbleCaption,
+  coinBubbleSizeValue,
   filterArtists,
   filterCoinTokens,
   type ArtistBubbleFilter,
@@ -24,11 +25,8 @@ import {
   type CoinBubbleFilter,
 } from "@/lib/bubbles/filters";
 import {
-  BUBBLE_METRICS,
-  BUBBLE_SIZE_LABELS,
   TIMEFRAME_LABELS,
   type BubbleFeedTab,
-  type BubbleMetric,
   type BubbleTimeframe,
 } from "@/lib/bubbles/metrics";
 import type { TokenRow } from "@/lib/types";
@@ -80,7 +78,6 @@ export function CryptoBubblesHome() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<BubbleTimeframe>("day");
-  const [sizeMetric, setSizeMetric] = useState<BubbleMetric>("mc");
   const [coinFilter, setCoinFilter] = useState<CoinBubbleFilter>("marketCap");
   const [artistFilter, setArtistFilter] = useState<ArtistBubbleFilter>("monthlyListeners");
   const [bubbleCount, setBubbleCount] = useState<BubbleCountFilter>("12");
@@ -135,13 +132,18 @@ export function CryptoBubblesHome() {
     return () => observer.disconnect();
   }, []);
 
+  const coinSizeValue = useCallback(
+    (token: TokenRow) => coinBubbleSizeValue(token, coinFilter),
+    [coinFilter],
+  );
+
   useEffect(() => {
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return;
     const tokenNodes = packBubbleNodes(
       filteredTokens,
       canvasSize.width,
       canvasSize.height,
-      sizeMetric,
+      coinSizeValue,
       timeframe,
     );
     const artistNodes = packArtistBubbleNodes(
@@ -158,7 +160,7 @@ export function CryptoBubblesHome() {
     filteredArtists,
     canvasSize.width,
     canvasSize.height,
-    sizeMetric,
+    coinSizeValue,
     timeframe,
     artistFilter,
   ]);
@@ -185,7 +187,7 @@ export function CryptoBubblesHome() {
     canvasSize.height,
     filteredTokens,
     filteredArtists,
-    sizeMetric,
+    coinSizeValue,
     timeframe,
     artistFilter,
   ]);
@@ -243,16 +245,6 @@ export function CryptoBubblesHome() {
             value={coinFilter}
             options={COIN_FILTER_OPTIONS}
             onChange={setCoinFilter}
-            compact={!isDesktopWeb}
-          />
-          <BubbleFilterDropdown
-            label="Size"
-            value={sizeMetric}
-            options={BUBBLE_METRICS.map((metric) => ({
-              id: metric,
-              label: BUBBLE_SIZE_LABELS[metric],
-            }))}
-            onChange={setSizeMetric}
             compact={!isDesktopWeb}
           />
           <BubbleFilterDropdown

@@ -45,13 +45,27 @@ export function getBubbleSizeValue(token: TokenRow, metric: BubbleMetric): numbe
   }
 }
 
+export function radiusFromRange(
+  value: number,
+  minValue: number,
+  maxValue: number,
+  minRadius = 36,
+  maxRadius = 120,
+): number {
+  if (!Number.isFinite(value) || value <= 0) return minRadius;
+  if (maxValue <= minValue) return maxRadius;
+
+  const ratio = Math.max(0, Math.min(1, (value - minValue) / (maxValue - minValue)));
+  const eased = Math.pow(ratio, 0.5);
+  return minRadius + eased * (maxRadius - minRadius);
+}
+
+/** @deprecated Use radiusFromRange with min/max for clearer size spread. */
 export function radiusFromValue(
   value: number,
   maxValue: number,
-  minRadius = 44,
-  maxRadius = 118,
+  minRadius = 36,
+  maxRadius = 120,
 ): number {
-  if (!Number.isFinite(value) || value <= 0 || maxValue <= 0) return minRadius;
-  const ratio = Math.sqrt(value / maxValue);
-  return minRadius + ratio * (maxRadius - minRadius);
+  return radiusFromRange(value, 0, maxValue, minRadius, maxRadius);
 }

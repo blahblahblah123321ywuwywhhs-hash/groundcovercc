@@ -123,6 +123,29 @@ export function filterArtists(
   return limitCount(sorted, countFilter);
 }
 
+export function coinBubbleSizeValue(token: TokenRow, filter: CoinBubbleFilter): number {
+  switch (filter) {
+    case "volume":
+      return token.volume24hUsd;
+    case "liquidity":
+      return token.liquidityUsd;
+    case "gainers":
+      return Math.max(token.priceChange24h, 0);
+    case "losers":
+      return Math.abs(Math.min(token.priceChange24h, 0));
+    case "txns":
+      return token.txns24h;
+    case "newest":
+      return 1 / (token.ageMinutes + 1);
+    case "price":
+      return token.priceUsd;
+    case "all":
+    case "marketCap":
+    default:
+      return token.marketCapUsd;
+  }
+}
+
 export function artistBubbleSizeValue(
   artist: SpotifyBrowseArtist,
   filter: ArtistBubbleFilter,
@@ -133,7 +156,7 @@ export function artistBubbleSizeValue(
     case "popularity":
       return artist.popularity ?? 0;
     case "name":
-      return 1;
+      return artist.monthlyListeners ?? artist.followers ?? artist.popularity ?? 1;
     default:
       return artist.monthlyListeners ?? artist.followers ?? 0;
   }

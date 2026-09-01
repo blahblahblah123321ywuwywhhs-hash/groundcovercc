@@ -2,7 +2,7 @@ import type { TokenRow } from "@/lib/types";
 import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
 import { artistBubbleSizeValue } from "@/lib/bubbles/filters";
-import { getBubbleChange, getBubbleSizeValue, radiusFromValue, type BubbleMetric, type BubbleTimeframe } from "./metrics";
+import { getBubbleChange, radiusFromRange, type BubbleTimeframe } from "./metrics";
 
 export interface BubbleNode {
   id: string;
@@ -17,35 +17,45 @@ export interface BubbleNode {
   changePct: number;
 }
 
+const MIN_RADIUS = 34;
+const MAX_RADIUS = 122;
+
 function overlaps(a: BubbleNode, x: number, y: number, r: number, padding = 6): boolean {
   const dx = a.x - x;
   const dy = a.y - y;
   return Math.hypot(dx, dy) < a.r + r + padding;
 }
 
+function sizeStats(values: number[]): { min: number; max: number } {
+  const positive = values.filter((value) => Number.isFinite(value) && value > 0);
+  if (positive.length === 0) return { min: 0, max: 1 };
+  return { min: Math.min(...positive), max: Math.max(...positive) };
+}
+
+function radiusForValue(value: number, minValue: number, maxValue: number): number {
+  return radiusFromRange(value, minValue, maxValue, MIN_RADIUS, MAX_RADIUS);
+}
+
 export function packBubbleNodes(
   tokens: TokenRow[],
   width: number,
   height: number,
-  metric: BubbleMetric,
+  sizeValue: (token: TokenRow) => number,
   timeframe: BubbleTimeframe,
 ): BubbleNode[] {
   if (width <= 0 || height <= 0 || tokens.length === 0) return [];
 
-  const values = tokens.map((token) => getBubbleSizeValue(token, metric));
-  const maxValue = Math.max(...values, 1);
+  const values = tokens.map(sizeValue);
+  const { min, max } = sizeStats(values);
   const padding = 12;
   const cx = width / 2;
   const cy = height / 2;
 
-  const sorted = [...tokens].sort(
-    (a, b) => getBubbleSizeValue(b, metric) - getBubbleSizeValue(a, metric),
-  );
-
+  const sorted = [...tokens].sort((a, b) => sizeValue(b) - sizeValue(a));
   const nodes: BubbleNode[] = [];
 
   for (const token of sorted) {
-    const r = radiusFromValue(getBubbleSizeValue(token, metric), maxValue);
+    const r = radiusForValue(sizeValue(token), min, max);
     let placed = false;
 
     for (let attempt = 0; attempt < 800 && !placed; attempt += 1) {
@@ -78,9 +88,6 @@ export function packBubbleNodes(
   return nodes;
 }
 
-const ARTIST_MIN_RADIUS = 38;
-const ARTIST_MAX_RADIUS = 58;
-
 export function packArtistBubbleNodes(
   artists: SpotifyBrowseArtist[],
   width: number,
@@ -90,20 +97,19 @@ export function packArtistBubbleNodes(
 ): BubbleNode[] {
   if (width <= 0 || height <= 0 || artists.length === 0) return [];
 
+  const values = artists.map((artist) => artistBubbleSizeValue(artist, sizeBy));
+  const { min, max } = sizeStats(values);
   const padding = 12;
   const cx = width / 2;
   const cy = height / 2;
   const nodes: BubbleNode[] = [];
-  const sizeValues = artists.map((artist) => artistBubbleSizeValue(artist, sizeBy));
-  const maxValue = Math.max(...sizeValues, 1);
 
-  for (const artist of artists) {
-    const r = radiusFromValue(
-      artistBubbleSizeValue(artist, sizeBy),
-      maxValue,
-      ARTIST_MIN_RADIUS,
-      ARTIST_MAX_RADIUS,
-    );
+  const sorted = [...artists].sort(
+    (a, b) => artistBubbleSizeValue(b, sizeBy) - artistBubbleSizeValue(a, sizeBy),
+  );
+
+  for (const artist of sorted) {
+    const r = radiusForValue(artistBubbleSizeValue(artist, sizeBy), min, max);
     let placed = false;
 
     for (let attempt = 0; attempt < 900 && !placed; attempt += 1) {
