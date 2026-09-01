@@ -82,7 +82,8 @@ export function GenreArtistExplorer({ className, compact = false }: GenreArtistE
         <div>
           <h2 className="text-sm font-semibold text-zinc-100">Browse by genre</h2>
           <p className="text-xs text-zinc-500">
-            Spotify artists grouped by genre{source === "fallback" ? " (demo data)" : ""}
+            Pick a genre — no Spotify login needed. Tap an artist to open their profile.
+            {source === "fallback" ? " Showing demo artists until API keys are added." : ""}
           </p>
         </div>
 
