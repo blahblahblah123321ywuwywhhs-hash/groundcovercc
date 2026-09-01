@@ -116,6 +116,7 @@ function DemoLightweightChart({
   onTimeframeChange,
   loading = false,
   className,
+  liveMarket = false,
 }: DemoProChartProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -231,8 +232,10 @@ function DemoLightweightChart({
 
   handleChartClickRef.current = handleChartClick;
 
+  const chartInitKey = `${timeframe}-${theme.upColor}-${showVolume}-${showMa7}-${showMa25}-${logScale}`;
+
   useEffect(() => {
-    if (!mainRef.current) return;
+    if (!mainRef.current || data.length === 0) return;
 
     removeChart(mainChartRef);
     candleRef.current = null;
@@ -350,14 +353,60 @@ function DemoLightweightChart({
       volumeRef.current = null;
     };
   }, [
-    data,
+    chartInitKey,
+    data.length > 0,
     drawings.levels,
-    logScale,
-    showMa25,
-    showMa7,
-    showVolume,
     theme,
   ]);
+
+  useEffect(() => {
+    if (!liveMarket || !candleRef.current || data.length === 0) return;
+
+    const last = data[data.length - 1];
+    if (!last) return;
+
+    candleRef.current.update({
+      time: last.time as unknown as Time,
+      open: last.open,
+      high: last.high,
+      low: last.low,
+      close: last.close,
+    });
+
+    if (volumeRef.current) {
+      volumeRef.current.update({
+        time: last.time as unknown as Time,
+        value: last.volume,
+        color:
+          last.close >= last.open ? `${theme.upColor}55` : `${theme.downColor}55`,
+      });
+    }
+  }, [data, liveMarket, theme.downColor, theme.upColor]);
+
+  useEffect(() => {
+    if (liveMarket || !candleRef.current || data.length === 0) return;
+
+    candleRef.current.setData(
+      data.map((candle) => ({
+        time: candle.time as unknown as Time,
+        open: candle.open,
+        high: candle.high,
+        low: candle.low,
+        close: candle.close,
+      })),
+    );
+
+    if (volumeRef.current) {
+      volumeRef.current.setData(
+        data.map((candle) => ({
+          time: candle.time as unknown as Time,
+          value: candle.volume,
+          color:
+            candle.close >= candle.open ? `${theme.upColor}55` : `${theme.downColor}55`,
+        })),
+      );
+    }
+  }, [data, liveMarket, theme.downColor, theme.upColor]);
 
   useEffect(() => {
     const container = mainRef.current;

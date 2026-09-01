@@ -9,7 +9,8 @@ import { DemoHolderBoard } from "@/components/demo/DemoHolderBoard";
 import { DemoProChart } from "@/components/demo/DemoProChart";
 import { DemoRightRail } from "@/components/demo/DemoRightRail";
 import { DemoTradePanel } from "@/components/demo/DemoTradePanel";
-import { DEMO_MINT } from "@/lib/demo/demo-coin";
+import { DEMO_TOKEN } from "@/lib/demo/demo-coin";
+import { DEMO_BOT_TICK_MS, rollDemoBotPulse } from "@/lib/demo/bot-trades";
 import { applyDemoTradeToCandles, solNotionalFromTrade, type DemoTradeImpact } from "@/lib/demo/market";
 import type { DemoHolder } from "@/lib/demo/holders";
 import {
@@ -25,6 +26,8 @@ import type { DemoTrade } from "@/lib/demo/trades";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
 import { formatAge, formatCompactNumber, formatPercent, formatUsd } from "@/lib/format";
 import { percentColor } from "@/lib/utils";
+
+const DEMO_MC_PER_PRICE = DEMO_TOKEN.marketCapUsd / DEMO_TOKEN.priceUsd;
 
 export function DemoCoinView() {
   const [timeframe, setTimeframe] = useState<ChartTimeframe>("5m");
@@ -85,22 +88,82 @@ export function DemoCoinView() {
     saveDemoLayout(layout);
   }, [layout]);
 
+  const applyMarketPulse = useCallback((side: "buy" | "sell", solAmount: number) => {
+    setCandles((previous) => {
+      if (previous.length === 0) return previous;
+      const { candles, priceUsd: nextPrice } = applyDemoTradeToCandles(previous, side, solAmount);
+      setToken((current) =>
+        current
+          ? {
+              ...current,
+              priceUsd: nextPrice,
+              marketCapUsd: nextPrice * DEMO_MC_PER_PRICE,
+            }
+          : current,
+      );
+      return candles;
+    });
+  }, []);
+
   const handleDemoTrade = useCallback(
     (trade: DemoTradeImpact) => {
       setTradeTick((value) => value + 1);
       const solAmount = solNotionalFromTrade(trade);
-      setCandles((previous) => {
-        const { candles, priceUsd: nextPrice } = applyDemoTradeToCandles(
-          previous,
-          trade.side,
-          solAmount,
-        );
-        setToken((current) => (current ? { ...current, priceUsd: nextPrice } : current));
-        return candles;
-      });
+      applyMarketPulse(trade.side, solAmount);
+      setToken((current) =>
+        current
+          ? {
+              ...current,
+              volume24hUsd: current.volume24hUsd + solAmount * 150,
+              txns24h: current.txns24h + 1,
+            }
+          : current,
+      );
     },
-    [],
+    [applyMarketPulse],
   );
+
+  useEffect(() => {
+    if (loading || candles.length === 0) return;
+
+    let sequence = 0;
+    const timer = window.setInterval(() => {
+      sequence += 1;
+      setCandles((previous) => {
+        if (previous.length === 0) return previous;
+
+        const startPrice = previous[previous.length - 1]?.close ?? DEMO_TOKEN.priceUsd;
+        const pulse = rollDemoBotPulse(startPrice, sequence);
+        let nextCandles = previous;
+        let nextPrice = startPrice;
+        let volumeBump = 0;
+
+        for (const trade of pulse.trades) {
+          const result = applyDemoTradeToCandles(nextCandles, trade.side, trade.amountUsd / 150);
+          nextCandles = result.candles;
+          nextPrice = result.priceUsd;
+          volumeBump += trade.amountUsd;
+        }
+
+        setToken((current) =>
+          current
+            ? {
+                ...current,
+                priceUsd: nextPrice,
+                marketCapUsd: nextPrice * DEMO_MC_PER_PRICE,
+                volume24hUsd: current.volume24hUsd + volumeBump,
+                txns24h: current.txns24h + pulse.trades.length,
+              }
+            : current,
+        );
+        setTrades((current) => [...pulse.trades, ...current].slice(0, 80));
+        setTradeTick((value) => value + pulse.trades.length);
+        return nextCandles;
+      });
+    }, DEMO_BOT_TICK_MS);
+
+    return () => window.clearInterval(timer);
+  }, [loading, candles.length, timeframe]);
 
   if (loading && !token) {
     return (

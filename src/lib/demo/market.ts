@@ -1,7 +1,7 @@
 import type { OhlcvCandle } from "@/lib/types";
 
-/** Visible practice impact: ~0.35% per SOL traded on the demo chart. */
-const IMPACT_PCT_PER_SOL = 0.35;
+/** Visible practice impact: ~0.45% per SOL traded on the demo chart. */
+const IMPACT_PCT_PER_SOL = 0.45;
 
 export interface DemoTradeImpact {
   side: "buy" | "sell";
