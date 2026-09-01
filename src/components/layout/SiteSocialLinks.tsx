@@ -38,9 +38,9 @@ export function SiteSocialLinks({
             rel="noreferrer"
             aria-label={label}
             title={label}
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-purple-900/30 bg-zinc-900/50 text-violet-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-200"
+            className="flex h-7 w-7 items-center justify-center text-violet-300 transition hover:text-violet-200"
           >
-            <Icon className="h-3 w-3" />
+            <Icon className="h-3.5 w-3.5" />
           </a>
         );
       })}
