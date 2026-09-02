@@ -6,6 +6,7 @@ import Image from "next/image";
 import {
   Copy,
   History,
+  Music2,
   Search,
   Zap,
 } from "lucide-react";
@@ -22,8 +23,17 @@ import {
 } from "@/lib/search/history";
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { formatCompactNumber, formatUsd, shortenAddress } from "@/lib/format";
+import { artistRoutePath } from "@/lib/spotify/artist-id";
+import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import type { TokenRow } from "@/lib/types";
 import { cn, percentColor } from "@/lib/utils";
+
+type SearchEntity = "coins" | "artists";
+
+const ENTITY_TABS: { id: SearchEntity; label: string }[] = [
+  { id: "coins", label: "Coins" },
+  { id: "artists", label: "Artists" },
+];
 
 const TABS: { id: SearchTab; label: string }[] = [
   { id: "verified", label: "Verified" },
@@ -38,6 +48,17 @@ const SORTS: { id: SearchSort; label: string }[] = [
   { id: "age", label: "Age" },
 ];
 
+const ARTIST_RING = "rgba(167,139,250,0.55)";
+const ARTIST_FILL =
+  "radial-gradient(circle at 30% 28%, rgba(139,92,246,0.38), rgba(18,10,36,0.94) 72%)";
+
+function artistInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
+}
+
 function metricUsd(value: number, compact = true): string {
   if (!Number.isFinite(value) || value === 0) return "$0";
   return formatUsd(value, compact);
@@ -50,9 +71,11 @@ export function TokenSearchMenu() {
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [entity, setEntity] = useState<SearchEntity>("coins");
   const [tab, setTab] = useState<SearchTab>("verified");
   const [sort, setSort] = useState<SearchSort>("mc");
   const [tokens, setTokens] = useState<TokenRow[]>([]);
+  const [artists, setArtists] = useState<SpotifyBrowseArtist[]>([]);
   const [history, setHistory] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [copiedMint, setCopiedMint] = useState<string | null>(null);
@@ -78,12 +101,35 @@ export function TokenSearchMenu() {
     }
   }, [query, sort, tab]);
 
+  const loadArtists = useCallback(async () => {
+    if (!query.trim()) {
+      setArtists([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ q: query.trim(), limit: "12" });
+      const response = await fetch(`/api/spotify/search?${params.toString()}`);
+      const json = (await response.json()) as { artists?: SpotifyBrowseArtist[] };
+      setArtists(json.artists ?? []);
+    } catch {
+      setArtists([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [query]);
+
   useEffect(() => {
     if (!open) return;
     setHistory(getSearchHistory());
-    const timer = setTimeout(loadTokens, query.trim() ? 250 : 0);
+    const timer = setTimeout(
+      entity === "coins" ? loadTokens : loadArtists,
+      query.trim() ? 250 : 0,
+    );
     return () => clearTimeout(timer);
-  }, [loadTokens, open, query]);
+  }, [entity, loadArtists, loadTokens, open, query]);
 
   useEffect(() => {
     function onClickOutside(event: MouseEvent) {
@@ -108,6 +154,12 @@ export function TokenSearchMenu() {
     if (query.trim()) return tokens;
     return tokens;
   }, [query, tokens]);
+
+  const openArtist = (artist: SpotifyBrowseArtist) => {
+    if (query.trim()) addSearchHistory(query.trim());
+    setOpen(false);
+    router.push(artistRoutePath(artist));
+  };
 
   const openToken = (token: TokenRow) => {
     if (token.symbol === "SOL") {
@@ -162,7 +214,9 @@ export function TokenSearchMenu() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onFocus={() => setOpen(true)}
-          placeholder="Search by name, ticker, or CA"
+          placeholder={
+            entity === "artists" ? "Search artists by name" : "Search by name, ticker, or CA"
+          }
           maxLength={64}
           className="w-full bg-transparent py-2 pl-10 pr-16 text-sm text-zinc-100 outline-none"
         />
@@ -176,14 +230,14 @@ export function TokenSearchMenu() {
       {open && (
         <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 min-w-[22rem] overflow-hidden rounded-xl border border-purple-900/25 bg-[#08080d] shadow-2xl shadow-black/60 sm:min-w-[28rem]">
           <div className="flex flex-wrap gap-2 border-b border-purple-900/20 p-3">
-            {TABS.map(({ id, label }) => (
+            {ENTITY_TABS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
-                onClick={() => setTab(id)}
+                onClick={() => setEntity(id)}
                 className={cn(
                   "rounded-full border px-3 py-1 text-xs transition",
-                  tab === id
+                  entity === id
                     ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
                     : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
                 )}
@@ -193,29 +247,51 @@ export function TokenSearchMenu() {
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-b border-purple-900/20 px-3 py-2">
-            <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-zinc-500">
-              <History className="h-3 w-3" />
-              {query.trim() ? "Results" : "Coins"}
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="text-[10px] text-zinc-600">Sort</span>
-              {SORTS.map(({ id, label }) => (
+          {entity === "coins" && (
+            <div className="flex flex-wrap gap-2 border-b border-purple-900/20 px-3 pb-3">
+              {TABS.map(({ id, label }) => (
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setSort(id)}
+                  onClick={() => setTab(id)}
                   className={cn(
-                    "rounded px-1.5 py-0.5 text-[10px]",
-                    sort === id
-                      ? "bg-violet-500/15 text-violet-300"
-                      : "text-zinc-500 hover:text-zinc-300",
+                    "rounded-full border px-3 py-1 text-xs transition",
+                    tab === id
+                      ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
+                      : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
                   )}
                 >
                   {label}
                 </button>
               ))}
             </div>
+          )}
+
+          <div className="flex items-center justify-between gap-2 border-b border-purple-900/20 px-3 py-2">
+            <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-zinc-500">
+              <History className="h-3 w-3" />
+              {query.trim() ? "Results" : entity === "artists" ? "Search artists" : "Coins"}
+            </div>
+            {entity === "coins" && (
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] text-zinc-600">Sort</span>
+                {SORTS.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setSort(id)}
+                    className={cn(
+                      "rounded px-1.5 py-0.5 text-[10px]",
+                      sort === id
+                        ? "bg-violet-500/15 text-violet-300"
+                        : "text-zinc-500 hover:text-zinc-300",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {!query.trim() && history.length > 0 && (
@@ -244,7 +320,14 @@ export function TokenSearchMenu() {
           )}
 
           <div className="max-h-[min(24rem,calc(100dvh-12rem))] overflow-y-auto">
-            {loading ? (
+            {entity === "artists" ? (
+              <ArtistResults
+                artists={artists}
+                loading={loading}
+                query={query}
+                onSelect={openArtist}
+              />
+            ) : loading ? (
               <p className="px-4 py-8 text-center text-sm text-zinc-500">Loading...</p>
             ) : visibleTokens.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-zinc-500">No coins found.</p>
@@ -339,6 +422,76 @@ export function TokenSearchMenu() {
       )}
     </div>
   );
+}
+
+function ArtistResults({
+  artists,
+  loading,
+  query,
+  onSelect,
+}: {
+  artists: SpotifyBrowseArtist[];
+  loading: boolean;
+  query: string;
+  onSelect: (artist: SpotifyBrowseArtist) => void;
+}) {
+  if (!query.trim()) {
+    return (
+      <div className="px-4 py-8 text-center text-sm text-zinc-500">
+        <Music2 className="mx-auto mb-2 h-5 w-5 text-violet-400" />
+        Type an artist name — try Drake, Travis Scott, or SZA.
+      </div>
+    );
+  }
+
+  if (loading) {
+    return <p className="px-4 py-8 text-center text-sm text-zinc-500">Searching artists…</p>;
+  }
+
+  if (artists.length === 0) {
+    return <p className="px-4 py-8 text-center text-sm text-zinc-500">No artists found.</p>;
+  }
+
+  return artists.map((artist) => (
+    <button
+      key={`${artist.id}-${artist.name}`}
+      type="button"
+      onClick={() => onSelect(artist)}
+      className="flex w-full items-center gap-3 border-b border-purple-900/10 px-3 py-3 text-left transition hover:bg-violet-500/5"
+    >
+      <div
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border"
+        style={{ borderColor: ARTIST_RING, background: ARTIST_FILL }}
+      >
+        <div className="relative h-8 w-8 overflow-hidden rounded-full bg-black/30">
+          {artist.imageUrl ? (
+            <Image
+              src={artist.imageUrl}
+              alt={artist.name}
+              fill
+              className="object-cover"
+              unoptimized
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-violet-200">
+              {artistInitials(artist.name)}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-zinc-100">{artist.name}</p>
+        <p className="text-xs text-violet-300/80">{artist.genreLabel}</p>
+        <p className="mt-0.5 text-[10px] text-zinc-500">
+          {artist.monthlyListeners
+            ? `${formatCompactNumber(artist.monthlyListeners)} monthly listeners`
+            : artist.followers
+              ? `${formatCompactNumber(artist.followers)} followers`
+              : "Artist profile"}
+        </p>
+      </div>
+    </button>
+  ));
 }
 
 function TokenAvatar({ token }: { token: TokenRow }) {

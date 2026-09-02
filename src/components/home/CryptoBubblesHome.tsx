@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { REFRESH_INTERVAL_MS } from "@/lib/constants";
 import {
@@ -34,6 +34,7 @@ import { PracticeModeCard } from "@/components/home/PracticeModeCard";
 import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
+import { artistRoutePath, resolveArtistRouteId } from "@/lib/spotify/artist-id";
 import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
@@ -53,6 +54,8 @@ function artistInitials(name: string): string {
 
 export function CryptoBubblesHome() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const highlightArtistId = searchParams.get("highlightArtist");
   const { isDesktopWeb, isFanSimple } = useExperience();
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodesRef = useRef<BubbleNode[]>([]);
@@ -316,21 +319,27 @@ export function CryptoBubblesHome() {
             if (node.kind === "artist" && node.artist) {
               const artist = node.artist;
               const caption = artistBubbleCaption(artist, artistFilter);
+              const artistId = resolveArtistRouteId(artist);
+              const isHighlighted = highlightArtistId === artistId;
               return (
-                <a
+                <button
                   key={node.id}
-                  href={artist.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-transform hover:scale-[1.04]"
+                  type="button"
+                  onClick={() => router.push(artistRoutePath(artist))}
+                  className={cn(
+                    "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-transform hover:scale-[1.04]",
+                    isHighlighted && "ring-2 ring-amber-400/80 ring-offset-2 ring-offset-[#030305]",
+                  )}
                   style={{
                     left: node.x,
                     top: node.y,
                     width: node.r * 2,
                     height: node.r * 2,
-                    borderColor: ARTIST_RING,
+                    borderColor: isHighlighted ? "rgba(251,191,36,0.85)" : ARTIST_RING,
                     background: ARTIST_FILL,
-                    boxShadow: `0 0 28px ${ARTIST_GLOW}, inset 0 0 18px rgba(255,255,255,0.04)`,
+                    boxShadow: isHighlighted
+                      ? `0 0 36px rgba(251,191,36,0.55), inset 0 0 18px rgba(255,255,255,0.06)`
+                      : `0 0 28px ${ARTIST_GLOW}, inset 0 0 18px rgba(255,255,255,0.04)`,
                   }}
                   title={`${artist.name} · ${caption}`}
                 >
@@ -355,7 +364,7 @@ export function CryptoBubblesHome() {
                   <span className="mt-1 max-w-[5.5rem] truncate px-1 text-[10px] text-violet-300/90">
                     {caption}
                   </span>
-                </a>
+                </button>
               );
             }
 

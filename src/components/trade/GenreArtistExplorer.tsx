@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { ChevronDown, Music2, RefreshCw } from "lucide-react";
 import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
+import { artistRoutePath } from "@/lib/spotify/artist-id";
 import { cn } from "@/lib/utils";
 
 interface GenreOption {
@@ -29,14 +31,14 @@ function artistInitials(name: string): string {
 }
 
 function ArtistBubble({ artist, size = "md" }: { artist: SpotifyBrowseArtist; size?: "sm" | "md" }) {
+  const router = useRouter();
   const diameter = size === "sm" ? "4.25rem" : "5rem";
   const avatar = size === "sm" ? "h-7 w-7" : "h-8 w-8";
 
   return (
-    <a
-      href={artist.url}
-      target="_blank"
-      rel="noreferrer"
+    <button
+      type="button"
+      onClick={() => router.push(artistRoutePath(artist))}
       title={`${artist.name} · ${artist.genreLabel}`}
       className="group flex shrink-0 flex-col items-center gap-1.5 text-center"
     >
@@ -75,7 +77,7 @@ function ArtistBubble({ artist, size = "md" }: { artist: SpotifyBrowseArtist; si
         {artist.name}
       </span>
       <span className="max-w-[5rem] truncate text-[10px] text-violet-300/70">{artist.genreLabel}</span>
-    </a>
+    </button>
   );
 }
 
@@ -149,7 +151,7 @@ export function GenreArtistExplorer({ className, compact = false }: GenreArtistE
         <div>
           <h2 className="text-sm font-semibold text-zinc-100">Artists by genre</h2>
           <p className="text-xs text-zinc-500">
-            Tap a circle to open Spotify
+            Tap a circle for the artist profile
             {source === "fallback" ? " · demo artists until Premium + API keys" : ""}
           </p>
         </div>

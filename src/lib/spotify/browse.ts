@@ -203,3 +203,104 @@ export async function fetchSpotifyArtistsByGenre(
   genreId: string,
   limit = 12,
 ): Promise<{ artists: SpotifyBrowseArtist[]; source: "spotify" | "fallback" }> {
+  const option = getSpotifyGenreOption(genreId);
+  const token = await getSpotifyAccessToken();
+
+  if (!token) {
+    return { artists: fallbackArtistsForGenre(genreId, limit), source: "fallback" };
+  }
+
+  const offset = Math.floor(Math.random() * 6) * 10;
+  const params = new URLSearchParams({
+    q: option.searchQuery,
+    type: "artist",
+    limit: "50",
+    offset: String(offset),
+  });
+
+  try {
+    const response = await fetch(`${API_BASE}/search?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return { artists: fallbackArtistsForGenre(genreId, limit), source: "fallback" };
+    }
+
+    const json = (await response.json()) as { artists?: { items?: SpotifySearchArtist[] } };
+    const items = json.artists?.items ?? [];
+    const matched = items.filter((artist) => artistMatchesGenre(artist.genres ?? [], option));
+    const pool = (matched.length >= limit ? matched : items).slice(0, limit);
+
+    if (pool.length === 0) {
+      return { artists: fallbackArtistsForGenre(genreId, limit), source: "fallback" };
+    }
+
+    return {
+      artists: pool.map((artist) => mapSearchArtist(artist, option)),
+      source: "spotify",
+    };
+  } catch {
+    return { artists: fallbackArtistsForGenre(genreId, limit), source: "fallback" };
+  }
+}
+
+function fallbackArtistsByQuery(query: string, limit: number): SpotifyBrowseArtist[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+
+  return FALLBACK_ARTISTS.filter(
+    (artist) =>
+      artist.name.toLowerCase().includes(needle) ||
+      artist.genres.some((genre) => genre.toLowerCase().includes(needle)),
+  ).slice(0, limit);
+}
+
+export async function searchSpotifyArtists(
+  query: string,
+  limit = 12,
+): Promise<{ artists: SpotifyBrowseArtist[]; source: "spotify" | "fallback" }> {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return { artists: [], source: "fallback" };
+  }
+
+  const token = await getSpotifyAccessToken();
+  const defaultOption = getSpotifyGenreOption("hip-hop");
+
+  if (!token) {
+    return { artists: fallbackArtistsByQuery(trimmed, limit), source: "fallback" };
+  }
+
+  const params = new URLSearchParams({
+    q: trimmed,
+    type: "artist",
+    limit: String(Math.min(Math.max(limit, 1), 20)),
+  });
+
+  try {
+    const response = await fetch(`${API_BASE}/search?${params.toString()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return { artists: fallbackArtistsByQuery(trimmed, limit), source: "fallback" };
+    }
+
+    const json = (await response.json()) as { artists?: { items?: SpotifySearchArtist[] } };
+    const items = json.artists?.items ?? [];
+
+    if (items.length === 0) {
+      return { artists: fallbackArtistsByQuery(trimmed, limit), source: "fallback" };
+    }
+
+    return {
+      artists: items.slice(0, limit).map((artist) => mapSearchArtist(artist, defaultOption)),
+      source: "spotify",
+    };
+  } catch {
+    return { artists: fallbackArtistsByQuery(trimmed, limit), source: "fallback" };
+  }
+}
