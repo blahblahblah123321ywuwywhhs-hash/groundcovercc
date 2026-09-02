@@ -77,9 +77,9 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
 
         {!isNative && (
           <p className="mt-4 text-center text-xs text-zinc-600">
-            Are you an artist?{" "}
+            Are you an artist, or producer?{" "}
             <Link href="/select-mode" className="text-violet-400 hover:underline">
-              Set up Rap Dev
+              Click here.
             </Link>
           </p>
         )}
