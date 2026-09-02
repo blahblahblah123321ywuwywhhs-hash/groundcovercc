@@ -6,7 +6,6 @@ import { Loader2, Minus, Plus, X } from "lucide-react";
 import {
   AVATAR_CROP_VIEWPORT_SIZE,
   clampAvatarCropOffset,
-  getInitialAvatarCropState,
   getMaxAvatarCropScale,
   getMinAvatarCropScale,
   renderCircularAvatarCrop,
@@ -36,9 +35,19 @@ export function AvatarCropDialog({
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
   const [crop, setCrop] = useState<AvatarCropState>({ scale: 1, offsetX: 0, offsetY: 0 });
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; offsetX: number; offsetY: number } | null>(
-    null,
-  );
+  const [dragging, setDragging] = useState(false);
+  const cropRef = useRef(crop);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    offsetX: number;
+    offsetY: number;
+  } | null>(null);
+
+  useEffect(() => {
+    cropRef.current = crop;
+  }, [crop]);
 
   useEffect(() => {
     setMounted(true);
@@ -66,7 +75,15 @@ export function AvatarCropDialog({
     nextImage.onload = () => {
       if (cancelled) return;
       setImage(nextImage);
-      setCrop(getInitialAvatarCropState(nextImage.width, nextImage.height));
+      const min = getMinAvatarCropScale(nextImage.width, nextImage.height);
+      const max = getMaxAvatarCropScale(min);
+      const scale = zoomToScale(0.12, min, max);
+      const nextCrop = {
+        scale,
+        ...clampAvatarCropOffset(nextImage.width, nextImage.height, scale, 0, 0),
+      };
+      cropRef.current = nextCrop;
+      setCrop(nextCrop);
       setLoading(false);
     };
     nextImage.onerror = () => {
@@ -94,7 +111,7 @@ export function AvatarCropDialog({
       if (!image) return;
       setCrop((current) => {
         const next = typeof updater === "function" ? updater(current) : updater;
-        return {
+        const clamped = {
           scale: next.scale,
           ...clampAvatarCropOffset(
             image.width,
@@ -104,10 +121,48 @@ export function AvatarCropDialog({
             next.offsetY,
           ),
         };
+        cropRef.current = clamped;
+        return clamped;
       });
     },
     [image],
   );
+
+  const endDrag = useCallback((pointerId: number) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+  }, []);
+
+  useEffect(() => {
+    if (!dragging) return;
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId || !image) return;
+
+      updateCrop((current) => ({
+        ...current,
+        offsetX: drag.offsetX + (event.clientX - drag.startX),
+        offsetY: drag.offsetY + (event.clientY - drag.startY),
+      }));
+    };
+
+    const handlePointerUp = (event: PointerEvent) => {
+      endDrag(event.pointerId);
+    };
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
+
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerUp);
+    };
+  }, [dragging, endDrag, image, updateCrop]);
 
   const setZoom = useCallback(
     (nextZoom: number) => {
@@ -121,32 +176,15 @@ export function AvatarCropDialog({
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!image || applying) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    setDragging(true);
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      offsetX: crop.offsetX,
-      offsetY: crop.offsetY,
+      offsetX: cropRef.current.offsetX,
+      offsetY: cropRef.current.offsetY,
     };
-  };
-
-  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId || !image) return;
-
-    updateCrop((current) => ({
-      ...current,
-      offsetX: drag.offsetX + (event.clientX - drag.startX),
-      offsetY: drag.offsetY + (event.clientY - drag.startY),
-    }));
-  };
-
-  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    dragRef.current = null;
-    event.currentTarget.releasePointerCapture(event.pointerId);
   };
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
@@ -160,7 +198,7 @@ export function AvatarCropDialog({
     if (!image) return;
     setApplying(true);
     try {
-      const dataUrl = await renderCircularAvatarCrop(image, crop);
+      const dataUrl = await renderCircularAvatarCrop(image, cropRef.current);
       onApply(dataUrl);
       onClose();
     } catch (err) {
@@ -208,15 +246,11 @@ export function AvatarCropDialog({
 
         <div className="px-4 py-5">
           <div
-            className="relative mx-auto touch-none select-none overflow-hidden rounded-full bg-zinc-900"
+            className="relative mx-auto overflow-hidden rounded-full bg-zinc-900"
             style={{
               width: AVATAR_CROP_VIEWPORT_SIZE,
               height: AVATAR_CROP_VIEWPORT_SIZE,
             }}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
             onWheel={handleWheel}
           >
             {loading || !image ? (
@@ -229,7 +263,7 @@ export function AvatarCropDialog({
                 src={source}
                 alt=""
                 draggable={false}
-                className="absolute max-w-none"
+                className="absolute max-w-none pointer-events-none"
                 style={{
                   left: imageLeft,
                   top: imageTop,
@@ -248,10 +282,20 @@ export function AvatarCropDialog({
               style={{ boxShadow: "0 0 0 9999px rgba(0,0,0,0.62)" }}
               aria-hidden
             />
+
+            <div
+              className={cn(
+                "absolute inset-0 z-10 touch-none select-none",
+                dragging ? "cursor-grabbing" : "cursor-grab",
+              )}
+              onPointerDown={handlePointerDown}
+              aria-label="Drag to reposition profile picture"
+              role="presentation"
+            />
           </div>
 
           <p className="mt-3 text-center text-xs text-zinc-500">
-            Drag to reposition. Use the slider below to zoom.
+            Drag the photo to reposition, or use the slider to zoom.
           </p>
         </div>
 
