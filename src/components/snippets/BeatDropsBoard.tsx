@@ -53,19 +53,19 @@ export function BeatDropsBoard() {
       {loading ? (
         <div className="flex items-center justify-center py-16 text-zinc-500">
           <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-          Loading beat announcements…
+          Loading beat drops…
         </div>
       ) : snippets.length === 0 ? (
         <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-10 text-center">
           <Music2 className="mx-auto mb-3 h-8 w-8 text-violet-400" />
-          <p className="text-sm text-zinc-400">No beat announcements yet.</p>
+          <p className="text-sm text-zinc-400">No beat drops yet.</p>
           {isDev ? (
             <p className="mt-2 text-xs text-zinc-500">
               Upload your first unreleased snippet above.
             </p>
           ) : (
             <p className="mt-2 text-xs text-zinc-500">
-              Follow Rap Devs — announcements land here when they publish.
+              Follow Rap Devs — beat drops land here when they publish.
             </p>
           )}
         </div>
@@ -84,7 +84,7 @@ export function BeatDropsBoard() {
 
           {closedSnippets.length > 0 && (
             <section className="space-y-3">
-              <h2 className="text-sm font-semibold text-zinc-200">Closed announcements</h2>
+              <h2 className="text-sm font-semibold text-zinc-200">Closed beat drops</h2>
               <div className="grid gap-4 lg:grid-cols-2">
                 {closedSnippets.map((snippet) => (
                   <SnippetCard key={snippet.id} snippet={snippet} now={now} onBid={refresh} />
@@ -238,7 +238,7 @@ function SnippetCard({
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gavel className="h-4 w-4" />}
-            {session?.user?.id === snippet.artistUserId ? "Your announcement" : "Place bid"}
+            {session?.user?.id === snippet.artistUserId ? "Your beat drop" : "Place bid"}
           </button>
         </div>
       )}

@@ -59,7 +59,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
       const json = (await response.json()) as { error?: string };
       if (!response.ok) throw new Error(json.error ?? "Could not publish announcement.");
 
-      setSuccess("Beat announcement is live — fans can bid now.");
+      setSuccess("Beat drop is live — fans can bid now.");
       setTitle("");
       setDescription("");
       setFile(null);

@@ -176,7 +176,7 @@ export function SettingsView() {
               onChange={(checked) => updateSettings({ announcementAlerts: checked })}
             />
             <ToggleRow
-              label="Beat announcement bid alerts"
+              label="Beat drop bid alerts"
               description="When someone outbids you on an unreleased snippet."
               checked={settings.snippetBidAlerts}
               onChange={(checked) => updateSettings({ snippetBidAlerts: checked })}
