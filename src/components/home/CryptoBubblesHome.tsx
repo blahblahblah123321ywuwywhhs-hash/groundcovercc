@@ -7,9 +7,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { REFRESH_INTERVAL_MS } from "@/lib/constants";
 import {
+  configureBubbleForceSimulation,
+  createBubbleForceSimulation,
   packArtistBubbleNodes,
   packBubbleNodes,
-  stepBubblePhysics,
+  setBubbleForceNodes,
+  tickBubbleForceSimulation,
+  type BubbleForceSimulation,
   type BubbleNode,
 } from "@/lib/bubbles/layout";
 import {
@@ -60,6 +64,7 @@ export function CryptoBubblesHome() {
   const { isDesktopWeb, isFanSimple } = useExperience();
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodesRef = useRef<BubbleNode[]>([]);
+  const simulationRef = useRef<BubbleForceSimulation | null>(null);
   const frameRef = useRef<number | null>(null);
 
   const {
@@ -158,6 +163,22 @@ export function CryptoBubblesHome() {
       artistFilter,
     );
     nodesRef.current = [...tokenNodes, ...artistNodes];
+
+    if (simulationRef.current) {
+      setBubbleForceNodes(
+        simulationRef.current,
+        nodesRef.current,
+        canvasSize.width,
+        canvasSize.height,
+      );
+    } else {
+      simulationRef.current = createBubbleForceSimulation(
+        nodesRef.current,
+        canvasSize.width,
+        canvasSize.height,
+      );
+    }
+
     setTick((value) => value + 1);
   }, [
     filteredTokens,
@@ -170,11 +191,30 @@ export function CryptoBubblesHome() {
   ]);
 
   useEffect(() => {
+    if (!simulationRef.current || canvasSize.width <= 0 || canvasSize.height <= 0) return;
+    configureBubbleForceSimulation(simulationRef.current, canvasSize.width, canvasSize.height);
+    simulationRef.current.alpha(0.35).restart();
+  }, [canvasSize.width, canvasSize.height]);
+
+  useEffect(() => {
+    return () => {
+      simulationRef.current?.stop();
+      simulationRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return;
 
     let lastRender = 0;
     const animate = (time: number) => {
-      stepBubblePhysics(nodesRef.current, canvasSize.width, canvasSize.height);
+      if (simulationRef.current) {
+        tickBubbleForceSimulation(
+          simulationRef.current,
+          canvasSize.width,
+          canvasSize.height,
+        );
+      }
       if (time - lastRender > 48) {
         setTick((value) => value + 1);
         lastRender = time;
@@ -186,15 +226,7 @@ export function CryptoBubblesHome() {
     return () => {
       if (frameRef.current != null) window.cancelAnimationFrame(frameRef.current);
     };
-  }, [
-    canvasSize.width,
-    canvasSize.height,
-    filteredTokens,
-    filteredArtists,
-    coinSizeValue,
-    timeframe,
-    artistFilter,
-  ]);
+  }, [canvasSize.width, canvasSize.height]);
 
   const nodes = nodesRef.current;
 

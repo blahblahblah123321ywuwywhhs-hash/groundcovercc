@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ArrowLeft, Camera, ImagePlus, Loader2 } from "lucide-react";
+import { AvatarCropDialog } from "@/components/profile/AvatarCropDialog";
 import {
-  AVATAR_IMAGE_OPTIONS,
   BANNER_IMAGE_OPTIONS,
+  isAllowedImageType,
   processImageFile,
 } from "@/lib/profile/images";
 import type { UsernameStatus } from "@/lib/profile/username";
@@ -47,6 +48,8 @@ export function ProfileEditView() {
   const [savedUsername, setSavedUsername] = useState<string | null>(null);
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus | null>(null);
   const [usernameMessage, setUsernameMessage] = useState<string | null>(null);
+  const [avatarCropOpen, setAvatarCropOpen] = useState(false);
+  const [avatarCropSource, setAvatarCropSource] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -119,17 +122,38 @@ export function ProfileEditView() {
     return () => clearTimeout(timer);
   }, [username]);
 
-  const handleImagePick = async (file: File | undefined, kind: "avatar" | "banner") => {
+  const closeAvatarCrop = () => {
+    setAvatarCropOpen(false);
+    setAvatarCropSource((current) => {
+      if (current?.startsWith("blob:")) URL.revokeObjectURL(current);
+      return null;
+    });
+  };
+
+  const handleAvatarPick = (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    setSaved(false);
+
+    if (!isAllowedImageType(file.type)) {
+      setError("Use a JPG, PNG, WebP, or GIF image.");
+      return;
+    }
+
+    setAvatarCropSource((current) => {
+      if (current?.startsWith("blob:")) URL.revokeObjectURL(current);
+      return URL.createObjectURL(file);
+    });
+    setAvatarCropOpen(true);
+  };
+
+  const handleBannerPick = async (file: File | undefined) => {
     if (!file) return;
     setError(null);
     setSaved(false);
     try {
-      const dataUrl = await processImageFile(
-        file,
-        kind === "avatar" ? AVATAR_IMAGE_OPTIONS : BANNER_IMAGE_OPTIONS,
-      );
-      if (kind === "avatar") setImage(dataUrl);
-      else setBanner(dataUrl);
+      const dataUrl = await processImageFile(file, BANNER_IMAGE_OPTIONS);
+      setBanner(dataUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not use that image.");
     }
@@ -224,7 +248,7 @@ export function ProfileEditView() {
             accept="image/*"
             className="hidden"
             onChange={(event) => {
-              void handleImagePick(event.target.files?.[0], "banner");
+              void handleBannerPick(event.target.files?.[0]);
               event.target.value = "";
             }}
           />
@@ -256,13 +280,15 @@ export function ProfileEditView() {
               accept="image/*"
               className="hidden"
               onChange={(event) => {
-                void handleImagePick(event.target.files?.[0], "avatar");
+                handleAvatarPick(event.target.files?.[0]);
                 event.target.value = "";
               }}
             />
             <div className="min-w-0 pb-1">
               <h1 className="truncate text-xl font-semibold text-zinc-100">Edit profile</h1>
-              <p className="text-sm text-zinc-500">Tap your photo or banner to upload from files or camera roll.</p>
+              <p className="text-sm text-zinc-500">
+                Tap your photo to crop and zoom, or change the banner from files or camera roll.
+              </p>
             </div>
           </div>
 
@@ -412,6 +438,16 @@ export function ProfileEditView() {
           </div>
         </div>
       </div>
+
+      <AvatarCropDialog
+        open={avatarCropOpen}
+        source={avatarCropSource}
+        onClose={closeAvatarCrop}
+        onApply={(dataUrl) => {
+          setImage(dataUrl);
+        }}
+        onError={(message) => setError(message)}
+      />
     </div>
   );
 }

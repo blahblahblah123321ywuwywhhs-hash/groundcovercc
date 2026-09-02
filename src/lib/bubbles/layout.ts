@@ -1,3 +1,11 @@
+import {
+  forceCenter,
+  forceCollide,
+  forceSimulation,
+  forceX,
+  forceY,
+  type Simulation,
+} from "d3-force";
 import type { TokenRow } from "@/lib/types";
 import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
@@ -143,60 +151,75 @@ export function packArtistBubbleNodes(
   return nodes;
 }
 
-export function stepBubblePhysics(nodes: BubbleNode[], width: number, height: number): void {
+function clampBubbleBounds(nodes: BubbleNode[], width: number, height: number): void {
   const padding = 10;
+  for (const node of nodes) {
+    node.x = Math.max(padding + node.r, Math.min(width - padding - node.r, node.x));
+    node.y = Math.max(padding + node.r, Math.min(height - padding - node.r, node.y));
+  }
+}
+
+export type BubbleForceSimulation = Simulation<BubbleNode, undefined>;
+
+export function createBubbleForceSimulation(
+  nodes: BubbleNode[],
+  width: number,
+  height: number,
+): BubbleForceSimulation {
   const cx = width / 2;
   const cy = height / 2;
 
-  for (const node of nodes) {
-    node.vx += (cx - node.x) * 0.00003;
-    node.vy += (cy - node.y) * 0.00003;
-    node.vx += Math.sin(Date.now() / 1200 + node.r) * 0.002;
-    node.vy += Math.cos(Date.now() / 1400 + node.r) * 0.002;
-    node.vx *= 0.96;
-    node.vy *= 0.96;
-    node.x += node.vx;
-    node.y += node.vy;
+  return forceSimulation(nodes)
+    .force(
+      "collide",
+      forceCollide<BubbleNode>()
+        .radius((d) => d.r + 4)
+        .strength(0.92)
+        .iterations(3),
+    )
+    .force("center", forceCenter(cx, cy).strength(0.045))
+    .force("x", forceX(cx).strength(0.022))
+    .force("y", forceY(cy).strength(0.022))
+    .velocityDecay(0.42)
+    .alphaMin(0.012)
+    .alphaTarget(0.025);
+}
 
-    if (node.x - node.r < padding) {
-      node.x = node.r + padding;
-      node.vx *= -0.45;
-    }
-    if (node.x + node.r > width - padding) {
-      node.x = width - padding - node.r;
-      node.vx *= -0.45;
-    }
-    if (node.y - node.r < padding) {
-      node.y = node.r + padding;
-      node.vy *= -0.45;
-    }
-    if (node.y + node.r > height - padding) {
-      node.y = height - padding - node.r;
-      node.vy *= -0.45;
-    }
-  }
+export function configureBubbleForceSimulation(
+  simulation: BubbleForceSimulation,
+  width: number,
+  height: number,
+): void {
+  const cx = width / 2;
+  const cy = height / 2;
+  simulation.force("center", forceCenter(cx, cy).strength(0.045));
+  simulation.force("x", forceX(cx).strength(0.022));
+  simulation.force("y", forceY(cy).strength(0.022));
+}
 
-  for (let i = 0; i < nodes.length; i += 1) {
-    for (let j = i + 1; j < nodes.length; j += 1) {
-      const a = nodes[i];
-      const b = nodes[j];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const dist = Math.hypot(dx, dy) || 0.001;
-      const minDist = a.r + b.r + 4;
-      if (dist >= minDist) continue;
+export function setBubbleForceNodes(
+  simulation: BubbleForceSimulation,
+  nodes: BubbleNode[],
+  width: number,
+  height: number,
+): void {
+  configureBubbleForceSimulation(simulation, width, height);
+  simulation.nodes(nodes);
+  simulation.alpha(0.65).restart();
+}
 
-      const overlap = (minDist - dist) / dist;
-      const pushX = dx * overlap * 0.5;
-      const pushY = dy * overlap * 0.5;
-      a.x -= pushX;
-      a.y -= pushY;
-      b.x += pushX;
-      b.y += pushY;
-      a.vx -= pushX * 0.02;
-      a.vy -= pushY * 0.02;
-      b.vx += pushX * 0.02;
-      b.vy += pushY * 0.02;
-    }
-  }
+export function tickBubbleForceSimulation(
+  simulation: BubbleForceSimulation,
+  width: number,
+  height: number,
+): void {
+  simulation.tick();
+  clampBubbleBounds(simulation.nodes(), width, height);
+}
+
+/** @deprecated Use createBubbleForceSimulation + tickBubbleForceSimulation */
+export function stepBubblePhysics(nodes: BubbleNode[], width: number, height: number): void {
+  const simulation = createBubbleForceSimulation(nodes, width, height);
+  tickBubbleForceSimulation(simulation, width, height);
+  simulation.stop();
 }
