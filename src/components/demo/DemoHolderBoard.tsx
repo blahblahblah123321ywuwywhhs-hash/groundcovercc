@@ -322,14 +322,6 @@ function toOrderRow(trade: DemoTrade): RowData {
   };
 }
 
-function heldDaysBadge(days: string) {
-  return (
-    <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-fuchsia-500/20 px-1 text-[9px] font-semibold text-fuchsia-200 ring-1 ring-fuchsia-400/35">
-      {days}
-    </span>
-  );
-}
-
 function toUserPositionRow(portfolio: DemoPortfolio, priceUsd: number): RowData {
   const pnl = computeDemoPnl(portfolio, priceUsd);
   return {
@@ -341,12 +333,8 @@ function toUserPositionRow(portfolio: DemoPortfolio, priceUsd: number): RowData 
       { value: formatUsd(Math.max(0, portfolio.realizedPnlUsd), true), className: "font-mono text-rose-400/90" },
       { value: formatUsd(pnl.unrealizedUsd, true), className: cn("font-mono", percentColor(pnl.unrealizedUsd)) },
       {
-        value: (
-          <span className="inline-flex items-center gap-1.5">
-            {heldDaysBadge("live")}
-            <span className="font-mono text-zinc-300">{formatCompactNumber(portfolio.demoTokens)}</span>
-          </span>
-        ),
+        value: formatCompactNumber(portfolio.demoTokens),
+        className: "font-mono text-zinc-300",
       },
     ],
   };
@@ -364,12 +352,8 @@ function toPositionRow(holder: DemoHolder, index: number): RowData {
       { value: formatUsd(holder.valueUsd * 0.1, true), className: "font-mono" },
       { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
       {
-        value: (
-          <span className="inline-flex items-center gap-1.5">
-            {heldDaysBadge(heldDays)}
-            <span className="font-mono text-zinc-300">{formatCompactNumber(holder.balanceTokens)}</span>
-          </span>
-        ),
+        value: `${formatCompactNumber(holder.balanceTokens)} · ${heldDays}`,
+        className: "font-mono text-zinc-300",
       },
     ],
   };
