@@ -5,8 +5,8 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { createPageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Leaderboard",
-  description: "Most hoarded coins and top holders ranked by dollar value on GroundCover.",
+  title: "Top 100 KOLs",
+  description: "Top 100 KOL traders ranked by total profit and wins on GroundCover.",
   path: "/leaderboard",
 });
 

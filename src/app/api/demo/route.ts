@@ -3,7 +3,7 @@ import { generateDemoOhlcv, DEMO_TOKEN } from "@/lib/demo/demo-coin";
 import { getDemoHolders, getHolderStats } from "@/lib/demo/holders";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import { CHART_TIMEFRAME_LABELS } from "@/lib/chart/timeframes";
-import { fetchTopHoldersLeaderboard } from "@/lib/demo/leaderboard";
+import { fetchKolLeaderboard } from "@/lib/demo/kol-leaderboard";
 import { generateDemoTrades } from "@/lib/demo/trades";
 import { jsonError, rateLimit, requireAuth } from "@/lib/security/api-guard";
 
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   const holders = getDemoHolders();
   const stats = getHolderStats(holders);
   const trades = generateDemoTrades(20, DEMO_TOKEN.priceUsd);
-  const leaderboard = await fetchTopHoldersLeaderboard();
+  const leaderboard = await fetchKolLeaderboard(5);
 
   return NextResponse.json({
     token: DEMO_TOKEN,

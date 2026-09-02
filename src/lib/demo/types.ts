@@ -24,7 +24,21 @@ export interface BigMoveEvent {
   timestamp: number;
 }
 
-export type LeaderboardMode = "hoarded" | "holders";
+export type LeaderboardMode = "kol" | "hoarded" | "holders";
+
+export interface KolLeaderboardEntry {
+  rank: number;
+  id: string;
+  handle: string;
+  displayName: string;
+  wins: number;
+  losses: number;
+  winRate: number;
+  totalPnlUsd: number;
+  volumeUsd: number;
+  bestTradeUsd: number;
+  streak: number;
+}
 
 export interface HoardedCoinEntry {
   rank: number;
