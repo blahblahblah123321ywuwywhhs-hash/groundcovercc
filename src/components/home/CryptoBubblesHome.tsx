@@ -48,6 +48,7 @@ import {
   ARTIST_RING,
   artistBubbleShadow,
 } from "@/lib/bubbles/theme";
+import { bubbleVisualTransform, hasActiveBubbleMotion } from "@/lib/bubbles/soft-body";
 import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
@@ -75,6 +76,8 @@ export function CryptoBubblesHome() {
     node: BubbleNode;
     startX: number;
     startY: number;
+    anchorX: number;
+    anchorY: number;
     moved: boolean;
   } | null>(null);
 
@@ -229,7 +232,10 @@ export function CryptoBubblesHome() {
           canvasSize.height,
         );
       }
-      if (time - lastRender > 48) {
+      const activeMotion =
+        dragRef.current != null || hasActiveBubbleMotion(nodesRef.current);
+      const frameInterval = activeMotion ? 16 : 48;
+      if (time - lastRender > frameInterval) {
         setTick((value) => value + 1);
         lastRender = time;
       }
@@ -286,6 +292,8 @@ export function CryptoBubblesHome() {
         node,
         startX: event.clientX,
         startY: event.clientY,
+        anchorX: node.x,
+        anchorY: node.y,
         moved: false,
       };
       setDraggedId(node.id);
@@ -326,8 +334,14 @@ export function CryptoBubblesHome() {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
 
-      releaseBubbleFromDrag(drag.node);
-      simulationRef.current?.alpha(0.65).restart();
+      releaseBubbleFromDrag(
+        drag.node,
+        drag.anchorX,
+        drag.anchorY,
+        canvasSize.width,
+        canvasSize.height,
+      );
+      simulationRef.current?.velocityDecay(0.28).alpha(0.85).restart();
 
       if (!drag.moved) {
         if (drag.node.kind === "artist" && drag.node.artist) {
@@ -341,7 +355,7 @@ export function CryptoBubblesHome() {
       setDraggedId(null);
       setTick((value) => value + 1);
     },
-    [openArtist, openToken],
+    [canvasSize.height, canvasSize.width, openArtist, openToken],
   );
 
   const showEmpty = !loading && !artistsLoading && nodes.length === 0;
@@ -425,7 +439,7 @@ export function CryptoBubblesHome() {
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
-          Drag bubbles to rearrange · tap to open
+          Drag to squish · release to bounce back
         </span>
         {artistsSource === "fallback" && (
           <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
@@ -475,13 +489,17 @@ export function CryptoBubblesHome() {
               const artistId = resolveArtistRouteId(artist);
               const isHighlighted = highlightArtistId === artistId;
               const isDragging = draggedId === node.id;
+              const squishing =
+                Math.abs(node.sx - 1) > 0.02 ||
+                Math.abs(node.sy - 1) > 0.02 ||
+                (node.springStrength ?? 0) > 0.04;
               return (
                 <div
                   key={node.id}
                   role="presentation"
                   className={cn(
-                    "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-[transform,box-shadow] duration-300 ease-out will-change-transform",
-                    isDragging && "scale-[1.06] duration-150",
+                    "pointer-events-none absolute flex flex-col items-center justify-center rounded-full border text-center will-change-transform",
+                    !squishing && !isDragging && "transition-[left,top,box-shadow] duration-300 ease-out",
                     isHighlighted && "ring-2 ring-zinc-300/80 ring-offset-2 ring-offset-[#030305]",
                   )}
                   style={{
@@ -489,6 +507,7 @@ export function CryptoBubblesHome() {
                     top: node.y,
                     width: node.r * 2,
                     height: node.r * 2,
+                    transform: bubbleVisualTransform(node, isDragging),
                     zIndex: isDragging ? 40 : isHighlighted ? 20 : 1,
                     borderColor: isHighlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING,
                     background: ARTIST_FILL,
@@ -532,20 +551,25 @@ export function CryptoBubblesHome() {
               : "radial-gradient(circle at 30% 28%, rgba(244,63,94,0.32), rgba(40,8,14,0.92) 72%)";
 
             const isDragging = draggedId === node.id;
+            const squishing =
+              Math.abs(node.sx - 1) > 0.02 ||
+              Math.abs(node.sy - 1) > 0.02 ||
+              (node.springStrength ?? 0) > 0.04;
 
             return (
               <div
                 key={node.id}
                 role="presentation"
                 className={cn(
-                  "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-transform will-change-transform",
-                  isDragging && "scale-[1.06]",
+                  "pointer-events-none absolute flex flex-col items-center justify-center rounded-full border text-center will-change-transform",
+                  !squishing && !isDragging && "transition-[left,top] duration-300 ease-out",
                 )}
                 style={{
                   left: node.x,
                   top: node.y,
                   width: node.r * 2,
                   height: node.r * 2,
+                  transform: bubbleVisualTransform(node, isDragging),
                   zIndex: isDragging ? 40 : 1,
                   borderColor: ring,
                   background: fill,

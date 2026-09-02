@@ -11,6 +11,15 @@ import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
 import { artistBubbleSizeValue } from "@/lib/bubbles/filters";
 import { getBubbleChange, radiusFromRange, type BubbleTimeframe } from "./metrics";
+import {
+  clearBubbleSpring,
+  createBubbleSpringForce,
+  createSoftBodyState,
+  startBubbleSpring,
+  updateBubbleSquish,
+} from "./soft-body";
+
+const simulationDimensions = { width: 0, height: 0 };
 
 export interface BubbleNode {
   id: string;
@@ -25,6 +34,12 @@ export interface BubbleNode {
   fy?: number | null;
   r: number;
   changePct: number;
+  sx: number;
+  sy: number;
+  sa: number;
+  anchorX?: number;
+  anchorY?: number;
+  springStrength: number;
 }
 
 const MIN_RADIUS = 34;
@@ -90,6 +105,7 @@ export function packBubbleNodes(
         vy: (Math.random() - 0.5) * 0.4,
         r,
         changePct: getBubbleChange(token, timeframe),
+        ...createSoftBodyState(),
       });
       placed = true;
     }
@@ -145,6 +161,7 @@ export function packArtistBubbleNodes(
         vy: (Math.random() - 0.5) * 0.35,
         r,
         changePct: 0,
+        ...createSoftBodyState(),
       });
       placed = true;
     }
@@ -199,6 +216,7 @@ export function pinBubbleForDrag(
   width: number,
   height: number,
 ): void {
+  clearBubbleSpring(node);
   const clamped = clampBubbleCenter(x, y, node.r, width, height);
   node.fx = clamped.x;
   node.fy = clamped.y;
@@ -208,9 +226,14 @@ export function pinBubbleForDrag(
   node.vy = 0;
 }
 
-export function releaseBubbleFromDrag(node: BubbleNode): void {
-  node.fx = null;
-  node.fy = null;
+export function releaseBubbleFromDrag(
+  node: BubbleNode,
+  anchorX: number,
+  anchorY: number,
+  width: number,
+  height: number,
+): void {
+  startBubbleSpring(node, anchorX, anchorY, width / 2, height / 2);
 }
 
 export type BubbleForceSimulation = Simulation<BubbleNode, undefined>;
@@ -220,6 +243,8 @@ export function createBubbleForceSimulation(
   width: number,
   height: number,
 ): BubbleForceSimulation {
+  simulationDimensions.width = width;
+  simulationDimensions.height = height;
   const cx = width / 2;
   const cy = height / 2;
 
@@ -227,14 +252,15 @@ export function createBubbleForceSimulation(
     .force(
       "collide",
       forceCollide<BubbleNode>()
-        .radius((d) => d.r + 4)
-        .strength(0.92)
-        .iterations(3),
+        .radius((d) => d.r + 1.5)
+        .strength(0.72)
+        .iterations(4),
     )
     .force("center", forceCenter(cx, cy).strength(0.045))
     .force("x", forceX(cx).strength(0.022))
     .force("y", forceY(cy).strength(0.022))
-    .velocityDecay(0.42)
+    .force("spring", createBubbleSpringForce(simulationDimensions))
+    .velocityDecay(0.34)
     .alphaMin(0.012)
     .alphaTarget(0.025);
 }
@@ -244,6 +270,8 @@ export function configureBubbleForceSimulation(
   width: number,
   height: number,
 ): void {
+  simulationDimensions.width = width;
+  simulationDimensions.height = height;
   const cx = width / 2;
   const cy = height / 2;
   simulation.force("center", forceCenter(cx, cy).strength(0.045));
@@ -269,6 +297,7 @@ export function tickBubbleForceSimulation(
 ): void {
   simulation.tick();
   clampBubbleBounds(simulation.nodes(), width, height);
+  updateBubbleSquish(simulation.nodes());
 }
 
 /** @deprecated Use createBubbleForceSimulation + tickBubbleForceSimulation */
