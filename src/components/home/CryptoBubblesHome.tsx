@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { REFRESH_INTERVAL_MS } from "@/lib/constants";
+import { MarketBubbleCanvas } from "@/components/home/MarketBubbleCanvas";
 import {
   configureBubbleForceSimulation,
   createBubbleForceSimulation,
@@ -23,7 +23,6 @@ import {
   ARTIST_FILTER_OPTIONS,
   BUBBLE_COUNT_OPTIONS,
   COIN_FILTER_OPTIONS,
-  artistBubbleCaption,
   coinBubbleSizeValue,
   filterArtists,
   filterCoinTokens,
@@ -42,25 +41,12 @@ import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
 import { artistRoutePath, resolveArtistRouteId } from "@/lib/spotify/artist-id";
-import {
-  ARTIST_FILL,
-  ARTIST_HIGHLIGHT_RING,
-  ARTIST_RING,
-  artistBubbleShadow,
-} from "@/lib/bubbles/theme";
-import { bubbleVisualTransform, hasActiveBubbleMotion } from "@/lib/bubbles/soft-body";
-import { cn, percentColor } from "@/lib/utils";
+import { hasActiveBubbleMotion } from "@/lib/bubbles/soft-body";
+import { cn } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
 const FEED_TAB: BubbleFeedTab = "verified";
 const DRAG_CLICK_THRESHOLD_PX = 6;
-
-function artistInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "?";
-  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
-  return `${parts[0]![0] ?? ""}${parts[1]![0] ?? ""}`.toUpperCase();
-}
 
 export function CryptoBubblesHome() {
   const router = useRouter();
@@ -233,7 +219,8 @@ export function CryptoBubblesHome() {
         );
       }
       const activeMotion =
-        dragRef.current != null || hasActiveBubbleMotion(nodesRef.current);
+        dragRef.current != null ||
+        hasActiveBubbleMotion(nodesRef.current, canvasSize.width, canvasSize.height);
       const frameInterval = activeMotion ? 16 : 48;
       if (time - lastRender > frameInterval) {
         setTick((value) => value + 1);
@@ -439,7 +426,7 @@ export function CryptoBubblesHome() {
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
-          Drag to squish · release to bounce back
+          Drag to squish · blobs wrap on contact
         </span>
         {artistsSource === "fallback" && (
           <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
@@ -482,124 +469,15 @@ export function CryptoBubblesHome() {
             No coins or artists match these filters.
           </div>
         ) : (
-          nodes.map((node) => {
-            if (node.kind === "artist" && node.artist) {
-              const artist = node.artist;
-              const caption = artistBubbleCaption(artist, artistFilter);
-              const artistId = resolveArtistRouteId(artist);
-              const isHighlighted = highlightArtistId === artistId;
-              const isDragging = draggedId === node.id;
-              const squishing =
-                Math.abs(node.sx - 1) > 0.02 ||
-                Math.abs(node.sy - 1) > 0.02 ||
-                (node.springStrength ?? 0) > 0.04;
-              return (
-                <div
-                  key={node.id}
-                  role="presentation"
-                  className={cn(
-                    "pointer-events-none absolute flex flex-col items-center justify-center rounded-full border text-center will-change-transform",
-                    !squishing && !isDragging && "transition-[left,top,box-shadow] duration-300 ease-out",
-                    isHighlighted && "ring-2 ring-zinc-300/80 ring-offset-2 ring-offset-[#030305]",
-                  )}
-                  style={{
-                    left: node.x,
-                    top: node.y,
-                    width: node.r * 2,
-                    height: node.r * 2,
-                    transform: bubbleVisualTransform(node, isDragging),
-                    zIndex: isDragging ? 40 : isHighlighted ? 20 : 1,
-                    borderColor: isHighlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING,
-                    background: ARTIST_FILL,
-                    boxShadow: artistBubbleShadow(isHighlighted),
-                  }}
-                  title={`${artist.name} · ${caption}`}
-                >
-                  <div className="relative mb-1 h-8 w-8 overflow-hidden rounded-full bg-black/30">
-                    {artist.imageUrl ? (
-                      <Image
-                        src={artist.imageUrl}
-                        alt={artist.name}
-                        fill
-                        className="object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-zinc-300">
-                        {artistInitials(artist.name)}
-                      </div>
-                    )}
-                  </div>
-                  <span className="max-w-[5.5rem] truncate px-1 text-xs font-semibold leading-none text-zinc-50">
-                    {artist.name.split(" ")[0]}
-                  </span>
-                  <span className="mt-1 max-w-[5.5rem] truncate px-1 text-[10px] text-zinc-400">
-                    {caption}
-                  </span>
-                </div>
-              );
-            }
-
-            const token = node.token;
-            if (!token) return null;
-
-            const positive = node.changePct >= 0;
-            const glow = positive ? "rgba(34,197,94,0.45)" : "rgba(244,63,94,0.45)";
-            const ring = positive ? "rgba(74,222,128,0.55)" : "rgba(251,113,133,0.55)";
-            const fill = positive
-              ? "radial-gradient(circle at 30% 28%, rgba(34,197,94,0.35), rgba(6,40,20,0.92) 72%)"
-              : "radial-gradient(circle at 30% 28%, rgba(244,63,94,0.32), rgba(40,8,14,0.92) 72%)";
-
-            const isDragging = draggedId === node.id;
-            const squishing =
-              Math.abs(node.sx - 1) > 0.02 ||
-              Math.abs(node.sy - 1) > 0.02 ||
-              (node.springStrength ?? 0) > 0.04;
-
-            return (
-              <div
-                key={node.id}
-                role="presentation"
-                className={cn(
-                  "pointer-events-none absolute flex flex-col items-center justify-center rounded-full border text-center will-change-transform",
-                  !squishing && !isDragging && "transition-[left,top] duration-300 ease-out",
-                )}
-                style={{
-                  left: node.x,
-                  top: node.y,
-                  width: node.r * 2,
-                  height: node.r * 2,
-                  transform: bubbleVisualTransform(node, isDragging),
-                  zIndex: isDragging ? 40 : 1,
-                  borderColor: ring,
-                  background: fill,
-                  boxShadow: `0 0 28px ${glow}, inset 0 0 18px rgba(255,255,255,0.04)`,
-                }}
-                title={`${token.name} (${token.symbol})`}
-              >
-                <div className="relative mb-1 h-7 w-7 overflow-hidden rounded-full bg-black/30">
-                  {token.imageUrl ? (
-                    <Image
-                      src={token.imageUrl}
-                      alt={token.symbol}
-                      fill
-                      className="object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-zinc-300">
-                      {token.symbol.slice(0, 2)}
-                    </div>
-                  )}
-                </div>
-                <span className="text-sm font-semibold leading-none text-zinc-50">{token.symbol}</span>
-                <span className={cn("mt-1 text-xs font-mono", percentColor(node.changePct))}>
-                  {node.changePct >= 0 ? "+" : ""}
-                  {node.changePct.toFixed(1)}%
-                </span>
-              </div>
-            );
-          })
+          <MarketBubbleCanvas
+            nodes={nodes}
+            width={canvasSize.width}
+            height={canvasSize.height}
+            draggedId={draggedId}
+            artistFilter={artistFilter}
+            highlightArtistId={highlightArtistId}
+            resolveArtistId={resolveArtistRouteId}
+          />
         )}
       </div>
     </div>

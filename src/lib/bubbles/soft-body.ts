@@ -1,15 +1,13 @@
 import type { BubbleNode } from "@/lib/bubbles/layout";
 
-const SQUISH_DECAY = 0.2;
-const MAX_SQUISH = 0.48;
+const OUTLINE_SEGMENTS = 80;
+const CONTACT_PAD = 2;
+const WALL_PAD = 10;
 const SPRING_STOP_DIST = 4;
 const SPRING_STOP_STRENGTH = 0.035;
 
 export function createSoftBodyState() {
   return {
-    sx: 1,
-    sy: 1,
-    sa: 0,
     springStrength: 0,
   } as const;
 }
@@ -46,49 +44,147 @@ export function startBubbleSpring(
   node.vy += (toCenterY / centerDist) * 0.8;
 }
 
-function applyPairSquish(target: BubbleNode, other: BubbleNode): void {
-  const dx = other.x - target.x;
-  const dy = other.y - target.y;
-  let dist = Math.hypot(dx, dy);
-  if (dist < 0.001) dist = 0.001;
+function rayToCircleRadius(localAngle: number, dist: number, circleR: number): number | null {
+  const cosA = Math.cos(localAngle);
+  const sinA = Math.sin(localAngle);
+  const b = -2 * dist * cosA;
+  const c = dist * dist - circleR * circleR;
+  const discriminant = b * b - 4 * c;
+  if (discriminant < 0) return null;
 
-  const minDist = target.r + other.r;
-  const overlap = minDist - dist;
-  if (overlap <= 0) return;
-
-  const pushedByDrag = target.fx != null || other.fx != null;
-  const strength = Math.min(overlap / minDist, pushedByDrag ? MAX_SQUISH * 1.15 : MAX_SQUISH);
-  const nx = dx / dist;
-  const ny = dy / dist;
-  const angle = Math.atan2(ny, nx);
-  const compress = 1 - strength * (pushedByDrag ? 0.66 : 0.58);
-  const expand = 1 + strength * (pushedByDrag ? 0.5 : 0.42);
-
-  target.sa = target.sa * 0.55 + angle * 0.45;
-  target.sx = Math.min(target.sx, compress);
-  target.sy = Math.max(target.sy, expand);
+  const sqrtD = Math.sqrt(discriminant);
+  const t1 = (-b - sqrtD) / 2;
+  const t2 = (-b + sqrtD) / 2;
+  const hits = [t1, t2].filter((value) => value > 0);
+  return hits.length > 0 ? Math.min(...hits) : null;
 }
 
-export function updateBubbleSquish(nodes: BubbleNode[]): void {
-  for (const node of nodes) {
-    node.sx += (1 - node.sx) * SQUISH_DECAY;
-    node.sy += (1 - node.sy) * SQUISH_DECAY;
-    node.sa *= 1 - SQUISH_DECAY;
-  }
+function wallRadiusAtAngle(
+  node: BubbleNode,
+  angle: number,
+  width: number,
+  height: number,
+): number {
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  let minDist = Number.POSITIVE_INFINITY;
 
-  for (let i = 0; i < nodes.length; i += 1) {
-    for (let j = i + 1; j < nodes.length; j += 1) {
-      const a = nodes[i]!;
-      const b = nodes[j]!;
-      applyPairSquish(a, b);
-      applyPairSquish(b, a);
+  if (cos > 0.001) minDist = Math.min(minDist, (width - WALL_PAD - node.x) / cos);
+  if (cos < -0.001) minDist = Math.min(minDist, (node.x - WALL_PAD) / -cos);
+  if (sin > 0.001) minDist = Math.min(minDist, (height - WALL_PAD - node.y) / sin);
+  if (sin < -0.001) minDist = Math.min(minDist, (node.y - WALL_PAD) / -sin);
+
+  return minDist;
+}
+
+function radiusAtAngle(
+  node: BubbleNode,
+  angle: number,
+  nodes: BubbleNode[],
+  width: number,
+  height: number,
+): number {
+  if (node.fx != null) return node.r;
+
+  let radius = node.r;
+  let bulge = 0;
+
+  for (const other of nodes) {
+    if (other.id === node.id) continue;
+
+    const dx = other.x - node.x;
+    const dy = other.y - node.y;
+    const dist = Math.hypot(dx, dy);
+    const sumR = node.r + other.r;
+    if (dist >= sumR + CONTACT_PAD) continue;
+
+    const otherAngle = Math.atan2(dy, dx);
+    const localAngle = Math.atan2(
+      Math.sin(angle - otherAngle),
+      Math.cos(angle - otherAngle),
+    );
+    const overlap = Math.max(0, sumR - dist);
+    const wrapRadius = rayToCircleRadius(localAngle, dist, other.r);
+
+    if (wrapRadius != null && overlap > 0) {
+      radius = Math.min(radius, wrapRadius * 0.999);
+    }
+
+    if (Math.cos(localAngle) < 0) {
+      bulge = Math.max(
+        bulge,
+        overlap * 0.52 * (0.45 + 0.55 * Math.min(1, -Math.cos(localAngle))),
+      );
     }
   }
+
+  const wallDist = wallRadiusAtAngle(node, angle, width, height);
+  if (wallDist < node.r + CONTACT_PAD) {
+    radius = Math.min(radius, wallDist * 0.992);
+    if (wallDist < node.r) {
+      bulge = Math.max(bulge, (node.r - wallDist) * 0.72);
+    }
+  }
+
+  radius = Math.max(radius, node.r + bulge);
+  return Math.max(node.r * 0.42, Math.min(node.r * 1.75, radius));
 }
 
-export function bubbleVisualTransform(node: BubbleNode, dragging = false): string {
-  const pulse = dragging ? 1.04 : 1;
-  return `translate(-50%, -50%) rotate(${node.sa}rad) scale(${node.sx * pulse}, ${node.sy * pulse})`;
+function smoothClosedPath(points: Array<{ x: number; y: number }>): string {
+  const count = points.length;
+  if (count < 3) return "";
+
+  let path = `M ${points[0]!.x.toFixed(2)} ${points[0]!.y.toFixed(2)}`;
+  for (let index = 0; index < count; index += 1) {
+    const previous = points[(index - 1 + count) % count]!;
+    const current = points[index]!;
+    const next = points[(index + 1) % count]!;
+    const afterNext = points[(index + 2) % count]!;
+    const cp1x = current.x + (next.x - previous.x) / 6;
+    const cp1y = current.y + (next.y - previous.y) / 6;
+    const cp2x = next.x - (afterNext.x - current.x) / 6;
+    const cp2y = next.y - (afterNext.y - current.y) / 6;
+    path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${next.x.toFixed(2)} ${next.y.toFixed(2)}`;
+  }
+
+  return `${path} Z`;
+}
+
+export function computeBubbleOutlinePath(
+  node: BubbleNode,
+  nodes: BubbleNode[],
+  width: number,
+  height: number,
+): string {
+  const points: Array<{ x: number; y: number }> = [];
+
+  for (let index = 0; index < OUTLINE_SEGMENTS; index += 1) {
+    const angle = (index / OUTLINE_SEGMENTS) * Math.PI * 2;
+    const radius = radiusAtAngle(node, angle, nodes, width, height);
+    points.push({
+      x: node.x + Math.cos(angle) * radius,
+      y: node.y + Math.sin(angle) * radius,
+    });
+  }
+
+  return smoothClosedPath(points);
+}
+
+export function isBubbleWarped(
+  node: BubbleNode,
+  nodes: BubbleNode[],
+  width: number,
+  height: number,
+): boolean {
+  if (node.fx != null) return false;
+
+  for (let index = 0; index < OUTLINE_SEGMENTS; index += 8) {
+    const angle = (index / OUTLINE_SEGMENTS) * Math.PI * 2;
+    const radius = radiusAtAngle(node, angle, nodes, width, height);
+    if (Math.abs(radius - node.r) > 1.5) return true;
+  }
+
+  return false;
 }
 
 export function createBubbleSpringForce(dimensions: { width: number; height: number }) {
@@ -135,12 +231,15 @@ export function createBubbleSpringForce(dimensions: { width: number; height: num
   return force;
 }
 
-export function hasActiveBubbleMotion(nodes: BubbleNode[]): boolean {
+export function hasActiveBubbleMotion(
+  nodes: BubbleNode[],
+  width: number,
+  height: number,
+): boolean {
   return nodes.some(
     (node) =>
       (node.springStrength ?? 0) > SPRING_STOP_STRENGTH ||
-      Math.abs(node.sx - 1) > 0.015 ||
-      Math.abs(node.sy - 1) > 0.015 ||
-      Math.abs(node.sa) > 0.02,
+      Math.hypot(node.vx, node.vy) > 0.35 ||
+      isBubbleWarped(node, nodes, width, height),
   );
 }

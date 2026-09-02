@@ -16,7 +16,6 @@ import {
   createBubbleSpringForce,
   createSoftBodyState,
   startBubbleSpring,
-  updateBubbleSquish,
 } from "./soft-body";
 
 const simulationDimensions = { width: 0, height: 0 };
@@ -34,9 +33,6 @@ export interface BubbleNode {
   fy?: number | null;
   r: number;
   changePct: number;
-  sx: number;
-  sy: number;
-  sa: number;
   anchorX?: number;
   anchorY?: number;
   springStrength: number;
@@ -297,7 +293,6 @@ export function tickBubbleForceSimulation(
 ): void {
   simulation.tick();
   clampBubbleBounds(simulation.nodes(), width, height);
-  updateBubbleSquish(simulation.nodes());
 }
 
 /** @deprecated Use createBubbleForceSimulation + tickBubbleForceSimulation */
