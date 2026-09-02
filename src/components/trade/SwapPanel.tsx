@@ -145,7 +145,12 @@ export function SwapPanel({
       setQuote(json.quote);
     } catch (err) {
       setQuote(null);
-      setError(err instanceof Error ? err.message : "Quote failed");
+      const message = err instanceof Error ? err.message : "Quote failed";
+      setError(
+        message.includes("fetch failed") || message.includes("Failed to fetch")
+          ? "Swap quote service unavailable. Try again in a moment."
+          : message,
+      );
     } finally {
       setLoadingQuote(false);
     }

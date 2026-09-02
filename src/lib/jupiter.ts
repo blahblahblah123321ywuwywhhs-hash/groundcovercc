@@ -25,10 +25,20 @@ export async function getSwapQuote(params: {
     url.searchParams.set("platformFeeBps", String(getPlatformFeeBps()));
   }
 
-  const res = await fetch(url.toString(), {
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(url.toString(), {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Quote request failed";
+    throw new Error(
+      message.includes("fetch failed") || message.includes("Failed to fetch")
+        ? "Swap quote service unavailable. Try again in a moment."
+        : message,
+    );
+  }
 
   if (!res.ok) return null;
 
@@ -64,12 +74,22 @@ export async function buildSwapTransaction(params: {
     }
   }
 
-  const res = await fetch(JUPITER_SWAP_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetch(JUPITER_SWAP_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      cache: "no-store",
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Swap request failed";
+    throw new Error(
+      message.includes("fetch failed") || message.includes("Failed to fetch")
+        ? "Swap service unavailable. Try again in a moment."
+        : message,
+    );
+  }
 
   if (!res.ok) return null;
 
