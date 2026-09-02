@@ -9,8 +9,11 @@ import { REFRESH_INTERVAL_MS } from "@/lib/constants";
 import {
   configureBubbleForceSimulation,
   createBubbleForceSimulation,
+  findBubbleAtPoint,
   packArtistBubbleNodes,
   packBubbleNodes,
+  pinBubbleForDrag,
+  releaseBubbleFromDrag,
   setBubbleForceNodes,
   tickBubbleForceSimulation,
   type BubbleForceSimulation,
@@ -49,6 +52,7 @@ import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
 const FEED_TAB: BubbleFeedTab = "verified";
+const DRAG_CLICK_THRESHOLD_PX = 6;
 
 function artistInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -66,6 +70,13 @@ export function CryptoBubblesHome() {
   const nodesRef = useRef<BubbleNode[]>([]);
   const simulationRef = useRef<BubbleForceSimulation | null>(null);
   const frameRef = useRef<number | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    node: BubbleNode;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
 
   const {
     genres,
@@ -91,6 +102,7 @@ export function CryptoBubblesHome() {
   const [artistFilter, setArtistFilter] = useState<ArtistBubbleFilter>("monthlyListeners");
   const [bubbleCount, setBubbleCount] = useState<BubbleCountFilter>("12");
   const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const [draggedId, setDraggedId] = useState<string | null>(null);
   const [, setTick] = useState(0);
 
   const filteredTokens = useMemo(
@@ -163,6 +175,8 @@ export function CryptoBubblesHome() {
       artistFilter,
     );
     nodesRef.current = [...tokenNodes, ...artistNodes];
+    dragRef.current = null;
+    setDraggedId(null);
 
     if (simulationRef.current) {
       setBubbleForceNodes(
@@ -230,9 +244,105 @@ export function CryptoBubblesHome() {
 
   const nodes = nodesRef.current;
 
-  const openToken = (token: TokenRow) => {
-    router.push(`/token/${token.poolAddress}`);
-  };
+  const getCanvasPoint = useCallback((clientX: number, clientY: number) => {
+    const element = canvasRef.current;
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top,
+    };
+  }, []);
+
+  const openArtist = useCallback(
+    (artist: NonNullable<BubbleNode["artist"]>) => {
+      router.push(artistRoutePath(artist));
+    },
+    [router],
+  );
+
+  const openToken = useCallback(
+    (token: TokenRow) => {
+      router.push(`/token/${token.poolAddress}`);
+    },
+    [router],
+  );
+
+  const handleCanvasPointerDown = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (event.button !== 0) return;
+      const point = getCanvasPoint(event.clientX, event.clientY);
+      if (!point || canvasSize.width <= 0 || canvasSize.height <= 0) return;
+
+      const node = findBubbleAtPoint(nodesRef.current, point.x, point.y);
+      if (!node) return;
+
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      pinBubbleForDrag(node, point.x, point.y, canvasSize.width, canvasSize.height);
+      simulationRef.current?.alpha(0.55).restart();
+      dragRef.current = {
+        pointerId: event.pointerId,
+        node,
+        startX: event.clientX,
+        startY: event.clientY,
+        moved: false,
+      };
+      setDraggedId(node.id);
+      setTick((value) => value + 1);
+    },
+    [canvasSize.height, canvasSize.width, getCanvasPoint],
+  );
+
+  const handleCanvasPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+
+      const point = getCanvasPoint(event.clientX, event.clientY);
+      if (!point) return;
+
+      if (
+        !drag.moved &&
+        Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) >=
+          DRAG_CLICK_THRESHOLD_PX
+      ) {
+        drag.moved = true;
+      }
+
+      pinBubbleForDrag(drag.node, point.x, point.y, canvasSize.width, canvasSize.height);
+      simulationRef.current?.alpha(0.45).restart();
+      setTick((value) => value + 1);
+    },
+    [canvasSize.height, canvasSize.width, getCanvasPoint],
+  );
+
+  const finishCanvasPointer = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+
+      releaseBubbleFromDrag(drag.node);
+      simulationRef.current?.alpha(0.65).restart();
+
+      if (!drag.moved) {
+        if (drag.node.kind === "artist" && drag.node.artist) {
+          openArtist(drag.node.artist);
+        } else if (drag.node.token) {
+          openToken(drag.node.token);
+        }
+      }
+
+      dragRef.current = null;
+      setDraggedId(null);
+      setTick((value) => value + 1);
+    },
+    [openArtist, openToken],
+  );
 
   const showEmpty = !loading && !artistsLoading && nodes.length === 0;
 
@@ -307,7 +417,7 @@ export function CryptoBubblesHome() {
         </div>
 
         {!isDesktopWeb && (
-          <p className="text-xs text-zinc-500">Purple = artists · green/red = coins</p>
+          <p className="text-xs text-zinc-500">Drag bubbles · purple = artists · green/red = coins</p>
         )}
       </div>
 
@@ -315,7 +425,7 @@ export function CryptoBubblesHome() {
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
-          Filter bubbles with the menus above
+          Drag bubbles to rearrange · tap to open
         </span>
         {artistsSource === "fallback" && (
           <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
@@ -338,7 +448,17 @@ export function CryptoBubblesHome() {
         </div>
       )}
 
-      <div ref={canvasRef} className="relative min-h-0 flex-1 overflow-hidden bg-[#030305]">
+      <div
+        ref={canvasRef}
+        className={cn(
+          "relative min-h-0 flex-1 touch-none overflow-hidden bg-[#030305]",
+          draggedId ? "cursor-grabbing" : "cursor-grab",
+        )}
+        onPointerDown={handleCanvasPointerDown}
+        onPointerMove={handleCanvasPointerMove}
+        onPointerUp={finishCanvasPointer}
+        onPointerCancel={finishCanvasPointer}
+      >
         {(loading || artistsLoading) && nodes.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-zinc-500">
             Loading market…
@@ -354,13 +474,14 @@ export function CryptoBubblesHome() {
               const caption = artistBubbleCaption(artist, artistFilter);
               const artistId = resolveArtistRouteId(artist);
               const isHighlighted = highlightArtistId === artistId;
+              const isDragging = draggedId === node.id;
               return (
-                <button
+                <div
                   key={node.id}
-                  type="button"
-                  onClick={() => router.push(artistRoutePath(artist))}
+                  role="presentation"
                   className={cn(
-                    "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-[transform,box-shadow] duration-300 ease-out will-change-transform hover:scale-[1.04]",
+                    "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-[transform,box-shadow] duration-300 ease-out will-change-transform",
+                    isDragging && "scale-[1.06] duration-150",
                     isHighlighted && "ring-2 ring-zinc-300/80 ring-offset-2 ring-offset-[#030305]",
                   )}
                   style={{
@@ -368,6 +489,7 @@ export function CryptoBubblesHome() {
                     top: node.y,
                     width: node.r * 2,
                     height: node.r * 2,
+                    zIndex: isDragging ? 40 : isHighlighted ? 20 : 1,
                     borderColor: isHighlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING,
                     background: ARTIST_FILL,
                     boxShadow: artistBubbleShadow(isHighlighted),
@@ -395,7 +517,7 @@ export function CryptoBubblesHome() {
                   <span className="mt-1 max-w-[5.5rem] truncate px-1 text-[10px] text-zinc-400">
                     {caption}
                   </span>
-                </button>
+                </div>
               );
             }
 
@@ -409,17 +531,22 @@ export function CryptoBubblesHome() {
               ? "radial-gradient(circle at 30% 28%, rgba(34,197,94,0.35), rgba(6,40,20,0.92) 72%)"
               : "radial-gradient(circle at 30% 28%, rgba(244,63,94,0.32), rgba(40,8,14,0.92) 72%)";
 
+            const isDragging = draggedId === node.id;
+
             return (
-              <button
+              <div
                 key={node.id}
-                type="button"
-                onClick={() => openToken(token)}
-                className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-transform hover:scale-[1.04]"
+                role="presentation"
+                className={cn(
+                  "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-transform will-change-transform",
+                  isDragging && "scale-[1.06]",
+                )}
                 style={{
                   left: node.x,
                   top: node.y,
                   width: node.r * 2,
                   height: node.r * 2,
+                  zIndex: isDragging ? 40 : 1,
                   borderColor: ring,
                   background: fill,
                   boxShadow: `0 0 28px ${glow}, inset 0 0 18px rgba(255,255,255,0.04)`,
@@ -446,7 +573,7 @@ export function CryptoBubblesHome() {
                   {node.changePct >= 0 ? "+" : ""}
                   {node.changePct.toFixed(1)}%
                 </span>
-              </button>
+              </div>
             );
           })
         )}

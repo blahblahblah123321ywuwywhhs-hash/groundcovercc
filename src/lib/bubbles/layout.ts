@@ -21,6 +21,8 @@ export interface BubbleNode {
   y: number;
   vx: number;
   vy: number;
+  fx?: number | null;
+  fy?: number | null;
   r: number;
   changePct: number;
 }
@@ -151,12 +153,64 @@ export function packArtistBubbleNodes(
   return nodes;
 }
 
+const BOUNDARY_PADDING = 10;
+
+export function clampBubbleCenter(
+  x: number,
+  y: number,
+  r: number,
+  width: number,
+  height: number,
+): { x: number; y: number } {
+  return {
+    x: Math.max(BOUNDARY_PADDING + r, Math.min(width - BOUNDARY_PADDING - r, x)),
+    y: Math.max(BOUNDARY_PADDING + r, Math.min(height - BOUNDARY_PADDING - r, y)),
+  };
+}
+
 function clampBubbleBounds(nodes: BubbleNode[], width: number, height: number): void {
-  const padding = 10;
   for (const node of nodes) {
-    node.x = Math.max(padding + node.r, Math.min(width - padding - node.r, node.x));
-    node.y = Math.max(padding + node.r, Math.min(height - padding - node.r, node.y));
+    const clamped = clampBubbleCenter(node.x, node.y, node.r, width, height);
+    node.x = clamped.x;
+    node.y = clamped.y;
+    if (node.fx != null) node.fx = clamped.x;
+    if (node.fy != null) node.fy = clamped.y;
   }
+}
+
+export function findBubbleAtPoint(
+  nodes: BubbleNode[],
+  x: number,
+  y: number,
+): BubbleNode | null {
+  for (let index = nodes.length - 1; index >= 0; index -= 1) {
+    const node = nodes[index]!;
+    const dx = x - node.x;
+    const dy = y - node.y;
+    if (Math.hypot(dx, dy) <= node.r) return node;
+  }
+  return null;
+}
+
+export function pinBubbleForDrag(
+  node: BubbleNode,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): void {
+  const clamped = clampBubbleCenter(x, y, node.r, width, height);
+  node.fx = clamped.x;
+  node.fy = clamped.y;
+  node.x = clamped.x;
+  node.y = clamped.y;
+  node.vx = 0;
+  node.vy = 0;
+}
+
+export function releaseBubbleFromDrag(node: BubbleNode): void {
+  node.fx = null;
+  node.fy = null;
 }
 
 export type BubbleForceSimulation = Simulation<BubbleNode, undefined>;
