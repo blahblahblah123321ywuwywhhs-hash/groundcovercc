@@ -1,63 +1,144 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Code2, LogOut, Settings, Shield, Sparkles, User } from "lucide-react";
+import { Code2, LogOut, Music2, Settings, Shield, Sparkles, User } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
-import type { UserMode } from "@/lib/auth/types";
+import type { CreatorRole } from "@/lib/users/types";
 import { cn } from "@/lib/utils";
+
+type RoleView = "fan" | "rapper" | "producer";
+
+function resolveRoleView(
+  mode: string | null | undefined,
+  creatorRole: CreatorRole | null | undefined,
+): RoleView {
+  if (mode !== "dev") return "fan";
+  if (creatorRole === "producer") return "producer";
+  return "rapper";
+}
 
 export function UserMenu() {
   const { data: session, update } = useSession();
   const router = useRouter();
   const mode = session?.user?.mode;
+  const isAdmin = Boolean(session?.user?.isAdmin);
+  const creatorRole = session?.user?.creatorRole ?? null;
+  const activeRole = useMemo(() => resolveRoleView(mode, creatorRole), [mode, creatorRole]);
   const [showRapDevVerification, setShowRapDevVerification] = useState(false);
+  const [verificationRole, setVerificationRole] = useState<CreatorRole>("rapper");
 
-  const switchMode = async (nextMode: UserMode) => {
-    if (mode === nextMode) return;
+  const setCreatorRole = async (role: CreatorRole) => {
+    await fetch("/api/users/creator-role", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ creatorRole: role }),
+    });
+  };
 
-    if (nextMode === "dev") {
-      if (session?.user?.isAdmin) {
-        setShowRapDevVerification(true);
-        return;
-      }
-
-      try {
-        const access = session?.user?.rapDevApproved
-          ? { approved: true, isAdmin: false }
-          : await fetchRapDevAccess();
-
-        if (access.approved) {
-          await enterRapDevMode(update);
-          router.push("/launch");
-          router.refresh();
-          return;
-        }
-      } catch {
-        // Fall through to verification dialog.
-      }
-
-      setShowRapDevVerification(true);
-      return;
-    }
+  const switchToFan = async () => {
+    if (activeRole === "fan") return;
 
     try {
       await requestModeChange("user");
       await update({ mode: "user" });
-      router.push("/");
+      router.push("/market");
       router.refresh();
     } catch {
-      // Session update failed silently — user can retry
+      // User can retry.
     }
   };
 
+  const switchToRapper = async () => {
+    if (activeRole === "rapper") return;
+
+    if (isAdmin) {
+      await setCreatorRole("rapper");
+      await enterRapDevMode(update);
+      router.push("/launch");
+      router.refresh();
+      return;
+    }
+
+    setVerificationRole("rapper");
+    if (session?.user?.rapDevApproved) {
+      await setCreatorRole("rapper");
+      await enterRapDevMode(update);
+      router.push("/launch");
+      router.refresh();
+      return;
+    }
+
+    try {
+      const access = await fetchRapDevAccess();
+      if (access.approved) {
+        await setCreatorRole("rapper");
+        await enterRapDevMode(update);
+        router.push("/launch");
+        router.refresh();
+        return;
+      }
+    } catch {
+      // Fall through to verification dialog.
+    }
+
+    setShowRapDevVerification(true);
+  };
+
+  const switchToProducer = async () => {
+    if (activeRole === "producer") return;
+
+    if (isAdmin) {
+      await setCreatorRole("producer");
+      await enterRapDevMode(update);
+      router.push("/beat-drops");
+      router.refresh();
+      return;
+    }
+
+    setVerificationRole("producer");
+    if (session?.user?.rapDevApproved) {
+      await setCreatorRole("producer");
+      await enterRapDevMode(update);
+      router.push("/beat-drops");
+      router.refresh();
+      return;
+    }
+
+    try {
+      const access = await fetchRapDevAccess();
+      if (access.approved) {
+        await setCreatorRole("producer");
+        await enterRapDevMode(update);
+        router.push("/beat-drops");
+        router.refresh();
+        return;
+      }
+    } catch {
+      // Fall through to verification dialog.
+    }
+
+    setShowRapDevVerification(true);
+  };
+
+  const roleButtonClass = (role: RoleView) =>
+    cn(
+      "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
+      activeRole === role
+        ? "bg-violet-500/15 text-violet-300"
+        : "text-zinc-500 hover:text-zinc-300",
+    );
+
+  const roleBadgeClass =
+    "font-boring-time inline-flex items-center gap-1.5 rounded-md bg-violet-500/15 px-2.5 py-1 text-sm text-violet-300";
+
   return (
     <div className="flex items-center gap-2">
-      {session?.user?.isAdmin && (
+      {isAdmin && (
         <Link
           href="/admin"
           className="hidden rounded-lg border border-purple-900/30 bg-zinc-900/50 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:text-violet-300 sm:inline-flex sm:items-center sm:gap-1.5"
@@ -68,32 +149,37 @@ export function UserMenu() {
       )}
 
       <div className="flex items-center gap-1 rounded-lg border border-purple-900/30 bg-zinc-900/50 p-1">
-        <button
-          type="button"
-          onClick={() => switchMode("user")}
-          className={cn(
-            "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
-            mode === "user" || !mode
-              ? "bg-violet-500/15 text-violet-300"
-              : "text-zinc-500 hover:text-zinc-300",
-          )}
-        >
-          <Sparkles className="h-3 w-3" />
-          Fan
-        </button>
-        <button
-          type="button"
-          onClick={() => switchMode("dev")}
-          className={cn(
-            "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
-            mode === "dev"
-              ? "bg-violet-500/15 text-violet-300"
-              : "text-zinc-500 hover:text-zinc-300",
-          )}
-        >
-          <Code2 className="h-3 w-3" />
-          Rap Dev
-        </button>
+        {isAdmin ? (
+          <>
+            <button type="button" onClick={switchToFan} className={roleButtonClass("fan")}>
+              <Sparkles className="h-3 w-3" />
+              Fan
+            </button>
+            <button type="button" onClick={switchToRapper} className={roleButtonClass("rapper")}>
+              <Code2 className="h-3 w-3" />
+              Rap Dev
+            </button>
+            <button type="button" onClick={switchToProducer} className={roleButtonClass("producer")}>
+              <Music2 className="h-3 w-3" />
+              Producer
+            </button>
+          </>
+        ) : activeRole === "fan" ? (
+          <span className={roleBadgeClass}>
+            <Sparkles className="h-3 w-3" />
+            Fan
+          </span>
+        ) : activeRole === "producer" ? (
+          <span className={roleBadgeClass}>
+            <Music2 className="h-3 w-3" />
+            Producer
+          </span>
+        ) : (
+          <span className={roleBadgeClass}>
+            <Code2 className="h-3 w-3" />
+            Rap Dev
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/50 px-2.5 py-1.5">
@@ -140,9 +226,10 @@ export function UserMenu() {
 
       <RapDevVerificationDialog
         open={showRapDevVerification}
+        creatorRole={verificationRole}
         onClose={() => setShowRapDevVerification(false)}
         onApproved={() => {
-          router.push("/launch");
+          router.push(verificationRole === "producer" ? "/beat-drops" : "/launch");
           router.refresh();
         }}
       />
