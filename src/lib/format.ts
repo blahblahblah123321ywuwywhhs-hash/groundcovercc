@@ -9,15 +9,18 @@ export function formatCompactNumber(value: number): string {
 export function formatUsd(value: number, compact = false): string {
   if (!Number.isFinite(value) || value === 0) return "$0.00";
 
+  const sign = value < 0 ? "-" : "";
+  const abs = Math.abs(value);
+
   if (compact) {
-    if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
-    if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
-    if (value >= 1_000) return `$${(value / 1_000).toFixed(1)}K`;
+    if (abs >= 1_000_000_000) return `${sign}$${(abs / 1_000_000_000).toFixed(2)}B`;
+    if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
+    if (abs >= 1_000) return `${sign}$${(abs / 1_000).toFixed(1)}K`;
   }
 
-  if (value < 0.0001) return `$${value.toExponential(2)}`;
-  if (value < 1) return `$${value.toFixed(6)}`;
-  return `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  if (abs < 0.0001) return `${sign}$${abs.toExponential(2)}`;
+  if (abs < 1) return `${sign}$${abs.toFixed(6)}`;
+  return `${sign}$${abs.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 
 export function formatPercent(value: number): string {

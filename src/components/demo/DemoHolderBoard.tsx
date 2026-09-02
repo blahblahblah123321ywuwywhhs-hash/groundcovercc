@@ -19,7 +19,7 @@ import {
   type HolderBoardTabId,
 } from "@/lib/demo/layout-config";
 import { formatCompactNumber, formatUsd } from "@/lib/format";
-import { cn, percentColor } from "@/lib/utils";
+import { cn, pnlColor } from "@/lib/utils";
 
 interface DemoHolderBoardProps {
   holders: DemoHolder[];
@@ -182,7 +182,7 @@ export function DemoHolderBoard({
           )}
         >
           <p className="text-[8px] uppercase tracking-wide text-zinc-500">Your PnL</p>
-          <p className={cn("font-mono font-semibold", percentColor(pnl.totalUsd))}>
+          <p className={cn("font-mono font-semibold", pnlColor(pnl.totalUsd))}>
             {formatUsd(pnl.totalUsd, true)}
             <span className="ml-1 font-normal text-zinc-400">
               ({pnl.totalPct >= 0 ? "+" : ""}
@@ -273,7 +273,7 @@ function toHolderRow(holder: DemoHolder): RowData {
       { value: `${(Math.random() * 40 + 2).toFixed(2)} SOL`, className: "font-mono" },
       { value: formatUsd(holder.valueUsd * 0.6, true), className: "font-mono text-emerald-400/90" },
       { value: formatUsd(holder.valueUsd * 0.15, true), className: "font-mono text-rose-400/90" },
-      { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
+      { value: formatUsd(pnl, true), className: cn("font-mono font-medium", pnlColor(pnl)) },
       { value: `${formatCompactNumber(holder.balanceTokens)} DEMO`, className: "font-mono" },
       { value: "Binance", className: "text-zinc-500" },
       { value: `${holder.percentOfSupply.toFixed(1)}% · 14d`, className: "text-zinc-500" },
@@ -290,7 +290,7 @@ function toTraderRow(trade: DemoTrade, index: number): RowData {
       { value: formatUsd(trade.amountUsd * (3 + index), true), className: "font-mono" },
       { value: String(12 + index * 3), className: "font-mono" },
       { value: `${(48 + index * 3) % 70}%`, className: "font-mono" },
-      { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
+      { value: formatUsd(pnl, true), className: cn("font-mono font-medium", pnlColor(pnl)) },
     ],
   };
 }
@@ -331,7 +331,7 @@ function toUserPositionRow(portfolio: DemoPortfolio, priceUsd: number): RowData 
       { value: `${portfolio.sol.toFixed(4)} SOL`, className: "font-mono" },
       { value: formatUsd(portfolio.costBasisUsd, true), className: "font-mono text-emerald-400/90" },
       { value: formatUsd(Math.max(0, portfolio.realizedPnlUsd), true), className: "font-mono text-rose-400/90" },
-      { value: formatUsd(pnl.unrealizedUsd, true), className: cn("font-mono", percentColor(pnl.unrealizedUsd)) },
+      { value: formatUsd(pnl.unrealizedUsd, true), className: cn("font-mono font-medium", pnlColor(pnl.unrealizedUsd)) },
       {
         value: formatCompactNumber(portfolio.demoTokens),
         className: "font-mono text-zinc-300",
@@ -350,7 +350,7 @@ function toPositionRow(holder: DemoHolder, index: number): RowData {
       { value: `${(Math.random() * 20 + 1).toFixed(2)} SOL`, className: "font-mono" },
       { value: formatUsd(holder.valueUsd * 0.5, true), className: "font-mono" },
       { value: formatUsd(holder.valueUsd * 0.1, true), className: "font-mono" },
-      { value: formatUsd(pnl, true), className: cn("font-mono", percentColor(pnl)) },
+      { value: formatUsd(pnl, true), className: cn("font-mono font-medium", pnlColor(pnl)) },
       {
         value: `${formatCompactNumber(holder.balanceTokens)} · ${heldDays}`,
         className: "font-mono text-zinc-300",
