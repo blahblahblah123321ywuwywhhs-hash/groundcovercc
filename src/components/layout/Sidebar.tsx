@@ -97,7 +97,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>
     cn(
-      "flex shrink-0 items-center transition-colors",
+      "font-bookmark flex shrink-0 items-center transition-colors",
       layout.itemClass,
       fillSidebar && "min-h-0 flex-1",
       bookmarkFont ? layout.bookmarkText : layout.regularText,

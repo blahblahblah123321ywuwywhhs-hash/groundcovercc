@@ -201,6 +201,12 @@ html.native-app body {
   font-synthesis: none;
 }
 
+.sidebar-panel nav :where(a) {
+  font-family: "Proxima Nova Bold", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 .sidebar-toggle {
   transition:
     opacity 200ms ease,

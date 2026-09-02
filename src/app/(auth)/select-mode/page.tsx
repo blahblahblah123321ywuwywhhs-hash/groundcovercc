@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Code2, Loader2, Sparkles } from "lucide-react";
+import { Code2, Loader2, Music2, Sparkles } from "lucide-react";
 import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDialog";
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
@@ -24,6 +24,7 @@ export default function SelectModePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showRapDevVerification, setShowRapDevVerification] = useState(false);
+  const [devDestination, setDevDestination] = useState<"/launch" | "/beat-drops">("/launch");
 
   useEffect(() => {
     scrubUrlBar();
@@ -53,9 +54,10 @@ export default function SelectModePage() {
     }
   };
 
-  const startArtistFlow = async () => {
+  const startDevFlow = async (destination: "/launch" | "/beat-drops") => {
     setLoading(true);
     setError(null);
+    setDevDestination(destination);
 
     try {
       const access =
@@ -65,7 +67,7 @@ export default function SelectModePage() {
 
       if (access.approved && !access.isAdmin) {
         await enterRapDevMode(update);
-        router.replace("/launch");
+        router.replace(destination);
         return;
       }
 
@@ -127,9 +129,9 @@ export default function SelectModePage() {
         <button
           type="button"
           disabled={loading}
-          onClick={startArtistFlow}
+          onClick={() => startDevFlow("/launch")}
           className={cn(
-            "flex w-full items-center gap-4 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5 text-left transition",
+            "mb-4 flex w-full items-center gap-4 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5 text-left transition",
             "hover:border-violet-500/30 hover:bg-violet-500/5 disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
@@ -137,9 +139,29 @@ export default function SelectModePage() {
             <Code2 className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-zinc-200">I'm a Rap Dev / artist</h2>
+            <h2 className="font-boring-time text-base text-zinc-200">I'm a rapper</h2>
             <p className="mt-1 text-xs leading-relaxed text-zinc-500">
-              Launch tokens, drop beats, and run premieres.
+              Launch tokens, drop snippets and run premieres.
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => startDevFlow("/beat-drops")}
+          className={cn(
+            "flex w-full items-center gap-4 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5 text-left transition",
+            "hover:border-violet-500/30 hover:bg-violet-500/5 disabled:cursor-not-allowed disabled:opacity-60",
+          )}
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-zinc-400">
+            <Music2 className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="font-boring-time text-base text-zinc-200">I'm a producer</h2>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+              Drop beats for fans to bid on.
             </p>
           </div>
         </button>
@@ -162,7 +184,7 @@ export default function SelectModePage() {
         open={showRapDevVerification}
         onClose={() => setShowRapDevVerification(false)}
         onApproved={() => {
-          router.replace("/launch");
+          router.replace(devDestination);
         }}
       />
     </div>
