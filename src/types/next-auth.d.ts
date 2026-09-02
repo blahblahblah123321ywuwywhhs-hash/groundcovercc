@@ -1,5 +1,5 @@
 import type { UserMode } from "@/lib/auth/types";
-import type { RapDevStatus } from "@/lib/users/types";
+import type { CreatorRole, RapDevStatus } from "@/lib/users/types";
 
 declare module "next-auth" {
   interface Session {
@@ -13,6 +13,7 @@ declare module "next-auth" {
       isAdmin?: boolean;
       rapDevApproved?: boolean;
       rapDevStatus?: RapDevStatus;
+      creatorRole?: CreatorRole | null;
     };
   }
 
@@ -32,5 +33,6 @@ declare module "next-auth/jwt" {
     isAdmin?: boolean;
     rapDevApproved?: boolean;
     rapDevStatus?: RapDevStatus;
+    creatorRole?: CreatorRole;
   }
 }

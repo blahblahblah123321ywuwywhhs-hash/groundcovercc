@@ -16,8 +16,15 @@ import {
   requireAuth,
 } from "@/lib/security/api-guard";
 
-const requestSchema = z.object({
+const rapperRequestSchema = z.object({
+  creatorRole: z.literal("rapper").optional(),
   spotifyUrl: z.string().min(8).max(512),
+});
+
+const producerRequestSchema = z.object({
+  creatorRole: z.literal("producer"),
+  portfolioUrl: z.string().trim().min(8).max(512),
+  displayName: z.string().trim().max(80).optional(),
 });
 
 export async function GET() {
@@ -52,6 +59,8 @@ export async function GET() {
     status: user.rapDevStatus,
     approved,
     isAdmin,
+    creatorRole: user.creatorRole ?? null,
+    producerPortfolioUrl: user.producerPortfolioUrl ?? null,
     spotifyArtistName: user.spotifyArtistName ?? null,
     spotifyArtistUrl: user.spotifyArtistUrl ?? null,
     spotifyMonthlyListeners: user.spotifyMonthlyListeners ?? null,
@@ -71,11 +80,6 @@ export async function POST(request: NextRequest) {
   const bodyResult = await readJsonBody<unknown>(request);
   if (!bodyResult.ok) return bodyResult.response;
 
-  const parsed = requestSchema.safeParse(bodyResult.data);
-  if (!parsed.success) {
-    return jsonError("Invalid Spotify artist URL.");
-  }
-
   const session = await auth();
   if (!session?.user?.email) {
     return jsonError("Missing account email.", 400);
@@ -88,10 +92,41 @@ export async function POST(request: NextRequest) {
     image: session.user.image,
   });
 
-  try {
-    const artist = await fetchSpotifyArtistSnapshot(parsed.data.spotifyUrl);
+  const parsedProducer = producerRequestSchema.safeParse(bodyResult.data);
+  if (parsedProducer.success) {
+    const portfolioUrl = parsedProducer.data.portfolioUrl;
+    if (!/^https?:\/\//i.test(portfolioUrl)) {
+      return jsonError("Portfolio link must start with http:// or https://");
+    }
 
     const updated = await updateUser(authResult.session.userId, {
+      creatorRole: "producer",
+      producerPortfolioUrl: portfolioUrl,
+      name: parsedProducer.data.displayName?.trim() || undefined,
+      rapDevStatus: "pending",
+      rapDevRequestedAt: Date.now(),
+      rapDevReviewedAt: undefined,
+      rapDevReviewedBy: undefined,
+    });
+
+    return NextResponse.json({
+      status: updated?.rapDevStatus ?? "pending",
+      approved: false,
+      creatorRole: "producer",
+      producerPortfolioUrl: updated?.producerPortfolioUrl ?? portfolioUrl,
+    });
+  }
+
+  const parsedRapper = rapperRequestSchema.safeParse(bodyResult.data);
+  if (!parsedRapper.success) {
+    return jsonError("Invalid verification payload.");
+  }
+
+  try {
+    const artist = await fetchSpotifyArtistSnapshot(parsedRapper.data.spotifyUrl);
+
+    const updated = await updateUser(authResult.session.userId, {
+      creatorRole: "rapper",
       rapDevStatus: "pending",
       rapDevRequestedAt: Date.now(),
       rapDevReviewedAt: undefined,
@@ -107,6 +142,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       status: updated?.rapDevStatus ?? "pending",
       approved: false,
+      creatorRole: "rapper",
       spotifyArtistName: updated?.spotifyArtistName ?? artist.name,
       spotifyArtistUrl: updated?.spotifyArtistUrl ?? artist.artistUrl,
       spotifyMonthlyListeners: updated?.spotifyMonthlyListeners ?? artist.monthlyListeners,

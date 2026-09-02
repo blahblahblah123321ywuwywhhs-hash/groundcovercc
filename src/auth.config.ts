@@ -3,7 +3,7 @@ import { buildOAuthProviders } from "@/lib/auth/oauth-providers";
 import { isUserMode } from "@/lib/auth/types";
 import { isAdminEmail, canAccessRapDev } from "@/lib/users/admin";
 import { getSessionEmail } from "@/lib/users/session-email";
-import type { RapDevStatus } from "@/lib/users/types";
+import type { CreatorRole, RapDevStatus } from "@/lib/users/types";
 
 function getAuthSecret(): string | undefined {
   const secret =
@@ -46,6 +46,8 @@ export const authConfig = {
         );
         session.user.rapDevStatus =
           (token.rapDevStatus as RapDevStatus | undefined) ?? "none";
+        session.user.creatorRole =
+          (token.creatorRole as CreatorRole | undefined) ?? null;
         session.user.username =
           (typeof token.username === "string" ? token.username : null) ?? null;
         if (typeof token.name === "string") session.user.name = token.name;

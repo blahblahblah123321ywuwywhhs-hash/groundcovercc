@@ -17,7 +17,7 @@ import {
   MAX_SNIPPET_BODY_BYTES,
   rateLimit,
   readJsonBody,
-  requireDevMode,
+  requireProducerDevMode,
 } from "@/lib/security/api-guard";
 
 export async function GET(request: NextRequest) {
@@ -49,7 +49,7 @@ const createSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const devResult = await requireDevMode();
+  const devResult = await requireProducerDevMode();
   if (!devResult.ok) return devResult.response;
 
   const limited = rateLimit(request, devResult.session.userId, 10);
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const devResult = await requireDevMode();
+  const devResult = await requireProducerDevMode();
   if (!devResult.ok) return devResult.response;
 
   const limited = rateLimit(request, devResult.session.userId, 20);

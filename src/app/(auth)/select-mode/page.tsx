@@ -9,6 +9,7 @@ import { RapDevVerificationDialog } from "@/components/auth/RapDevVerificationDi
 import { enterRapDevMode, fetchRapDevAccess } from "@/lib/auth/rap-dev-access-client";
 import { requestModeChange } from "@/lib/auth/mode-client";
 import { getErrorMessage } from "@/lib/errors";
+import type { CreatorRole } from "@/lib/users/types";
 import { cn } from "@/lib/utils";
 
 function scrubUrlBar() {
@@ -25,6 +26,7 @@ export default function SelectModePage() {
   const [error, setError] = useState<string | null>(null);
   const [showRapDevVerification, setShowRapDevVerification] = useState(false);
   const [devDestination, setDevDestination] = useState<"/launch" | "/beat-drops">("/launch");
+  const [verificationRole, setVerificationRole] = useState<CreatorRole>("rapper");
 
   useEffect(() => {
     scrubUrlBar();
@@ -32,34 +34,31 @@ export default function SelectModePage() {
 
   useEffect(() => {
     if (status === "authenticated" && session?.user?.mode === "dev") {
-      router.replace("/launch");
+      const destination =
+        session.user.creatorRole === "producer" ? "/beat-drops" : "/launch";
+      router.replace(destination);
     }
   }, [status, session, router]);
 
-  const continueAsFan = async () => {
-    if (session?.user?.mode === "user" || !session?.user?.mode) {
-      router.replace("/");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      await requestModeChange("user");
-      await update({ mode: "user" });
-      router.replace("/");
-    } catch (err) {
-      setError(getErrorMessage(err));
-      setLoading(false);
-    }
+  const setCreatorRole = async (creatorRole: CreatorRole) => {
+    await fetch("/api/users/creator-role", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ creatorRole }),
+    });
+    await update({ mode: session?.user?.mode ?? "user" });
   };
 
   const startDevFlow = async (destination: "/launch" | "/beat-drops") => {
+    const creatorRole: CreatorRole = destination === "/beat-drops" ? "producer" : "rapper";
     setLoading(true);
     setError(null);
     setDevDestination(destination);
+    setVerificationRole(creatorRole);
 
     try {
+      await setCreatorRole(creatorRole);
+
       const access =
         session?.user?.isAdmin || session?.user?.rapDevApproved
           ? { approved: true, isAdmin: Boolean(session?.user?.isAdmin) }
@@ -73,6 +72,24 @@ export default function SelectModePage() {
 
       setLoading(false);
       setShowRapDevVerification(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setLoading(false);
+    }
+  };
+
+  const continueAsFan = async () => {
+    if (session?.user?.mode === "user" || !session?.user?.mode) {
+      router.replace("/");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      await requestModeChange("user");
+      await update({ mode: "user" });
+      router.replace("/");
     } catch (err) {
       setError(getErrorMessage(err));
       setLoading(false);
@@ -182,6 +199,7 @@ export default function SelectModePage() {
 
       <RapDevVerificationDialog
         open={showRapDevVerification}
+        creatorRole={verificationRole}
         onClose={() => setShowRapDevVerification(false)}
         onApproved={() => {
           router.replace(devDestination);

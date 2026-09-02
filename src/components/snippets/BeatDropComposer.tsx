@@ -74,9 +74,9 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
 
   return (
     <div className="rounded-2xl border border-violet-500/20 bg-[#0a0a0f] p-5">
-      <h2 className="text-base font-semibold text-zinc-100">Announce a beat or snippet</h2>
+      <h2 className="text-base font-semibold text-zinc-100">Drop a beat</h2>
       <p className="mt-1 text-sm text-zinc-500">
-        Upload unreleased audio, crop the preview, and open bidding for fans.
+        Upload an MP3, crop the preview, and open bidding for fans.
       </p>
 
       <div className="mt-4 space-y-4">
@@ -87,7 +87,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
             {file ? file.name : "Choose MP3, WAV, or WebM"}
             <input
               type="file"
-              accept="audio/*"
+              accept="audio/mpeg,audio/mp3,.mp3,audio/wav,audio/webm,audio/*"
               className="hidden"
               onChange={(event) => {
                 setFile(event.target.files?.[0] ?? null);
@@ -170,7 +170,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          Publish announcement & open bids
+          Publish beat drop & open bids
         </button>
       </div>
     </div>

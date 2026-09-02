@@ -103,6 +103,29 @@ export async function requireDevMode(): Promise<
   return { ok: true, session: { ...result.session, mode: "dev" } };
 }
 
+export async function requireProducerDevMode(): Promise<
+  { ok: true; session: AuthenticatedRequest & { mode: "dev" } } | { ok: false; response: NextResponse }
+> {
+  const devResult = await requireDevMode();
+  if (!devResult.ok) return devResult;
+
+  const session = await auth();
+  const user = await getUserById(devResult.session.userId);
+  const isAdmin = isAdminEmail(session?.user?.email ?? user?.email);
+
+  if (!isAdmin && user?.creatorRole !== "producer") {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Producer verification required to upload beat drops." },
+        { status: 403 },
+      ),
+    };
+  }
+
+  return devResult;
+}
+
 export async function requireAdmin(): Promise<
   | { ok: true; session: AuthenticatedRequest; email: string }
   | { ok: false; response: NextResponse }

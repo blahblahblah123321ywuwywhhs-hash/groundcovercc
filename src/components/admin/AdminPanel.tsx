@@ -110,7 +110,8 @@ export function AdminPanel() {
             <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-left text-xs font-medium text-zinc-500">
               <tr>
                 <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Spotify</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3">Profile / portfolio</th>
                 <th className="px-4 py-3">Listeners</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Actions</th>
@@ -123,8 +124,20 @@ export function AdminPanel() {
                     <div className="font-medium text-zinc-100">{user.name ?? "Unknown"}</div>
                     <div className="text-xs text-zinc-500">{user.email}</div>
                   </td>
+                  <td className="px-4 py-4 capitalize text-zinc-300">
+                    {user.creatorRole ?? "—"}
+                  </td>
                   <td className="px-4 py-4">
-                    {user.spotifyArtistName ? (
+                    {user.creatorRole === "producer" && user.producerPortfolioUrl ? (
+                      <a
+                        href={user.producerPortfolioUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-xs text-violet-300 hover:text-violet-200"
+                      >
+                        Open portfolio
+                      </a>
+                    ) : user.spotifyArtistName ? (
                       <div>
                         <div className="text-zinc-200">{user.spotifyArtistName}</div>
                         {user.spotifyArtistUrl && (

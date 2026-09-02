@@ -7,12 +7,14 @@ import { CheckCircle2, Loader2, Mail, Music2, X } from "lucide-react";
 import { RapDevOnboardingWizard } from "@/components/auth/RapDevOnboardingWizard";
 import { enterRapDevMode } from "@/lib/auth/rap-dev-access-client";
 import { formatCompactNumber } from "@/lib/format";
-import type { RapDevStatus } from "@/lib/users/types";
+import type { CreatorRole, RapDevStatus } from "@/lib/users/types";
 
 interface RapDevStatusResponse {
   status: RapDevStatus;
   approved: boolean;
   isAdmin?: boolean;
+  creatorRole?: CreatorRole | null;
+  producerPortfolioUrl?: string | null;
   spotifyArtistName?: string | null;
   spotifyArtistUrl?: string | null;
   spotifyMonthlyListeners?: number | null;
@@ -21,21 +23,26 @@ interface RapDevStatusResponse {
 
 interface RapDevVerificationDialogProps {
   open: boolean;
+  creatorRole?: CreatorRole;
   onClose: () => void;
   onApproved?: () => void | Promise<void>;
 }
 
 export function RapDevVerificationDialog({
   open,
+  creatorRole = "rapper",
   onClose,
   onApproved,
 }: RapDevVerificationDialogProps) {
   const { update } = useSession();
+  const isProducer = creatorRole === "producer";
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [spotifyUrl, setSpotifyUrl] = useState("");
+  const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [status, setStatus] = useState<RapDevStatusResponse | null>(null);
   const [onboardingComplete, setOnboardingComplete] = useState(false);
 
@@ -93,7 +100,15 @@ export function RapDevVerificationDialog({
       const response = await fetch("/api/users/rap-dev", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ spotifyUrl }),
+        body: JSON.stringify(
+          isProducer
+            ? {
+                creatorRole: "producer",
+                portfolioUrl,
+                displayName: displayName.trim() || undefined,
+              }
+            : { creatorRole: "rapper", spotifyUrl },
+        ),
       });
       const json = (await response.json()) as RapDevStatusResponse & { error?: string };
       if (!response.ok) {
@@ -103,6 +118,8 @@ export function RapDevVerificationDialog({
       setStatus({
         status: json.status ?? "pending",
         approved: false,
+        creatorRole: json.creatorRole ?? creatorRole,
+        producerPortfolioUrl: json.producerPortfolioUrl,
         spotifyArtistName: json.spotifyArtistName,
         spotifyArtistUrl: json.spotifyArtistUrl,
         spotifyMonthlyListeners: json.spotifyMonthlyListeners,
@@ -183,7 +200,9 @@ export function RapDevVerificationDialog({
           )}
         </div>
 
-        <h2 className="font-boring-time text-3xl text-zinc-100">Rap Dev</h2>
+        <h2 className="font-boring-time text-3xl text-zinc-100">
+          {isProducer ? "Producer verification" : "Rap Dev"}
+        </h2>
 
         {loading ? (
           <div className="mt-6 flex justify-center text-zinc-500">
@@ -193,8 +212,10 @@ export function RapDevVerificationDialog({
           <div className="mt-4 space-y-4">
             <p className="text-sm text-zinc-400">
               {status.isAdmin
-                ? "Admin access — you're verified for Rap Dev without Spotify review."
-                : "Your account is approved for Rap Dev."}
+                ? "Admin access — you're verified without review."
+                : isProducer
+                  ? "Your producer account is approved. You can upload MP3 beat drops."
+                  : "Your account is approved for Rap Dev."}
             </p>
             {status.spotifyArtistName && (
               <p className="text-sm text-violet-300">{status.spotifyArtistName}</p>
@@ -205,14 +226,26 @@ export function RapDevVerificationDialog({
               disabled={submitting}
               className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
             >
-              {submitting ? "Switching..." : "Enter Rap Dev"}
+              {submitting
+                ? "Switching..."
+                : isProducer
+                  ? "Enter producer mode"
+                  : "Enter Rap Dev"}
             </button>
           </div>
         ) : status?.status === "pending" ? (
           <div className="mt-4 space-y-3">
             <p className="text-sm text-zinc-400">
-              Request submitted. An admin will review your Spotify profile.
+              {isProducer
+                ? "Producer request submitted. An admin will review your portfolio link."
+                : "Request submitted. An admin will review your Spotify profile."}
             </p>
+            {status.producerPortfolioUrl && (
+              <div className="rounded-lg border border-purple-900/25 bg-zinc-900/50 p-3 text-left text-sm">
+                <p className="font-medium text-zinc-200">Portfolio</p>
+                <p className="mt-1 break-all text-violet-300">{status.producerPortfolioUrl}</p>
+              </div>
+            )}
             {status.spotifyArtistName && (
               <div className="rounded-lg border border-purple-900/25 bg-zinc-900/50 p-3 text-left text-sm">
                 <p className="font-medium text-zinc-200">{status.spotifyArtistName}</p>
@@ -232,26 +265,52 @@ export function RapDevVerificationDialog({
         ) : status?.status === "rejected" ? (
           <div className="mt-4 space-y-4">
             <p className="text-sm text-rose-300">
-              Your Rap Dev request was not approved. Submit a new Spotify artist link below.
+              {isProducer
+                ? "Your producer request was not approved. Submit an updated portfolio link below."
+                : "Your Rap Dev request was not approved. Submit a new Spotify artist link below."}
             </p>
-            <SpotifyRequestForm
-              spotifyUrl={spotifyUrl}
-              setSpotifyUrl={setSpotifyUrl}
-              submitting={submitting}
-              onSubmit={submitRequest}
-            />
+            {isProducer ? (
+              <ProducerRequestForm
+                portfolioUrl={portfolioUrl}
+                setPortfolioUrl={setPortfolioUrl}
+                displayName={displayName}
+                setDisplayName={setDisplayName}
+                submitting={submitting}
+                onSubmit={submitRequest}
+              />
+            ) : (
+              <SpotifyRequestForm
+                spotifyUrl={spotifyUrl}
+                setSpotifyUrl={setSpotifyUrl}
+                submitting={submitting}
+                onSubmit={submitRequest}
+              />
+            )}
           </div>
         ) : (
           <div className="mt-4 space-y-4">
             <p className="text-sm text-zinc-400">
-              Paste your Spotify artist link. We pull monthly listeners for admin review.
+              {isProducer
+                ? "Share a portfolio link so we can verify you as a producer. Once approved, you can upload MP3 beat drops."
+                : "Paste your Spotify artist link. We pull monthly listeners for admin review."}
             </p>
-            <SpotifyRequestForm
-              spotifyUrl={spotifyUrl}
-              setSpotifyUrl={setSpotifyUrl}
-              submitting={submitting}
-              onSubmit={submitRequest}
-            />
+            {isProducer ? (
+              <ProducerRequestForm
+                portfolioUrl={portfolioUrl}
+                setPortfolioUrl={setPortfolioUrl}
+                displayName={displayName}
+                setDisplayName={setDisplayName}
+                submitting={submitting}
+                onSubmit={submitRequest}
+              />
+            ) : (
+              <SpotifyRequestForm
+                spotifyUrl={spotifyUrl}
+                setSpotifyUrl={setSpotifyUrl}
+                submitting={submitting}
+                onSubmit={submitRequest}
+              />
+            )}
           </div>
         )}
 
@@ -269,6 +328,56 @@ export function RapDevVerificationDialog({
       </div>
     </div>,
     document.body,
+  );
+}
+
+function ProducerRequestForm({
+  portfolioUrl,
+  setPortfolioUrl,
+  displayName,
+  setDisplayName,
+  submitting,
+  onSubmit,
+}: {
+  portfolioUrl: string;
+  setPortfolioUrl: (value: string) => void;
+  displayName: string;
+  setDisplayName: (value: string) => void;
+  submitting: boolean;
+  onSubmit: () => void;
+}) {
+  return (
+    <div className="space-y-3 text-left">
+      <label className="block text-xs text-zinc-500">
+        Producer name (optional)
+        <input
+          value={displayName}
+          onChange={(event) => setDisplayName(event.target.value)}
+          placeholder="Your producer name"
+          className="mt-1 w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+        />
+      </label>
+      <label className="block text-xs text-zinc-500">
+        Portfolio link
+        <div className="mt-1 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2">
+          <Music2 className="h-4 w-4 shrink-0 text-violet-400" />
+          <input
+            value={portfolioUrl}
+            onChange={(event) => setPortfolioUrl(event.target.value)}
+            placeholder="BeatStars, SoundCloud, Linktree, or website"
+            className="w-full bg-transparent text-sm text-zinc-100 outline-none"
+          />
+        </div>
+      </label>
+      <button
+        type="button"
+        onClick={onSubmit}
+        disabled={submitting || portfolioUrl.trim().length < 8}
+        className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
+      >
+        {submitting ? "Submitting..." : "Submit for review"}
+      </button>
+    </div>
   );
 }
 

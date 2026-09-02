@@ -12,6 +12,10 @@ import { cn } from "@/lib/utils";
 export function BeatDropsBoard() {
   const { data: session } = useSession();
   const isDev = session?.user?.mode === "dev";
+  const canUpload =
+    isDev &&
+    Boolean(session?.user?.rapDevApproved) &&
+    (Boolean(session?.user?.isAdmin) || session?.user?.creatorRole === "producer");
   const [snippets, setSnippets] = useState<BeatSnippetPublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(Date.now());
@@ -48,7 +52,13 @@ export function BeatDropsBoard() {
 
   return (
     <div className="space-y-6">
-      {isDev && <BeatDropComposer onCreated={refresh} />}
+      {canUpload && <BeatDropComposer onCreated={refresh} />}
+
+      {isDev && !canUpload && (
+        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-3 text-sm text-zinc-500">
+          Beat drop uploads unlock after producer verification is approved.
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center py-16 text-zinc-500">

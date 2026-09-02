@@ -71,6 +71,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         token.rapDevApproved = canAccessRapDev(user.email, record.rapDevStatus);
         token.rapDevStatus = record.rapDevStatus;
+        token.creatorRole = record.creatorRole ?? undefined;
         token.isAdmin = isAdminEmail(user.email);
       }
 
@@ -80,6 +81,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           const email = record.email ?? (typeof token.email === "string" ? token.email : undefined);
           token.rapDevApproved = canAccessRapDev(email, record.rapDevStatus);
           token.rapDevStatus = record.rapDevStatus;
+          token.creatorRole = record.creatorRole ?? undefined;
           token.username = record.username ?? undefined;
           token.name = record.username ?? record.name ?? token.name;
           token.picture = record.image ?? token.picture;
