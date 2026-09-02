@@ -153,8 +153,8 @@ export function stepBubblePhysics(nodes: BubbleNode[], width: number, height: nu
     node.vy += (cy - node.y) * 0.00003;
     node.vx += Math.sin(Date.now() / 1200 + node.r) * 0.002;
     node.vy += Math.cos(Date.now() / 1400 + node.r) * 0.002;
-    node.vx *= 0.94;
-    node.vy *= 0.94;
+    node.vx *= 0.96;
+    node.vy *= 0.96;
     node.x += node.vx;
     node.y += node.vy;
 

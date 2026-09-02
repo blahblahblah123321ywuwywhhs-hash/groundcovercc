@@ -24,6 +24,7 @@ import {
 import { WatchlistButton } from "@/components/watchlist/WatchlistButton";
 import { formatCompactNumber, formatUsd, shortenAddress } from "@/lib/format";
 import { artistRoutePath } from "@/lib/spotify/artist-id";
+import { ARTIST_FILL, ARTIST_RING } from "@/lib/bubbles/theme";
 import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import type { TokenRow } from "@/lib/types";
 import { cn, percentColor } from "@/lib/utils";
@@ -47,10 +48,6 @@ const SORTS: { id: SearchSort; label: string }[] = [
   { id: "change", label: "24h" },
   { id: "age", label: "Age" },
 ];
-
-const ARTIST_RING = "rgba(167,139,250,0.55)";
-const ARTIST_FILL =
-  "radial-gradient(circle at 30% 28%, rgba(139,92,246,0.38), rgba(18,10,36,0.94) 72%)";
 
 function artistInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -438,7 +435,7 @@ function ArtistResults({
   if (!query.trim()) {
     return (
       <div className="px-4 py-8 text-center text-sm text-zinc-500">
-        <Music2 className="mx-auto mb-2 h-5 w-5 text-violet-400" />
+        <Music2 className="mx-auto mb-2 h-5 w-5 text-zinc-400" />
         Type an artist name — try Drake, Travis Scott, or SZA.
       </div>
     );
@@ -473,7 +470,7 @@ function ArtistResults({
               unoptimized
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-violet-200">
+            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-zinc-300">
               {artistInitials(artist.name)}
             </div>
           )}
@@ -481,7 +478,7 @@ function ArtistResults({
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-medium text-zinc-100">{artist.name}</p>
-        <p className="text-xs text-violet-300/80">{artist.genreLabel}</p>
+        <p className="text-xs text-zinc-500">{artist.genreLabel}</p>
         <p className="mt-0.5 text-[10px] text-zinc-500">
           {artist.monthlyListeners
             ? `${formatCompactNumber(artist.monthlyListeners)} monthly listeners`

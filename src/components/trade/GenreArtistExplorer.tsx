@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, Music2, RefreshCw } from "lucide-react";
 import type { SpotifyBrowseArtist } from "@/lib/spotify/browse";
 import { artistRoutePath } from "@/lib/spotify/artist-id";
+import { ARTIST_FILL, ARTIST_RING, artistBubbleShadow } from "@/lib/bubbles/theme";
 import { cn } from "@/lib/utils";
 
 interface GenreOption {
@@ -17,11 +18,6 @@ interface GenreArtistExplorerProps {
   className?: string;
   compact?: boolean;
 }
-
-const ARTIST_RING = "rgba(167,139,250,0.55)";
-const ARTIST_GLOW = "rgba(139,92,246,0.4)";
-const ARTIST_FILL =
-  "radial-gradient(circle at 30% 28%, rgba(139,92,246,0.38), rgba(18,10,36,0.94) 72%)";
 
 function artistInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -49,7 +45,7 @@ function ArtistBubble({ artist, size = "md" }: { artist: SpotifyBrowseArtist; si
           height: diameter,
           borderColor: ARTIST_RING,
           background: ARTIST_FILL,
-          boxShadow: `0 0 22px ${ARTIST_GLOW}, inset 0 0 14px rgba(255,255,255,0.04)`,
+          boxShadow: artistBubbleShadow(),
         }}
       >
         <div className={cn("relative overflow-hidden rounded-full bg-black/30", avatar)}>
@@ -62,7 +58,7 @@ function ArtistBubble({ artist, size = "md" }: { artist: SpotifyBrowseArtist; si
               unoptimized
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-violet-200">
+            <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-zinc-300">
               {artistInitials(artist.name)}
             </div>
           )}
@@ -70,13 +66,13 @@ function ArtistBubble({ artist, size = "md" }: { artist: SpotifyBrowseArtist; si
       </div>
       <span
         className={cn(
-          "max-w-[5rem] truncate font-medium text-zinc-200 group-hover:text-violet-200",
+          "max-w-[5rem] truncate font-medium text-zinc-200 group-hover:text-zinc-100",
           size === "sm" ? "text-[10px]" : "text-[11px]",
         )}
       >
         {artist.name}
       </span>
-      <span className="max-w-[5rem] truncate text-[10px] text-violet-300/70">{artist.genreLabel}</span>
+      <span className="max-w-[5rem] truncate text-[10px] text-zinc-500">{artist.genreLabel}</span>
     </button>
   );
 }

@@ -35,15 +35,16 @@ import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
 import { artistRoutePath, resolveArtistRouteId } from "@/lib/spotify/artist-id";
+import {
+  ARTIST_FILL,
+  ARTIST_HIGHLIGHT_RING,
+  ARTIST_RING,
+  artistBubbleShadow,
+} from "@/lib/bubbles/theme";
 import { cn, percentColor } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
 const FEED_TAB: BubbleFeedTab = "verified";
-
-const ARTIST_RING = "rgba(167,139,250,0.55)";
-const ARTIST_GLOW = "rgba(139,92,246,0.4)";
-const ARTIST_FILL =
-  "radial-gradient(circle at 30% 28%, rgba(139,92,246,0.38), rgba(18,10,36,0.94) 72%)";
 
 function artistInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -281,7 +282,7 @@ export function CryptoBubblesHome() {
       {isFanSimple && <PracticeModeCard />}
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
-        <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-300">
+        <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
           Filter bubbles with the menus above
         </span>
         {artistsSource === "fallback" && (
@@ -327,19 +328,17 @@ export function CryptoBubblesHome() {
                   type="button"
                   onClick={() => router.push(artistRoutePath(artist))}
                   className={cn(
-                    "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-transform hover:scale-[1.04]",
-                    isHighlighted && "ring-2 ring-amber-400/80 ring-offset-2 ring-offset-[#030305]",
+                    "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border text-center transition-[transform,box-shadow] duration-300 ease-out will-change-transform hover:scale-[1.04]",
+                    isHighlighted && "ring-2 ring-zinc-300/80 ring-offset-2 ring-offset-[#030305]",
                   )}
                   style={{
                     left: node.x,
                     top: node.y,
                     width: node.r * 2,
                     height: node.r * 2,
-                    borderColor: isHighlighted ? "rgba(251,191,36,0.85)" : ARTIST_RING,
+                    borderColor: isHighlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING,
                     background: ARTIST_FILL,
-                    boxShadow: isHighlighted
-                      ? `0 0 36px rgba(251,191,36,0.55), inset 0 0 18px rgba(255,255,255,0.06)`
-                      : `0 0 28px ${ARTIST_GLOW}, inset 0 0 18px rgba(255,255,255,0.04)`,
+                    boxShadow: artistBubbleShadow(isHighlighted),
                   }}
                   title={`${artist.name} · ${caption}`}
                 >
@@ -353,7 +352,7 @@ export function CryptoBubblesHome() {
                         unoptimized
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-violet-200">
+                      <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-zinc-300">
                         {artistInitials(artist.name)}
                       </div>
                     )}
@@ -361,7 +360,7 @@ export function CryptoBubblesHome() {
                   <span className="max-w-[5.5rem] truncate px-1 text-xs font-semibold leading-none text-zinc-50">
                     {artist.name.split(" ")[0]}
                   </span>
-                  <span className="mt-1 max-w-[5.5rem] truncate px-1 text-[10px] text-violet-300/90">
+                  <span className="mt-1 max-w-[5.5rem] truncate px-1 text-[10px] text-zinc-400">
                     {caption}
                   </span>
                 </button>
