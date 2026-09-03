@@ -1,14 +1,13 @@
 import type { BubbleNode } from "@/lib/bubbles/layout";
 
-/** Angular samples for elastic warp; doubled twice via Chaikin → 1024 outline points. */
-export const WARP_RADIUS_SAMPLES = 256;
-const CHAIKIN_PASSES = 2;
-const CONTACT_PAD = 6;
+export const WARP_RADIUS_SAMPLES = 96;
+const CONTACT_RANGE = 4;
 const WALL_PAD = 10;
-const ELASTIC_BLEND = 0.16;
-const ELASTIC_BLEND_DRAG = 0.28;
-const SPRING_STOP_DIST = 4;
-const SPRING_STOP_STRENGTH = 0.035;
+const ELASTIC_BLEND = 0.22;
+const ELASTIC_BLEND_DRAG = 0.32;
+const SPRING_STOP_DIST = 6;
+const SPRING_STOP_STRENGTH = 0.03;
+const SPRING_DURATION = 1.15;
 
 export function createSoftBodyState() {
   return {
@@ -22,18 +21,11 @@ export function createWarpRadii(radius: number): Float32Array {
   return radii;
 }
 
-export function resetBubbleWarpRadii(node: BubbleNode): void {
-  if (!node.warpRadii || node.warpRadii.length !== WARP_RADIUS_SAMPLES) {
-    node.warpRadii = createWarpRadii(node.r);
-    return;
-  }
-  node.warpRadii.fill(node.r);
-}
-
 export function clearBubbleSpring(node: BubbleNode): void {
   node.anchorX = undefined;
   node.anchorY = undefined;
   node.springStrength = 0;
+  node.springElapsed = 0;
 }
 
 export function startBubbleSpring(
@@ -48,32 +40,16 @@ export function startBubbleSpring(
   node.anchorX = anchorX;
   node.anchorY = anchorY;
   node.springStrength = 1;
+  node.springElapsed = 0;
 
-  const toAnchorX = anchorX - node.x;
-  const toAnchorY = anchorY - node.y;
-  const toCenterX = centerX - node.x;
-  const toCenterY = centerY - node.y;
-  const anchorDist = Math.hypot(toAnchorX, toAnchorY) || 1;
-  const centerDist = Math.hypot(toCenterX, toCenterY) || 1;
+  const targetX = anchorX * 0.55 + centerX * 0.45;
+  const targetY = anchorY * 0.55 + centerY * 0.45;
+  const dx = targetX - node.x;
+  const dy = targetY - node.y;
+  const dist = Math.hypot(dx, dy) || 1;
 
-  node.vx += (toAnchorX / anchorDist) * Math.min(anchorDist * 0.055, 5.5);
-  node.vy += (toAnchorY / anchorDist) * Math.min(anchorDist * 0.055, 5.5);
-  node.vx += (toCenterX / centerDist) * 0.8;
-  node.vy += (toCenterY / centerDist) * 0.8;
-}
-
-function rayToCircleRadius(localAngle: number, dist: number, circleR: number): number | null {
-  const cosA = Math.cos(localAngle);
-  const b = -2 * dist * cosA;
-  const c = dist * dist - circleR * circleR;
-  const discriminant = b * b - 4 * c;
-  if (discriminant < 0) return null;
-
-  const sqrtD = Math.sqrt(discriminant);
-  const t1 = (-b - sqrtD) / 2;
-  const t2 = (-b + sqrtD) / 2;
-  const hits = [t1, t2].filter((value) => value > 0);
-  return hits.length > 0 ? Math.min(...hits) : null;
+  node.vx = (dx / dist) * Math.min(dist * 0.2, 14);
+  node.vy = (dy / dist) * Math.min(dist * 0.2, 14);
 }
 
 function wallRadiusAtAngle(
@@ -103,8 +79,9 @@ function targetRadiusAtAngle(
 ): number {
   if (node.fx != null) return node.r;
 
-  let radius = node.r;
-  let bulge = 0;
+  let squash = 0;
+  let bulgeX = 0;
+  let bulgeY = 0;
 
   for (const other of nodes) {
     if (other.id === node.id) continue;
@@ -113,70 +90,73 @@ function targetRadiusAtAngle(
     const dy = other.y - node.y;
     const dist = Math.hypot(dx, dy);
     const sumR = node.r + other.r;
-    if (dist >= sumR + CONTACT_PAD) continue;
+    if (dist >= sumR + CONTACT_RANGE) continue;
 
-    const otherAngle = Math.atan2(dy, dx);
-    const localAngle = Math.atan2(
-      Math.sin(angle - otherAngle),
-      Math.cos(angle - otherAngle),
-    );
     const overlap = Math.max(0, sumR - dist);
-    const wrapRadius = rayToCircleRadius(localAngle, dist, other.r);
-    const facing = Math.cos(localAngle);
+    const pressure = Math.min(1, overlap / (sumR * 0.45));
+    const otherAngle = Math.atan2(dy, dx);
+    const alignment = Math.cos(angle - otherAngle);
 
-    if (wrapRadius != null && overlap > 0 && facing > -0.35) {
-      radius = Math.min(radius, wrapRadius * 0.9995);
-    }
-
-    if (facing < 0) {
-      bulge = Math.max(
-        bulge,
-        overlap * 0.82 * (0.35 + 0.65 * Math.min(1, -facing)),
-      );
+    if (alignment > 0) {
+      squash = Math.max(squash, pressure * alignment ** 1.6 * 0.22);
+    } else {
+      const away = -alignment;
+      bulgeX += (-dx / (dist || 1)) * pressure * away;
+      bulgeY += (-dy / (dist || 1)) * pressure * away;
     }
   }
 
   const wallDist = wallRadiusAtAngle(node, angle, width, height);
-  if (wallDist < node.r + CONTACT_PAD) {
-    radius = Math.min(radius, wallDist * 0.996);
-    if (wallDist < node.r) {
-      bulge = Math.max(bulge, (node.r - wallDist) * 0.95);
+  if (wallDist < node.r + CONTACT_RANGE) {
+    const wallPressure = Math.min(1, (node.r + CONTACT_RANGE - wallDist) / (node.r * 0.55));
+    if (wallDist <= node.r) {
+      squash = Math.max(squash, wallPressure * 0.16);
     }
   }
 
-  radius = Math.max(radius, node.r + bulge);
-  return Math.max(node.r * 0.28, Math.min(node.r * 2.15, radius));
+  const bulgeMag = Math.hypot(bulgeX, bulgeY);
+  let bulgeBoost = 0;
+  if (bulgeMag > 0.001) {
+    const bulgeAngle = Math.atan2(bulgeY, bulgeX);
+    bulgeBoost = bulgeMag * 0.16 * Math.max(0, Math.cos(angle - bulgeAngle));
+  }
+
+  const radius = node.r * (1 - squash) + node.r * bulgeBoost;
+  return Math.max(node.r * 0.82, Math.min(node.r * 1.18, radius));
 }
 
-function chaikinClosed(points: Array<{ x: number; y: number }>, passes: number) {
-  let current = points;
+function smoothRadiiInPlace(radii: Float32Array, passes = 4): void {
+  const count = radii.length;
+  const scratch = new Float32Array(count);
+
   for (let pass = 0; pass < passes; pass += 1) {
-    const next: Array<{ x: number; y: number }> = [];
-    const count = current.length;
     for (let index = 0; index < count; index += 1) {
-      const p0 = current[index]!;
-      const p1 = current[(index + 1) % count]!;
-      next.push({
-        x: p0.x * 0.75 + p1.x * 0.25,
-        y: p0.y * 0.75 + p1.y * 0.25,
-      });
-      next.push({
-        x: p0.x * 0.25 + p1.x * 0.75,
-        y: p0.y * 0.25 + p1.y * 0.75,
-      });
+      const prev = radii[(index - 1 + count) % count]!;
+      const curr = radii[index]!;
+      const next = radii[(index + 1) % count]!;
+      scratch[index] = prev * 0.2 + curr * 0.6 + next * 0.2;
     }
-    current = next;
+    radii.set(scratch);
   }
-  return current;
 }
 
-function densePolygonPath(points: Array<{ x: number; y: number }>): string {
-  if (points.length === 0) return "";
-  let path = `M ${points[0]!.x.toFixed(1)} ${points[0]!.y.toFixed(1)}`;
-  for (let index = 1; index < points.length; index += 1) {
-    const point = points[index]!;
-    path += ` L ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+function smoothClosedBezierPath(points: Array<{ x: number; y: number }>): string {
+  const count = points.length;
+  if (count < 3) return "";
+
+  let path = `M ${points[0]!.x.toFixed(2)} ${points[0]!.y.toFixed(2)}`;
+  for (let index = 0; index < count; index += 1) {
+    const previous = points[(index - 1 + count) % count]!;
+    const current = points[index]!;
+    const next = points[(index + 1) % count]!;
+    const afterNext = points[(index + 2) % count]!;
+    const cp1x = current.x + (next.x - previous.x) / 6;
+    const cp1y = current.y + (next.y - previous.y) / 6;
+    const cp2x = next.x - (afterNext.x - current.x) / 6;
+    const cp2y = next.y - (afterNext.y - current.y) / 6;
+    path += ` C ${cp1x.toFixed(2)} ${cp1y.toFixed(2)}, ${cp2x.toFixed(2)} ${cp2y.toFixed(2)}, ${next.x.toFixed(2)} ${next.y.toFixed(2)}`;
   }
+
   return `${path} Z`;
 }
 
@@ -191,7 +171,7 @@ function outlinePointsFromRadii(node: BubbleNode, radii: Float32Array): Array<{ 
       y: node.y + Math.sin(angle) * radius,
     });
   }
-  return chaikinClosed(points, CHAIKIN_PASSES);
+  return points;
 }
 
 export function updateBubbleElasticWarps(
@@ -218,6 +198,8 @@ export function updateBubbleElasticWarps(
       const current = node.warpRadii[index] ?? node.r;
       node.warpRadii[index] = current + (target - current) * blend;
     }
+
+    smoothRadiiInPlace(node.warpRadii, 2);
   }
 }
 
@@ -244,22 +226,25 @@ export function computeBubbleVisualCenter(node: BubbleNode): { x: number; y: num
 export function computeBubbleOutlinePath(node: BubbleNode): string {
   const radii = node.warpRadii;
   if (!radii || radii.length === 0) {
-    const fallback = outlinePointsFromRadii(node, createWarpRadii(node.r));
-    return densePolygonPath(fallback);
+    return smoothClosedBezierPath(outlinePointsFromRadii(node, createWarpRadii(node.r)));
   }
 
-  return densePolygonPath(outlinePointsFromRadii(node, radii));
+  return smoothClosedBezierPath(outlinePointsFromRadii(node, radii));
 }
 
 export function isBubbleWarped(node: BubbleNode): boolean {
   if (node.fx != null || !node.warpRadii) return false;
 
-  for (let index = 0; index < node.warpRadii.length; index += 16) {
+  for (let index = 0; index < node.warpRadii.length; index += 12) {
     const radius = node.warpRadii[index] ?? node.r;
-    if (Math.abs(radius - node.r) > 1.2) return true;
+    if (Math.abs(radius - node.r) > 0.8) return true;
   }
 
   return false;
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - (1 - t) ** 3;
 }
 
 export function createBubbleSpringForce(dimensions: { width: number; height: number }) {
@@ -272,30 +257,28 @@ export function createBubbleSpringForce(dimensions: { width: number; height: num
     for (const node of nodes) {
       if (!node.springStrength || node.anchorX == null || node.anchorY == null) continue;
 
-      const toAnchorX = node.anchorX - node.x;
-      const toAnchorY = node.anchorY - node.y;
-      const anchorDist = Math.hypot(toAnchorX, toAnchorY);
+      node.springElapsed = (node.springElapsed ?? 0) + 0.018;
+      const progress = Math.min(1, node.springElapsed / SPRING_DURATION);
+      const eased = easeOutCubic(progress);
 
-      if (anchorDist < SPRING_STOP_DIST) {
-        node.springStrength *= 0.86;
-        if (node.springStrength < SPRING_STOP_STRENGTH) {
-          clearBubbleSpring(node);
-        }
+      const goalX = node.anchorX * (1 - eased) + centerX * eased;
+      const goalY = node.anchorY * (1 - eased) + centerY * eased;
+      const dx = goalX - node.x;
+      const dy = goalY - node.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (progress >= 1 && dist < SPRING_STOP_DIST) {
+        clearBubbleSpring(node);
         continue;
       }
 
-      const centerBlend = 0.28;
-      const targetX = node.anchorX * (1 - centerBlend) + centerX * centerBlend;
-      const targetY = node.anchorY * (1 - centerBlend) + centerY * centerBlend;
-      const dx = targetX - node.x;
-      const dy = targetY - node.y;
-      const pull = 0.14 * node.springStrength * Math.max(alpha, 0.35);
-
+      const pull = (0.07 * (1 - eased * 0.9) + 0.012) * node.springStrength * Math.max(alpha, 0.3);
       node.vx += dx * pull;
       node.vy += dy * pull;
-      node.vx -= node.vx * 0.018;
-      node.vy -= node.vy * 0.018;
-      node.springStrength *= 0.9985;
+
+      const drag = 0.01 + eased * 0.06;
+      node.vx *= 1 - drag;
+      node.vy *= 1 - drag;
     }
   }
 
@@ -310,7 +293,7 @@ export function hasActiveBubbleMotion(nodes: BubbleNode[]): boolean {
   return nodes.some(
     (node) =>
       (node.springStrength ?? 0) > SPRING_STOP_STRENGTH ||
-      Math.hypot(node.vx, node.vy) > 0.25 ||
+      Math.hypot(node.vx, node.vy) > 0.2 ||
       isBubbleWarped(node),
   );
 }

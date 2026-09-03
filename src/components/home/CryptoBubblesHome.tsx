@@ -328,7 +328,7 @@ export function CryptoBubblesHome() {
         canvasSize.width,
         canvasSize.height,
       );
-      simulationRef.current?.velocityDecay(0.28).alpha(0.85).restart();
+      simulationRef.current?.velocityDecay(0.32).alpha(0.78).restart();
 
       if (!drag.moved) {
         if (drag.node.kind === "artist" && drag.node.artist) {
@@ -426,7 +426,7 @@ export function CryptoBubblesHome() {
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
-          Drag to squish · blobs wrap on contact
+          Drag bubbles · release eases back to center
         </span>
         {artistsSource === "fallback" && (
           <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>

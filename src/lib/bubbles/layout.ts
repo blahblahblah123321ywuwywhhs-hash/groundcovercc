@@ -38,6 +38,7 @@ export interface BubbleNode {
   anchorX?: number;
   anchorY?: number;
   springStrength: number;
+  springElapsed?: number;
   warpRadii: Float32Array;
 }
 
