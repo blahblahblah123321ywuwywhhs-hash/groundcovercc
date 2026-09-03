@@ -23,12 +23,20 @@ import {
   fanBuyButtonLabel,
   fanSellButtonLabel,
   fanSideLabel,
+  FAN_STARTER_SOL_AMOUNTS,
   hasCompletedRealBuy,
   markRealBuyCompleted,
 } from "@/lib/experience/fan-copy";
+import {
+  evaluateFanSwapGuardrails,
+  fanSlippageBps,
+  recordFanBuySpend,
+} from "@/lib/experience/fan-safety";
+import type { MarketMode } from "@/lib/experience/market-modes";
+import { FanSellConfirmDialog } from "@/components/trade/FanSellConfirmDialog";
 import { cn } from "@/lib/utils";
 
-const SELL_PERCENTAGES = [25, 50, 100] as const;
+const PRO_SELL_PERCENTAGES = [25, 50, 100] as const;
 
 interface SwapPanelProps {
   token: TokenDetail;
@@ -38,6 +46,7 @@ interface SwapPanelProps {
   swapDisabled?: boolean;
   buyDisabled?: boolean;
   disabledMessage?: string;
+  marketMode?: MarketMode;
 }
 
 type Side = "buy" | "sell";
@@ -57,6 +66,7 @@ export function SwapPanel({
   swapDisabled = false,
   buyDisabled = false,
   disabledMessage,
+  marketMode = "hoard",
 }: SwapPanelProps) {
   const { publicKey, signTransaction, connected } = useWallet();
   const { connection } = useConnection();
@@ -78,11 +88,15 @@ export function SwapPanel({
   const [solBalance, setSolBalance] = useState(0);
   const [tokenBalance, setTokenBalance] = useState(0);
   const [tokenDecimals, setTokenDecimals] = useState(6);
+  const [sellConfirmOpen, setSellConfirmOpen] = useState(false);
 
   const inputMint = side === "buy" ? SOL_MINT : token.address;
   const outputMint = side === "buy" ? token.address : SOL_MINT;
-  const quickBuyAmounts = settings.buyOrderPresets;
+  const quickBuyAmounts = isFanSimple
+    ? [...FAN_STARTER_SOL_AMOUNTS]
+    : settings.buyOrderPresets;
   const showFirstBuyHint = isFanSimple && side === "buy" && !firstBuyDone;
+  const fanSlippagePct = (fanSlippageBps(marketMode) / 100).toFixed(1);
 
   const rawAmount = useMemo(() => {
     if (side === "buy") return toLamports(amount);
@@ -128,11 +142,15 @@ export function SwapPanel({
     setError(null);
 
     try {
+      const slippageBps = isFanSimple
+        ? fanSlippageBps(marketMode)
+        : Math.round(parseNumber(slippage) * 100);
+
       const params = new URLSearchParams({
         inputMint,
         outputMint,
         amount: rawAmount,
-        slippageBps: String(Math.round(parseNumber(slippage) * 100)),
+        slippageBps: String(slippageBps),
       });
 
       const res = await fetch(`/api/quote?${params.toString()}`);
@@ -154,7 +172,7 @@ export function SwapPanel({
     } finally {
       setLoadingQuote(false);
     }
-  }, [amount, inputMint, outputMint, rawAmount, slippage]);
+  }, [amount, inputMint, outputMint, rawAmount, slippage, isFanSimple, marketMode]);
 
   useEffect(() => {
     setSide(initialSide);
@@ -176,6 +194,12 @@ export function SwapPanel({
         // Fee display is optional.
       });
   }, []);
+
+  useEffect(() => {
+    if (isFanSimple) {
+      setSlippage(fanSlippagePct);
+    }
+  }, [isFanSimple, fanSlippagePct, marketMode]);
 
   useEffect(() => {
     const timer = setTimeout(fetchQuote, 400);
@@ -205,7 +229,25 @@ export function SwapPanel({
     setAmount(value === 0 ? "0" : value.toFixed(Math.min(tokenDecimals, 6)));
   };
 
-  const executeSwap = async () => {
+  const amountNum = parseNumber(amount);
+  const sellPercentOfBalance =
+    side === "sell" && tokenBalance > 0 ? (amountNum / tokenBalance) * 100 : 0;
+
+  const fanGuardrails = isFanSimple
+    ? evaluateFanSwapGuardrails({
+        side,
+        amountSol: side === "buy" ? amountNum : 0,
+        sellPercentOfBalance,
+        priceImpactPct: quote?.priceImpactPct ?? null,
+        liquidityUsd: token.liquidityUsd,
+        trustLevel: trust?.level,
+        priceChange24h: token.priceChange24h,
+        marketMode,
+        isFirstBuy: side === "buy" && !firstBuyDone,
+      })
+    : null;
+
+  const runSwap = async () => {
     if (!connected || !publicKey || !signTransaction || !quote) {
       setError("Connect your wallet to trade");
       return;
@@ -271,6 +313,9 @@ export function SwapPanel({
         });
         markRealBuyCompleted();
         setFirstBuyDone(true);
+        if (isFanSimple) {
+          recordFanBuySpend(amountInNum);
+        }
       }
 
       notifyVaultRefresh();
@@ -328,12 +373,31 @@ export function SwapPanel({
       setStatus(null);
     } finally {
       setSwapping(false);
+      setSellConfirmOpen(false);
     }
+  };
+
+  const executeSwap = () => {
+    if (fanGuardrails && !fanGuardrails.canProceed) {
+      setError(fanGuardrails.blockedReason);
+      return;
+    }
+    if (fanGuardrails?.needsSellConfirm && side === "sell") {
+      setSellConfirmOpen(true);
+      return;
+    }
+    void runSwap();
   };
 
   useEffect(() => {
     if (buyDisabled && side === "buy") setSide("sell");
   }, [buyDisabled, side]);
+
+  const sellPercentages = isFanSimple
+    ? marketMode === "chart"
+      ? ([25, 50, 100] as const)
+      : ([25, 50] as const)
+    : PRO_SELL_PERCENTAGES;
 
   const content = (
     <>
@@ -343,11 +407,35 @@ export function SwapPanel({
         </div>
       )}
 
-      {trust && trust.level !== "verified" && (
+      {isFanSimple && fanGuardrails && (
+        <>
+          {fanGuardrails.blockedReason && (
+            <div className="mb-4 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-xs leading-relaxed text-rose-200">
+              {fanGuardrails.blockedReason}
+            </div>
+          )}
+          {fanGuardrails.warnings.map((warning) => (
+            <div
+              key={warning}
+              className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs leading-relaxed text-amber-100/90"
+            >
+              {warning}
+            </div>
+          ))}
+        </>
+      )}
+
+      {!isFanSimple && trust && trust.level !== "verified" && (
         <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs leading-relaxed text-amber-100/90">
           {trust.level === "unverified"
             ? "This token is not fully verified. High rug-pull risk — avoid large buys."
             : "Safeguards are still being finalized. Double-check the safety checklist above before buying."}
+        </div>
+      )}
+
+      {isFanSimple && trust && trust.level === "unverified" && side === "buy" && (
+        <div className="mb-4 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-xs leading-relaxed text-rose-200">
+          Fans can only stack verified artist launches. This coin isn&apos;t verified on GroundCover.
         </div>
       )}
 
@@ -428,7 +516,7 @@ export function SwapPanel({
         </div>
       ) : (
         <div className="mb-3 flex flex-wrap gap-2">
-          {SELL_PERCENTAGES.map((value) => (
+          {sellPercentages.map((value) => (
             <button
               key={value}
               type="button"
@@ -483,14 +571,26 @@ export function SwapPanel({
             {side === "buy" ? token.symbol : "SOL"}
           </span>
         </div>
+        <div className="flex justify-between text-zinc-400">
+          <span>{isFanSimple ? "Market move on this trade" : "Price impact"}</span>
+          <span
+            className={cn(
+              "font-mono",
+              quote && fanGuardrails && quote.priceImpactPct > (marketMode === "chart" ? 3 : 1.5)
+                ? "text-rose-300"
+                : "text-zinc-200",
+            )}
+          >
+            {quote ? `${quote.priceImpactPct.toFixed(2)}%` : "0%"}
+          </span>
+        </div>
+        {isFanSimple && (
+          <p className="text-[10px] leading-relaxed text-zinc-500">
+            High impact usually means degens moved the pool — we block trades that would hurt fans.
+          </p>
+        )}
         {!isFanSimple && (
           <>
-            <div className="flex justify-between text-zinc-400">
-              <span>Price impact</span>
-              <span className="font-mono text-zinc-200">
-                {quote ? `${quote.priceImpactPct.toFixed(2)}%` : "0%"}
-              </span>
-            </div>
             <div className="flex justify-between text-zinc-400">
               <span>Token price</span>
               <span className="font-mono text-zinc-200">{formatUsd(token.priceUsd)}</span>
@@ -502,6 +602,12 @@ export function SwapPanel({
               </div>
             )}
           </>
+        )}
+        {isFanSimple && (
+          <div className="flex justify-between text-zinc-500">
+            <span>Fan slippage cap</span>
+            <span className="font-mono text-zinc-400">{fanSlippagePct}%</span>
+          </div>
         )}
       </div>
 
@@ -526,7 +632,8 @@ export function SwapPanel({
           swapping ||
           loadingQuote ||
           parseNumber(amount) <= 0 ||
-          (buyDisabled && side === "buy")
+          (buyDisabled && side === "buy") ||
+          (fanGuardrails != null && !fanGuardrails.canProceed)
         }
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
       >
@@ -541,6 +648,14 @@ export function SwapPanel({
               ? fanSellButtonLabel(token.symbol)
               : `Sell ${token.symbol}`}
       </button>
+
+      <FanSellConfirmDialog
+        open={sellConfirmOpen}
+        symbol={token.symbol}
+        amountLabel={`${amount} ${token.symbol}`}
+        onConfirm={() => void runSwap()}
+        onCancel={() => setSellConfirmOpen(false)}
+      />
     </>
   );
 

@@ -14,6 +14,7 @@ import {
 } from "@/lib/demo/portfolio";
 import type { DemoTradeImpact } from "@/lib/demo/market";
 import { recordTrade } from "@/lib/trades/history";
+import { markPracticeTradeCompleted } from "@/lib/experience/market-modes";
 import { parseNumber } from "@/lib/format";
 import { useSettings } from "@/lib/settings/context";
 import { cn } from "@/lib/utils";
@@ -86,6 +87,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
       priceUsd,
       practice: true,
     });
+    markPracticeTradeCompleted();
     setStatus(
       side === "buy"
         ? `Practice buy — ${parsed.toFixed(4)} SOL → ${estimatedOut.toFixed(0)} DEMO`

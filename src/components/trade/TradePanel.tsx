@@ -20,6 +20,7 @@ interface TradePanelProps {
   disabledMessage?: string;
   /** Inside trade terminal — skip outer card chrome */
   terminalEmbedded?: boolean;
+  marketMode?: import("@/lib/experience/market-modes").MarketMode;
 }
 
 type TradeTab = "swap" | "deposit" | "send";
@@ -33,6 +34,7 @@ export function TradePanel({
   buyDisabled = false,
   disabledMessage,
   terminalEmbedded = false,
+  marketMode = "hoard",
 }: TradePanelProps) {
   const [tab, setTab] = useState<TradeTab>(initialTab);
   const { isFanSimple } = useExperience();
@@ -89,6 +91,7 @@ export function TradePanel({
           swapDisabled={swapDisabled}
           buyDisabled={buyDisabled}
           disabledMessage={disabledMessage}
+          marketMode={marketMode}
         />
       ) : tab === "send" ? (
         <SendPanel token={token} embedded />

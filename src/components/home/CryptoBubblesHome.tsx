@@ -37,6 +37,7 @@ import {
 } from "@/lib/bubbles/metrics";
 import type { TokenRow } from "@/lib/types";
 import { PracticeModeCard } from "@/components/home/PracticeModeCard";
+import { HoardMarketIntroBanner } from "@/components/experience/HoardMarketIntroBanner";
 import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
@@ -422,6 +423,7 @@ export function CryptoBubblesHome() {
         )}
       </div>
 
+      {isFanSimple && <HoardMarketIntroBanner />}
       {isFanSimple && <PracticeModeCard />}
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">

@@ -15,6 +15,7 @@ interface NativeTradePanelProps {
   buyDisabled?: boolean;
   disabledMessage?: string;
   terminalEmbedded?: boolean;
+  marketMode?: import("@/lib/experience/market-modes").MarketMode;
 }
 
 export function NativeTradePanel({
@@ -26,6 +27,7 @@ export function NativeTradePanel({
   buyDisabled = false,
   disabledMessage,
   terminalEmbedded = false,
+  marketMode = "hoard",
 }: NativeTradePanelProps) {
   const native = useIsNativeApp();
 
@@ -43,6 +45,7 @@ export function NativeTradePanel({
       buyDisabled={buyDisabled}
       disabledMessage={disabledMessage}
       terminalEmbedded={terminalEmbedded}
+      marketMode={marketMode}
     />
   );
 }

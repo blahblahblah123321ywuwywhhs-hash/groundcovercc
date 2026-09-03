@@ -49,7 +49,13 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
         </div>
       )}
 
-      {trust && trust.level !== "verified" && (
+      {trust && trust.level === "unverified" && (
+        <div className="mb-4 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-xs leading-relaxed text-rose-200">
+          Fans can only stack verified artist launches on GroundCover.
+        </div>
+      )}
+
+      {trust && trust.level === "caution" && (
         <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs leading-relaxed text-amber-100/90">
           Read the safety check above before you stack.
         </div>
@@ -70,7 +76,8 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
         <button
           type="button"
           onClick={openBuy}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3.5 text-sm font-semibold text-black transition hover:bg-violet-400"
+          disabled={trust?.level === "unverified" || trust?.level === "caution"}
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <TrendingUp className="h-4 w-4" />
           {fanBuyButtonLabel(token.symbol)}
@@ -78,10 +85,11 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
         <button
           type="button"
           onClick={openSell}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-600"
+          disabled={isRedDay(token.priceChange24h)}
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Wallet className="h-4 w-4" />
-          {fanSellButtonLabel(token.symbol)}
+          {isRedDay(token.priceChange24h) ? "Cooling off — hold" : fanSellButtonLabel(token.symbol)}
         </button>
         <button
           type="button"

@@ -5,6 +5,21 @@ export interface DictionaryTerm {
 
 export const DICTIONARY_TERMS: DictionaryTerm[] = [
   {
+    term: "Stack market",
+    definition:
+      "GroundCover's fan-first lane — small verified stacks (like merch money), buy caps, and impact limits so degens can't wreck your entry. Default for new fans.",
+  },
+  {
+    term: "Chart market",
+    definition:
+      "Live price chart lane inside each coin — degens and curious fans trade here. Fan safety caps still apply (slippage, impact, daily limits). Unlock after practice or your first stack.",
+  },
+  {
+    term: "Price impact",
+    definition:
+      "How much your trade moves the price. High impact often means the pool is thin or a whale/degen just traded — GroundCover blocks fan trades above safe impact limits.",
+  },
+  {
     term: "Bundled",
     definition:
       "Multiple wallets buy in the same block or bundle, often insiders or snipers coordinating at launch.",

@@ -140,7 +140,7 @@ export function VaultView() {
         </h1>
         <p className="text-sm text-zinc-500">
           {isFanSimple
-            ? "Your artist coins live here — red days are normal, not a reason to panic."
+            ? "Stack market — your artist coins live here. Red days are normal, not a scam."
             : "Quick buy and sell on token pages. Stack coins here like your own chains."}
         </p>
       </div>

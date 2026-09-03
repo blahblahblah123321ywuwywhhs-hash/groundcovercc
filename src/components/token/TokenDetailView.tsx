@@ -22,7 +22,11 @@ import { buildAboutStatsFromToken } from "@/lib/token/about-stats";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
 import { RedDayBanner } from "@/components/token/RedDayBanner";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
+import { FanChartSafetyFrame } from "@/components/experience/FanChartSafetyFrame";
+import { MarketModeBanner } from "@/components/experience/MarketModeBanner";
+import { MarketModeToggle } from "@/components/experience/MarketModeToggle";
 import { useExperience } from "@/lib/experience/useExperience";
+import { useMarketMode } from "@/lib/experience/useMarketMode";
 import { fanChangeLabel } from "@/lib/experience/fan-copy";
 import { formatPercent, formatUsd, shortenAddress } from "@/lib/format";
 import type { OhlcvCandle, TokenDetail } from "@/lib/types";
@@ -66,6 +70,8 @@ export function TokenDetailView({
 }: TokenDetailViewProps) {
   const searchParams = useSearchParams();
   const { isFanSimple, isDesktopWeb } = useExperience();
+  const { mode: marketMode, setMode: setMarketMode, chartUnlocked, refreshUnlock } =
+    useMarketMode();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
   const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
   const artistName = artist?.name ?? artist?.username;
@@ -84,6 +90,34 @@ export function TokenDetailView({
           : undefined;
   const showStackExchange = Boolean(launch);
   const showBuyback = launch && Boolean(launch.buybackTreasuryUnlockedAt);
+
+  const tradePanel = (
+    <NativeTradePanel
+      token={token}
+      trust={analytics.trust}
+      initialSide={initialSide}
+      initialTab={initialTab}
+      swapDisabled={swapDisabled}
+      buyDisabled={buyDisabled}
+      disabledMessage={disabledMessage}
+      terminalEmbedded={isDesktopWeb}
+      marketMode={isFanSimple ? marketMode : "chart"}
+    />
+  );
+
+  const chartPanel = (
+    <FanChartSafetyFrame mode={isFanSimple ? marketMode : "chart"} symbol={token.symbol}>
+      <TokenChartPanel
+        poolAddress={token.poolAddress}
+        initialData={chart}
+        frozen={chartFrozen}
+        frozenLabel={frozenChartLabel}
+        mint={token.address}
+        symbol={token.symbol}
+        terminal={isDesktopWeb}
+      />
+    </FanChartSafetyFrame>
+  );
 
   return (
     <div className="space-y-6">
@@ -176,6 +210,20 @@ export function TokenDetailView({
       </div>
 
       {isFanSimple && (
+        <>
+          <MarketModeBanner mode={marketMode} />
+          <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+            <MarketModeToggle
+              mode={marketMode}
+              chartUnlocked={chartUnlocked}
+              onModeChange={setMarketMode}
+              onUnlock={refreshUnlock}
+            />
+          </div>
+        </>
+      )}
+
+      {isFanSimple && (
         <RedDayBanner priceChange24h={token.priceChange24h} artistName={artistName} />
       )}
 
@@ -224,54 +272,31 @@ export function TokenDetailView({
             mint={token.address}
             symbol={token.symbol}
             bubbleMap={
-              <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
+              isFanSimple && marketMode === "hoard" ? undefined : (
+                <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
+              )
             }
-            chart={
-              <TokenChartPanel
-                poolAddress={token.poolAddress}
-                initialData={chart}
-                frozen={chartFrozen}
-                frozenLabel={frozenChartLabel}
-                mint={token.address}
-                symbol={token.symbol}
-                terminal
-              />
-            }
-            tradePanel={
-              <NativeTradePanel
-                token={token}
-                trust={analytics.trust}
-                initialSide={initialSide}
-                initialTab={initialTab}
-                swapDisabled={swapDisabled}
-                buyDisabled={buyDisabled}
-                disabledMessage={disabledMessage}
-                terminalEmbedded
-              />
-            }
+            chart={chartPanel}
+            tradePanel={tradePanel}
           />
-        ) : (
+        ) : isFanSimple && marketMode === "hoard" ? (
           <>
             <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
-              <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
+              {tradePanel}
             </div>
-            <TokenChartPanel
-              poolAddress={token.poolAddress}
-              initialData={chart}
-              frozen={chartFrozen}
-              frozenLabel={frozenChartLabel}
-              mint={token.address}
-              symbol={token.symbol}
-            />
-            <NativeTradePanel
-              token={token}
-              trust={analytics.trust}
-              initialSide={initialSide}
-              initialTab={initialTab}
-              swapDisabled={swapDisabled}
-              buyDisabled={buyDisabled}
-              disabledMessage={disabledMessage}
-            />
+            {chartPanel}
+          </>
+        ) : (
+          <>
+            {(!isFanSimple || marketMode === "chart") && (
+              <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
+                <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
+              </div>
+            )}
+            {chartPanel}
+            <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
+              {tradePanel}
+            </div>
           </>
         )}
       </div>
