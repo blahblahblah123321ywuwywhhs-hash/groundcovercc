@@ -22,6 +22,7 @@ import { buildAboutStatsFromToken } from "@/lib/token/about-stats";
 import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
 import { RedDayBanner } from "@/components/token/RedDayBanner";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
+import { LiquidityHealthPanel } from "@/components/token/LiquidityHealthPanel";
 import { FanChartSafetyFrame } from "@/components/experience/FanChartSafetyFrame";
 import { MarketModeBanner } from "@/components/experience/MarketModeBanner";
 import { MarketModeToggle } from "@/components/experience/MarketModeToggle";
@@ -228,6 +229,12 @@ export function TokenDetailView({
       )}
 
       <TokenTrustPanel trust={analytics.trust} compact={isFanSimple} />
+
+      <LiquidityHealthPanel
+        liquidityUsd={token.liquidityUsd}
+        marketCapUsd={token.marketCapUsd}
+        compact={!isFanSimple}
+      />
 
       {launch && <LifecycleBanner launch={launch} successorSymbol={successorSymbol} />}
 

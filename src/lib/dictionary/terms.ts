@@ -5,6 +5,11 @@ export interface DictionaryTerm {
 
 export const DICTIONARY_TERMS: DictionaryTerm[] = [
   {
+    term: "Liquidity health",
+    definition:
+      "How much SOL is actually in the trade pool vs the coin's market cap. High MC with low pool depth = thin market — price can jump even if fans keep buying. GroundCover shows this so fan trades aren't blocked without explanation.",
+  },
+  {
     term: "Stack market",
     definition:
       "GroundCover's fan-first lane — small verified stacks (like merch money), buy caps, and impact limits so degens can't wreck your entry. Default for new fans.",
