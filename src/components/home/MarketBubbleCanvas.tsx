@@ -4,7 +4,10 @@ import Image from "next/image";
 import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
 import { artistBubbleCaption } from "@/lib/bubbles/filters";
 import type { BubbleNode } from "@/lib/bubbles/layout";
-import { computeBubbleOutlinePath, isBubbleWarped } from "@/lib/bubbles/soft-body";
+import {
+  computeBubbleOutlinePath,
+  computeBubbleVisualCenter,
+} from "@/lib/bubbles/soft-body";
 import {
   ARTIST_HIGHLIGHT_RING,
   ARTIST_RING,
@@ -98,7 +101,7 @@ export function MarketBubbleCanvas({
         </defs>
 
         {orderedNodes.map((node) => {
-          const path = computeBubbleOutlinePath(node, nodes, width, height);
+          const path = computeBubbleOutlinePath(node);
 
           if (node.kind === "artist" && node.artist) {
             const highlighted = highlightArtistId === resolveArtistId(node.artist);
@@ -109,6 +112,8 @@ export function MarketBubbleCanvas({
                 fill={`url(#bubble-grad-${node.id})`}
                 stroke={highlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING}
                 strokeWidth={highlighted ? 2.5 : 2}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
                 style={{
                   filter: `drop-shadow(0 0 ${highlighted ? 22 : 16}px ${highlighted ? ARTIST_HIGHLIGHT_GLOW : ARTIST_GLOW})`,
                 }}
@@ -127,6 +132,8 @@ export function MarketBubbleCanvas({
               fill={`url(#bubble-grad-${node.id})`}
               stroke={ring}
               strokeWidth={2}
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
               style={{
                 filter: `drop-shadow(0 0 18px ${glow})`,
               }}
@@ -137,7 +144,7 @@ export function MarketBubbleCanvas({
 
       {orderedNodes.map((node) => {
         const isDragging = draggedId === node.id;
-        const warped = isBubbleWarped(node, nodes, width, height);
+        const center = computeBubbleVisualCenter(node);
 
         if (node.kind === "artist" && node.artist) {
           const artist = node.artist;
@@ -145,13 +152,10 @@ export function MarketBubbleCanvas({
           return (
             <div
               key={`label-${node.id}`}
-              className={cn(
-                "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center",
-                !warped && !isDragging && "transition-[left,top] duration-300 ease-out",
-              )}
+              className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center will-change-[left,top]"
               style={{
-                left: node.x,
-                top: node.y,
+                left: center.x,
+                top: center.y,
                 zIndex: isDragging ? 40 : 2,
               }}
               title={`${artist.name} · ${caption}`}
@@ -187,13 +191,10 @@ export function MarketBubbleCanvas({
         return (
           <div
             key={`label-${node.id}`}
-            className={cn(
-              "pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center",
-              !warped && !isDragging && "transition-[left,top] duration-300 ease-out",
-            )}
+            className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center text-center will-change-[left,top]"
             style={{
-              left: node.x,
-              top: node.y,
+              left: center.x,
+              top: center.y,
               zIndex: isDragging ? 40 : 2,
             }}
             title={`${token.name} (${token.symbol})`}

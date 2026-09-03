@@ -15,7 +15,9 @@ import {
   clearBubbleSpring,
   createBubbleSpringForce,
   createSoftBodyState,
+  createWarpRadii,
   startBubbleSpring,
+  updateBubbleElasticWarps,
 } from "./soft-body";
 
 const simulationDimensions = { width: 0, height: 0 };
@@ -36,6 +38,7 @@ export interface BubbleNode {
   anchorX?: number;
   anchorY?: number;
   springStrength: number;
+  warpRadii: Float32Array;
 }
 
 const MIN_RADIUS = 34;
@@ -102,6 +105,7 @@ export function packBubbleNodes(
         r,
         changePct: getBubbleChange(token, timeframe),
         ...createSoftBodyState(),
+        warpRadii: createWarpRadii(r),
       });
       placed = true;
     }
@@ -158,6 +162,7 @@ export function packArtistBubbleNodes(
         r,
         changePct: 0,
         ...createSoftBodyState(),
+        warpRadii: createWarpRadii(r),
       });
       placed = true;
     }
@@ -293,6 +298,7 @@ export function tickBubbleForceSimulation(
 ): void {
   simulation.tick();
   clampBubbleBounds(simulation.nodes(), width, height);
+  updateBubbleElasticWarps(simulation.nodes(), width, height);
 }
 
 /** @deprecated Use createBubbleForceSimulation + tickBubbleForceSimulation */

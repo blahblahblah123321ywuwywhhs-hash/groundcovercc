@@ -41,7 +41,6 @@ import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
 import { artistRoutePath, resolveArtistRouteId } from "@/lib/spotify/artist-id";
-import { hasActiveBubbleMotion } from "@/lib/bubbles/soft-body";
 import { cn } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
@@ -217,12 +216,13 @@ export function CryptoBubblesHome() {
           canvasSize.width,
           canvasSize.height,
         );
+        tickBubbleForceSimulation(
+          simulationRef.current,
+          canvasSize.width,
+          canvasSize.height,
+        );
       }
-      const activeMotion =
-        dragRef.current != null ||
-        hasActiveBubbleMotion(nodesRef.current, canvasSize.width, canvasSize.height);
-      const frameInterval = activeMotion ? 16 : 48;
-      if (time - lastRender > frameInterval) {
+      if (time - lastRender > 16) {
         setTick((value) => value + 1);
         lastRender = time;
       }
