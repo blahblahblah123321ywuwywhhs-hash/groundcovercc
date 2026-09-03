@@ -8,13 +8,20 @@ import {
   isValidStagingAccessCookie,
   STAGING_ACCESS_COOKIE,
 } from "@/lib/security/staging-access";
+import {
+  getPeoplePreviewPassword,
+  isPeoplePreviewPath,
+  isValidPeoplePreviewCookie,
+  PEOPLE_PREVIEW_COOKIE,
+} from "@/lib/security/people-preview-access";
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC_PATHS = ["/", "/login", "/select-mode", "/staging-access"];
+const PUBLIC_PATHS = ["/", "/login", "/select-mode", "/staging-access", "/people-preview-access"];
 const AUTH_API_PREFIX = "/api/auth";
 const CRON_API_PREFIX = "/api/cron";
 const STAGING_API_PREFIX = "/api/staging";
+const PEOPLE_PREVIEW_API_PREFIX = "/api/people-preview";
 const DEV_ONLY_PATHS = ["/launch"];
 
 const SENSITIVE_QUERY_KEYS = new Set([
@@ -67,6 +74,27 @@ async function enforceStagingAccess(request: NextRequest): Promise<NextResponse 
   return applySecurityHeaders(NextResponse.redirect(redirectUrl));
 }
 
+async function enforcePeoplePreviewAccess(request: NextRequest): Promise<NextResponse | null> {
+  const { pathname } = request.nextUrl;
+  if (pathname === "/people-preview-access" || pathname.startsWith(PEOPLE_PREVIEW_API_PREFIX)) {
+    return null;
+  }
+  if (!isPeoplePreviewPath(pathname)) return null;
+
+  const cookie = request.cookies.get(PEOPLE_PREVIEW_COOKIE)?.value;
+  if (await isValidPeoplePreviewCookie(cookie, getPeoplePreviewPassword())) return null;
+
+  if (pathname.startsWith("/api/")) {
+    return applySecurityHeaders(
+      NextResponse.json({ error: "People preview is locked." }, { status: 403 }),
+    );
+  }
+
+  const redirectUrl = new URL("/people-preview-access", request.url);
+  redirectUrl.searchParams.set("from", pathname);
+  return applySecurityHeaders(NextResponse.redirect(redirectUrl));
+}
+
 function stripSensitiveQueryParams(request: NextRequest): NextResponse | null {
   const { pathname, searchParams } = request.nextUrl;
   if (pathname.startsWith(AUTH_API_PREFIX)) return null;
@@ -93,13 +121,17 @@ export default auth(async (request) => {
   const stagingGate = await enforceStagingAccess(request);
   if (stagingGate) return stagingGate;
 
+  const peopleGate = await enforcePeoplePreviewAccess(request);
+  if (peopleGate) return peopleGate;
+
   const { pathname } = request.nextUrl;
   const session = request.auth;
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path);
   const isAuthApi = pathname.startsWith(AUTH_API_PREFIX);
   const isStagingApi = pathname.startsWith(STAGING_API_PREFIX);
+  const isPeoplePreviewApi = pathname.startsWith(PEOPLE_PREVIEW_API_PREFIX);
 
-  if (isAuthApi || isStagingApi || pathname.startsWith(CRON_API_PREFIX)) {
+  if (isAuthApi || isStagingApi || isPeoplePreviewApi || pathname.startsWith(CRON_API_PREFIX)) {
     return applySecurityHeaders(NextResponse.next());
   }
 
