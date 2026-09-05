@@ -92,6 +92,26 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
 
   return (
     <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-300">
+            Stack lane
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+            Week 1: pool only. After day 7: basic Stack Exchange. Graduate → full collector listings.
+          </p>
+        </div>
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-300">
+            Chart lane
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+            Holders, liquidity, volume, and a {progress.gates.streak.required}-day streak unlock
+            DrakeCoin tier — same coin, more trust + full Stack Exchange.
+          </p>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

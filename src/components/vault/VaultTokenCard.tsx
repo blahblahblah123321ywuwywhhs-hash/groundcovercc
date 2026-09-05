@@ -115,14 +115,18 @@ export function VaultTokenCard({ holding, fanMode = false }: VaultTokenCardProps
           Send
         </Link>
         <Link
-          href={`/token/${holding.poolAddress}?side=buy`}
+          href={`/token/${holding.poolAddress}?lane=stack`}
           className="inline-flex items-center justify-center gap-1 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/20"
         >
           <TrendingUp className="h-3.5 w-3.5" />
           {fanMode ? "Stack" : "Buy"}
         </Link>
         <Link
-          href={`/token/${holding.poolAddress}?side=sell`}
+          href={
+            fanMode && exchange?.unlocked
+              ? `/token/${holding.poolAddress}#stack-exchange`
+              : `/token/${holding.poolAddress}?lane=stack&side=sell`
+          }
           className={cn(
             "inline-flex items-center justify-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium transition",
             fanMode

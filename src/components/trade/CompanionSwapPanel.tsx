@@ -38,7 +38,7 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
       </div>
 
       <p className="mb-4 text-xs leading-relaxed text-zinc-500">
-        Opens in Phantom + Jupiter. Most fans start small (0.05–0.25 SOL) — like merch money,
+        Opens in Phantom + Jupiter. Most fans start small (0.05–0.25 SOL) — support money,
         not your whole wallet.
       </p>
 

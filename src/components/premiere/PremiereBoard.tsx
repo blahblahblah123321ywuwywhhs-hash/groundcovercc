@@ -176,10 +176,10 @@ function PremiereCard({
 
         {premiere.poolAddress ? (
           <Link
-            href={`/token/${premiere.poolAddress}`}
+            href={`/token/${premiere.poolAddress}?lane=stack`}
             className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-sm text-violet-200 transition hover:bg-violet-500/20"
           >
-            View Token
+            Stack this coin
           </Link>
         ) : (
           <Link

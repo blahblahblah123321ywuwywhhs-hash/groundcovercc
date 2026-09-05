@@ -49,7 +49,7 @@ export function TradePanel({
             </h3>
             <p className="text-[10px] text-zinc-600">
               {isFanSimple
-                ? "Stack coins — only what you'd spend on merch"
+                ? "Stack coins — small support amounts only"
                 : "Wallet, slippage, and pro controls"}
             </p>
           </div>

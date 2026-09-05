@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { CloudSun } from "lucide-react";
+import { FanStackExitHint } from "@/components/experience/FanStackExitHint";
 import { fanChangeDetail, isRedDay } from "@/lib/experience/fan-copy";
 
 interface RedDayBannerProps {
   priceChange24h: number;
   artistName?: string | null;
+  symbol?: string;
+  poolAddress?: string;
 }
 
-export function RedDayBanner({ priceChange24h, artistName }: RedDayBannerProps) {
+export function RedDayBanner({ priceChange24h, artistName, symbol, poolAddress }: RedDayBannerProps) {
   if (!isRedDay(priceChange24h)) return null;
 
   const artist = artistName ?? "the artist";
@@ -33,6 +36,11 @@ export function RedDayBanner({ priceChange24h, artistName }: RedDayBannerProps) 
           >
             What&apos;s a cooling off day? →
           </Link>
+          {symbol && poolAddress && (
+            <div className="mt-3">
+              <FanStackExitHint symbol={symbol} poolAddress={poolAddress} />
+            </div>
+          )}
         </div>
       </div>
     </div>

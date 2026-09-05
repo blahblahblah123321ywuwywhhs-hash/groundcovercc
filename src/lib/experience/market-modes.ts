@@ -38,7 +38,7 @@ export function markPracticeTradeCompleted(): void {
 export const MARKET_MODE_COPY = {
   hoard: {
     title: "Stack market",
-    subtitle: "Buy & hold like merch — verified artist coins only",
+    subtitle: "Buy & hold small stacks — verified artist coins only",
     detail:
       "Small stacks, no chart panic. Degens trade on the chart market; fans stack here.",
   },

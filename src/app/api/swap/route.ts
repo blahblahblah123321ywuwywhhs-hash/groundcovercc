@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { buildSwapTransaction } from "@/lib/jupiter";
 import {
+  isFanSafeRequest,
+  resolveRequestMarketMode,
+  validateFanSwapQuote,
+} from "@/lib/experience/server-fan-guardrails";
+import { FAN_SLIPPAGE_HEADER } from "@/lib/experience/fan-guardrail-headers";
+import {
   jsonError,
   rateLimit,
   readJsonBody,
@@ -24,6 +30,22 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (isFanSafeRequest(request)) {
+      const slippageHeader = request.headers.get(FAN_SLIPPAGE_HEADER);
+      const slippageBps = slippageHeader ? Number(slippageHeader) : 100;
+      const check = await validateFanSwapQuote({
+        inputMint: parsed.data.quoteResponse.inputMint,
+        outputMint: parsed.data.quoteResponse.outputMint,
+        inAmount: parsed.data.quoteResponse.inAmount,
+        slippageBps: Number.isFinite(slippageBps) ? slippageBps : 100,
+        marketMode: resolveRequestMarketMode(request),
+        priceImpactPct: parsed.data.quoteResponse.priceImpactPct,
+      });
+      if (!check.ok) {
+        return NextResponse.json({ error: check.error }, { status: check.status ?? 400 });
+      }
+    }
+
     const swap = await buildSwapTransaction({
       quoteResponse: parsed.data.quoteResponse,
       userPublicKey: parsed.data.userPublicKey,

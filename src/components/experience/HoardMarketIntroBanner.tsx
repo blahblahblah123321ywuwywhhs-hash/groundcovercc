@@ -14,7 +14,7 @@ export function HoardMarketIntroBanner() {
           <div>
             <p className="text-sm font-semibold text-zinc-100">Stack market — verified artists only</p>
             <p className="mt-1 max-w-lg text-xs leading-relaxed text-zinc-500">
-              Fans stack small amounts like merch. Degens hypertrade on{" "}
+              Fans stack small support amounts. Degens hypertrade on{" "}
               <span className="inline-flex items-center gap-0.5 text-amber-300/90">
                 <LineChart className="inline h-3 w-3" />
                 chart market

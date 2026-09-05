@@ -248,7 +248,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
           <h2 className={cn("text-lg font-semibold", accentText)}>Stack Exchange</h2>
           <p className={cn("mt-1 text-sm", mutedText)}>
             {state?.tierLabel ??
-              "List coins from your stack for SOL. Prices must stay inside the RAP band."}
+              "Fan exit lane — list coins from your stack for SOL without panic-selling the chart. Prices stay inside the RAP band."}
           </p>
           {state && (
             <p className="mt-2 text-xs text-zinc-500">
@@ -273,7 +273,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
           {state?.daysUntilUnlock
             ? `in ${state.daysUntilUnlock} day${state.daysUntilUnlock === 1 ? "" : "s"}`
             : "one week after launch"}
-          . Until then, trade on the pool only.
+          . Until then, stack on the pool — chart market is for traders, not panic exits.
         </div>
       ) : (
         <>

@@ -5,6 +5,11 @@ export interface DictionaryTerm {
 
 export const DICTIONARY_TERMS: DictionaryTerm[] = [
   {
+    term: "Stack Exchange",
+    definition:
+      "GroundCover's fan exit lane — list coins from your stack for SOL at RAP-fair prices. Opens after week 1 (basic), full band on DrakeCoin graduation. Safer than panic-selling the chart on a red day.",
+  },
+  {
     term: "Liquidity health",
     definition:
       "How much SOL is actually in the trade pool vs the coin's market cap. High MC with low pool depth = thin market — price can jump even if fans keep buying. GroundCover shows this so fan trades aren't blocked without explanation.",
@@ -12,7 +17,7 @@ export const DICTIONARY_TERMS: DictionaryTerm[] = [
   {
     term: "Stack market",
     definition:
-      "GroundCover's fan-first lane — small verified stacks (like merch money), buy caps, and impact limits so degens can't wreck your entry. Default for new fans.",
+      "GroundCover's fan-first lane — small verified stacks, buy caps, and impact limits so degens can't wreck your entry. Default for new fans.",
   },
   {
     term: "Chart market",

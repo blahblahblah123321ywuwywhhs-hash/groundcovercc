@@ -32,8 +32,14 @@ import {
   fanSlippageBps,
   recordFanBuySpend,
 } from "@/lib/experience/fan-safety";
+import {
+  FAN_SAFE_HEADER,
+  FAN_SLIPPAGE_HEADER,
+  MARKET_MODE_HEADER,
+} from "@/lib/experience/fan-guardrail-headers";
 import type { MarketMode } from "@/lib/experience/market-modes";
 import { FanSellConfirmDialog } from "@/components/trade/FanSellConfirmDialog";
+import { FanStackExitHint } from "@/components/experience/FanStackExitHint";
 import { cn } from "@/lib/utils";
 
 const PRO_SELL_PERCENTAGES = [25, 50, 100] as const;
@@ -153,7 +159,14 @@ export function SwapPanel({
         slippageBps: String(slippageBps),
       });
 
-      const res = await fetch(`/api/quote?${params.toString()}`);
+      const res = await fetch(`/api/quote?${params.toString()}`, {
+        headers: isFanSimple
+          ? {
+              [FAN_SAFE_HEADER]: "1",
+              [MARKET_MODE_HEADER]: marketMode,
+            }
+          : undefined,
+      });
       const json = await res.json();
 
       if (!res.ok) {
@@ -258,9 +271,22 @@ export function SwapPanel({
     setStatus("Building transaction...");
 
     try {
+      const slippageBps = isFanSimple
+        ? fanSlippageBps(marketMode)
+        : Math.round(parseNumber(slippage) * 100);
+
       const res = await fetch("/api/swap", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(isFanSimple
+            ? {
+                [FAN_SAFE_HEADER]: "1",
+                [MARKET_MODE_HEADER]: marketMode,
+                [FAN_SLIPPAGE_HEADER]: String(slippageBps),
+              }
+            : {}),
+        },
         body: JSON.stringify({
           quoteResponse: quote,
           userPublicKey: publicKey.toBase58(),
@@ -470,9 +496,15 @@ export function SwapPanel({
 
       {showFirstBuyHint && (
         <p className="mb-3 rounded-lg border border-sky-500/20 bg-sky-500/5 px-3 py-2 text-xs leading-relaxed text-sky-100/90">
-          Most fans start with <strong className="font-medium">0.05–0.25 SOL</strong> — like merch
-          money, not your whole wallet.
+          Most fans start with <strong className="font-medium">0.05–0.25 SOL</strong> — small
+          support money, not your whole wallet.
         </p>
+      )}
+
+      {isFanSimple && side === "sell" && (
+        <div className="mb-3">
+          <FanStackExitHint symbol={token.symbol} poolAddress={token.poolAddress} variant="banner" />
+        </div>
       )}
 
       <div className="mb-2 flex items-center justify-between">

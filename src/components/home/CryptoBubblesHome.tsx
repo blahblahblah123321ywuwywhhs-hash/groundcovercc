@@ -38,6 +38,7 @@ import {
 import type { TokenRow } from "@/lib/types";
 import { PracticeModeCard } from "@/components/home/PracticeModeCard";
 import { HoardMarketIntroBanner } from "@/components/experience/HoardMarketIntroBanner";
+import { FeaturedArtistSpotlight } from "@/components/market/FeaturedArtistSpotlight";
 import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
@@ -348,6 +349,11 @@ export function CryptoBubblesHome() {
 
   const showEmpty = !loading && !artistsLoading && nodes.length === 0;
 
+  const spotlightToken = useMemo(() => {
+    if (filteredTokens.length === 0) return null;
+    return [...filteredTokens].sort((a, b) => b.marketCapUsd - a.marketCapUsd)[0] ?? null;
+  }, [filteredTokens]);
+
   return (
     <div className="-mx-4 flex h-[calc(100dvh-5.5rem)] flex-col overflow-hidden lg:-mx-6">
       <div className="space-y-2 border-b border-purple-900/20 px-4 py-3 lg:px-6">
@@ -424,6 +430,7 @@ export function CryptoBubblesHome() {
       </div>
 
       {isFanSimple && <HoardMarketIntroBanner />}
+      {isFanSimple && <FeaturedArtistSpotlight token={spotlightToken} />}
       {isFanSimple && <PracticeModeCard />}
 
       <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">

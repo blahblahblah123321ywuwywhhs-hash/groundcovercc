@@ -42,7 +42,7 @@ export function WatchlistView() {
               </div>
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/token/${entry.poolAddress}?side=buy`}
+                  href={`/token/${entry.poolAddress}?lane=stack`}
                   className="rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-violet-400"
                 >
                   Trade

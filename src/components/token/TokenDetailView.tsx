@@ -23,6 +23,7 @@ import { TokenMetricsPanel } from "@/components/token/TokenMetricsPanel";
 import { RedDayBanner } from "@/components/token/RedDayBanner";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
 import { LiquidityHealthPanel } from "@/components/token/LiquidityHealthPanel";
+import { HoardMetricsStrip } from "@/components/token/HoardMetricsStrip";
 import { FanChartSafetyFrame } from "@/components/experience/FanChartSafetyFrame";
 import { MarketModeBanner } from "@/components/experience/MarketModeBanner";
 import { MarketModeToggle } from "@/components/experience/MarketModeToggle";
@@ -71,10 +72,11 @@ export function TokenDetailView({
 }: TokenDetailViewProps) {
   const searchParams = useSearchParams();
   const { isFanSimple, isDesktopWeb } = useExperience();
-  const { mode: marketMode, setMode: setMarketMode, chartUnlocked, refreshUnlock } =
-    useMarketMode();
   const initialSide = searchParams.get("side") === "sell" ? "sell" : "buy";
   const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
+  const initialLane = searchParams.get("lane");
+  const { mode: marketMode, setMode: setMarketMode, chartUnlocked, refreshUnlock } =
+    useMarketMode(initialLane);
   const artistName = artist?.name ?? artist?.username;
   const lifecycleStatus = launch ? resolveLifecycleStatus(launch) : null;
   const swapEnabled = isSwapEnabled(launch);
@@ -225,7 +227,12 @@ export function TokenDetailView({
       )}
 
       {isFanSimple && (
-        <RedDayBanner priceChange24h={token.priceChange24h} artistName={artistName} />
+        <RedDayBanner
+          priceChange24h={token.priceChange24h}
+          artistName={artistName}
+          symbol={token.symbol}
+          poolAddress={token.poolAddress}
+        />
       )}
 
       <TokenTrustPanel trust={analytics.trust} compact={isFanSimple} />
@@ -234,6 +241,12 @@ export function TokenDetailView({
         liquidityUsd={token.liquidityUsd}
         marketCapUsd={token.marketCapUsd}
         compact={!isFanSimple}
+      />
+
+      <HoardMetricsStrip
+        analytics={analytics}
+        liquidityUsd={token.liquidityUsd}
+        marketCapUsd={token.marketCapUsd}
       />
 
       {launch && <LifecycleBanner launch={launch} successorSymbol={successorSymbol} />}

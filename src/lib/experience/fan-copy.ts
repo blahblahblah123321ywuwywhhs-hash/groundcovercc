@@ -41,7 +41,7 @@ export function fanChangeDetail(priceChange24h: number): string {
     return "Red days are normal for artist coins — like hype settling after a drop. You're still supporting the artist.";
   }
   if (priceChange24h < 0) {
-    return "Small dips happen every day. Only stack what you'd spend on merch.";
+    return "Small dips happen every day. Only stack what you'd spend supporting the artist.";
   }
   return "Prices move all day — that's memecoins, not a savings account.";
 }
