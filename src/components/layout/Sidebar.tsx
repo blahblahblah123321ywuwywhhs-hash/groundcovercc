@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
@@ -24,6 +24,22 @@ function SidebarToggleButton({
   compact,
   toggleSidebar,
 }: Pick<SidebarControl, "visible" | "toggleSidebar"> & { compact: boolean }) {
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
+
+  const handleToggle = () => {
+    setLeaving(true);
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = setTimeout(() => setLeaving(false), 2600);
+    toggleSidebar();
+  };
+
   return (
     <div
       className={cn(
@@ -33,12 +49,13 @@ function SidebarToggleButton({
     >
       <button
         type="button"
-        onClick={toggleSidebar}
+        onClick={handleToggle}
         className={cn(
           "sidebar-toggle absolute top-1/2 flex -translate-y-1/2 items-center justify-center",
           visible ? "-translate-x-1/2 rounded-lg" : "translate-x-0 rounded-r-lg",
           compact ? "h-8 w-8" : "h-10 w-10",
           "bg-zinc-900/95 text-zinc-400 shadow-lg shadow-black/50 hover:text-zinc-200",
+          leaving && "sidebar-toggle-leaving",
         )}
         aria-label={visible ? "Hide navigation" : "Show navigation"}
         title={visible ? "Hide sidebar" : "Show sidebar"}
@@ -94,13 +111,16 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>
     cn(
-      "font-bookmark flex shrink-0 items-center transition-colors",
+      "font-bookmark flex items-center transition-colors",
+      !fillNav && "shrink-0",
       layout.itemClass,
       bookmarkFont ? layout.bookmarkText : layout.regularText,
       active
         ? "bg-zinc-800/90 text-zinc-100"
         : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200",
     );
+
+  const fillNav = layout.itemClass.includes("flex-1");
 
   return (
     <div
@@ -143,6 +163,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
           <nav
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none",
+              fillNav && "justify-stretch",
               layout.navGap,
               layout.navPadding,
             )}

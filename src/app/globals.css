@@ -243,13 +243,18 @@ html.native-app body {
 
 .sidebar-toggle {
   opacity: 0;
-  transition: opacity 1.4s ease-out;
+  transition: opacity 2.4s ease-out;
 }
 
-.sidebar-toggle-rail:hover .sidebar-toggle,
-.sidebar-toggle:focus-visible {
+.sidebar-toggle-rail:hover .sidebar-toggle:not(.sidebar-toggle-leaving),
+.sidebar-toggle:focus-visible:not(.sidebar-toggle-leaving) {
   opacity: 1;
-  transition: opacity 0.9s ease-in;
+  transition: opacity 0.75s ease-in;
+}
+
+.sidebar-toggle.sidebar-toggle-leaving {
+  opacity: 0 !important;
+  transition: opacity 2.4s ease-out !important;
 }
 
 ::-webkit-scrollbar {

@@ -83,8 +83,9 @@ export function SidebarMoreMenu({
         className={cn(
           isNav
             ? cn(
-                "font-bookmark flex w-full shrink-0 items-center text-zinc-400 transition-colors hover:bg-zinc-800/60 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/50",
-                itemClass ??
+                "font-bookmark flex w-full items-center text-zinc-400 transition-colors hover:bg-zinc-800/60 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500/50",
+                itemClass?.includes("flex-1") ? itemClass : cn("shrink-0", itemClass),
+                !itemClass?.includes("flex-1") &&
                   (compact ? "gap-2.5 rounded-lg px-3 py-2.5" : "gap-3 rounded-xl px-4 py-2.5"),
                 open && "bg-zinc-800/90 text-zinc-100",
               )
