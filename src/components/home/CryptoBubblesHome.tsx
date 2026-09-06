@@ -356,7 +356,7 @@ export function CryptoBubblesHome() {
 
   return (
     <div className="-mx-4 flex h-[calc(100dvh-5.5rem)] flex-col overflow-hidden lg:-mx-6">
-      <div className="space-y-2 border-b border-purple-900/20 px-4 py-3 lg:px-6">
+      <div className="space-y-2 px-4 py-3 lg:px-6">
         {isDesktopWeb && (
           <div className="flex flex-wrap items-center gap-2">
             {TIMEFRAMES.map((value) => (
@@ -415,7 +415,7 @@ export function CryptoBubblesHome() {
               loadTokens();
               reloadArtists();
             }}
-            className="ml-auto rounded-full border border-purple-900/30 p-2 text-zinc-400 hover:text-zinc-200"
+            className="ml-auto rounded-full bg-zinc-900/70 p-2 text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-200"
             aria-label="Refresh market"
           >
             <RefreshCw
@@ -425,7 +425,7 @@ export function CryptoBubblesHome() {
         </div>
 
         {!isDesktopWeb && (
-          <p className="text-xs text-zinc-500">Drag bubbles · purple = artists · green/red = coins</p>
+          <p className="text-xs text-zinc-500">Drag bubbles · grey = artists · green/red = coins</p>
         )}
       </div>
 
@@ -433,7 +433,7 @@ export function CryptoBubblesHome() {
       {isFanSimple && <FeaturedArtistSpotlight token={spotlightToken} />}
       {isFanSimple && <PracticeModeCard />}
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/15 px-4 py-2 lg:px-6">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2 lg:px-6">
         <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
           Drag bubbles · release eases back to center
         </span>
@@ -441,7 +441,7 @@ export function CryptoBubblesHome() {
           <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
         )}
         {isDesktopWeb && (
-          <Link href="/trade" className="ml-auto text-xs text-zinc-500 hover:text-violet-300">
+          <Link href="/trade" className="ml-auto text-xs text-zinc-500 hover:text-zinc-300">
             Pro table view
           </Link>
         )}
@@ -461,7 +461,7 @@ export function CryptoBubblesHome() {
       <div
         ref={canvasRef}
         className={cn(
-          "relative min-h-0 flex-1 touch-none overflow-hidden bg-[#030305]",
+          "relative min-h-0 flex-1 touch-none overflow-hidden bg-background",
           draggedId ? "cursor-grabbing" : "cursor-grab",
         )}
         onPointerDown={handleCanvasPointerDown}

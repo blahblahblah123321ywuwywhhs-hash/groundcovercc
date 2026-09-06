@@ -174,6 +174,47 @@ export function packArtistBubbleNodes(
 
 const BOUNDARY_PADDING = 10;
 
+/** Push overlapping bubbles apart so they don't phase through each other. */
+function resolveBubbleOverlaps(nodes: BubbleNode[], width: number, height: number): void {
+  for (let pass = 0; pass < 4; pass += 1) {
+    for (let i = 0; i < nodes.length; i += 1) {
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        const a = nodes[i]!;
+        const b = nodes[j]!;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        const minDist = a.r + b.r + 3;
+        if (dist >= minDist) continue;
+
+        const overlap = (minDist - dist) / 2;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const aPinned = a.fx != null;
+        const bPinned = b.fy != null;
+        const aWeight = aPinned ? 0.08 : 0.5;
+        const bWeight = bPinned ? 0.08 : 0.5;
+        const total = aWeight + bWeight;
+
+        if (!aPinned || !bPinned) {
+          a.x -= nx * overlap * (aWeight / total);
+          a.y -= ny * overlap * (aWeight / total);
+          b.x += nx * overlap * (bWeight / total);
+          b.y += ny * overlap * (bWeight / total);
+        }
+      }
+    }
+
+    for (const node of nodes) {
+      const clamped = clampBubbleCenter(node.x, node.y, node.r, width, height);
+      node.x = clamped.x;
+      node.y = clamped.y;
+      if (node.fx != null) node.fx = clamped.x;
+      if (node.fy != null) node.fy = clamped.y;
+    }
+  }
+}
+
 export function clampBubbleCenter(
   x: number,
   y: number,
@@ -254,17 +295,17 @@ export function createBubbleForceSimulation(
     .force(
       "collide",
       forceCollide<BubbleNode>()
-        .radius((d) => d.r + 1.5)
-        .strength(0.72)
-        .iterations(4),
+        .radius((d) => d.r + 4)
+        .strength(1)
+        .iterations(8),
     )
-    .force("center", forceCenter(cx, cy).strength(0.045))
-    .force("x", forceX(cx).strength(0.022))
-    .force("y", forceY(cy).strength(0.022))
+    .force("center", forceCenter(cx, cy).strength(0.04))
+    .force("x", forceX(cx).strength(0.018))
+    .force("y", forceY(cy).strength(0.018))
     .force("spring", createBubbleSpringForce(simulationDimensions))
-    .velocityDecay(0.34)
-    .alphaMin(0.012)
-    .alphaTarget(0.025);
+    .velocityDecay(0.38)
+    .alphaMin(0.014)
+    .alphaTarget(0.028);
 }
 
 export function configureBubbleForceSimulation(
@@ -298,6 +339,7 @@ export function tickBubbleForceSimulation(
   height: number,
 ): void {
   simulation.tick();
+  resolveBubbleOverlaps(simulation.nodes(), width, height);
   clampBubbleBounds(simulation.nodes(), width, height);
   updateBubbleElasticWarps(simulation.nodes(), width, height);
 }

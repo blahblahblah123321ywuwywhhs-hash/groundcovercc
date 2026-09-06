@@ -5,6 +5,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey, VersionedTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddress, getMint } from "@solana/spl-token";
 import { Loader2 } from "lucide-react";
+import { formatRpcError } from "@/lib/wallet/rpc-errors";
 import { fetchWalletBalanceLamports } from "@/lib/wallet/balance-client";
 import { SOL_MINT } from "@/lib/constants";
 import { formatUsd, parseNumber } from "@/lib/format";
@@ -396,7 +397,7 @@ export function SwapPanel({
             : `Sold ${token.symbol}: ${signature.slice(0, 8)}...`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Swap failed");
+      setError(formatRpcError(err));
       setStatus(null);
     } finally {
       setSwapping(false);

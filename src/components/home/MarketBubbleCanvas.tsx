@@ -111,11 +111,13 @@ export function MarketBubbleCanvas({
                 d={path}
                 fill={`url(#bubble-grad-${node.id})`}
                 stroke={highlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING}
-                strokeWidth={highlighted ? 2.5 : 2}
+                strokeWidth={highlighted ? 1.25 : 0.75}
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
                 style={{
-                  filter: `drop-shadow(0 0 ${highlighted ? 22 : 16}px ${highlighted ? ARTIST_HIGHLIGHT_GLOW : ARTIST_GLOW})`,
+                  filter: highlighted
+                    ? `drop-shadow(0 0 14px ${ARTIST_HIGHLIGHT_GLOW})`
+                    : `drop-shadow(0 0 10px ${ARTIST_GLOW})`,
                 }}
               />
             );
@@ -131,11 +133,11 @@ export function MarketBubbleCanvas({
               d={path}
               fill={`url(#bubble-grad-${node.id})`}
               stroke={ring}
-              strokeWidth={2}
+              strokeWidth={0.75}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
               style={{
-                filter: `drop-shadow(0 0 18px ${glow})`,
+                filter: `drop-shadow(0 0 12px ${glow})`,
               }}
             />
           );

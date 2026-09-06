@@ -30,7 +30,7 @@ export function BubbleFilterDropdown<T extends string>({
         type="button"
         onClick={() => setOpen((current) => !current)}
         className={cn(
-          "inline-flex items-center gap-2 rounded-full border border-purple-900/30 bg-zinc-900/60 text-zinc-200 transition hover:border-violet-500/30",
+          "inline-flex items-center gap-2 rounded-full bg-zinc-900/70 text-zinc-200 transition hover:bg-zinc-800/80",
           compact ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm",
         )}
       >
@@ -41,7 +41,7 @@ export function BubbleFilterDropdown<T extends string>({
       {open && (
         <div
           className={cn(
-            "absolute top-full z-30 mt-2 max-h-64 min-w-[11rem] overflow-y-auto rounded-xl border border-purple-900/25 bg-[#0a0a0f] py-1 shadow-xl",
+            "absolute top-full z-30 mt-2 max-h-64 min-w-[11rem] overflow-y-auto rounded-xl bg-zinc-900 py-1 shadow-xl shadow-black/40",
             align === "right" ? "right-0" : "left-0",
           )}
         >
@@ -54,8 +54,8 @@ export function BubbleFilterDropdown<T extends string>({
                 setOpen(false);
               }}
               className={cn(
-                "block w-full px-3 py-2 text-left text-sm hover:bg-violet-500/10",
-                value === option.id ? "text-violet-300" : "text-zinc-300",
+                "block w-full px-3 py-2 text-left text-sm hover:bg-zinc-800/80",
+                value === option.id ? "text-zinc-100" : "text-zinc-400",
               )}
             >
               {option.label}

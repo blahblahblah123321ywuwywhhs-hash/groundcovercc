@@ -55,7 +55,7 @@ export function WalletBalanceButton() {
         : "—";
 
   return (
-    <WalletMultiButton className="!h-9 !min-w-[6.5rem] !rounded-xl !bg-violet-500 !px-4 !text-sm !font-normal !text-black hover:!bg-violet-400">
+    <WalletMultiButton className="!h-9 !min-w-[6.5rem] !rounded-xl !bg-zinc-200 !px-4 !text-sm !font-normal !text-zinc-900 hover:!bg-white">
       {label}
     </WalletMultiButton>
   );

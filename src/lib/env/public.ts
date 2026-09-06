@@ -9,3 +9,8 @@ export function getPublicAppUrl(): string {
 export function getInsightXEmbedId(): string | undefined {
   return process.env.NEXT_PUBLIC_INSIGHTX_EMBED_ID?.trim() || undefined;
 }
+
+/** Browser-safe Solana RPC (Helius free tier URL). Server uses RPC_URL instead. */
+export function getPublicRpcUrl(): string | undefined {
+  return process.env.NEXT_PUBLIC_RPC_URL?.trim() || undefined;
+}

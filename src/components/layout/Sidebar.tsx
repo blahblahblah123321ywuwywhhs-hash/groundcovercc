@@ -34,12 +34,12 @@ function SidebarToggleButton({
         type="button"
         onClick={toggleSidebar}
         className={cn(
-          "sidebar-toggle absolute top-1/2 flex -translate-y-1/2 items-center justify-center opacity-0 transition-[opacity,transform,border-color,color] duration-200 group-hover/toggle:opacity-100 focus-visible:opacity-100",
+          "sidebar-toggle absolute top-1/2 flex -translate-y-1/2 items-center justify-center opacity-0 transition-[opacity,transform,border-color,color] duration-500 group-hover/toggle:opacity-100 focus-visible:opacity-100",
           visible
-            ? "-translate-x-1/2 rounded-lg border border-purple-900/40"
-            : "translate-x-0 rounded-r-lg border border-l-0 border-purple-900/40",
+            ? "-translate-x-1/2 rounded-lg"
+            : "translate-x-0 rounded-r-lg",
           compact ? "h-8 w-8" : "h-10 w-10",
-          "bg-[#0a0a0f] text-zinc-400 shadow-lg shadow-black/40 hover:border-violet-500/40 hover:text-violet-300",
+          "bg-zinc-900/95 text-zinc-400 shadow-lg shadow-black/50 hover:text-zinc-200",
         )}
         aria-label={visible ? "Hide navigation" : "Show navigation"}
         title={visible ? "Hide sidebar" : "Show sidebar"}
@@ -102,8 +102,8 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
       fillSidebar && "min-h-0 flex-1",
       bookmarkFont ? layout.bookmarkText : layout.regularText,
       active
-        ? "bg-violet-500/10 text-violet-300"
-        : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+        ? "bg-zinc-800/90 text-zinc-100"
+        : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200",
     );
 
   return (
@@ -116,7 +116,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
       <div className="h-dvh overflow-hidden">
         <aside
           className={cn(
-            "sidebar-panel font-proxima-regular flex h-dvh flex-col overflow-hidden border-r border-purple-900/25 bg-app-sidebar",
+            "sidebar-panel font-proxima-regular flex h-dvh flex-col overflow-hidden bg-app-sidebar",
             sidebarWidth,
             visible ? "translate-x-0" : "-translate-x-full",
           )}
@@ -124,7 +124,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
           <Link
             href="/market"
             className={cn(
-              "flex items-center border-b border-purple-900/25 transition hover:bg-violet-500/5",
+              "flex items-center transition hover:bg-zinc-800/40",
               compact ? "gap-2.5 px-4 py-3.5" : "gap-3 px-5 py-5",
             )}
           >
@@ -187,7 +187,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
           <div
             className={cn(
-              "shrink-0 border-t border-purple-900/25 leading-relaxed text-zinc-500",
+              "shrink-0 leading-relaxed text-zinc-500",
               compact ? "p-4 text-xs" : "p-5 text-sm",
             )}
           >

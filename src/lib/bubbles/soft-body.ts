@@ -2,7 +2,7 @@ import type { BubbleNode } from "@/lib/bubbles/layout";
 
 export const WARP_RADIUS_SAMPLES = 96;
 const CONTACT_RANGE = 4;
-const WALL_PAD = 10;
+const WALL_PAD = 14;
 const ELASTIC_BLEND = 0.22;
 const ELASTIC_BLEND_DRAG = 0.32;
 const SPRING_STOP_DIST = 6;
@@ -108,9 +108,9 @@ function targetRadiusAtAngle(
 
   const wallDist = wallRadiusAtAngle(node, angle, width, height);
   if (wallDist < node.r + CONTACT_RANGE) {
-    const wallPressure = Math.min(1, (node.r + CONTACT_RANGE - wallDist) / (node.r * 0.55));
+    const wallPressure = Math.min(1, (node.r + CONTACT_RANGE - wallDist) / (node.r * 0.45));
     if (wallDist <= node.r) {
-      squash = Math.max(squash, wallPressure * 0.16);
+      squash = Math.max(squash, wallPressure * 0.28);
     }
   }
 
