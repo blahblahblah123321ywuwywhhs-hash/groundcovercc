@@ -32,7 +32,6 @@ function CircleIndicator({ checked, disabled }: { checked: boolean; disabled?: b
     );
   }
 
-  /* Swapped from reference ring: dark outer band, white inner fill. */
   return (
     <span
       aria-hidden
@@ -53,22 +52,23 @@ export function MetricCheckbox({
   const isCircle = indicator === "circle";
 
   return (
-    <label
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => {
+        if (!disabled) onChange(!checked);
+      }}
       className={cn(
-        "flex items-center gap-3 rounded-lg border px-3 py-2.5 transition",
+        "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition",
         disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
         checked
           ? "border-zinc-600/50 bg-zinc-800/50"
           : "border-zinc-800/40 bg-zinc-900/40 hover:border-zinc-800/50",
       )}
     >
-      <input
-        type="checkbox"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        className="sr-only"
-      />
       {isCircle ? (
         <CircleIndicator checked={checked} disabled={disabled} />
       ) : (
@@ -90,6 +90,6 @@ export function MetricCheckbox({
       >
         {label}
       </span>
-    </label>
+    </button>
   );
 }

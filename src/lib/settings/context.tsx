@@ -34,11 +34,9 @@ interface SettingsContextValue {
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<TerminalSettings>(DEFAULT_SETTINGS);
-
-  useEffect(() => {
-    setSettings(loadSettings());
-  }, []);
+  const [settings, setSettings] = useState<TerminalSettings>(() =>
+    typeof window !== "undefined" ? loadSettings() : DEFAULT_SETTINGS,
+  );
 
   useEffect(() => {
     applyAppearanceSettings(settings);
@@ -77,6 +75,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings((prev) =>
       persist({
         ...prev,
+        settingsVersion: Math.max(prev.settingsVersion ?? 1, 8),
         navVisibility: {
           ...prev.navVisibility,
           [href]: visible,

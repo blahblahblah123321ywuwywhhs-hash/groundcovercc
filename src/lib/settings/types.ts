@@ -152,7 +152,7 @@ export function createDefaultEnabledMetrics(): EnabledMetrics {
 }
 
 export const DEFAULT_SETTINGS: TerminalSettings = {
-  settingsVersion: 7,
+  settingsVersion: 8,
   enabledMetrics: createDefaultEnabledMetrics(),
   navVisibility: createDefaultNavVisibility(),
   language: "en",

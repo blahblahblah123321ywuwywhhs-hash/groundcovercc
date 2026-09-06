@@ -183,24 +183,23 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
                 Admin
               </Link>
             )}
+
+            <SidebarMoreMenu
+              compact={compact}
+              variant="nav"
+              itemClass={layout.itemClass}
+              iconClass={layout.iconClass}
+            />
           </nav>
 
-          <div
+          <p
             className={cn(
-              "shrink-0 border-t border-zinc-800/40",
-              compact ? "pt-1" : "pt-1.5",
+              "shrink-0 border-t border-zinc-800/40 leading-relaxed text-zinc-600",
+              compact ? "px-4 py-3 text-[10px]" : "px-5 py-4 text-xs",
             )}
           >
-            <SidebarMoreMenu compact={compact} />
-            <p
-              className={cn(
-                "leading-relaxed text-zinc-600",
-                compact ? "px-4 pb-3 text-[10px]" : "px-5 pb-4 text-xs",
-              )}
-            >
-              Trade fast. Stack what you love.
-            </p>
-          </div>
+            Trade fast. Stack what you love.
+          </p>
         </aside>
       </div>
 
