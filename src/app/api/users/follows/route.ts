@@ -4,6 +4,7 @@ import {
   followArtist,
   getFollowerCount,
   getFollowingArtistIds,
+  getFollowingCount,
   syncFollows,
   unfollowArtist,
 } from "@/lib/follows/store";
@@ -33,7 +34,8 @@ export async function GET() {
   if (!authResult.ok) return authResult.response;
 
   const following = await getFollowingArtistIds(authResult.session.userId);
-  return NextResponse.json({ following });
+  const followingCount = await getFollowingCount(authResult.session.userId);
+  return NextResponse.json({ following, followingCount });
 }
 
 export async function POST(request: NextRequest) {

@@ -11,6 +11,7 @@ export const FAN_NAV_LABELS: Record<string, string> = {
   "/demo": "Practice",
   "/vault": "My stack",
   "/watchlist": "Saved",
+  "/following": "Following",
   "/history": "My activity",
   "/dictionary": "Learn",
   "/launch": "Launch coin",

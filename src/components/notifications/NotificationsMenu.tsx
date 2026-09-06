@@ -2,18 +2,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, Megaphone, Rocket } from "lucide-react";
+import { Bell, Megaphone, Rocket, UserPlus } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import type { PremiereLaunch } from "@/lib/demo/types";
+import type { FollowerNotification } from "@/lib/follows/types";
 import {
   ARTIST_FOLLOW_EVENT,
+  fetchFollowerNotifications,
   fetchFollowingArtistIds,
   migrateLegacyFollows,
 } from "@/lib/follows/client";
 import {
   countUnreadAnnouncements,
+  countUnreadFollowers,
   countUnreadPremieres,
   getNotificationsLastSeenAt,
+  getSeenFollowerIds,
   getSeenPremiereIds,
   markAllNotificationsRead,
 } from "@/lib/notifications/read-state";
@@ -36,18 +40,21 @@ export function NotificationsMenu() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [premieres, setPremieres] = useState<PremiereLaunch[]>([]);
   const [following, setFollowing] = useState<string[]>([]);
+  const [followerNotifications, setFollowerNotifications] = useState<FollowerNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const [lastSeenAt, setLastSeenAt] = useState(0);
   const [seenPremiereIds, setSeenPremiereIds] = useState<Set<string>>(new Set());
+  const [seenFollowerIds, setSeenFollowerIds] = useState<Set<string>>(new Set());
 
   const loadFeed = useCallback(async () => {
     setLoading(true);
     try {
       await migrateLegacyFollows();
-      const [announcementsRes, premiereRes, followingIds] = await Promise.all([
+      const [announcementsRes, premiereRes, followingIds, followerAlerts] = await Promise.all([
         fetch("/api/announcements"),
         fetch("/api/premiere"),
         fetchFollowingArtistIds(),
+        fetchFollowerNotifications(),
       ]);
 
       if (announcementsRes.ok) {
@@ -64,6 +71,7 @@ export function NotificationsMenu() {
       }
 
       setFollowing(followingIds);
+      setFollowerNotifications(followerAlerts);
     } finally {
       setLoading(false);
     }
@@ -72,6 +80,7 @@ export function NotificationsMenu() {
   useEffect(() => {
     setLastSeenAt(getNotificationsLastSeenAt());
     setSeenPremiereIds(getSeenPremiereIds());
+    setSeenFollowerIds(getSeenFollowerIds());
     loadFeed();
     const interval = setInterval(loadFeed, 60_000);
     return () => clearInterval(interval);
@@ -107,6 +116,11 @@ export function NotificationsMenu() {
     return announcements.filter((item) => followingSet.has(item.authorUserId));
   }, [announcements, followingSet, settings.announcementAlerts]);
 
+  const filteredFollowerNotifications = useMemo(() => {
+    if (!settings.followerAlerts) return [];
+    return followerNotifications;
+  }, [followerNotifications, settings.followerAlerts]);
+
   const unreadCount = useMemo(() => {
     const announcementUnread = countUnreadAnnouncements(
       filteredAnnouncements,
@@ -116,16 +130,29 @@ export function NotificationsMenu() {
       filteredPremieres.map((item) => item.id),
       seenPremiereIds,
     );
-    return announcementUnread + premiereUnread;
-  }, [filteredAnnouncements, filteredPremieres, lastSeenAt, seenPremiereIds]);
+    const followerUnread = countUnreadFollowers(
+      filteredFollowerNotifications.map((item) => item.id),
+      seenFollowerIds,
+    );
+    return announcementUnread + premiereUnread + followerUnread;
+  }, [
+    filteredAnnouncements,
+    filteredFollowerNotifications,
+    filteredPremieres,
+    lastSeenAt,
+    seenFollowerIds,
+    seenPremiereIds,
+  ]);
 
   const openPanel = () => {
     const seenAt = markAllNotificationsRead({
       announcementTimestamps: filteredAnnouncements.map((item) => item.createdAt),
       premiereIds: filteredPremieres.map((item) => item.id),
+      followerIds: filteredFollowerNotifications.map((item) => item.id),
     });
     setLastSeenAt(seenAt);
     setSeenPremiereIds(getSeenPremiereIds());
+    setSeenFollowerIds(getSeenFollowerIds());
     setOpen(true);
   };
 
@@ -138,6 +165,16 @@ export function NotificationsMenu() {
 
   const displayCount = open ? 0 : unreadCount;
   const hasFollows = following.length > 0;
+  const hasFollowerAlerts = filteredFollowerNotifications.length > 0;
+
+  function followerProfileHref(item: FollowerNotification): string {
+    if (item.followerUsername) return `/profile/${item.followerUsername}`;
+    return "/following";
+  }
+
+  function followerDisplayName(item: FollowerNotification): string {
+    return item.followerName ?? item.followerUsername ?? "Someone";
+  }
 
   return (
     <div className="relative" ref={panelRef}>
@@ -163,13 +200,13 @@ export function NotificationsMenu() {
           <div className="shrink-0 border-b border-zinc-800/40 px-4 py-3">
             <h3 className="text-sm font-semibold text-zinc-100">Notifications</h3>
             <p className="text-xs text-zinc-500">
-              Alerts from artists you follow
+              Drops, announcements, and new followers
               {hasFollows ? ` · ${following.length} followed` : ""}
             </p>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            {!hasFollows && (
+            {!hasFollows && !hasFollowerAlerts && (
               <div className="mb-4 rounded-lg border border-zinc-700/40 bg-zinc-800/40 px-3 py-3 text-xs text-zinc-400">
                 Follow Rap Dev artists on{" "}
                 <Link href="/premiere" onClick={closePanel} className="text-zinc-300 hover:underline">
@@ -177,6 +214,45 @@ export function NotificationsMenu() {
                 </Link>{" "}
                 to get drop and announcement alerts here.
               </div>
+            )}
+
+            {filteredFollowerNotifications.length > 0 && (
+              <section className="mb-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    <UserPlus className="h-3.5 w-3.5 text-emerald-400" />
+                    New followers
+                  </div>
+                  <Link
+                    href="/profile/edit"
+                    onClick={closePanel}
+                    className="text-[11px] text-zinc-300 hover:underline"
+                  >
+                    Your profile
+                  </Link>
+                </div>
+                {!settings.followerAlerts ? (
+                  <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
+                    Follower alerts are off in Settings.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {filteredFollowerNotifications.slice(0, 5).map((item) => (
+                      <Link
+                        key={item.id}
+                        href={followerProfileHref(item)}
+                        onClick={closePanel}
+                        className="block rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2.5 transition hover:border-zinc-600/50"
+                      >
+                        <p className="text-sm font-medium text-zinc-100">
+                          {followerDisplayName(item)} started following you
+                        </p>
+                        <p className="mt-0.5 text-xs text-zinc-500">{formatWhen(item.createdAt)}</p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
             )}
 
             <section className="mb-4">

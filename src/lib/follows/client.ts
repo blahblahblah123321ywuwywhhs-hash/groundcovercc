@@ -1,5 +1,7 @@
 "use client";
 
+import type { FollowAccountSummary, FollowerNotification } from "@/lib/follows/types";
+
 const LEGACY_STORAGE_KEY = "groundcover-premiere-follows";
 export const ARTIST_FOLLOW_EVENT = "groundcover:artist-follows";
 
@@ -14,6 +16,45 @@ export async function fetchFollowingArtistIds(): Promise<string[]> {
   if (!response.ok) return [];
   const json = (await response.json()) as { following?: string[] };
   return json.following ?? [];
+}
+
+export async function fetchFollowingAccounts(): Promise<{
+  following: FollowAccountSummary[];
+  followingCount: number;
+}> {
+  const response = await fetch("/api/users/follows/following");
+  if (!response.ok) {
+    return { following: [], followingCount: 0 };
+  }
+  return (await response.json()) as {
+    following: FollowAccountSummary[];
+    followingCount: number;
+  };
+}
+
+export async function fetchFollowerAccounts(artistUserId: string): Promise<{
+  followerCount: number;
+  followers: FollowAccountSummary[];
+  isSelf: boolean;
+}> {
+  const response = await fetch(
+    `/api/users/follows/followers?artistUserId=${encodeURIComponent(artistUserId)}`,
+  );
+  if (!response.ok) {
+    return { followerCount: 0, followers: [], isSelf: false };
+  }
+  return (await response.json()) as {
+    followerCount: number;
+    followers: FollowAccountSummary[];
+    isSelf: boolean;
+  };
+}
+
+export async function fetchFollowerNotifications(): Promise<FollowerNotification[]> {
+  const response = await fetch("/api/users/follows/notifications");
+  if (!response.ok) return [];
+  const json = (await response.json()) as { notifications?: FollowerNotification[] };
+  return json.notifications ?? [];
 }
 
 export async function migrateLegacyFollows(): Promise<void> {
@@ -79,6 +120,10 @@ export async function toggleArtistFollow(artistUserId: string): Promise<{
   };
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.location.href = "/login?callbackUrl=" + encodeURIComponent(window.location.pathname);
+      throw new Error("Sign in to follow artists.");
+    }
     throw new Error(json.error ?? "Could not update follow.");
   }
 

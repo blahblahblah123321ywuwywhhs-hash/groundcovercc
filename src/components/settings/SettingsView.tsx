@@ -176,6 +176,12 @@ export function SettingsView() {
               onChange={(checked) => updateSettings({ announcementAlerts: checked })}
             />
             <ToggleRow
+              label="New follower alerts"
+              description="When someone follows your Rap Dev profile (artists only)."
+              checked={settings.followerAlerts}
+              onChange={(checked) => updateSettings({ followerAlerts: checked })}
+            />
+            <ToggleRow
               label="Beat drop bid alerts"
               description="When someone outbids you on an unreleased snippet."
               checked={settings.snippetBidAlerts}

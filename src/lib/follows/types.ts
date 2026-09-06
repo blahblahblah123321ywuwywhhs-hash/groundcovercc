@@ -6,6 +6,24 @@ export interface ArtistFollow {
   createdAt: number;
 }
 
+export interface FollowAccountSummary {
+  id: string;
+  username: string | null;
+  name: string | null;
+  image: string | null;
+  isRapDev: boolean;
+  followedAt: number;
+}
+
+export interface FollowerNotification {
+  id: string;
+  followerUserId: string;
+  followerUsername: string | null;
+  followerName: string | null;
+  followerImage: string | null;
+  createdAt: number;
+}
+
 export interface PublicArtistProfile {
   id: string;
   username: string | null;

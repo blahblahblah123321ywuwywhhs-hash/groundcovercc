@@ -9,6 +9,7 @@ import {
   Sparkles,
   Star,
   Trophy,
+  UserPlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,6 +33,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/demo", label: "Demo Coin", icon: Sparkles, bookmarkFont: true },
   { href: "/vault", label: "My Vault", icon: Layers, bookmarkFont: true },
   { href: "/watchlist", label: "Watchlist", icon: Star, bookmarkFont: true },
+  { href: "/following", label: "Following", icon: UserPlus, bookmarkFont: true },
 ];
 
 export const DEV_NAV: NavItem[] = [

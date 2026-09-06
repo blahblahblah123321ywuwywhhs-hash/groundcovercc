@@ -1,5 +1,5 @@
 import { listAnnouncements } from "@/lib/announcements/store";
-import { getFollowerCount } from "@/lib/follows/store";
+import { getFollowerCount, getFollowingCount } from "@/lib/follows/store";
 import type { PublicArtistProfile } from "@/lib/follows/types";
 import { getLaunchesByOwner } from "@/lib/launch/registry";
 import { resolvePublicSpotifyUrl } from "@/lib/profile/social-links";
@@ -11,6 +11,7 @@ export function serializePublicArtist(
   user: PlatformUser,
   followerCount: number,
   upcomingPremieres: number,
+  followingCount?: number,
 ): PublicArtistProfile {
   return {
     id: user.id,
@@ -26,6 +27,7 @@ export function serializePublicArtist(
     soundcloud: user.soundcloud ?? null,
     spotify: resolvePublicSpotifyUrl(user),
     followerCount,
+    followingCount,
     isRapDev: canAccessRapDev(user.email, user.rapDevStatus),
     upcomingPremieres,
     badges: user.badges ?? [],
@@ -38,8 +40,9 @@ export async function getPublicArtistByUsername(
   const user = await getUserByUsername(username);
   if (!user) return null;
 
-  const [followerCount, launches] = await Promise.all([
+  const [followerCount, followingCount, launches] = await Promise.all([
     getFollowerCount(user.id),
+    getFollowingCount(user.id),
     getLaunchesByOwner(user.id),
   ]);
 
@@ -48,15 +51,16 @@ export async function getPublicArtistByUsername(
     (launch) => launch.premiereEnabled && launch.premiereAt && launch.premiereAt > now,
   ).length;
 
-  return serializePublicArtist(user, followerCount, upcomingPremieres);
+  return serializePublicArtist(user, followerCount, upcomingPremieres, followingCount);
 }
 
 export async function getPublicArtistById(userId: string): Promise<PublicArtistProfile | null> {
   const user = await getUserById(userId);
   if (!user) return null;
 
-  const [followerCount, launches] = await Promise.all([
+  const [followerCount, followingCount, launches] = await Promise.all([
     getFollowerCount(user.id),
+    getFollowingCount(user.id),
     getLaunchesByOwner(user.id),
   ]);
 
@@ -65,7 +69,7 @@ export async function getPublicArtistById(userId: string): Promise<PublicArtistP
     (launch) => launch.premiereEnabled && launch.premiereAt && launch.premiereAt > now,
   ).length;
 
-  return serializePublicArtist(user, followerCount, upcomingPremieres);
+  return serializePublicArtist(user, followerCount, upcomingPremieres, followingCount);
 }
 
 export async function getRecentAnnouncementsForArtist(userId: string, limit = 5) {

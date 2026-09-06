@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Loader2, Rocket } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import { ArtistFollowButton } from "@/components/artist/ArtistFollowButton";
+import { ProfileFollowersPanel } from "@/components/follows/ProfileFollowersPanel";
 import { UserBadgeList } from "@/components/badges/UserBadgeList";
 import { ProfileSocialLinks } from "@/components/profile/ProfileSocialLinks";
 import type { PublicArtistProfile } from "@/lib/follows/types";
@@ -139,6 +140,9 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
 
           <div className="mb-5 flex flex-wrap gap-4 text-sm">
             <Stat label="Followers" value={profile.followerCount.toLocaleString()} />
+            {isSelf && profile.followingCount != null && (
+              <Stat label="Following" value={profile.followingCount.toLocaleString()} />
+            )}
             {profile.spotifyMonthlyListeners != null && (
               <Stat
                 label="Spotify listeners"
@@ -168,13 +172,29 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
             </div>
           )}
 
-          {isSelf && (
-            <Link
-              href="/profile/edit"
-              className="mb-5 inline-flex rounded-lg border border-zinc-800/50 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-200"
-            >
-              Edit profile
-            </Link>
+          {(isSelf || profile.isRapDev) && (
+            <div className="mb-5 flex flex-wrap gap-2">
+              {isSelf && (
+                <>
+                  <Link
+                    href="/following"
+                    className="inline-flex rounded-lg border border-zinc-800/50 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-200"
+                  >
+                    Manage following
+                  </Link>
+                  <Link
+                    href="/profile/edit"
+                    className="inline-flex rounded-lg border border-zinc-800/50 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-200"
+                  >
+                    Edit profile
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
+
+          {profile.isRapDev && (
+            <ProfileFollowersPanel artistUserId={profile.id} isSelf={isSelf} />
           )}
 
           <section>

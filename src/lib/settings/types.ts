@@ -112,6 +112,7 @@ export interface TerminalSettings {
   buyOrderPresets: BuyOrderPresets;
   premiereAlerts: boolean;
   announcementAlerts: boolean;
+  followerAlerts: boolean;
   snippetBidAlerts: boolean;
   priceAlertSounds: boolean;
   autoRefreshFeed: boolean;
@@ -129,6 +130,7 @@ export function createDefaultNavVisibility(): Record<string, boolean> {
     { href: "/demo" },
     { href: "/vault" },
     { href: "/watchlist" },
+    { href: "/following" },
     { href: "/launch" },
   ]) {
     visibility[href] = true;
@@ -165,6 +167,7 @@ export const DEFAULT_SETTINGS: TerminalSettings = {
   buyOrderPresets: [...DEFAULT_BUY_ORDER_PRESETS],
   premiereAlerts: true,
   announcementAlerts: true,
+  followerAlerts: true,
   snippetBidAlerts: true,
   priceAlertSounds: false,
   autoRefreshFeed: true,
