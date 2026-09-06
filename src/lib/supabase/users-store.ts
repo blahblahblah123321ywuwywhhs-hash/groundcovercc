@@ -82,6 +82,12 @@ export async function supabaseGetUserByUsername(username: string): Promise<Platf
 
 export async function supabaseUpsertUser(user: PlatformUser): Promise<PlatformUser> {
   const supabase = getSupabaseAdmin();
+  const normalizedEmail = normalizeEmail(user.email);
+  const existingByEmail = await supabaseGetUserByEmail(normalizedEmail);
+  if (existingByEmail && existingByEmail.id !== user.id) {
+    return supabaseRekeyUser(existingByEmail.id, user);
+  }
+
   const row = userToRow(user);
   const { data, error } = await supabase
     .from("users")
@@ -92,6 +98,29 @@ export async function supabaseUpsertUser(user: PlatformUser): Promise<PlatformUs
       },
       { onConflict: "auth_user_id" },
     )
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return rowToUser(data as UserRow);
+}
+
+export async function supabaseRekeyUser(
+  previousAuthUserId: string,
+  user: PlatformUser,
+): Promise<PlatformUser> {
+  const supabase = getSupabaseAdmin();
+  const row = userToRow(user);
+  const { data, error } = await supabase
+    .from("users")
+    .update({
+      auth_user_id: user.id,
+      email: row.email,
+      username: row.username,
+      rap_dev_status: row.rap_dev_status,
+      profile: row.profile,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("auth_user_id", previousAuthUserId)
     .select("*")
     .single();
   if (error) throw new Error(error.message);

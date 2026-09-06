@@ -6,9 +6,32 @@ export { isSupabaseConfigured };
 
 let usersImported = false;
 let launchesImported = false;
+let supabaseDisabled = false;
 
 export function shouldUseSupabase(): boolean {
-  return isSupabaseConfigured();
+  return isSupabaseConfigured() && !supabaseDisabled;
+}
+
+export function disableSupabaseRegistry(reason: unknown): void {
+  if (supabaseDisabled) return;
+  supabaseDisabled = true;
+  console.error(
+    "[registry] Supabase registry unavailable — falling back to JSON files for this process.",
+    reason,
+  );
+}
+
+export async function runWithSupabase<T>(
+  operation: () => Promise<T>,
+  fallback: () => Promise<T>,
+): Promise<T> {
+  if (!shouldUseSupabase()) return fallback();
+  try {
+    return await operation();
+  } catch (error) {
+    disableSupabaseRegistry(error);
+    return fallback();
+  }
 }
 
 export async function ensureUsersImportedFromFiles(
@@ -19,8 +42,7 @@ export async function ensureUsersImportedFromFiles(
     await importFn();
     usersImported = true;
   } catch (error) {
-    console.error("[supabase] users import failed:", error);
-    throw error;
+    disableSupabaseRegistry(error);
   }
 }
 
@@ -32,7 +54,6 @@ export async function ensureLaunchesImportedFromFiles(
     await importFn();
     launchesImported = true;
   } catch (error) {
-    console.error("[supabase] launches import failed:", error);
-    throw error;
+    disableSupabaseRegistry(error);
   }
 }

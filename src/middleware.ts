@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
 import { canAccessRapDev, isAdminEmail } from "@/lib/users/admin";
-import { resolveAccountEmail } from "@/lib/users/session-email";
+import { getSessionEmail } from "@/lib/users/session-email";
 import {
   isStagingProtectionEnabled,
   isValidStagingAccessCookie,
@@ -163,8 +163,8 @@ export default auth(async (request) => {
     return applySecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
-  const email = resolveAccountEmail(session);
-  const isAdmin = isAdminEmail(email);
+  const email = getSessionEmail(session);
+  const isAdmin = isAdminEmail(email) || Boolean(session.user.isAdmin);
 
   if (pathname === "/select-mode" && session.user.mode) {
     return applySecurityHeaders(

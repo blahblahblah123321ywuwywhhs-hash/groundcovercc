@@ -39,7 +39,7 @@ export const authConfig = {
           session.user.email = email;
         }
 
-        session.user.isAdmin = isAdminEmail(email);
+        session.user.isAdmin = isAdminEmail(email) || Boolean(token.isAdmin);
         session.user.rapDevApproved = canAccessRapDev(
           email,
           token.rapDevStatus as string | undefined,

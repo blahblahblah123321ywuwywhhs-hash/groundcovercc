@@ -4,15 +4,16 @@ import type { PlatformUser, RapDevStatus } from "./types";
 import { normalizeEmail } from "@/lib/auth/email-normalize";
 import {
   ensureUsersImportedFromFiles,
+  runWithSupabase,
   shouldUseSupabase,
 } from "@/lib/supabase/registry-backend";
 import {
-  supabaseDeleteUser,
   supabaseGetAllUsers,
   supabaseGetUserByEmail,
   supabaseGetUserById,
   supabaseGetUserByUsername,
   supabaseImportUsers,
+  supabaseRekeyUser,
   supabaseUpsertUser,
   supabaseUserCount,
 } from "@/lib/supabase/users-store";
@@ -75,6 +76,44 @@ async function writeUsers(users: PlatformUser[]): Promise<void> {
   await fs.writeFile(SERVERLESS_USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
 }
 
+async function findUserInFileById(userId: string): Promise<PlatformUser | null> {
+  const users = await ensureUsersFile();
+  return users.find((user) => user.id === userId) ?? null;
+}
+
+async function findUserInFileByEmail(email: string): Promise<PlatformUser | null> {
+  const normalized = normalizeEmail(email);
+  const users = await ensureUsersFile();
+  return users.find((user) => normalizeEmail(user.email) === normalized) ?? null;
+}
+
+async function findUserInFileByUsername(username: string): Promise<PlatformUser | null> {
+  const normalized = username.trim().toLowerCase();
+  if (!normalized) return null;
+  const users = await ensureUsersFile();
+  return users.find((user) => user.username?.trim().toLowerCase() === normalized) ?? null;
+}
+
+async function persistUserToFile(user: PlatformUser): Promise<PlatformUser> {
+  const users = await ensureUsersFile();
+  const byId = users.findIndex((entry) => entry.id === user.id);
+  const byEmail = users.findIndex(
+    (entry) => normalizeEmail(entry.email) === normalizeEmail(user.email),
+  );
+  const withoutDuplicate =
+    byEmail >= 0 && users[byEmail]?.id !== user.id
+      ? users.filter((_, index) => index !== byEmail)
+      : users;
+  const index = withoutDuplicate.findIndex((entry) => entry.id === user.id);
+  if (index >= 0) {
+    withoutDuplicate[index] = user;
+  } else {
+    withoutDuplicate.unshift(user);
+  }
+  await writeUsers(withoutDuplicate);
+  return user;
+}
+
 async function maybeMigrateUsersFromFiles(): Promise<void> {
   await ensureUsersImportedFromFiles(async () => {
     const count = await supabaseUserCount();
@@ -86,42 +125,71 @@ async function maybeMigrateUsersFromFiles(): Promise<void> {
   });
 }
 
+async function readUserById(userId: string): Promise<PlatformUser | null> {
+  return runWithSupabase(
+    async () => {
+      await maybeMigrateUsersFromFiles();
+      return (await supabaseGetUserById(userId)) ?? findUserInFileById(userId);
+    },
+    () => findUserInFileById(userId),
+  );
+}
+
+async function readUserByEmail(email: string): Promise<PlatformUser | null> {
+  return runWithSupabase(
+    async () => {
+      await maybeMigrateUsersFromFiles();
+      return (await supabaseGetUserByEmail(email)) ?? findUserInFileByEmail(email);
+    },
+    () => findUserInFileByEmail(email),
+  );
+}
+
+async function writeUser(user: PlatformUser): Promise<PlatformUser> {
+  const saved = await persistUserToFile(user);
+  if (!shouldUseSupabase()) return saved;
+
+  return runWithSupabase(
+    async () => {
+      await maybeMigrateUsersFromFiles();
+      const existingByEmail = await supabaseGetUserByEmail(user.email);
+      if (existingByEmail && existingByEmail.id !== user.id) {
+        return supabaseRekeyUser(existingByEmail.id, user);
+      }
+      return supabaseUpsertUser(user);
+    },
+    async () => saved,
+  );
+}
+
 export async function getAllUsers(): Promise<PlatformUser[]> {
-  if (shouldUseSupabase()) {
-    await maybeMigrateUsersFromFiles();
-    return supabaseGetAllUsers();
-  }
-  return ensureUsersFile();
+  return runWithSupabase(
+    async () => {
+      await maybeMigrateUsersFromFiles();
+      const fromDb = await supabaseGetAllUsers();
+      if (fromDb.length > 0) return fromDb;
+      return ensureUsersFile();
+    },
+    () => ensureUsersFile(),
+  );
 }
 
 export async function getUserById(userId: string): Promise<PlatformUser | null> {
-  if (shouldUseSupabase()) {
-    await maybeMigrateUsersFromFiles();
-    return supabaseGetUserById(userId);
-  }
-  const users = await ensureUsersFile();
-  return users.find((user) => user.id === userId) ?? null;
+  return readUserById(userId);
 }
 
 export async function getUserByEmail(email: string): Promise<PlatformUser | null> {
-  if (shouldUseSupabase()) {
-    await maybeMigrateUsersFromFiles();
-    return supabaseGetUserByEmail(email);
-  }
-  const normalized = normalizeEmail(email);
-  const users = await ensureUsersFile();
-  return users.find((user) => normalizeEmail(user.email) === normalized) ?? null;
+  return readUserByEmail(email);
 }
 
 export async function getUserByUsername(username: string): Promise<PlatformUser | null> {
-  if (shouldUseSupabase()) {
-    await maybeMigrateUsersFromFiles();
-    return supabaseGetUserByUsername(username);
-  }
-  const normalized = username.trim().toLowerCase();
-  if (!normalized) return null;
-  const users = await ensureUsersFile();
-  return users.find((user) => user.username?.trim().toLowerCase() === normalized) ?? null;
+  return runWithSupabase(
+    async () => {
+      await maybeMigrateUsersFromFiles();
+      return (await supabaseGetUserByUsername(username)) ?? findUserInFileByUsername(username);
+    },
+    () => findUserInFileByUsername(username),
+  );
 }
 
 export async function registerEmailUser(input: {
@@ -133,25 +201,17 @@ export async function registerEmailUser(input: {
   const existing = await getUserByEmail(normalized);
 
   if (existing) {
-    const updated: PlatformUser = {
+    return writeUser({
       ...existing,
       email: normalized,
       passwordHash: input.passwordHash,
       emailVerified: true,
       authProvider: existing.authProvider ?? "email",
       updatedAt: now,
-    };
-    if (shouldUseSupabase()) {
-      return supabaseUpsertUser(updated);
-    }
-    const users = await ensureUsersFile();
-    const index = users.findIndex((user) => user.id === existing.id);
-    users[index] = updated;
-    await writeUsers(users);
-    return updated;
+    });
   }
 
-  const created: PlatformUser = {
+  return writeUser({
     id: crypto.randomUUID(),
     email: normalized,
     name: normalized.split("@")[0] ?? null,
@@ -170,16 +230,7 @@ export async function registerEmailUser(input: {
     rapDevStatus: "none",
     createdAt: now,
     updatedAt: now,
-  };
-
-  if (shouldUseSupabase()) {
-    return supabaseUpsertUser(created);
-  }
-
-  const users = await ensureUsersFile();
-  users.unshift(created);
-  await writeUsers(users);
-  return created;
+  });
 }
 
 export async function upsertOAuthUser(input: {
@@ -190,42 +241,24 @@ export async function upsertOAuthUser(input: {
 }): Promise<PlatformUser> {
   const now = Date.now();
   const normalizedEmail = normalizeEmail(input.email);
-  let existing = await getUserById(input.id);
+  let existing = await readUserById(input.id);
 
   if (!existing) {
-    existing = await getUserByEmail(normalizedEmail);
+    existing = await readUserByEmail(normalizedEmail);
   }
 
   if (existing) {
-    const previousId = existing.id;
-    const updated: PlatformUser = {
+    return writeUser({
       ...existing,
       id: input.id,
       email: normalizedEmail,
       name: input.name ?? existing.name,
       image: input.image ?? existing.image,
       updatedAt: now,
-    };
-    if (shouldUseSupabase()) {
-      if (previousId !== input.id) {
-        await supabaseDeleteUser(previousId);
-      }
-      return supabaseUpsertUser(updated);
-    }
-    const users = await ensureUsersFile();
-    const withoutPrevious =
-      previousId !== input.id ? users.filter((user) => user.id !== previousId) : users;
-    const index = withoutPrevious.findIndex((user) => user.id === input.id);
-    if (index >= 0) {
-      withoutPrevious[index] = updated;
-    } else {
-      withoutPrevious.unshift(updated);
-    }
-    await writeUsers(withoutPrevious);
-    return updated;
+    });
   }
 
-  const created: PlatformUser = {
+  return writeUser({
     id: input.id,
     email: normalizedEmail,
     name: input.name ?? null,
@@ -241,16 +274,7 @@ export async function upsertOAuthUser(input: {
     rapDevStatus: "none",
     createdAt: now,
     updatedAt: now,
-  };
-
-  if (shouldUseSupabase()) {
-    return supabaseUpsertUser(created);
-  }
-
-  const users = await ensureUsersFile();
-  users.unshift(created);
-  await writeUsers(users);
-  return created;
+  });
 }
 
 export async function ensureUserForSession(input: {
@@ -289,22 +313,12 @@ export async function updateUser(
   const existing = await getUserById(userId);
   if (!existing) return null;
 
-  const updated: PlatformUser = {
+  return writeUser({
     ...existing,
     ...patch,
     id: existing.id,
     updatedAt: Date.now(),
-  };
-
-  if (shouldUseSupabase()) {
-    return supabaseUpsertUser(updated);
-  }
-
-  const users = await ensureUsersFile();
-  const index = users.findIndex((user) => user.id === userId);
-  users[index] = updated;
-  await writeUsers(users);
-  return updated;
+  });
 }
 
 export async function setRapDevStatus(

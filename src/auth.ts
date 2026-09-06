@@ -63,35 +63,44 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user?.id && user.email) {
         token.id = user.id;
         token.email = user.email;
-        const record = await upsertOAuthUser({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          image: user.image,
-        });
-        token.rapDevApproved = canAccessRapDev(user.email, record.rapDevStatus);
-        token.rapDevStatus = record.rapDevStatus;
-        token.creatorRole = record.creatorRole ?? undefined;
+        try {
+          const record = await upsertOAuthUser({
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            image: user.image,
+          });
+          token.rapDevApproved = canAccessRapDev(user.email, record.rapDevStatus);
+          token.rapDevStatus = record.rapDevStatus;
+          token.creatorRole = record.creatorRole ?? undefined;
+        } catch (error) {
+          console.error("[auth] user registry upsert failed:", error);
+          token.rapDevApproved = canAccessRapDev(user.email, token.rapDevStatus as string | undefined);
+        }
         token.isAdmin = isAdminEmail(user.email);
       }
 
       if (token.id) {
-        const record = await getUserById(String(token.id));
-        if (record) {
-          const email = record.email ?? (typeof token.email === "string" ? token.email : undefined);
-          token.rapDevApproved = canAccessRapDev(email, record.rapDevStatus);
-          token.rapDevStatus = record.rapDevStatus;
-          token.creatorRole = record.creatorRole ?? undefined;
-          token.username = record.username ?? undefined;
-          token.name = record.username ?? record.name ?? token.name;
-          token.picture = record.image ?? token.picture;
-          if (record.email) {
-            token.email = record.email;
-            token.isAdmin = isAdminEmail(record.email);
+        try {
+          const record = await getUserById(String(token.id));
+          if (record) {
+            const email = record.email ?? (typeof token.email === "string" ? token.email : undefined);
+            token.rapDevApproved = canAccessRapDev(email, record.rapDevStatus);
+            token.rapDevStatus = record.rapDevStatus;
+            token.creatorRole = record.creatorRole ?? undefined;
+            token.username = record.username ?? undefined;
+            token.name = record.username ?? record.name ?? token.name;
+            token.picture = record.image ?? token.picture;
+            if (record.email) {
+              token.email = record.email;
+              token.isAdmin = isAdminEmail(record.email);
+            }
+          } else if (typeof token.email === "string") {
+            token.isAdmin = isAdminEmail(token.email);
+            token.rapDevApproved = canAccessRapDev(token.email, token.rapDevStatus as string | undefined);
           }
-        } else if (typeof token.email === "string") {
-          token.isAdmin = isAdminEmail(token.email);
-          token.rapDevApproved = canAccessRapDev(token.email, token.rapDevStatus as string | undefined);
+        } catch (error) {
+          console.error("[auth] user registry read failed:", error);
         }
       }
 
