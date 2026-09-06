@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { CloudSun, Layers, Loader2, ShoppingBag, Wallet } from "lucide-react";
+import { AddFundsButton } from "@/components/wallet/AddFundsButton";
+import { DepositStatusBanner } from "@/components/wallet/DepositStatusBanner";
 import { VaultTokenCard } from "@/components/vault/VaultTokenCard";
 import { useExperience } from "@/lib/experience/useExperience";
 import { isCoolingOff } from "@/lib/experience/fan-copy";
@@ -134,6 +136,10 @@ export function VaultView() {
 
   return (
     <div className="space-y-6">
+      <Suspense fallback={null}>
+        <DepositStatusBanner onComplete={refresh} />
+      </Suspense>
+
       <div>
         <h1 className="text-xl font-semibold text-zinc-100">
           {isFanSimple ? "My stack" : "My Vault"}
@@ -182,7 +188,9 @@ export function VaultView() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="SOL balance" value={`${solBalance.toFixed(4)} SOL`} />
+        <StatCard label="SOL balance" value={`${solBalance.toFixed(4)} SOL`}>
+          <AddFundsButton className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-zinc-700/50 px-2.5 py-1 text-[11px] text-zinc-300 hover:border-zinc-600/50 hover:text-zinc-100" />
+        </StatCard>
         <StatCard
           label={isFanSimple ? "Coins stacked" : "Tokens hoarded"}
           value={String(holdings.filter((h) => h.balance > 0).length)}
@@ -222,11 +230,20 @@ export function VaultView() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: string }) {
+function StatCard({
+  label,
+  value,
+  children,
+}: {
+  label: string;
+  value: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3">
       <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className="mt-1 font-mono text-lg text-zinc-100">{value}</p>
+      {children}
     </div>
   );
 }

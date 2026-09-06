@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { fetchWalletBalanceLamports, formatWalletSol } from "@/lib/wallet/balance-client";
+import { AddFundsButton } from "@/components/wallet/AddFundsButton";
 
 const WalletMultiButton = dynamic(
   async () =>
@@ -55,8 +56,11 @@ export function WalletBalanceButton() {
         : "—";
 
   return (
-    <WalletMultiButton className="!h-9 !min-w-[6.5rem] !rounded-xl !bg-zinc-200 !px-4 !text-sm !font-normal !text-zinc-900 hover:!bg-white">
-      {label}
-    </WalletMultiButton>
+    <div className="flex items-center gap-2">
+      {connected && <AddFundsButton className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-zinc-700/50 px-3 text-xs text-zinc-300 hover:border-zinc-600/50 hover:text-zinc-100" label="Add" />}
+      <WalletMultiButton className="!h-9 !min-w-[6.5rem] !rounded-xl !bg-zinc-200 !px-4 !text-sm !font-normal !text-zinc-900 hover:!bg-white">
+        {label}
+      </WalletMultiButton>
+    </div>
   );
 }
