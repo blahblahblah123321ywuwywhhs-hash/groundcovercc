@@ -6,6 +6,7 @@ import {
   ensureLaunchesImportedFromFiles,
   shouldUseSupabase,
 } from "@/lib/supabase/registry-backend";
+import { isLaunchesSchemaReady } from "@/lib/supabase/health";
 import {
   supabaseGetAllLaunches,
   supabaseGetLaunchByMint,
@@ -77,6 +78,21 @@ async function writeLaunches(launches: RegisteredLaunch[]): Promise<void> {
   await fs.writeFile(SERVERLESS_LAUNCHES_FILE, JSON.stringify(launches, null, 2), "utf-8");
 }
 
+async function persistLaunch(launch: RegisteredLaunch): Promise<RegisteredLaunch> {
+  const normalized = normalizeRegisteredLaunch(launch);
+  const launches = await ensureDataFile();
+  const index = launches.findIndex((item) => item.mint === normalized.mint);
+
+  if (index >= 0) {
+    launches[index] = normalized;
+  } else {
+    launches.unshift(normalized);
+  }
+
+  await writeLaunches(launches);
+  return normalized;
+}
+
 async function maybeMigrateLaunchesFromFiles(): Promise<void> {
   await ensureLaunchesImportedFromFiles(async () => {
     const count = await supabaseLaunchCount();
@@ -88,64 +104,104 @@ async function maybeMigrateLaunchesFromFiles(): Promise<void> {
   });
 }
 
-export async function getAllLaunches(): Promise<RegisteredLaunch[]> {
-  if (shouldUseSupabase()) {
+export async function syncLaunchToSupabase(
+  launch: RegisteredLaunch,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!shouldUseSupabase()) {
+    return { ok: false, error: "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not set" };
+  }
+  if (!(await isLaunchesSchemaReady())) {
+    return { ok: false, error: "launches.payload column missing — run 002_jsonb_storage.sql" };
+  }
+
+  try {
     await maybeMigrateLaunchesFromFiles();
-    return supabaseGetAllLaunches();
+    await supabaseRegisterLaunch(launch);
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Supabase write failed";
+    console.error("[registry] Supabase launch sync failed:", error);
+    return { ok: false, error: message };
+  }
+}
+
+async function writeLaunch(launch: RegisteredLaunch): Promise<RegisteredLaunch> {
+  const saved = await persistLaunch(launch);
+  await syncLaunchToSupabase(saved);
+  return saved;
+}
+
+export async function getAllLaunches(): Promise<RegisteredLaunch[]> {
+  if (shouldUseSupabase() && (await isLaunchesSchemaReady())) {
+    try {
+      await maybeMigrateLaunchesFromFiles();
+      const fromDb = await supabaseGetAllLaunches();
+      if (fromDb.length > 0) return fromDb;
+    } catch (error) {
+      console.error("[registry] Supabase getAllLaunches failed:", error);
+    }
   }
   return ensureDataFile();
 }
 
 export async function getLaunchByMint(mint: string): Promise<RegisteredLaunch | null> {
-  if (shouldUseSupabase()) {
-    await maybeMigrateLaunchesFromFiles();
-    return supabaseGetLaunchByMint(mint);
+  if (shouldUseSupabase() && (await isLaunchesSchemaReady())) {
+    try {
+      await maybeMigrateLaunchesFromFiles();
+      const fromDb = await supabaseGetLaunchByMint(mint);
+      if (fromDb) return fromDb;
+    } catch (error) {
+      console.error("[registry] Supabase getLaunchByMint failed:", error);
+    }
   }
   const launches = await ensureDataFile();
   return launches.find((launch) => launch.mint === mint) ?? null;
 }
 
 export async function getLaunchesByOwner(ownerUserId: string): Promise<RegisteredLaunch[]> {
-  if (shouldUseSupabase()) {
-    await maybeMigrateLaunchesFromFiles();
-    return supabaseGetLaunchesByOwner(ownerUserId);
+  if (shouldUseSupabase() && (await isLaunchesSchemaReady())) {
+    try {
+      await maybeMigrateLaunchesFromFiles();
+      const fromDb = await supabaseGetLaunchesByOwner(ownerUserId);
+      if (fromDb.length > 0) return fromDb;
+    } catch (error) {
+      console.error("[registry] Supabase getLaunchesByOwner failed:", error);
+    }
   }
   const launches = await ensureDataFile();
   return launches.filter((launch) => launch.ownerUserId === ownerUserId);
 }
 
 export async function registerLaunch(launch: RegisteredLaunch): Promise<RegisteredLaunch> {
-  const normalized = normalizeRegisteredLaunch(launch);
-  if (shouldUseSupabase()) {
-    return supabaseRegisterLaunch(normalized);
-  }
-
-  const launches = await ensureDataFile();
-  const existing = launches.findIndex((item) => item.mint === normalized.mint);
-
-  if (existing >= 0) {
-    launches[existing] = normalized;
-  } else {
-    launches.unshift(normalized);
-  }
-
-  await writeLaunches(launches);
-  return normalized;
+  return writeLaunch(launch);
 }
 
 export async function updateLaunch(
   mint: string,
   patch: Partial<RegisteredLaunch>,
 ): Promise<RegisteredLaunch | null> {
-  if (shouldUseSupabase()) {
-    return supabaseUpdateLaunch(mint, patch);
+  const existing = await getLaunchByMint(mint);
+  if (!existing) return null;
+
+  if (shouldUseSupabase() && (await isLaunchesSchemaReady())) {
+    try {
+      const updated = await supabaseUpdateLaunch(mint, patch);
+      if (updated) {
+        await persistLaunch(updated);
+        return updated;
+      }
+    } catch (error) {
+      console.error("[registry] Supabase updateLaunch failed:", error);
+    }
   }
 
   const launches = await ensureDataFile();
   const index = launches.findIndex((item) => item.mint === mint);
   if (index < 0) return null;
 
-  launches[index] = normalizeRegisteredLaunch({ ...launches[index], ...patch });
+  const merged = normalizeRegisteredLaunch({ ...launches[index], ...patch });
+  launches[index] = merged;
   await writeLaunches(launches);
-  return launches[index];
+  await syncLaunchToSupabase(merged);
+  return merged;
 }

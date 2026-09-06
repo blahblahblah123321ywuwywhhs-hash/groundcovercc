@@ -44,7 +44,7 @@ Also enable **Vercel Deployment Protection** on preview branches in the Vercel d
 
 ## Supabase (Letter B)
 
-1. Run `supabase/migrations/001_enable_rls.sql` then `002_jsonb_storage.sql` in the SQL editor.
+1. Run `supabase/migrations/001_enable_rls.sql` then `002_jsonb_storage.sql` then `003_service_role_grants.sql` in the SQL editor.
 2. Set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` and Vercel Production.
 3. Redeploy. When both vars are set, `users/registry.ts` and `launch/registry.ts` use Supabase automatically.
 4. On first request, existing `data/users.json` / `data/launches.json` are imported if Supabase tables are empty.
