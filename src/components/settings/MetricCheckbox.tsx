@@ -7,8 +7,40 @@ interface MetricCheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
-  /** Sidebar nav uses filled circles; metric toggles use plain squares. */
+  /** Sidebar nav uses ring circles; metric toggles use plain squares. */
   indicator?: "square" | "circle";
+}
+
+function CircleIndicator({ checked, disabled }: { checked: boolean; disabled?: boolean }) {
+  if (!checked) {
+    return (
+      <span
+        aria-hidden
+        className="box-border h-[18px] w-[18px] shrink-0 rounded-full border-2 border-zinc-500 bg-transparent"
+      />
+    );
+  }
+
+  if (disabled) {
+    return (
+      <span
+        aria-hidden
+        className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-zinc-600 p-[3px]"
+      >
+        <span className="h-full w-full rounded-full bg-zinc-400" />
+      </span>
+    );
+  }
+
+  /* Swapped from reference ring: dark outer band, white inner fill. */
+  return (
+    <span
+      aria-hidden
+      className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-zinc-950 p-[3px] ring-1 ring-zinc-800"
+    >
+      <span className="h-full w-full rounded-full bg-white" />
+    </span>
+  );
 }
 
 export function MetricCheckbox({
@@ -37,19 +69,19 @@ export function MetricCheckbox({
         onChange={(event) => onChange(event.target.checked)}
         className="sr-only"
       />
-      <span
-        className={cn(
-          "shrink-0 border transition",
-          isCircle ? "h-4 w-4 rounded-full" : "h-4 w-4 rounded-sm",
-          checked
-            ? isCircle
-              ? "border-white bg-white"
-              : "border-zinc-400 bg-zinc-300/90"
-            : isCircle
-              ? "border-zinc-600 bg-transparent"
+      {isCircle ? (
+        <CircleIndicator checked={checked} disabled={disabled} />
+      ) : (
+        <span
+          aria-hidden
+          className={cn(
+            "h-4 w-4 shrink-0 rounded-sm border transition",
+            checked
+              ? "border-zinc-400 bg-zinc-300/90"
               : "border-zinc-700/50 bg-zinc-950",
-        )}
-      />
+          )}
+        />
+      )}
       <span
         className={cn(
           "text-xs leading-snug",

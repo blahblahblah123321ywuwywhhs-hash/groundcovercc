@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { SidebarMoreMenu } from "@/components/layout/SidebarMoreMenu";
 import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, filterVisibleNavItems, getNavLayoutScale, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { getNavLabel } from "@/lib/experience/labels";
@@ -186,11 +187,19 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
           <div
             className={cn(
-              "shrink-0 leading-relaxed text-zinc-500",
-              compact ? "p-4 text-xs" : "p-5 text-sm",
+              "shrink-0 border-t border-zinc-800/40",
+              compact ? "pt-1" : "pt-1.5",
             )}
           >
-            Trade fast. Stack what you love.
+            <SidebarMoreMenu compact={compact} />
+            <p
+              className={cn(
+                "leading-relaxed text-zinc-600",
+                compact ? "px-4 pb-3 text-[10px]" : "px-5 pb-4 text-xs",
+              )}
+            >
+              Trade fast. Stack what you love.
+            </p>
           </div>
         </aside>
       </div>
