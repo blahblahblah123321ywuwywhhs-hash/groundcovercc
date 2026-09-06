@@ -58,7 +58,7 @@ export function AnnouncementsBoard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-zinc-100">
-            <Megaphone className="h-5 w-5 text-violet-400" />
+            <Megaphone className="h-5 w-5 text-zinc-400" />
             Announcements
           </h1>
           <p className="text-sm text-zinc-500">
@@ -68,7 +68,7 @@ export function AnnouncementsBoard() {
         <button
           type="button"
           onClick={loadAnnouncements}
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -88,7 +88,7 @@ export function AnnouncementsBoard() {
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : announcements.length === 0 ? (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-10 text-center text-sm text-zinc-500">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-10 text-center text-sm text-zinc-500">
           No announcements yet.
           {isDev ? " Post a video or live stream above." : " Check back for Rap Dev updates."}
         </div>

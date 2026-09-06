@@ -12,13 +12,15 @@ export const metadata: Metadata = createPageMetadata({
 
 export default function MarketPage() {
   return (
-    <>
-      <Suspense fallback={null}>
-        <MobileNav />
-      </Suspense>
-      <Suspense fallback={<div className="text-zinc-500">Loading market bubbles…</div>}>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="shrink-0 px-3 pt-2 lg:hidden">
+        <Suspense fallback={null}>
+          <MobileNav />
+        </Suspense>
+      </div>
+      <Suspense fallback={<div className="px-3 text-zinc-500">Loading market bubbles…</div>}>
         <CryptoBubblesHome />
       </Suspense>
-    </>
+    </div>
   );
 }

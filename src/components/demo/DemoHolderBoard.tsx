@@ -111,15 +111,15 @@ export function DemoHolderBoard({
   return (
     <div
       className={cn(
-        "relative flex h-full min-h-0 flex-col overflow-hidden border border-purple-900/20 bg-app-table",
+        "relative flex h-full min-h-0 flex-col overflow-hidden border border-zinc-800/40 bg-app-table",
         className,
       )}
     >
       <div
         className={cn(
-          "flex items-center justify-between gap-2 border-b border-purple-900/20 px-2",
+          "relative z-10 flex items-center justify-between gap-2 border-b border-zinc-800/40 px-2",
           compact ? "py-0.5" : "py-1",
-          editMode && "bg-violet-500/[0.04]",
+          editMode && "bg-zinc-200/[0.04]",
         )}
       >
         <div className="flex min-w-0 flex-wrap gap-0.5">
@@ -158,13 +158,13 @@ export function DemoHolderBoard({
                 "inline-flex items-center gap-1 rounded-md font-medium transition",
                 compact ? "px-1.5 py-0.5 text-[10px]" : "px-2 py-1 text-[11px]",
                 tab === id && !editMode
-                  ? "bg-violet-500/15 text-violet-200"
+                  ? "bg-zinc-800/60 text-zinc-200"
                   : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
-                editMode && "cursor-grab border border-dashed border-violet-500/30 bg-violet-500/10 text-violet-100 active:cursor-grabbing",
+                editMode && "cursor-grab border border-dashed border-zinc-600/50 bg-zinc-800/50 text-zinc-100 active:cursor-grabbing",
                 dragging && "opacity-50",
               )}
             >
-              {editMode && <GripVertical className="h-3 w-3 shrink-0 text-violet-300/80" />}
+              {editMode && <GripVertical className="h-3 w-3 shrink-0 text-zinc-300/80" />}
               {label}
               {count != null && <span className="ml-1 text-zinc-600">({count})</span>}
             </button>
@@ -193,8 +193,8 @@ export function DemoHolderBoard({
       </div>
 
       {editMode && (
-        <p className="border-b border-purple-900/15 px-2 py-0.5 text-[9px] text-violet-200/80">
-          Drag tabs to reorder · manage visibility in Workspace below
+        <p className="relative z-10 border-b border-zinc-800/30 px-2 py-0.5 text-[9px] text-zinc-200/80">
+          Drag tabs here to reorder · hide or restore tabs in Workspace below
         </p>
       )}
 
@@ -217,7 +217,7 @@ export function DemoHolderBoard({
           {rows.map((row) => (
             <div
               key={row.id}
-              className="grid min-h-0 flex-1 items-center border-t border-purple-900/10 hover:bg-zinc-900/30"
+              className="grid min-h-0 flex-1 items-center border-t border-zinc-800/25 hover:bg-zinc-900/30"
               style={{ gridTemplateColumns: gridColumns(columns.length) }}
             >
               {row.cells.map((cell, index) => (
@@ -300,7 +300,7 @@ function toDevRow(holder: DemoHolder): RowData {
     id: holder.address,
     cells: [
       { value: holder.displayName, className: "text-zinc-100" },
-      { value: HOLDER_CATEGORY_LABELS[holder.category], className: "capitalize text-violet-300" },
+      { value: HOLDER_CATEGORY_LABELS[holder.category], className: "capitalize text-zinc-300" },
       { value: `${holder.percentOfSupply.toFixed(1)}%`, className: "font-mono" },
       { value: formatUsd(holder.valueUsd, true), className: "font-mono" },
       { value: holder.category === "lp" ? "Locked" : "Vesting", className: "text-emerald-400" },
@@ -327,7 +327,7 @@ function toUserPositionRow(portfolio: DemoPortfolio, priceUsd: number): RowData 
   return {
     id: "your-practice-position",
     cells: [
-      { value: "You (practice)", className: "text-violet-200 font-medium" },
+      { value: "You (practice)", className: "text-zinc-200 font-medium" },
       { value: `${portfolio.sol.toFixed(4)} SOL`, className: "font-mono" },
       { value: formatUsd(portfolio.costBasisUsd, true), className: "font-mono text-emerald-400/90" },
       { value: formatUsd(Math.max(0, portfolio.realizedPnlUsd), true), className: "font-mono text-rose-400/90" },

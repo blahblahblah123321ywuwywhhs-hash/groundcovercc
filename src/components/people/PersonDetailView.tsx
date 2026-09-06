@@ -40,12 +40,12 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-purple-900/25 bg-[#0a0a0f]">
-        <div className="relative h-40 bg-gradient-to-br from-violet-900/40 via-[#120818] to-sky-900/20 sm:h-48" />
+      <div className="overflow-hidden rounded-2xl border border-zinc-800/40 bg-[#181818]">
+        <div className="relative h-40 bg-gradient-to-br from-zinc-900/40 via-[#141414] to-sky-900/20 sm:h-48" />
 
         <div className="px-5 pb-6 sm:px-6">
           <div className="-mt-12 mb-5 flex flex-wrap items-end gap-4">
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#0a0a0f] bg-zinc-900 text-2xl font-semibold text-zinc-300 shadow-xl">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-[#181818] bg-zinc-900 text-2xl font-semibold text-zinc-300 shadow-xl">
               {person.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={person.imageUrl} alt="" className="h-full w-full object-cover" />
@@ -71,7 +71,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               </div>
               <h1 className="text-2xl font-semibold text-zinc-50 sm:text-3xl">{person.name}</h1>
               {person.handle && <p className="mt-1 text-sm text-zinc-500">@{person.handle}</p>}
-              <p className="mt-2 text-sm text-violet-300/90">{person.tagline}</p>
+              <p className="mt-2 text-sm text-zinc-300/90">{person.tagline}</p>
             </div>
           </div>
 
@@ -82,7 +82,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               {person.metrics.map((metric) => (
                 <div
                   key={metric.label}
-                  className="rounded-xl border border-purple-900/20 bg-zinc-900/40 px-4 py-3"
+                  className="rounded-xl border border-zinc-800/40 bg-zinc-900/40 px-4 py-3"
                 >
                   <p className="text-[10px] uppercase tracking-wide text-zinc-500">{metric.label}</p>
                   <p className="mt-1 text-sm font-medium text-zinc-100">{metric.value}</p>
@@ -96,7 +96,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               {person.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-purple-900/20 bg-zinc-900/50 px-3 py-1 text-xs text-zinc-400"
+                  className="rounded-full border border-zinc-800/40 bg-zinc-900/50 px-3 py-1 text-xs text-zinc-400"
                 >
                   {tag}
                 </span>
@@ -108,7 +108,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
             {person.spotifyId && (
               <Link
                 href={`/artist/${person.spotifyId}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40 hover:text-zinc-100"
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-100"
               >
                 <Music2 className="h-4 w-4" />
                 Full artist page
@@ -120,7 +120,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
                 href={link.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40 hover:text-zinc-100"
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-100"
               >
                 <ExternalLink className="h-4 w-4" />
                 {link.label}
@@ -140,7 +140,7 @@ export function PersonDetailView({ person }: PersonDetailViewProps) {
               <Link
                 key={entry.id}
                 href={personRoutePath(entry.id)}
-                className="rounded-xl border border-purple-900/20 bg-[#0a0a0f] px-4 py-3 transition hover:border-violet-500/30"
+                className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3 transition hover:border-zinc-600/50"
               >
                 <p className="font-medium text-zinc-100">{entry.name}</p>
                 <p className="mt-1 line-clamp-2 text-sm text-zinc-500">{entry.tagline}</p>

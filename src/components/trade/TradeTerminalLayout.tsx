@@ -23,14 +23,14 @@ export function TradeTerminalLayout({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-purple-900/25 bg-[#07070c]",
+        "overflow-hidden rounded-xl border border-zinc-800/40 bg-[#07070c]",
         className,
       )}
     >
       <div className="flex min-h-[640px] flex-col xl:flex-row">
         <div className="flex min-w-0 flex-1 flex-col">
           {bubbleMap && (
-            <div className="border-b border-purple-900/20 bg-[#0a0a0f] px-3 py-2">
+            <div className="border-b border-zinc-800/40 bg-[#181818] px-3 py-2">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
@@ -45,13 +45,13 @@ export function TradeTerminalLayout({
             </div>
           )}
 
-          <div className="flex min-h-[420px] flex-1 flex-col border-purple-900/20 xl:border-b-0">
+          <div className="flex min-h-[420px] flex-1 flex-col border-zinc-800/40 xl:border-b-0">
             {chart}
           </div>
         </div>
 
-        <aside className="flex w-full shrink-0 flex-col border-t border-purple-900/20 bg-[#0a0a0f] xl:w-[min(100%,380px)] xl:border-l xl:border-t-0">
-          <div className="sticky top-0 z-10 border-b border-purple-900/20 px-4 py-3">
+        <aside className="flex w-full shrink-0 flex-col border-t border-zinc-800/40 bg-[#181818] xl:w-[min(100%,380px)] xl:border-l xl:border-t-0">
+          <div className="sticky top-0 z-10 border-b border-zinc-800/40 px-4 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">Trade</p>
             <p className="text-sm font-medium text-zinc-100">{symbol}</p>
           </div>

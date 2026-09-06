@@ -98,7 +98,7 @@ export default function SelectModePage() {
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#030305] text-zinc-500">
+      <div className="flex min-h-screen items-center justify-center bg-[#0c0c0c] text-zinc-500">
         <Loader2 className="h-6 w-6 animate-spin" />
       </div>
     );
@@ -106,7 +106,7 @@ export default function SelectModePage() {
 
   return (
     <div
-      className="select-none flex min-h-screen items-center justify-center bg-[#030305] px-4"
+      className="select-none flex min-h-screen items-center justify-center bg-[#0c0c0c] px-4"
       onCopy={(event) => event.preventDefault()}
     >
       <div className="w-full max-w-lg">
@@ -124,11 +124,11 @@ export default function SelectModePage() {
           disabled={loading}
           onClick={continueAsFan}
           className={cn(
-            "mb-4 flex w-full items-center gap-4 rounded-2xl border border-violet-500/30 bg-violet-500/10 p-6 text-left transition",
-            "hover:border-violet-500/50 hover:bg-violet-500/15 disabled:cursor-not-allowed disabled:opacity-60",
+            "mb-4 flex w-full items-center gap-4 rounded-2xl border border-zinc-600/50 bg-zinc-800/50 p-6 text-left transition",
+            "hover:border-zinc-600/60 hover:bg-zinc-800/60 disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-700/40 text-zinc-300">
             {loading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : (
@@ -148,8 +148,8 @@ export default function SelectModePage() {
           disabled={loading}
           onClick={() => startDevFlow("/launch")}
           className={cn(
-            "mb-4 flex w-full items-center gap-4 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5 text-left transition",
-            "hover:border-violet-500/30 hover:bg-violet-500/5 disabled:cursor-not-allowed disabled:opacity-60",
+            "mb-4 flex w-full items-center gap-4 rounded-2xl border border-zinc-800/40 bg-[#181818] p-5 text-left transition",
+            "hover:border-zinc-600/50 hover:bg-zinc-800/40 disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-zinc-400">
@@ -168,8 +168,8 @@ export default function SelectModePage() {
           disabled={loading}
           onClick={() => startDevFlow("/beat-drops")}
           className={cn(
-            "flex w-full items-center gap-4 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-5 text-left transition",
-            "hover:border-violet-500/30 hover:bg-violet-500/5 disabled:cursor-not-allowed disabled:opacity-60",
+            "flex w-full items-center gap-4 rounded-2xl border border-zinc-800/40 bg-[#181818] p-5 text-left transition",
+            "hover:border-zinc-600/50 hover:bg-zinc-800/40 disabled:cursor-not-allowed disabled:opacity-60",
           )}
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-zinc-400">
@@ -185,7 +185,7 @@ export default function SelectModePage() {
 
         <p className="mt-6 text-center text-xs text-zinc-600">
           Not sure?{" "}
-          <Link href="/market" className="text-violet-400 hover:underline">
+          <Link href="/market" className="text-zinc-400 hover:underline">
             Skip and explore
           </Link>
         </p>

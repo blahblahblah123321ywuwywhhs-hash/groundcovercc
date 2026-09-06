@@ -55,7 +55,7 @@ export function BeatDropsBoard() {
       {canUpload && <BeatDropComposer onCreated={refresh} />}
 
       {isDev && !canUpload && (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-3 text-sm text-zinc-500">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3 text-sm text-zinc-500">
           Beat drop uploads unlock after producer verification is approved.
         </div>
       )}
@@ -66,8 +66,8 @@ export function BeatDropsBoard() {
           Loading beat drops…
         </div>
       ) : snippets.length === 0 ? (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-10 text-center">
-          <Music2 className="mx-auto mb-3 h-8 w-8 text-violet-400" />
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-10 text-center">
+          <Music2 className="mx-auto mb-3 h-8 w-8 text-zinc-400" />
           <p className="text-sm text-zinc-400">No beat drops yet.</p>
           {isDev ? (
             <p className="mt-2 text-xs text-zinc-500">
@@ -166,7 +166,7 @@ function SnippetCard({
     : snippet.artistName;
 
   return (
-    <article className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <article className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <div className="mb-1 flex items-center gap-2">
@@ -174,7 +174,7 @@ function SnippetCard({
               className={cn(
                 "rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wide",
                 snippet.kind === "beat"
-                  ? "bg-violet-500/15 text-violet-300"
+                  ? "bg-zinc-800/60 text-zinc-300"
                   : "bg-amber-500/15 text-amber-300",
               )}
             >
@@ -194,12 +194,12 @@ function SnippetCard({
           {snippet.artistUsername ? (
             <Link
               href={`/profile/${snippet.artistUsername}`}
-              className="text-sm text-violet-300 hover:underline"
+              className="text-sm text-zinc-300 hover:underline"
             >
               {artistLabel}
             </Link>
           ) : (
-            <p className="text-sm text-violet-300">{artistLabel}</p>
+            <p className="text-sm text-zinc-300">{artistLabel}</p>
           )}
         </div>
         <div className="text-right">
@@ -228,7 +228,7 @@ function SnippetCard({
       </div>
 
       {isLive && (
-        <div className="space-y-2 border-t border-purple-900/20 pt-3">
+        <div className="space-y-2 border-t border-zinc-800/40 pt-3">
           <label className="block text-xs text-zinc-500">
             Your bid (SOL) — min {minBid.toFixed(2)}
             <input
@@ -236,7 +236,7 @@ function SnippetCard({
               onChange={(event) => setBidAmount(event.target.value)}
               inputMode="decimal"
               placeholder={minBid.toFixed(2)}
-              className="mt-1 w-full rounded-lg border border-purple-900/30 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              className="mt-1 w-full rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
             />
           </label>
           {error && <p className="text-xs text-rose-400">{error}</p>}
@@ -245,7 +245,7 @@ function SnippetCard({
             type="button"
             onClick={placeBid}
             disabled={busy || session?.user?.id === snippet.artistUserId}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-200 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gavel className="h-4 w-4" />}
             {session?.user?.id === snippet.artistUserId ? "Your beat drop" : "Place bid"}

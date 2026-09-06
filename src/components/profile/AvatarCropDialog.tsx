@@ -228,16 +228,16 @@ export function AvatarCropDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="avatar-crop-title"
-        className="relative z-[101] flex w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-purple-900/30 bg-[#101018] shadow-2xl shadow-black/60 sm:rounded-2xl"
+        className="relative z-[101] flex w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-zinc-800/50 bg-[#101018] shadow-2xl shadow-black/60 sm:rounded-2xl"
       >
-        <div className="flex items-center justify-between border-b border-purple-900/20 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-zinc-800/40 px-4 py-3">
           <h2 id="avatar-crop-title" className="text-sm font-semibold text-zinc-100">
             Edit profile picture
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-violet-500/10 hover:text-zinc-300"
+            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-zinc-800/50 hover:text-zinc-300"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -299,13 +299,13 @@ export function AvatarCropDialog({
           </p>
         </div>
 
-        <div className="border-t border-purple-900/20 bg-[#0a0a0f] px-4 py-4">
+        <div className="border-t border-zinc-800/40 bg-[#181818] px-4 py-4">
           <div className="mb-4 flex items-center gap-3">
             <button
               type="button"
               onClick={() => setZoom(zoom - 0.08)}
               disabled={loading || applying || zoom <= 0}
-              className="rounded-full border border-purple-900/30 p-2 text-zinc-400 transition hover:text-zinc-200 disabled:opacity-40"
+              className="rounded-full border border-zinc-800/50 p-2 text-zinc-400 transition hover:text-zinc-200 disabled:opacity-40"
               aria-label="Zoom out"
             >
               <Minus className="h-4 w-4" />
@@ -322,9 +322,9 @@ export function AvatarCropDialog({
               className={cn(
                 "h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-zinc-800",
                 "[&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none",
-                "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-violet-400",
+                "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-zinc-300",
                 "[&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full",
-                "[&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-violet-400",
+                "[&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-zinc-300",
               )}
               aria-label="Zoom"
             />
@@ -333,7 +333,7 @@ export function AvatarCropDialog({
               type="button"
               onClick={() => setZoom(zoom + 0.08)}
               disabled={loading || applying || zoom >= 1}
-              className="rounded-full border border-purple-900/30 p-2 text-zinc-400 transition hover:text-zinc-200 disabled:opacity-40"
+              className="rounded-full border border-zinc-800/50 p-2 text-zinc-400 transition hover:text-zinc-200 disabled:opacity-40"
               aria-label="Zoom in"
             >
               <Plus className="h-4 w-4" />
@@ -345,7 +345,7 @@ export function AvatarCropDialog({
               type="button"
               onClick={onClose}
               disabled={applying}
-              className="flex-1 rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900/80 disabled:opacity-60"
+              className="flex-1 rounded-xl border border-zinc-800/50 px-4 py-2.5 text-sm font-medium text-zinc-300 transition hover:bg-zinc-900/80 disabled:opacity-60"
             >
               Cancel
             </button>
@@ -353,7 +353,7 @@ export function AvatarCropDialog({
               type="button"
               onClick={() => void applyCrop()}
               disabled={loading || applying || !image}
-              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-60"
+              className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-200 px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:opacity-60"
             >
               {applying && <Loader2 className="h-4 w-4 animate-spin" />}
               Apply

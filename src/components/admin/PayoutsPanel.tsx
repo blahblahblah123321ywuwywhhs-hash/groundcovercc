@@ -141,7 +141,7 @@ export function PayoutsPanel() {
           type="button"
           onClick={loadPayouts}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -149,7 +149,7 @@ export function PayoutsPanel() {
       </div>
 
       {notice && (
-        <div className="rounded-lg border border-violet-500/20 bg-violet-500/10 px-4 py-3 text-sm text-violet-200">
+        <div className="rounded-lg border border-zinc-700/40 bg-zinc-800/50 px-4 py-3 text-sm text-zinc-200">
           {notice}
         </div>
       )}
@@ -166,8 +166,8 @@ export function PayoutsPanel() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
-            <div className="mb-4 flex items-center gap-2 text-violet-300">
+          <section className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
+            <div className="mb-4 flex items-center gap-2 text-zinc-300">
               <Wallet className="h-4 w-4" />
               <h2 className="text-sm font-semibold uppercase tracking-wide">Swap fee earnings</h2>
             </div>
@@ -183,14 +183,14 @@ export function PayoutsPanel() {
             ) : (
               <div className="space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-purple-900/20 bg-zinc-900/40 p-4">
+                  <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/40 p-4">
                     <p className="text-xs text-zinc-500">Wallet balance</p>
                     <p className="mt-1 text-lg font-semibold text-zinc-100">
                       {formatSol(earnings.solBalance)}
                     </p>
                     <p className="text-xs text-zinc-500">{formatUsd(earnings.estimatedUsd)} est.</p>
                   </div>
-                  <div className="rounded-lg border border-purple-900/20 bg-zinc-900/40 p-4">
+                  <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/40 p-4">
                     <p className="text-xs text-zinc-500">Platform fee</p>
                     <p className="mt-1 text-lg font-semibold text-zinc-100">{earnings.feeLabel}</p>
                     <p className="text-xs text-zinc-500">
@@ -204,13 +204,13 @@ export function PayoutsPanel() {
                     Fee wallet
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="break-all rounded-lg border border-purple-900/20 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-300">
+                    <code className="break-all rounded-lg border border-zinc-800/40 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-300">
                       {earnings.walletAddress}
                     </code>
                     <button
                       type="button"
                       onClick={copyWallet}
-                      className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-2.5 py-2 text-xs text-zinc-300 hover:border-violet-500/40"
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-800/50 px-2.5 py-2 text-xs text-zinc-300 hover:border-zinc-600/50"
                     >
                       <Copy className="h-3.5 w-3.5" />
                       {copied ? "Copied" : "Copy"}
@@ -220,7 +220,7 @@ export function PayoutsPanel() {
                         href={earnings.solscanUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-2.5 py-2 text-xs text-violet-300 hover:border-violet-500/40"
+                        className="inline-flex items-center gap-1 rounded-lg border border-zinc-800/50 px-2.5 py-2 text-xs text-zinc-300 hover:border-zinc-600/50"
                       >
                         Solscan
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -241,8 +241,8 @@ export function PayoutsPanel() {
             )}
           </section>
 
-          <section className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
-            <div className="mb-4 flex items-center gap-2 text-violet-300">
+          <section className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
+            <div className="mb-4 flex items-center gap-2 text-zinc-300">
               <Banknote className="h-4 w-4" />
               <h2 className="text-sm font-semibold uppercase tracking-wide">Bank account</h2>
             </div>
@@ -271,7 +271,7 @@ export function PayoutsPanel() {
                   type="button"
                   disabled={busy === "dashboard"}
                   onClick={() => startStripeConnect("dashboard")}
-                  className="inline-flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-sm text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-600/50 bg-zinc-800/50 px-4 py-2.5 text-sm text-zinc-200 transition hover:bg-zinc-700/40 disabled:opacity-60"
                 >
                   {busy === "dashboard" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -291,7 +291,7 @@ export function PayoutsPanel() {
                   type="button"
                   disabled={busy === "connect"}
                   onClick={() => startStripeConnect("connect")}
-                  className="inline-flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-500/20 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-zinc-600/50 bg-zinc-800/50 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-zinc-700/40 disabled:opacity-60"
                 >
                   {busy === "connect" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

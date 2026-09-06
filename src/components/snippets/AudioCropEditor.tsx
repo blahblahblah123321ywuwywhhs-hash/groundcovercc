@@ -119,14 +119,14 @@ export function AudioCropEditor({ file, onCropped, onError }: AudioCropEditorPro
 
   if (!file) {
     return (
-      <div className="rounded-xl border border-dashed border-purple-900/35 bg-zinc-900/20 px-4 py-8 text-center text-sm text-zinc-500">
+      <div className="rounded-xl border border-dashed border-zinc-800/50 bg-zinc-900/20 px-4 py-8 text-center text-sm text-zinc-500">
         Upload a beat or snippet to crop the preview window.
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+    <div className="space-y-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 p-4">
       {loading && !buffer ? (
         <p className="text-sm text-zinc-500">Decoding audio…</p>
       ) : (
@@ -140,9 +140,9 @@ export function AudioCropEditor({ file, onCropped, onError }: AudioCropEditorPro
               </span>
             </div>
             <div className="relative h-10 overflow-hidden rounded-lg bg-zinc-950">
-              <div className="absolute inset-0 bg-gradient-to-r from-violet-500/10 via-violet-500/20 to-violet-500/10" />
+              <div className="absolute inset-0 bg-gradient-to-r from-zinc-700/30 via-zinc-600/30 to-zinc-700/30" />
               <div
-                className="absolute inset-y-0 rounded-md border border-violet-400/50 bg-violet-500/20"
+                className="absolute inset-y-0 rounded-md border border-zinc-500/50 bg-zinc-700/40"
                 style={{ left: `${selectionLeft}%`, width: `${selectionWidth}%` }}
               />
             </div>
@@ -161,7 +161,7 @@ export function AudioCropEditor({ file, onCropped, onError }: AudioCropEditorPro
                 setStartSec(next);
                 if (next >= endSec - 0.25) setEndSec(Math.min(next + 0.25, duration));
               }}
-              className="mt-1 w-full accent-violet-500"
+              className="mt-1 w-full accent-zinc-400"
             />
           </label>
 
@@ -178,7 +178,7 @@ export function AudioCropEditor({ file, onCropped, onError }: AudioCropEditorPro
                 setEndSec(next);
                 if (next <= startSec + 0.25) setStartSec(Math.max(next - 0.25, 0));
               }}
-              className="mt-1 w-full accent-violet-500"
+              className="mt-1 w-full accent-zinc-400"
             />
           </label>
 
@@ -190,8 +190,8 @@ export function AudioCropEditor({ file, onCropped, onError }: AudioCropEditorPro
               className={cn(
                 "inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition",
                 previewUrl
-                  ? "border-violet-500/30 text-violet-200 hover:bg-violet-500/10"
-                  : "border-purple-900/20 text-zinc-600",
+                  ? "border-zinc-600/50 text-zinc-200 hover:bg-zinc-800/50"
+                  : "border-zinc-800/40 text-zinc-600",
               )}
             >
               {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}

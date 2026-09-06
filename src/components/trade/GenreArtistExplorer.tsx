@@ -137,11 +137,11 @@ export function GenreArtistExplorer({ className, compact = false }: GenreArtistE
   const selectedLabel = genres.find((genre) => genre.id === genreId)?.label ?? "Hip-Hop";
 
   return (
-    <section className={cn(compact ? "" : "rounded-xl border border-purple-900/25 bg-[#0a0a0f]", className)}>
+    <section className={cn(compact ? "" : "rounded-xl border border-zinc-800/40 bg-[#181818]", className)}>
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-3",
-          compact ? "pb-2" : "border-b border-purple-900/25 px-4 py-3",
+          compact ? "pb-2" : "border-b border-zinc-800/40 px-4 py-3",
         )}
       >
         <div>
@@ -157,13 +157,13 @@ export function GenreArtistExplorer({ className, compact = false }: GenreArtistE
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex min-w-[9rem] items-center justify-between gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200"
+              className="inline-flex min-w-[9rem] items-center justify-between gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200"
             >
               {selectedLabel}
               <ChevronDown className="h-4 w-4 text-zinc-500" />
             </button>
             {menuOpen && (
-              <div className="absolute right-0 top-full z-20 mt-2 max-h-64 min-w-[10rem] overflow-y-auto rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-xl">
+              <div className="absolute right-0 top-full z-20 mt-2 max-h-64 min-w-[10rem] overflow-y-auto rounded-xl border border-zinc-800/40 bg-[#181818] shadow-xl">
                 {genres.map((genre) => (
                   <button
                     key={genre.id}
@@ -173,8 +173,8 @@ export function GenreArtistExplorer({ className, compact = false }: GenreArtistE
                       setMenuOpen(false);
                     }}
                     className={cn(
-                      "block w-full px-3 py-2 text-left text-sm hover:bg-violet-500/10",
-                      genreId === genre.id ? "text-violet-300" : "text-zinc-300",
+                      "block w-full px-3 py-2 text-left text-sm hover:bg-zinc-800/50",
+                      genreId === genre.id ? "text-zinc-300" : "text-zinc-300",
                     )}
                   >
                     {genre.label}
@@ -188,7 +188,7 @@ export function GenreArtistExplorer({ className, compact = false }: GenreArtistE
             type="button"
             onClick={() => loadArtists(genreId)}
             disabled={loading}
-            className="rounded-lg border border-purple-900/30 p-2 text-zinc-400 transition hover:text-zinc-200 disabled:opacity-50"
+            className="rounded-lg border border-zinc-800/50 p-2 text-zinc-400 transition hover:text-zinc-200 disabled:opacity-50"
             aria-label="Refresh artists"
           >
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />

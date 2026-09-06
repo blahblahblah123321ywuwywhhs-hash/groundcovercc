@@ -46,7 +46,7 @@ export function HistoryView({ embedded = false }: { embedded?: boolean }) {
       </div>
 
       {entries.length === 0 ? (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-10 text-center text-sm text-zinc-500">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-10 text-center text-sm text-zinc-500">
           No trades logged yet. Swaps, sends, and demo practice trades appear here.
         </div>
       ) : (
@@ -54,7 +54,7 @@ export function HistoryView({ embedded = false }: { embedded?: boolean }) {
           {entries.map((entry) => (
             <div
               key={entry.id}
-              className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-3"
+              className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -71,7 +71,7 @@ export function HistoryView({ embedded = false }: { embedded?: boolean }) {
                     >
                       {entry.side}
                     </span>
-                    <Link href={`/token/${entry.poolAddress}`} className="font-semibold text-zinc-100 hover:text-violet-300">
+                    <Link href={`/token/${entry.poolAddress}`} className="font-semibold text-zinc-100 hover:text-zinc-300">
                       {entry.symbol}
                     </Link>
                     {entry.practice && (
@@ -124,7 +124,7 @@ function Stat({
   valueClass?: string;
 }) {
   return (
-    <div className="rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-3">
+    <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-3">
       <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className={cn("mt-1 font-mono text-sm", valueClass)}>{value}</p>
     </div>

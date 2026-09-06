@@ -17,7 +17,7 @@ import {
   type MetricKey,
   type TerminalSettings,
 } from "@/lib/settings/types";
-import { applyTerminalTheme } from "@/lib/settings/terminal-theme";
+import { applyAppearanceSettings } from "@/lib/settings/appearance-mode";
 
 interface SettingsContextValue {
   settings: TerminalSettings;
@@ -41,8 +41,16 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    applyTerminalTheme(settings.terminalTheme);
-  }, [settings.terminalTheme]);
+    applyAppearanceSettings(settings);
+  }, [settings.chartTheme, settings.terminalTheme]);
+
+  useEffect(() => {
+    if (settings.chartTheme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyAppearanceSettings(settings);
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [settings.chartTheme, settings.terminalTheme]);
 
   const persist = useCallback((next: TerminalSettings) => {
     saveSettings(next);

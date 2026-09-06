@@ -60,7 +60,7 @@ export function TradingChart({
   const ma25Ref = useRef<ISeriesApi<"Line"> | null>(null);
 
   const [chartStyle, setChartStyle] = useState<ChartStyle>("candlestick");
-  const [themeKey, setThemeKey] = useState<keyof typeof CHART_THEMES>("violet");
+  const [themeKey, setThemeKey] = useState<keyof typeof CHART_THEMES>("charcoal");
   const [showVolume, setShowVolume] = useState(true);
   const [showMa7, setShowMa7] = useState(true);
   const [showMa25, setShowMa25] = useState(false);
@@ -223,9 +223,9 @@ export function TradingChart({
       ref={shellRef}
       className={cn(
         embedded
-          ? "rounded-lg border border-purple-900/20 bg-[#0a0a0f] p-3"
-          : "rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4",
-        fullscreen && "border-violet-500/30",
+          ? "rounded-lg border border-zinc-800/40 bg-[#181818] p-3"
+          : "rounded-xl border border-zinc-800/40 bg-[#181818] p-4",
+        fullscreen && "border-zinc-600/50",
       )}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -239,7 +239,7 @@ export function TradingChart({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1 rounded-lg border border-purple-900/30 p-1">
+          <div className="flex gap-1 rounded-lg border border-zinc-800/50 p-1">
             {CHART_TIMEFRAMES.map(({ label }) => (
               <button
                 key={label}
@@ -248,7 +248,7 @@ export function TradingChart({
                 className={cn(
                   "rounded-md px-2.5 py-1 text-xs",
                   timeframe === label
-                    ? "bg-violet-500/15 text-violet-300"
+                    ? "bg-zinc-800/60 text-zinc-300"
                     : "text-zinc-500 hover:text-zinc-300",
                 )}
               >
@@ -261,8 +261,8 @@ export function TradingChart({
             type="button"
             onClick={() => setSettingsOpen((value) => !value)}
             className={cn(
-              "rounded-lg border border-purple-900/30 p-2 text-zinc-400 transition hover:text-zinc-200",
-              settingsOpen && "border-violet-500/40 text-violet-300",
+              "rounded-lg border border-zinc-800/50 p-2 text-zinc-400 transition hover:text-zinc-200",
+              settingsOpen && "border-zinc-600/50 text-zinc-300",
             )}
             aria-label="Chart settings"
           >
@@ -272,7 +272,7 @@ export function TradingChart({
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="rounded-lg border border-purple-900/30 p-2 text-zinc-400 transition hover:text-zinc-200"
+            className="rounded-lg border border-zinc-800/50 p-2 text-zinc-400 transition hover:text-zinc-200"
             aria-label="Toggle fullscreen"
           >
             {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -281,7 +281,7 @@ export function TradingChart({
       </div>
 
       {settingsOpen && (
-        <div className="mb-3 grid gap-3 rounded-lg border border-purple-900/25 bg-zinc-900/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mb-3 grid gap-3 rounded-lg border border-zinc-800/40 bg-zinc-900/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
           <SettingGroup label="Style">
             {(["candlestick", "line"] as const).map((value) => (
               <ToggleChip
@@ -299,9 +299,9 @@ export function TradingChart({
               onChange={(event) =>
                 setThemeKey(event.target.value as keyof typeof CHART_THEMES)
               }
-              className="w-full rounded-md border border-purple-900/30 bg-zinc-900/70 px-2 py-1 text-xs text-zinc-300 outline-none"
+              className="w-full rounded-md border border-zinc-800/50 bg-zinc-900/70 px-2 py-1 text-xs text-zinc-300 outline-none"
             >
-              <option value="violet">Violet</option>
+              <option value="charcoal">Charcoal</option>
               <option value="emerald">Emerald</option>
               <option value="cyan">Cyan</option>
             </select>
@@ -362,8 +362,8 @@ function ToggleChip({
       className={cn(
         "rounded-md border px-2 py-1 text-[11px] capitalize transition",
         active
-          ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-          : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+          ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+          : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
       )}
     >
       {label}

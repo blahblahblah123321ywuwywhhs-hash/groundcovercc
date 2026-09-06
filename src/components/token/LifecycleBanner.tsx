@@ -24,7 +24,7 @@ export function LifecycleBanner({ launch, successorSymbol }: LifecycleBannerProp
       : status === "archived"
         ? "border-zinc-700 bg-zinc-900/40 text-zinc-300"
         : status === "sunset_notice" || status === "sunset_closing"
-          ? "border-violet-500/30 bg-violet-500/5 text-violet-100"
+          ? "border-zinc-600/50 bg-zinc-800/40 text-zinc-100"
           : "border-emerald-500/20 bg-emerald-500/5 text-emerald-100";
 
   const Icon =

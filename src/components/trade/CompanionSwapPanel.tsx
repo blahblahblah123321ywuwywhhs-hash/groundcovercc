@@ -31,10 +31,10 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
     openExternalUrl(`${getAppServerUrl()}/token/${token.poolAddress}?side=buy`);
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-zinc-100">Support this artist</h3>
-        <Shield className="h-4 w-4 text-violet-400" />
+        <Shield className="h-4 w-4 text-zinc-400" />
       </div>
 
       <p className="mb-4 text-xs leading-relaxed text-zinc-500">
@@ -61,7 +61,7 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
         </div>
       )}
 
-      <div className="mb-4 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs">
+      <div className="mb-4 rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-3 text-xs">
         <div className="flex justify-between text-zinc-400">
           <span>Price now</span>
           <span className="font-mono text-zinc-200">{formatUsd(token.priceUsd)}</span>
@@ -77,7 +77,7 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
           type="button"
           onClick={openBuy}
           disabled={trust?.level === "unverified" || trust?.level === "caution"}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-200 py-3.5 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <TrendingUp className="h-4 w-4" />
           {fanBuyButtonLabel(token.symbol)}
@@ -86,7 +86,7 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
           type="button"
           onClick={openSell}
           disabled={isRedDay(token.priceChange24h)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 py-3 text-sm font-semibold text-zinc-300 transition hover:border-zinc-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Wallet className="h-4 w-4" />
           {isRedDay(token.priceChange24h) ? "Cooling off — hold" : fanSellButtonLabel(token.symbol)}
@@ -94,7 +94,7 @@ export function CompanionSwapPanel({ token, trust }: CompanionSwapPanelProps) {
         <button
           type="button"
           onClick={openChart}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 py-2.5 text-sm text-zinc-300 transition hover:border-violet-500/30"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 py-2.5 text-sm text-zinc-300 transition hover:border-zinc-600/50"
         >
           <ExternalLink className="h-4 w-4" />
           View chart

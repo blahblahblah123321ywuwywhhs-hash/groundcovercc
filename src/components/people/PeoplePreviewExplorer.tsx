@@ -106,7 +106,7 @@ import { BRAND_NAME } from "@/lib/constants";
             className={cn(
               "rounded-full px-3 py-1.5 text-sm transition",
               kind === filter.id
-                ? "bg-violet-500 text-black"
+                ? "bg-zinc-200 text-black"
                 : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-200",
             )}
           >
@@ -121,7 +121,7 @@ import { BRAND_NAME } from "@/lib/constants";
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search people, tags, or narratives…"
-          className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 py-3 pl-10 pr-4 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+          className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 py-3 pl-10 pr-4 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
         />
       </div>
 
@@ -149,7 +149,7 @@ import { BRAND_NAME } from "@/lib/constants";
             <Link
               key={person.id}
               href={personRoutePath(person.id)}
-              className="group rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-4 transition hover:border-violet-500/30 hover:bg-[#0d0d14]"
+              className="group rounded-2xl border border-zinc-800/40 bg-[#181818] p-4 transition hover:border-zinc-600/50 hover:bg-[#0d0d14]"
             >
               <div className="mb-3 flex items-start gap-3">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-zinc-700/60 bg-zinc-900 text-sm font-semibold text-zinc-300">
@@ -196,7 +196,7 @@ import { BRAND_NAME } from "@/lib/constants";
         </div>
       )}
 
-      <div className="mt-8 rounded-2xl border border-purple-900/20 bg-zinc-950/60 p-4 text-sm text-zinc-500">
+      <div className="mt-8 rounded-2xl border border-zinc-800/40 bg-zinc-950/60 p-4 text-sm text-zinc-500">
         <div className="mb-2 flex items-center gap-2 text-zinc-400">
           <Sparkles className="h-4 w-4" />
           <span className="font-medium">What ships later</span>

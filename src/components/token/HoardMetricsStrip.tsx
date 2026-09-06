@@ -32,7 +32,7 @@ export function HoardMetricsStrip({
   return (
     <div
       className={cn(
-        "rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-3",
+        "rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3",
         className,
       )}
     >

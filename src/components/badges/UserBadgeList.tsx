@@ -18,7 +18,7 @@ export function UserBadgeList({
   const sorted = [...badges].sort((a, b) => a.awardedAt - b.awardedAt);
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
       <h2 className="text-sm font-semibold text-zinc-100">{title}</h2>
       {!compact && (
         <p className="mt-1 text-xs text-zinc-500">

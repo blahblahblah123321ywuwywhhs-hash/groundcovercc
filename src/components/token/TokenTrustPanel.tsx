@@ -10,11 +10,11 @@ interface TokenTrustPanelProps {
 
 const levelStyles = {
   verified: {
-    border: "border-violet-500/30",
-    bg: "bg-violet-500/5",
+    border: "border-zinc-600/50",
+    bg: "bg-zinc-800/40",
     icon: ShieldCheck,
-    iconClass: "text-violet-300",
-    badge: "bg-violet-500/15 text-violet-200",
+    iconClass: "text-zinc-300",
+    badge: "bg-zinc-800/60 text-zinc-200",
   },
   caution: {
     border: "border-amber-500/30",
@@ -40,7 +40,7 @@ const statusIcon = {
 } as const;
 
 const statusClass = {
-  pass: "text-violet-300",
+  pass: "text-zinc-300",
   pending: "text-amber-300",
   warn: "text-amber-300",
   fail: "text-rose-300",
@@ -68,14 +68,14 @@ export function TokenTrustPanel({ trust, compact = false }: TokenTrustPanelProps
           </div>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">{trust.summary}</p>
           {!compact && (
-            <p className="mt-3 rounded-lg border border-purple-900/20 bg-zinc-900/40 px-3 py-2 text-xs leading-relaxed text-zinc-500">
+            <p className="mt-3 rounded-lg border border-zinc-800/40 bg-zinc-900/40 px-3 py-2 text-xs leading-relaxed text-zinc-500">
               {trust.ownershipNote}
             </p>
           )}
           {compact && (
             <Link
               href="/settings#dictionary"
-              className="mt-3 inline-flex text-xs text-violet-400 hover:underline"
+              className="mt-3 inline-flex text-xs text-zinc-400 hover:underline"
             >
               What does this mean?
             </Link>
@@ -84,9 +84,9 @@ export function TokenTrustPanel({ trust, compact = false }: TokenTrustPanelProps
       </div>
 
       {!compact && trust.launchPartner && (
-        <div className="mt-5 rounded-xl border border-purple-900/25 bg-zinc-900/40 p-4">
+        <div className="mt-5 rounded-xl border border-zinc-800/40 bg-zinc-900/40 p-4">
           <div className="flex items-start gap-3">
-            <div className="rounded-lg bg-violet-500/10 p-2 text-violet-300">
+            <div className="rounded-lg bg-zinc-800/50 p-2 text-zinc-300">
               <UserRound className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ export function TokenTrustPanel({ trust, compact = false }: TokenTrustPanelProps
           return (
             <li
               key={check.label}
-              className="flex items-start gap-3 rounded-lg border border-purple-900/15 bg-zinc-900/30 px-3 py-2.5"
+              className="flex items-start gap-3 rounded-lg border border-zinc-800/30 bg-zinc-900/30 px-3 py-2.5"
             >
               <CheckIcon className={cn("mt-0.5 h-4 w-4 shrink-0", statusClass[check.status])} />
               <div>

@@ -63,8 +63,8 @@ export function ThemeEditorPanel({ theme, onChange }: ThemeEditorPanelProps) {
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-purple-900/30 bg-[#06070b]">
-      <div className="flex items-center justify-between border-b border-purple-900/25 px-4 py-3">
+    <div className="overflow-hidden rounded-2xl border border-zinc-800/50 bg-[#06070b]">
+      <div className="flex items-center justify-between border-b border-zinc-800/40 px-4 py-3">
         <h3 className="text-sm font-semibold text-zinc-100">Theme</h3>
         <div className="flex items-center gap-1">
           <button
@@ -103,17 +103,17 @@ export function ThemeEditorPanel({ theme, onChange }: ThemeEditorPanelProps) {
           <select
             value={theme.interfacePreset}
             onChange={(event) => applyPreset(event.target.value as BackgroundThemeId)}
-            className="w-full rounded-lg border border-purple-900/30 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+            className="w-full rounded-lg border border-zinc-800/50 bg-zinc-900/80 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
           >
             {INTERFACE_THEME_OPTIONS.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.id === "groundcover" ? "Dark (GroundCover)" : option.label}
+                {option.id === "groundcover" ? "Charcoal (default)" : option.label}
               </option>
             ))}
           </select>
         </label>
 
-        <div className="flex flex-wrap gap-1 rounded-lg border border-purple-900/25 bg-zinc-900/40 p-1">
+        <div className="flex flex-wrap gap-1 rounded-lg border border-zinc-800/40 bg-zinc-900/40 p-1">
           {THEME_EDITOR_TABS.map(({ id, label }) => (
             <button
               key={id}
@@ -145,7 +145,7 @@ export function ThemeEditorPanel({ theme, onChange }: ThemeEditorPanelProps) {
         <button
           type="button"
           onClick={() => onChange(structuredClone(DEFAULT_TERMINAL_THEME))}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-purple-900/30 px-3 py-2 text-xs text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-800/50 px-3 py-2 text-xs text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-200"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset entire theme
@@ -169,7 +169,7 @@ function ThemeTokenRow({
     return (
       <div className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-zinc-900/40">
         <span className="text-sm text-zinc-300">{token.label}</span>
-        <div className="flex rounded-md border border-purple-900/30 p-0.5">
+        <div className="flex rounded-md border border-zinc-800/50 p-0.5">
           {(["solid", "gradient"] as ChartBackgroundFill[]).map((option) => (
             <button
               key={option}
@@ -204,7 +204,7 @@ function ThemeTokenRow({
     <div className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 hover:bg-zinc-900/40">
       <span className="text-sm text-zinc-300">{token.label}</span>
       <div className="flex items-center gap-2">
-        <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-purple-900/30">
+        <label className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-zinc-800/50">
           <span className="absolute inset-0" style={{ backgroundColor: value }} />
           <input
             type="color"
@@ -220,7 +220,7 @@ function ThemeTokenRow({
           onChange={(event) =>
             onChange(setThemeTokenValue(theme, token.path, event.target.value))
           }
-          className="w-24 rounded-md border border-purple-900/30 bg-zinc-900/80 px-2 py-1.5 font-mono text-xs uppercase text-zinc-200 outline-none focus:border-violet-500/40"
+          className="w-24 rounded-md border border-zinc-800/50 bg-zinc-900/80 px-2 py-1.5 font-mono text-xs uppercase text-zinc-200 outline-none focus:border-zinc-500/50"
         />
         <button
           type="button"

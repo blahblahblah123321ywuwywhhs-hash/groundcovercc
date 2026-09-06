@@ -94,15 +94,15 @@ export interface RapDevProfile {
 }
 
 export const DEFAULT_CHART_THEME: ChartTheme = {
-  upColor: "#a78bfa",
+  upColor: "#86efac",
   downColor: "#fb7185",
-  wickUpColor: "#a78bfa",
+  wickUpColor: "#86efac",
   wickDownColor: "#fb7185",
-  lineColor: "#c4b5fd",
+  lineColor: "#d4d4d8",
 };
 
 export const CHART_THEMES: Record<string, ChartTheme> = {
-  violet: DEFAULT_CHART_THEME,
+  charcoal: DEFAULT_CHART_THEME,
   emerald: {
     upColor: "#34d399",
     downColor: "#f87171",

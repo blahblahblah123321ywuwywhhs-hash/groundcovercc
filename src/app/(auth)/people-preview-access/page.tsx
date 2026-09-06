@@ -42,7 +42,7 @@ export default function PeoplePreviewAccessPage() {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-2xl border border-purple-900/30 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/40">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-800/50 bg-[#181818] p-8 shadow-2xl shadow-black/40">
         <p className="text-xs uppercase tracking-wide text-zinc-500">{BRAND_NAME} · hidden preview</p>
         <h1 className="mt-2 text-xl font-semibold text-zinc-100">People preview</h1>
         <p className="mt-2 text-sm text-zinc-400">
@@ -58,7 +58,7 @@ export default function PeoplePreviewAccessPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
-              className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
             />
           </label>
 
@@ -67,7 +67,7 @@ export default function PeoplePreviewAccessPage() {
           <button
             type="submit"
             disabled={busy || password.length < 1}
-            className="w-full rounded-xl bg-violet-500 px-4 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-60"
+            className="w-full rounded-xl bg-zinc-200 px-4 py-3 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:opacity-60"
           >
             {busy ? "Checking…" : "Unlock preview"}
           </button>

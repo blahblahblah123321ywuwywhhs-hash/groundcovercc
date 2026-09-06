@@ -74,9 +74,9 @@ export function GraduationFeesPanel() {
         On-chain swap fees land in <code className="text-zinc-300">PLATFORM_FEE_WALLET</code>.
         Send the artist share from that wallet, then mark paid here.
       </p>
-      <div className="overflow-x-auto rounded-xl border border-purple-900/25">
+      <div className="overflow-x-auto rounded-xl border border-zinc-800/40">
         <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-xs uppercase text-zinc-500">
+          <thead className="border-b border-zinc-800/40 bg-zinc-900/40 text-xs uppercase text-zinc-500">
             <tr>
               <th className="px-4 py-3">Artist wallet</th>
               <th className="px-4 py-3">Unpaid (SOL)</th>
@@ -87,7 +87,7 @@ export function GraduationFeesPanel() {
           </thead>
           <tbody>
             {summaries.map((row) => (
-              <tr key={row.artistWallet} className="border-b border-purple-900/15">
+              <tr key={row.artistWallet} className="border-b border-zinc-800/30">
                 <td className="px-4 py-3 font-mono text-xs text-zinc-300">
                   {shortenAddress(row.artistWallet)}
                 </td>

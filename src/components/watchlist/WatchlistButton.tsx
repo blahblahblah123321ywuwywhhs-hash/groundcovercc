@@ -50,7 +50,7 @@ export function WatchlistButton({
         "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition",
         active
           ? "border-amber-500/40 bg-amber-500/10 text-amber-200"
-          : "border-purple-900/30 text-zinc-400 hover:text-zinc-200",
+          : "border-zinc-800/50 text-zinc-400 hover:text-zinc-200",
         compact && "px-2 py-1.5",
       )}
       aria-label={active ? "Remove from watchlist" : "Add to watchlist"}

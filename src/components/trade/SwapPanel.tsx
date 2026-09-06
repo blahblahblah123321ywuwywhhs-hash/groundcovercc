@@ -467,7 +467,7 @@ export function SwapPanel({
         </div>
       )}
 
-      <div className="mb-3 flex items-center justify-between rounded-lg border border-purple-900/25 bg-zinc-900/30 px-3 py-2 text-xs">
+      <div className="mb-3 flex items-center justify-between rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2 text-xs">
         <span className="text-zinc-500">Balance</span>
         <span className="font-mono text-zinc-200">
           {side === "buy"
@@ -476,7 +476,7 @@ export function SwapPanel({
         </span>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+      <div className="mb-4 grid grid-cols-2 gap-2 rounded-lg border border-zinc-800/50 p-1">
         {(["buy", "sell"] as const).map((value) => (
           <button
             key={value}
@@ -486,7 +486,7 @@ export function SwapPanel({
               "rounded-md py-2 text-sm font-medium transition",
               side === value
                 ? value === "buy"
-                  ? "bg-violet-500/15 text-violet-300"
+                  ? "bg-zinc-800/60 text-zinc-300"
                   : "bg-zinc-800 text-zinc-300"
                 : "text-zinc-500 hover:text-zinc-300",
             )}
@@ -523,7 +523,7 @@ export function SwapPanel({
           <button
             type="button"
             onClick={setMaxAmount}
-            className="text-xs text-violet-400 hover:text-violet-300"
+            className="text-xs text-zinc-400 hover:text-zinc-300"
           >
             Max
           </button>
@@ -540,8 +540,8 @@ export function SwapPanel({
               className={cn(
                 "rounded-md border px-2.5 py-1 text-xs font-medium transition",
                 amount === value
-                  ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                  : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+                  ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                  : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
               )}
             >
               {value} SOL
@@ -555,7 +555,7 @@ export function SwapPanel({
               key={value}
               type="button"
               onClick={() => setSellPercent(value)}
-              className="rounded-md border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
+              className="rounded-md border border-zinc-800/50 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
             >
               {value}%
             </button>
@@ -567,7 +567,7 @@ export function SwapPanel({
         value={amount}
         onChange={(event) => setAmount(event.target.value)}
         inputMode="decimal"
-        className="mb-4 w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+        className="mb-4 w-full rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2.5 font-mono text-sm text-zinc-100 outline-none focus:border-zinc-500/60"
       />
 
       {!isFanSimple && (
@@ -593,7 +593,7 @@ export function SwapPanel({
         </div>
       )}
 
-      <div className="mb-4 space-y-2 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs">
+      <div className="mb-4 space-y-2 rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-3 text-xs">
         <div className="flex justify-between text-zinc-400">
           <span>You receive</span>
           <span className="font-mono text-zinc-200">
@@ -652,7 +652,7 @@ export function SwapPanel({
       )}
 
       {status && (
-        <p className="mb-3 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs text-violet-300">
+        <p className="mb-3 rounded-lg border border-zinc-700/40 bg-zinc-800/50 px-3 py-2 text-xs text-zinc-300">
           {status}
         </p>
       )}
@@ -669,7 +669,7 @@ export function SwapPanel({
           (buyDisabled && side === "buy") ||
           (fanGuardrails != null && !fanGuardrails.canProceed)
         }
-        className="flex w-full items-center justify-center gap-2 rounded-lg bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-200 py-3 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {(swapping || loadingQuote) && <Loader2 className="h-4 w-4 animate-spin" />}
         {!connected
@@ -696,7 +696,7 @@ export function SwapPanel({
   if (embedded) return content;
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-zinc-100">Quick Swap</h3>
       </div>

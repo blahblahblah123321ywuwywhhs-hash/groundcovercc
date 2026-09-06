@@ -42,9 +42,9 @@ export const BADGE_RARITY_STYLES: Record<
     text: "text-emerald-200",
   },
   rare: {
-    border: "border-violet-500/40",
-    bg: "bg-violet-500/10",
-    text: "text-violet-200",
+    border: "border-zinc-600/50",
+    bg: "bg-zinc-800/50",
+    text: "text-zinc-200",
   },
   legendary: {
     border: "border-amber-400/40",

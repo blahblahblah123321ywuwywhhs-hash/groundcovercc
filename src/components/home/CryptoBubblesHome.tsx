@@ -43,6 +43,7 @@ import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
 import { artistRoutePath, resolveArtistRouteId } from "@/lib/spotify/artist-id";
+import { AppearanceModeToggle } from "@/components/settings/AppearanceModeToggle";
 import { cn } from "@/lib/utils";
 
 const TIMEFRAMES: BubbleTimeframe[] = ["hour", "day", "week", "month", "year"];
@@ -355,17 +356,17 @@ export function CryptoBubblesHome() {
   }, [filteredTokens]);
 
   return (
-    <div className="-mx-4 flex h-[calc(100dvh-5.5rem)] flex-col overflow-hidden lg:-mx-6">
-      <div className="space-y-2 px-4 py-3 lg:px-6">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="shrink-0 space-y-1.5 border-b border-zinc-800/40 px-3 py-2 lg:px-4">
         {isDesktopWeb && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {TIMEFRAMES.map((value) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setTimeframe(value)}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-sm transition",
+                  "rounded-full px-3 py-1 text-sm transition",
                   timeframe === value
                     ? "bg-emerald-500 text-black"
                     : "text-zinc-400 hover:bg-zinc-800/80 hover:text-zinc-200",
@@ -424,36 +425,39 @@ export function CryptoBubblesHome() {
           </button>
         </div>
 
-        {!isDesktopWeb && (
-          <p className="text-xs text-zinc-500">Drag bubbles · grey = artists · green/red = coins</p>
-        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <AppearanceModeToggle />
+          <span className="rounded-full bg-zinc-800/80 px-2.5 py-0.5 text-[11px] text-zinc-400">
+            Drag bubbles · release eases back to center
+          </span>
+          {!isDesktopWeb && (
+            <span className="text-[11px] text-zinc-500">Grey = artists · green/red = coins</span>
+          )}
+          {artistsSource === "fallback" && (
+            <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
+          )}
+          {isDesktopWeb && (
+            <Link
+              href="/trade"
+              className="ml-auto text-[11px] text-zinc-500 hover:text-zinc-300"
+            >
+              Pro table view
+            </Link>
+          )}
+          {!isDesktopWeb && (
+            <Link href="/demo" className="ml-auto text-[11px] text-sky-400/80 hover:text-sky-300">
+              Try practice mode
+            </Link>
+          )}
+        </div>
       </div>
 
       {isFanSimple && <HoardMarketIntroBanner />}
       {isFanSimple && <FeaturedArtistSpotlight token={spotlightToken} />}
       {isFanSimple && <PracticeModeCard />}
 
-      <div className="flex flex-wrap items-center gap-2 px-4 py-2 lg:px-6">
-        <span className="rounded-full bg-zinc-800/80 px-3 py-1 text-xs text-zinc-300">
-          Drag bubbles · release eases back to center
-        </span>
-        {artistsSource === "fallback" && (
-          <span className="text-[10px] text-zinc-600">Demo artists until Spotify API</span>
-        )}
-        {isDesktopWeb && (
-          <Link href="/trade" className="ml-auto text-xs text-zinc-500 hover:text-zinc-300">
-            Pro table view
-          </Link>
-        )}
-        {!isDesktopWeb && (
-          <Link href="/demo" className="ml-auto text-xs text-sky-400/80 hover:text-sky-300">
-            Try practice mode
-          </Link>
-        )}
-      </div>
-
       {(error || artistsError) && (
-        <div className="mx-4 mt-3 rounded-lg border border-rose-500/20 bg-rose-500/10 px-4 py-2 text-sm text-rose-300 lg:mx-6">
+        <div className="mx-3 mt-2 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-300 lg:mx-4">
           {error ?? artistsError}
         </div>
       )}

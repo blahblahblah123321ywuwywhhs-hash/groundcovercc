@@ -49,10 +49,10 @@ export function PriceChart({ data }: PriceChartProps) {
     });
 
     const series = chart.addSeries(CandlestickSeries, {
-      upColor: "#a78bfa",
+      upColor: "#86efac",
       downColor: "#fb7185",
       borderVisible: false,
-      wickUpColor: "#a78bfa",
+      wickUpColor: "#86efac",
       wickDownColor: "#fb7185",
     });
 
@@ -95,10 +95,10 @@ export function PriceChart({ data }: PriceChartProps) {
   }, [data]);
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-zinc-100">Price Chart</h3>
-        <div className="flex gap-1 rounded-lg border border-purple-900/30 p-1">
+        <div className="flex gap-1 rounded-lg border border-zinc-800/50 p-1">
           {(["5m", "1h"] as const).map((value) => (
             <button
               key={value}
@@ -106,7 +106,7 @@ export function PriceChart({ data }: PriceChartProps) {
               onClick={() => setTimeframe(value)}
               className={`rounded-md px-2.5 py-1 text-xs ${
                 timeframe === value
-                  ? "bg-violet-500/15 text-violet-300"
+                  ? "bg-zinc-800/60 text-zinc-300"
                   : "text-zinc-500 hover:text-zinc-300"
               }`}
             >

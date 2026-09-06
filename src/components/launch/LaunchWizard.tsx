@@ -244,7 +244,7 @@ export function LaunchWizard() {
   };
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-zinc-100">
@@ -259,14 +259,14 @@ export function LaunchWizard() {
         <SafeguardBadges safeguards={safeguards} compact />
       </div>
 
-      <div className="mb-5 grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+      <div className="mb-5 grid grid-cols-2 gap-2 rounded-lg border border-zinc-800/50 p-1">
         <button
           type="button"
           onClick={() => setSetupMode("recommended")}
           className={cn(
             "inline-flex items-center justify-center gap-1.5 rounded-md py-2.5 text-sm font-medium transition",
             setupMode === "recommended"
-              ? "bg-violet-500/15 text-violet-200"
+              ? "bg-zinc-800/60 text-zinc-200"
               : "text-zinc-500 hover:text-zinc-300",
           )}
         >
@@ -289,8 +289,8 @@ export function LaunchWizard() {
       </div>
 
       {setupMode === "recommended" && (
-        <div className="mb-5 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5 text-xs leading-relaxed text-violet-100/90">
-          <span className="font-medium text-violet-200">Recommended pack active.</span> Artist lock,
+        <div className="mb-5 rounded-lg border border-zinc-700/40 bg-zinc-800/40 px-3 py-2.5 text-xs leading-relaxed text-zinc-100/90">
+          <span className="font-medium text-zinc-200">Recommended pack active.</span> Artist lock,
           buy limits, premiere countdown, and liquidity minimum are set for you. Only fill in your
           coin name below.
         </div>
@@ -331,7 +331,7 @@ export function LaunchWizard() {
                 against — not money in your pocket.
               </p>
             </Field>
-            <div className="sm:col-span-2 rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 text-xs text-zinc-500">
+            <div className="sm:col-span-2 rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2.5 text-xs text-zinc-500">
               Premiere countdown: {premiereDelayHours}h · Max wallet day 1:{" "}
               {config.maxWalletPct}% · Your share: {config.devAllocationPct}% (locked)
             </div>
@@ -339,7 +339,7 @@ export function LaunchWizard() {
         ) : (
           <>
             <Field label="Fixed Supply" className="sm:col-span-2">
-              <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-2.5 text-sm text-violet-200">
+              <div className="rounded-lg border border-zinc-700/40 bg-zinc-800/40 px-3 py-2.5 text-sm text-zinc-200">
                 {LAUNCH_DEFAULTS.totalSupply.toLocaleString()} tokens · mint authority revoked on
                 deploy
               </div>
@@ -394,13 +394,13 @@ export function LaunchWizard() {
               />
             </Field>
 
-            <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+            <div className="sm:col-span-2 rounded-xl border border-zinc-800/40 bg-zinc-900/30 p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={premiereEnabled}
                   onChange={(event) => setPremiereEnabled(event.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
+                  className="mt-1 h-4 w-4 rounded border-zinc-700/50 bg-zinc-950"
                 />
                 <div>
                   <p className="text-sm font-medium text-zinc-200">Premiere launch countdown</p>
@@ -435,13 +435,13 @@ export function LaunchWizard() {
               />
             </Field>
 
-            <div className="sm:col-span-2 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+            <div className="sm:col-span-2 rounded-xl border border-zinc-800/40 bg-zinc-900/30 p-4">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   checked={includePartner}
                   onChange={(event) => setIncludePartner(event.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-purple-900/40 bg-zinc-950"
+                  className="mt-1 h-4 w-4 rounded border-zinc-700/50 bg-zinc-950"
                 />
                 <div>
                   <p className="text-sm font-medium text-zinc-200">Add launch partner (optional)</p>
@@ -489,7 +489,7 @@ export function LaunchWizard() {
                     />
                   </Field>
                   <Field label="Partner vesting">
-                    <div className="rounded-lg border border-purple-900/20 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
+                    <div className="rounded-lg border border-zinc-800/40 bg-zinc-950/60 px-3 py-2.5 text-xs text-zinc-400">
                       {partner.vestingCliffDays}d cliff · {partner.vestingDurationDays}d total
                       (matches artist lock)
                     </div>
@@ -501,7 +501,7 @@ export function LaunchWizard() {
         )}
       </div>
 
-      <div className="mt-4 rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3 text-xs text-zinc-400">
+      <div className="mt-4 rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-3 text-xs text-zinc-400">
         <p>Fan pool: {publicAmount.toLocaleString()} {config.symbol || "tokens"}</p>
         <p>Your locked share: {devAmount.toLocaleString()} {config.symbol || "tokens"}</p>
         {includePartner && partner.displayName.trim() && (
@@ -519,7 +519,7 @@ export function LaunchWizard() {
         </p>
       )}
       {eraPredecessorMint && !launchBlock && (
-        <p className="mt-4 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs text-violet-200">
+        <p className="mt-4 rounded-lg border border-zinc-700/40 bg-zinc-800/50 px-3 py-2 text-xs text-zinc-200">
           Era II launch — this coin will link to your Genesis sunset and become the new live coin.
         </p>
       )}
@@ -530,7 +530,7 @@ export function LaunchWizard() {
         </p>
       )}
       {status && (
-        <p className="mt-4 rounded-lg border border-violet-500/20 bg-violet-500/10 px-3 py-2 text-xs text-violet-300">
+        <p className="mt-4 rounded-lg border border-zinc-700/40 bg-zinc-800/50 px-3 py-2 text-xs text-zinc-300">
           {status}
         </p>
       )}
@@ -541,7 +541,7 @@ export function LaunchWizard() {
         disabled={launching || allErrors.length > 0 || Boolean(launchBlock)}
         className={cn(
           "mt-5 flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition",
-          "bg-violet-500 text-black hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50",
+          "bg-zinc-200 text-black hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50",
         )}
       >
         {launching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Rocket className="h-4 w-4" />}
@@ -573,4 +573,4 @@ function Field({
 }
 
 const inputClass =
-  "w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/50";
+  "w-full rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/60";

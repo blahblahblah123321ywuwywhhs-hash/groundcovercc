@@ -20,7 +20,7 @@ export function MarketModeBanner({ mode, compact = false, className }: MarketMod
       className={cn(
         "rounded-xl border p-4",
         mode === "hoard"
-          ? "border-violet-500/25 bg-violet-500/5"
+          ? "border-zinc-600/40 bg-zinc-800/40"
           : "border-amber-500/25 bg-amber-500/5",
         className,
       )}
@@ -29,7 +29,7 @@ export function MarketModeBanner({ mode, compact = false, className }: MarketMod
         <div
           className={cn(
             "rounded-lg p-2",
-            mode === "hoard" ? "bg-violet-500/15 text-violet-300" : "bg-amber-500/15 text-amber-300",
+            mode === "hoard" ? "bg-zinc-800/60 text-zinc-300" : "bg-amber-500/15 text-amber-300",
           )}
         >
           <Icon className="h-4 w-4" />
@@ -49,7 +49,7 @@ export function MarketModeBanner({ mode, compact = false, className }: MarketMod
           {mode === "hoard" && !compact && (
             <Link
               href="/settings#dictionary"
-              className="mt-2 inline-flex text-[11px] text-violet-300/90 hover:underline"
+              className="mt-2 inline-flex text-[11px] text-zinc-300/90 hover:underline"
             >
               Why two markets? →
             </Link>

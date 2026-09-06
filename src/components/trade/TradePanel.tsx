@@ -40,7 +40,7 @@ export function TradePanel({
   const { isFanSimple } = useExperience();
 
   return (
-    <div className={terminalEmbedded ? "" : "rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4"}>
+    <div className={terminalEmbedded ? "" : "rounded-xl border border-zinc-800/40 bg-[#181818] p-4"}>
       {!terminalEmbedded && (
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -57,7 +57,7 @@ export function TradePanel({
         </div>
       )}
 
-      <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-purple-900/30 p-1">
+      <div className="mb-4 grid grid-cols-3 gap-2 rounded-lg border border-zinc-800/50 p-1">
         {(
           [
             { id: "swap" as const, label: isFanSimple ? "Stack" : "Swap", icon: ArrowDownUp },
@@ -72,7 +72,7 @@ export function TradePanel({
             className={cn(
               "inline-flex items-center justify-center gap-1.5 rounded-md py-2 text-sm font-medium transition",
               tab === id
-                ? "bg-violet-500/15 text-violet-300"
+                ? "bg-zinc-800/60 text-zinc-300"
                 : "text-zinc-500 hover:text-zinc-300",
             )}
           >

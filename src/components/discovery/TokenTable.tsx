@@ -16,8 +16,8 @@ interface TokenTableProps {
 
 export function TokenTable({ tokens, loading, onRefresh, emptyMessage }: TokenTableProps) {
   return (
-    <div className="overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f]">
-      <div className="flex items-center justify-between border-b border-purple-900/25 px-4 py-3">
+    <div className="overflow-hidden rounded-xl border border-zinc-800/40 bg-[#181818]">
+      <div className="flex items-center justify-between border-b border-zinc-800/40 px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold text-zinc-100">Verified Launches</h2>
           <p className="text-xs text-zinc-500">{tokens.length} pairs tracked</p>
@@ -26,7 +26,7 @@ export function TokenTable({ tokens, loading, onRefresh, emptyMessage }: TokenTa
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 px-3 py-1.5 text-xs text-zinc-300 transition hover:border-purple-800/40 hover:text-zinc-100 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 px-3 py-1.5 text-xs text-zinc-300 transition hover:border-zinc-700/50 hover:text-zinc-100 disabled:opacity-50"
         >
           <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
           Refresh
@@ -35,7 +35,7 @@ export function TokenTable({ tokens, loading, onRefresh, emptyMessage }: TokenTa
 
       <div className="scrollbar-none overflow-x-auto">
         <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-xs font-medium text-zinc-500">
+          <thead className="border-b border-zinc-800/40 bg-zinc-900/40 text-xs font-medium text-zinc-500">
             <tr>
               <th className="px-4 py-3 font-medium">Token</th>
               <th className="px-4 py-3 font-medium">Price</th>
@@ -99,7 +99,7 @@ export function TokenTable({ tokens, loading, onRefresh, emptyMessage }: TokenTa
                 <td className="px-4 py-3">
                   <Link
                     href={`/token/${token.poolAddress}`}
-                    className="inline-flex items-center gap-1 rounded-md border border-violet-500/20 bg-violet-500/10 px-2.5 py-1 text-xs font-medium text-violet-300 transition hover:bg-violet-500/20"
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-700/40 bg-zinc-800/50 px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-zinc-700/40"
                   >
                     Trade
                     <ArrowUpRight className="h-3 w-3" />

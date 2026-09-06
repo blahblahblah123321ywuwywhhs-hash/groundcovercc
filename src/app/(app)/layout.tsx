@@ -13,7 +13,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <WalletLinkEffect />
         <Suspense
           fallback={
-            <div className="flex min-h-screen items-center justify-center bg-[#030305] text-zinc-500">
+            <div className="flex min-h-screen items-center justify-center bg-[#0c0c0c] text-zinc-500">
               Loading…
             </div>
           }

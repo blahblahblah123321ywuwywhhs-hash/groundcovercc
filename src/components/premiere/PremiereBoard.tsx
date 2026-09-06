@@ -81,7 +81,7 @@ export function PremiereBoard() {
         <button
           type="button"
           onClick={loadPremieres}
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -95,8 +95,8 @@ export function PremiereBoard() {
       )}
 
       {followedPremieres.length > 0 && (
-        <section className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
-          <h2 className="mb-2 text-sm font-semibold text-violet-200">Artists You Follow</h2>
+        <section className="rounded-xl border border-zinc-700/40 bg-zinc-800/40 p-4">
+          <h2 className="mb-2 text-sm font-semibold text-zinc-200">Artists You Follow</h2>
           <p className="text-xs text-zinc-400">
             {followedPremieres.length} upcoming drop
             {followedPremieres.length === 1 ? "" : "s"} in your notification feed.
@@ -150,7 +150,7 @@ function PremiereCard({
   const live = premiere.premiereAt <= now;
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-wide text-zinc-500">{premiere.artistName}</p>
@@ -160,15 +160,15 @@ function PremiereCard({
           <p className="mt-1 text-sm text-zinc-400">{premiere.description}</p>
         </div>
         {following && (
-          <span className="rounded-full bg-violet-500/15 px-2 py-1 text-xs text-violet-300">
+          <span className="rounded-full bg-zinc-800/60 px-2 py-1 text-xs text-zinc-300">
             Following
           </span>
         )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/50 px-3 py-2">
-          <Timer className="h-4 w-4 text-violet-400" />
+        <div className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/50 px-3 py-2">
+          <Timer className="h-4 w-4 text-zinc-400" />
           <span className="font-mono text-sm text-zinc-100">
             {live ? "LIVE NOW" : formatCountdown(premiere.premiereAt, now)}
           </span>
@@ -177,14 +177,14 @@ function PremiereCard({
         {premiere.poolAddress ? (
           <Link
             href={`/token/${premiere.poolAddress}?lane=stack`}
-            className="rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-sm text-violet-200 transition hover:bg-violet-500/20"
+            className="rounded-lg border border-zinc-600/50 bg-zinc-800/50 px-3 py-2 text-sm text-zinc-200 transition hover:bg-zinc-700/40"
           >
             Stack this coin
           </Link>
         ) : (
           <Link
             href="/demo"
-            className="rounded-lg border border-purple-900/30 px-3 py-2 text-sm text-zinc-400 transition hover:text-zinc-200"
+            className="rounded-lg border border-zinc-800/50 px-3 py-2 text-sm text-zinc-400 transition hover:text-zinc-200"
           >
             Preview Demo
           </Link>
@@ -196,13 +196,13 @@ function PremiereCard({
 
 function RapDevCard({ profile }: { profile: RapDevProfile }) {
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           {profile.username ? (
             <Link
               href={`/profile/${profile.username}`}
-              className="font-semibold text-zinc-100 hover:text-violet-300"
+              className="font-semibold text-zinc-100 hover:text-zinc-300"
             >
               {profile.name}
             </Link>
@@ -210,7 +210,7 @@ function RapDevCard({ profile }: { profile: RapDevProfile }) {
             <h3 className="font-semibold text-zinc-100">{profile.name}</h3>
           )}
           {profile.spotifyArtistName && (
-            <p className="text-sm text-violet-300">{profile.spotifyArtistName}</p>
+            <p className="text-sm text-zinc-300">{profile.spotifyArtistName}</p>
           )}
           <div className="mt-2 flex flex-wrap gap-3 text-xs text-zinc-500">
             <span className="inline-flex items-center gap-1">

@@ -91,7 +91,7 @@ export function LiquidityHealthPanel({
           {isFanSimple && !compact && (
             <Link
               href="/settings#dictionary"
-              className="mt-2 inline-flex text-[11px] text-violet-300/90 hover:underline"
+              className="mt-2 inline-flex text-[11px] text-zinc-300/90 hover:underline"
             >
               What is liquidity vs market cap? →
             </Link>

@@ -43,8 +43,8 @@ export function DepositPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-purple-900/25 bg-zinc-900/30 p-4">
-        <div className="flex items-center gap-2 text-violet-300">
+      <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-4">
+        <div className="flex items-center gap-2 text-zinc-300">
           <Wallet className="h-4 w-4" />
           <h4 className="text-sm font-semibold">Your balance</h4>
         </div>
@@ -69,13 +69,13 @@ export function DepositPanel() {
           <div>
             <p className="mb-2 text-xs uppercase tracking-wide text-zinc-500">Deposit address</p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 break-all rounded-lg border border-purple-900/25 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-300">
+              <code className="flex-1 break-all rounded-lg border border-zinc-800/40 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-300">
                 {publicKey?.toBase58()}
               </code>
               <button
                 type="button"
                 onClick={copyAddress}
-                className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-3 py-2 text-xs text-zinc-300 hover:border-violet-500/40"
+                className="inline-flex items-center gap-1 rounded-lg border border-zinc-800/50 px-3 py-2 text-xs text-zinc-300 hover:border-zinc-600/50"
               >
                 <Copy className="h-3.5 w-3.5" />
                 {copied ? "Copied" : "Copy"}

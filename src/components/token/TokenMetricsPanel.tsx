@@ -15,7 +15,7 @@ interface TokenMetricsPanelProps {
 
 function MetricRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-purple-900/20 py-2.5 last:border-0">
+    <div className="flex items-start justify-between gap-4 border-b border-zinc-800/40 py-2.5 last:border-0">
       <span className="text-xs text-zinc-500">{label}</span>
       <span className="max-w-[60%] text-right font-mono text-xs text-zinc-200">{value}</span>
     </div>
@@ -69,7 +69,7 @@ export function TokenMetricsPanel({ analytics }: TokenMetricsPanelProps) {
 
   if (!showSimplified && !showAdvanced) {
     return (
-      <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+      <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
         <p className="text-sm text-zinc-500">
           No metrics selected. Open settings to choose what to display.
         </p>
@@ -80,11 +80,11 @@ export function TokenMetricsPanel({ analytics }: TokenMetricsPanelProps) {
   return (
     <div className="space-y-4">
       {showSimplified && (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="text-sm font-semibold text-zinc-100">Token Metrics</h3>
             {analytics.verified && (
-              <span className="rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-medium text-violet-300">
+              <span className="rounded-full bg-zinc-800/50 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
                 Verified Launch
               </span>
             )}
@@ -126,7 +126,7 @@ export function TokenMetricsPanel({ analytics }: TokenMetricsPanelProps) {
       )}
 
       {showSupplyOwnership && (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
           <h3 className="mb-3 text-sm font-semibold text-zinc-100">Supply & Ownership</h3>
           {isMetricEnabled("totalSupply") && (
             <MetricRow label="Total supply" value={advanced.totalSupply} />
@@ -153,7 +153,7 @@ export function TokenMetricsPanel({ analytics }: TokenMetricsPanelProps) {
       )}
 
       {showHoldersVesting && (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
           <h3 className="mb-3 text-sm font-semibold text-zinc-100">Holders & Vesting</h3>
           {isMetricEnabled("vestingSchedule") && (
             <MetricRow label="Vesting schedule" value={advanced.vestingSchedule} />
@@ -189,7 +189,7 @@ export function TokenMetricsPanel({ analytics }: TokenMetricsPanelProps) {
       )}
 
       {showLiquiditySafety && (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
           <h3 className="mb-3 text-sm font-semibold text-zinc-100">Liquidity & Safety</h3>
           {isMetricEnabled("liquidityPoolAddresses") && (
             <MetricRow label="Liquidity pool" value={advanced.liquidityPoolAddresses} />

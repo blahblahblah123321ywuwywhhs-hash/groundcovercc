@@ -88,8 +88,8 @@ export function ArtistFollowButton({
         className={cn(
           "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition disabled:opacity-60",
           following
-            ? "border-violet-500/30 bg-violet-500/10 text-violet-200"
-            : "border-purple-900/30 text-zinc-400 hover:text-zinc-200",
+            ? "border-zinc-600/50 bg-zinc-800/50 text-zinc-200"
+            : "border-zinc-800/50 text-zinc-400 hover:text-zinc-200",
           compact && "px-2 py-1.5",
         )}
       >
@@ -111,7 +111,7 @@ export function ArtistFollowButton({
       {artistUsername && (
         <Link
           href={`/profile/${artistUsername}`}
-          className="text-xs text-violet-300 hover:underline"
+          className="text-xs text-zinc-300 hover:underline"
         >
           View profile
         </Link>

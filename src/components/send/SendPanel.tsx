@@ -225,7 +225,7 @@ export function SendPanel({ token, embedded = false }: SendPanelProps) {
   };
 
   return (
-    <div className={cn(!embedded && "rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4")}>
+    <div className={cn(!embedded && "rounded-xl border border-zinc-800/40 bg-[#181818] p-4")}>
       <div className="mb-4">
         <p className="text-xs text-zinc-500">
           Balance: {formatBalance(tokenBalance, token.symbol)}
@@ -238,7 +238,7 @@ export function SendPanel({ token, embedded = false }: SendPanelProps) {
             value={recipientInput}
             onChange={(event) => setRecipientInput(event.target.value)}
             placeholder="@username or wallet address"
-            className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+            className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
           />
           {recipientLoading && (
             <p className="mt-1 text-xs text-zinc-500">Looking up recipient…</p>
@@ -260,12 +260,12 @@ export function SendPanel({ token, embedded = false }: SendPanelProps) {
               onChange={(event) => setAmount(event.target.value)}
               inputMode="decimal"
               placeholder="0"
-              className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
             />
             <button
               type="button"
               onClick={() => setSendPercent(100)}
-              className="shrink-0 rounded-xl border border-purple-900/30 px-3 text-xs text-zinc-400 hover:text-zinc-200"
+              className="shrink-0 rounded-xl border border-zinc-800/50 px-3 text-xs text-zinc-400 hover:text-zinc-200"
             >
               Max
             </button>
@@ -276,7 +276,7 @@ export function SendPanel({ token, embedded = false }: SendPanelProps) {
                 key={percent}
                 type="button"
                 onClick={() => setSendPercent(percent)}
-                className="rounded-lg border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-400 hover:border-violet-500/30 hover:text-violet-200"
+                className="rounded-lg border border-zinc-800/50 px-2.5 py-1 text-xs text-zinc-400 hover:border-zinc-600/50 hover:text-zinc-200"
               >
                 {percent}%
               </button>
@@ -300,7 +300,7 @@ export function SendPanel({ token, embedded = false }: SendPanelProps) {
         type="button"
         onClick={startSend}
         disabled={!connected || !recipient || !amountValid || recipientLoading}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-200 py-3 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Send {token.symbol}
       </button>

@@ -14,7 +14,7 @@ export function NativeAppProvider({ children }: { children: React.ReactNode }) {
 
     void import("@capacitor/status-bar").then(({ StatusBar, Style }) => {
       void StatusBar.setStyle({ style: Style.Dark });
-      void StatusBar.setBackgroundColor({ color: "#030305" });
+      void StatusBar.setBackgroundColor({ color: "#0c0c0c" });
     });
   }, [native]);
 

@@ -37,7 +37,7 @@ export const PERSON_KIND_LABELS: Record<PersonKind, string> = {
 };
 
 export const PERSON_KIND_COLORS: Record<PersonKind, string> = {
-  artist: "text-violet-300 bg-violet-500/15 border-violet-500/30",
+  artist: "text-zinc-300 bg-zinc-800/60 border-zinc-600/50",
   celebrity: "text-amber-200 bg-amber-500/15 border-amber-500/30",
   meme: "text-sky-300 bg-sky-500/15 border-sky-500/30",
 };

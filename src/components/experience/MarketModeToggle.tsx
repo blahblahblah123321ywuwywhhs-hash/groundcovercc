@@ -44,14 +44,14 @@ export function MarketModeToggle({
       <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
         Market lane
       </p>
-      <div className="grid grid-cols-2 gap-2 rounded-lg border border-purple-900/30 p-1">
+      <div className="grid grid-cols-2 gap-2 rounded-lg border border-zinc-800/50 p-1">
         <button
           type="button"
           onClick={() => onModeChange("hoard")}
           className={cn(
             "inline-flex items-center justify-center gap-1.5 rounded-md py-2.5 text-xs font-medium transition",
             mode === "hoard"
-              ? "bg-violet-500/15 text-violet-200"
+              ? "bg-zinc-800/60 text-zinc-200"
               : "text-zinc-500 hover:text-zinc-300",
           )}
         >

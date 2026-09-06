@@ -17,7 +17,7 @@ const BUTTON_STYLES: Record<
   google: {
     label: "Continue with Google",
     className:
-      "border-purple-900/30 bg-zinc-900/80 text-zinc-100 hover:border-violet-500/40 hover:bg-violet-500/10",
+      "border-zinc-800/50 bg-zinc-900/80 text-zinc-100 hover:border-zinc-600/50 hover:bg-zinc-800/50",
     icon: (
       <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
         <path

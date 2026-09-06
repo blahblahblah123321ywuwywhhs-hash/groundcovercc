@@ -49,7 +49,7 @@ export function MoveFeedBoard() {
         <button
           type="button"
           onClick={loadMoves}
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -86,18 +86,18 @@ function MoveCard({ move }: { move: BigMoveEvent }) {
     <Link
       href={href}
       className={cn(
-        "block rounded-xl border bg-[#0a0a0f] p-4 transition hover:border-violet-500/30",
+        "block rounded-xl border bg-[#181818] p-4 transition hover:border-zinc-600/50",
         move.severity === "hot"
           ? "border-rose-500/25"
           : move.severity === "warm"
             ? "border-amber-500/20"
-            : "border-purple-900/25",
+            : "border-zinc-800/40",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="rounded-md bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-violet-300">
+            <span className="rounded-md bg-zinc-900 px-2 py-0.5 text-xs font-semibold text-zinc-300">
               ${move.symbol}
             </span>
             <span className="text-xs uppercase tracking-wide text-zinc-500">

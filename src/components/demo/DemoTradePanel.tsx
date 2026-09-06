@@ -130,7 +130,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
         "flex flex-col overflow-hidden",
         compact
           ? "h-auto shrink-0 p-2.5"
-          : "h-full max-h-full rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2.5",
+          : "h-full max-h-full rounded-lg border border-zinc-800/40 bg-[#181818] p-2.5",
       )}
     >
       {compact ? (
@@ -155,7 +155,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+          <div className="grid grid-cols-2 gap-1 rounded-md border border-zinc-800/50 p-0.5">
             {(
               [
                 { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
@@ -169,7 +169,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 className={cn(
                   "inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition",
                   tab === id
-                    ? "bg-violet-500/15 text-violet-300"
+                    ? "bg-zinc-800/60 text-zinc-300"
                     : "text-zinc-500 hover:text-zinc-300",
                 )}
               >
@@ -181,7 +181,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
           {tab === "deposit" ? (
             <div className="space-y-2">
-              <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 p-3">
+              <div className="rounded-md border border-zinc-800/40 bg-zinc-900/30 p-3">
                 <p className="text-xs text-zinc-500">Practice SOL balance</p>
                 <p className="mt-1 font-mono text-lg text-zinc-100">
                   {(portfolio?.sol ?? 0).toFixed(4)} SOL
@@ -194,7 +194,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                   refresh();
                   setStatus("Refilled practice SOL to 10.");
                 }}
-                className="w-full rounded-md border border-violet-500/30 bg-violet-500/10 py-2 text-xs text-violet-200 hover:bg-violet-500/20"
+                className="w-full rounded-md border border-zinc-600/50 bg-zinc-800/50 py-2 text-xs text-zinc-200 hover:bg-zinc-700/40"
               >
                 Refill to 10 SOL
               </button>
@@ -205,7 +205,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
+              <div className="rounded-md border border-zinc-800/40 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
                 <div className="flex justify-between text-zinc-500">
                   <span>Practice SOL</span>
                   <span className="font-mono text-zinc-200">{practiceSol.toFixed(4)}</span>
@@ -216,7 +216,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+              <div className="grid grid-cols-2 gap-1 rounded-md border border-zinc-800/50 p-0.5">
                 {(["buy", "sell"] as const).map((value) => (
                   <button
                     key={value}
@@ -226,7 +226,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                       "rounded-md py-1.5 text-xs font-medium capitalize transition",
                       side === value
                         ? value === "buy"
-                          ? "bg-violet-500/15 text-violet-300"
+                          ? "bg-zinc-800/60 text-zinc-300"
                           : "bg-rose-500/15 text-rose-300"
                         : "text-zinc-500 hover:text-zinc-300",
                     )}
@@ -243,7 +243,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 <button
                   type="button"
                   onClick={setMax}
-                  className="text-[10px] text-violet-400 hover:text-violet-300"
+                  className="text-[10px] text-zinc-400 hover:text-zinc-300"
                 >
                   Max
                 </button>
@@ -256,7 +256,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                       key={value}
                       type="button"
                       onClick={() => setAmount(value)}
-                      className="rounded-md border border-purple-900/30 px-1 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
+                      className="rounded-md border border-zinc-800/50 px-1 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
                     >
                       {value} SOL
                     </button>
@@ -269,7 +269,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                       key={value}
                       type="button"
                       onClick={() => setPct(value)}
-                      className="rounded-md border border-purple-900/30 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
+                      className="rounded-md border border-zinc-800/50 py-1 text-[10px] text-zinc-500 hover:text-zinc-300"
                     >
                       {value}%
                     </button>
@@ -281,10 +281,10 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
                 inputMode="decimal"
-                className="w-full rounded-md border border-purple-900/30 bg-zinc-900/70 px-2 py-2 font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+                className="w-full rounded-md border border-zinc-800/50 bg-zinc-900/70 px-2 py-2 font-mono text-sm text-zinc-100 outline-none focus:border-zinc-500/60"
               />
 
-              <div className="space-y-0.5 rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[11px]">
+              <div className="space-y-0.5 rounded-md border border-zinc-800/40 bg-zinc-900/30 px-2 py-1.5 text-[11px]">
                 <div className="flex justify-between text-zinc-400">
                   <span>You receive</span>
                   <span className="font-mono text-zinc-200">
@@ -312,7 +312,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
               )}
 
               {status && (
-                <p className="rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-1.5 text-[10px] text-violet-300">
+                <p className="rounded-md border border-zinc-700/40 bg-zinc-800/50 px-2 py-1.5 text-[10px] text-zinc-300">
                   {status}
                 </p>
               )}
@@ -321,7 +321,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                 type="button"
                 onClick={execute}
                 disabled={busy || tradeBlocked}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md bg-violet-500 py-2.5 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-1.5 rounded-md bg-zinc-200 py-2.5 text-xs font-semibold text-black transition hover:bg-zinc-300 disabled:opacity-50"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                 {side === "buy" ? "Buy DEMO" : "Sell DEMO"}
@@ -356,7 +356,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
         </button>
       </div>
 
-      <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+      <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-zinc-800/50 p-0.5">
         {(
           [
             { id: "swap" as const, label: "Swap", icon: ArrowDownUp },
@@ -370,7 +370,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             className={cn(
               "inline-flex items-center justify-center gap-1 rounded-md py-1.5 text-xs font-medium transition",
               tab === id
-                ? "bg-violet-500/15 text-violet-300"
+                ? "bg-zinc-800/60 text-zinc-300"
                 : "text-zinc-500 hover:text-zinc-300",
             )}
           >
@@ -382,7 +382,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
 
       {tab === "deposit" ? (
         <div className="space-y-3 text-sm">
-          <div className="rounded-lg border border-purple-900/25 bg-zinc-900/30 p-3">
+          <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-3">
             <p className="text-xs text-zinc-500">Practice SOL balance</p>
             <p className="mt-1 font-mono text-xl text-zinc-100">
               {(portfolio?.sol ?? 0).toFixed(4)} SOL
@@ -399,14 +399,14 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
               refresh();
               setStatus("Refilled practice SOL to 10.");
             }}
-            className="w-full rounded-lg border border-violet-500/30 bg-violet-500/10 py-2.5 text-sm text-violet-200 hover:bg-violet-500/20"
+            className="w-full rounded-lg border border-zinc-600/50 bg-zinc-800/50 py-2.5 text-sm text-zinc-200 hover:bg-zinc-700/40"
           >
             Refill to 10 SOL
           </button>
         </div>
       ) : (
         <>
-          <div className="mb-2 rounded-md border border-purple-900/25 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
+          <div className="mb-2 rounded-md border border-zinc-800/40 bg-zinc-900/30 px-2 py-1.5 text-[10px]">
             <div className="flex justify-between text-zinc-500">
               <span>Practice SOL</span>
               <span className="font-mono text-zinc-200">{practiceSol.toFixed(4)}</span>
@@ -417,7 +417,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             </div>
           </div>
 
-          <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-purple-900/30 p-0.5">
+          <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border border-zinc-800/50 p-0.5">
             {(["buy", "sell"] as const).map((value) => (
               <button
                 key={value}
@@ -427,7 +427,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                   "rounded-md py-1.5 text-xs font-medium capitalize transition",
                   side === value
                     ? value === "buy"
-                      ? "bg-violet-500/15 text-violet-300"
+                      ? "bg-zinc-800/60 text-zinc-300"
                       : "bg-rose-500/15 text-rose-300"
                     : "text-zinc-500 hover:text-zinc-300",
                 )}
@@ -444,7 +444,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             <button
               type="button"
               onClick={setMax}
-              className="text-xs text-violet-400 hover:text-violet-300"
+              className="text-xs text-zinc-400 hover:text-zinc-300"
             >
               Max
             </button>
@@ -457,7 +457,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                   key={value}
                   type="button"
                   onClick={() => setAmount(value)}
-                  className="rounded-md border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
+                  className="rounded-md border border-zinc-800/50 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
                 >
                   {value} SOL
                 </button>
@@ -470,7 +470,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
                   key={value}
                   type="button"
                   onClick={() => setPct(value)}
-                  className="rounded-md border border-purple-900/30 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
+                  className="rounded-md border border-zinc-800/50 px-2.5 py-1 text-xs text-zinc-500 hover:text-zinc-300"
                 >
                   {value}%
                 </button>
@@ -482,10 +482,10 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             inputMode="decimal"
-            className="mb-1 w-full rounded-md border border-purple-900/30 bg-zinc-900/70 px-2 py-1.5 text-sm font-mono text-zinc-100 outline-none focus:border-violet-500/50"
+            className="mb-1 w-full rounded-md border border-zinc-800/50 bg-zinc-900/70 px-2 py-1.5 text-sm font-mono text-zinc-100 outline-none focus:border-zinc-500/60"
           />
 
-          <div className="mb-2 space-y-0.5 rounded-md border border-purple-900/25 bg-zinc-900/30 p-1.5 text-[11px]">
+          <div className="mb-2 space-y-0.5 rounded-md border border-zinc-800/40 bg-zinc-900/30 p-1.5 text-[11px]">
             <div className="flex justify-between text-zinc-400">
               <span>You receive</span>
               <span className="font-mono text-zinc-200">
@@ -507,7 +507,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
           )}
 
           {status && (
-            <p className="mb-3 rounded-md border border-violet-500/20 bg-violet-500/10 px-2 py-2 text-xs text-violet-300">
+            <p className="mb-3 rounded-md border border-zinc-700/40 bg-zinc-800/50 px-2 py-2 text-xs text-zinc-300">
               {status}
             </p>
           )}
@@ -516,7 +516,7 @@ export function DemoTradePanel({ priceUsd, onTrade, compact = false }: DemoTrade
             type="button"
             onClick={execute}
             disabled={busy || tradeBlocked}
-            className="flex w-full items-center justify-center gap-2 rounded-md bg-violet-500 py-2 text-xs font-semibold text-black transition hover:bg-violet-400 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-zinc-200 py-2 text-xs font-semibold text-black transition hover:bg-zinc-300 disabled:opacity-50"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {side === "buy" ? "Buy DEMO" : "Sell DEMO"}

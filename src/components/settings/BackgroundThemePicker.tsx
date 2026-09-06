@@ -57,8 +57,8 @@ export function BackgroundThemePicker({
                 className={cn(
                   "rounded-xl border p-3 text-left transition",
                   selected
-                    ? "border-violet-500/50 bg-violet-500/10"
-                    : "border-purple-900/25 bg-zinc-900/30 hover:border-violet-500/30",
+                    ? "border-zinc-600/60 bg-zinc-800/50"
+                    : "border-zinc-800/40 bg-zinc-900/30 hover:border-zinc-600/50",
                 )}
               >
                 <span
@@ -84,11 +84,11 @@ export function BackgroundThemePicker({
             className={cn(
               "rounded-xl border p-3 text-left transition",
               themeId === "custom"
-                ? "border-violet-500/50 bg-violet-500/10"
-                : "border-purple-900/25 bg-zinc-900/30 hover:border-violet-500/30",
+                ? "border-zinc-600/60 bg-zinc-800/50"
+                : "border-zinc-800/40 bg-zinc-900/30 hover:border-zinc-600/50",
             )}
           >
-            <span className="mb-2 flex h-10 items-center justify-center rounded-lg border border-dashed border-purple-900/40 bg-zinc-900/60 text-[10px] uppercase tracking-wide text-zinc-500">
+            <span className="mb-2 flex h-10 items-center justify-center rounded-lg border border-dashed border-zinc-700/50 bg-zinc-900/60 text-[10px] uppercase tracking-wide text-zinc-500">
               Custom
             </span>
             <span className="block text-xs font-medium text-zinc-200">Custom mix</span>
@@ -96,7 +96,7 @@ export function BackgroundThemePicker({
         </div>
 
         {themeId === "custom" && (
-          <label className="flex items-center justify-between gap-4 rounded-xl border border-purple-900/20 bg-zinc-900/30 px-4 py-3">
+          <label className="flex items-center justify-between gap-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3">
             <span className="text-sm text-zinc-300">Base page color</span>
             <input
               type="color"
@@ -106,7 +106,7 @@ export function BackgroundThemePicker({
                 onCustomColorChange(next);
                 onSurfaceColorsChange(surfacesFromPageColor(next));
               }}
-              className="h-10 w-14 cursor-pointer rounded-lg border border-purple-900/30 bg-transparent"
+              className="h-10 w-14 cursor-pointer rounded-lg border border-zinc-800/50 bg-transparent"
             />
           </label>
         )}
@@ -124,7 +124,7 @@ export function BackgroundThemePicker({
           {SURFACE_COLOR_FIELDS.map(({ key, label, hint }) => (
             <label
               key={key}
-              className="flex items-center justify-between gap-3 rounded-xl border border-purple-900/20 bg-zinc-900/30 px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3"
             >
               <span>
                 <span className="block text-sm text-zinc-300">{label}</span>
@@ -134,7 +134,7 @@ export function BackgroundThemePicker({
                 type="color"
                 value={surfaceColors[key]}
                 onChange={(event) => updateSurface(key, event.target.value)}
-                className="h-10 w-14 shrink-0 cursor-pointer rounded-lg border border-purple-900/30 bg-transparent"
+                className="h-10 w-14 shrink-0 cursor-pointer rounded-lg border border-zinc-800/50 bg-transparent"
               />
             </label>
           ))}
@@ -148,7 +148,7 @@ export function BackgroundThemePicker({
           onCustomColorChange(DEFAULT_CUSTOM_BACKGROUND_COLOR);
           onSurfaceColorsChange({ ...DEFAULT_SURFACE_COLORS });
         }}
-        className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
+        className="rounded-xl border border-zinc-800/50 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-200"
       >
         Reset all surfaces to default
       </button>

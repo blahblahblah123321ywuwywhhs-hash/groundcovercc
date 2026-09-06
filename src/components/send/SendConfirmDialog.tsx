@@ -86,7 +86,7 @@ export function SendConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="send-confirm-title"
-        className="w-full max-w-md rounded-2xl border border-purple-900/40 bg-[#0a0a0f] p-6 shadow-2xl shadow-black/50"
+        className="w-full max-w-md rounded-2xl border border-zinc-700/50 bg-[#181818] p-6 shadow-2xl shadow-black/50"
       >
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
@@ -109,12 +109,12 @@ export function SendConfirmDialog({
           )}
         </div>
 
-        <div className="mb-5 rounded-xl border border-purple-900/30 bg-zinc-900/40 p-4">
+        <div className="mb-5 rounded-xl border border-zinc-800/50 bg-zinc-900/40 p-4">
           <p className="text-sm text-zinc-400">Sending</p>
           <p className="mt-1 text-2xl font-semibold text-zinc-100">
             {amountLabel} {tokenSymbol}
           </p>
-          <p className="mt-2 text-sm text-violet-300">to {recipientLabel}</p>
+          <p className="mt-2 text-sm text-zinc-300">to {recipientLabel}</p>
         </div>
 
         {executing ? (
@@ -131,7 +131,7 @@ export function SendConfirmDialog({
               <p
                 className={cn(
                   "font-mono text-5xl font-semibold tabular-nums",
-                  secondsLeft <= 3 ? "text-rose-400" : "text-violet-300",
+                  secondsLeft <= 3 ? "text-rose-400" : "text-zinc-300",
                 )}
               >
                 {secondsLeft}s
@@ -140,7 +140,7 @@ export function SendConfirmDialog({
 
             <div className="mb-5 h-2 overflow-hidden rounded-full bg-zinc-900">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-violet-500 to-rose-500 transition-all duration-1000 ease-linear"
+                className="h-full rounded-full bg-gradient-to-r from-zinc-400 to-rose-500 transition-all duration-1000 ease-linear"
                 style={{ width: `${progress}%` }}
               />
             </div>

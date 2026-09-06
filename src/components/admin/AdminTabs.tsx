@@ -15,7 +15,7 @@ export function AdminTabs() {
   const pathname = usePathname();
 
   return (
-    <div className="flex flex-wrap gap-2 border-b border-purple-900/25 pb-4">
+    <div className="flex flex-wrap gap-2 border-b border-zinc-800/40 pb-4">
       {TABS.map(({ href, label, exact }) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
@@ -25,8 +25,8 @@ export function AdminTabs() {
             className={cn(
               "rounded-lg px-3 py-2 text-sm transition-colors",
               active
-                ? "bg-violet-500/10 text-violet-300"
-                : "text-zinc-400 hover:bg-violet-500/10 hover:text-zinc-200",
+                ? "bg-zinc-800/50 text-zinc-300"
+                : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200",
             )}
           >
             {label}

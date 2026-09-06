@@ -55,7 +55,7 @@ export function MobileNav() {
         <button
           type="button"
           onClick={showNav}
-          className="mb-3 inline-flex items-center gap-2 rounded-full border border-purple-900/30 bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-300"
+          className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-zinc-800/50 bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-300"
           aria-label="Show navigation"
         >
           <Menu className="h-3.5 w-3.5" />
@@ -70,7 +70,7 @@ export function MobileNav() {
         onTouchEnd={scheduleHide}
         className={cn(
           "overflow-hidden transition-all duration-300 ease-out",
-          visible ? "mb-4 max-h-24 opacity-100" : "mb-0 max-h-0 opacity-0 pointer-events-none",
+          visible ? "mb-2 max-h-24 opacity-100" : "mb-0 max-h-0 opacity-0 pointer-events-none",
         )}
       >
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -82,8 +82,8 @@ export function MobileNav() {
               className={cn(
                 "font-proxima-regular inline-flex shrink-0 items-center gap-2 rounded-xl border px-3 py-1.5 text-sm transition",
                 isNavActive(pathname, href)
-                  ? "border-violet-500/30 bg-violet-500/10 text-violet-300"
-                  : "border-purple-900/25 text-zinc-500 hover:text-zinc-300",
+                  ? "border-zinc-600/50 bg-zinc-800/50 text-zinc-300"
+                  : "border-zinc-800/40 text-zinc-500 hover:text-zinc-300",
               )}
             >
               <Icon className="h-3.5 w-3.5" />

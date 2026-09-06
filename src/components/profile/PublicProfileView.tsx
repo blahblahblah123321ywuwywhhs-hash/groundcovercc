@@ -69,7 +69,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
         </div>
         <p className="text-sm text-zinc-500">
           If you just picked a username, open{" "}
-          <Link href="/profile/edit" className="text-violet-300 hover:underline">
+          <Link href="/profile/edit" className="text-zinc-300 hover:underline">
             Edit profile
           </Link>{" "}
           and tap <strong className="font-medium text-zinc-300">Claim &amp; save</strong> first.
@@ -90,20 +90,20 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
         Back
       </Link>
 
-      <div className="overflow-hidden rounded-2xl border border-purple-900/25 bg-[#0a0a0f]">
+      <div className="overflow-hidden rounded-2xl border border-zinc-800/40 bg-[#181818]">
         <div className="relative h-40 sm:h-48">
           {profile.banner ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.banner} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-violet-900/40 via-[#120818] to-sky-900/20" />
+            <div className="h-full w-full bg-gradient-to-br from-zinc-900/40 via-[#141414] to-sky-900/20" />
           )}
         </div>
 
         <div className="px-5 pb-6 pt-0 sm:px-6">
           <div className="-mt-12 mb-5 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-end gap-4">
-              <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-[#0a0a0f] bg-zinc-800 shadow-xl">
+              <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-[#181818] bg-zinc-800 shadow-xl">
                 {profile.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -124,7 +124,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
                   <p className="text-sm text-zinc-500">@{profile.username}</p>
                 )}
                 {profile.spotifyArtistName && (
-                  <p className="text-sm text-violet-300">{profile.spotifyArtistName}</p>
+                  <p className="text-sm text-zinc-300">{profile.spotifyArtistName}</p>
                 )}
               </div>
             </div>
@@ -171,7 +171,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
           {isSelf && (
             <Link
               href="/profile/edit"
-              className="mb-5 inline-flex rounded-lg border border-purple-900/30 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40 hover:text-violet-200"
+              className="mb-5 inline-flex rounded-lg border border-zinc-800/50 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-200"
             >
               Edit profile
             </Link>
@@ -180,12 +180,12 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
           <section>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-200">Recent announcements</h2>
-              <Link href="/announcements" className="text-xs text-violet-300 hover:underline">
+              <Link href="/announcements" className="text-xs text-zinc-300 hover:underline">
                 View all
               </Link>
             </div>
             {announcements.length === 0 ? (
-              <p className="rounded-lg border border-purple-900/20 px-4 py-6 text-sm text-zinc-500">
+              <p className="rounded-lg border border-zinc-800/40 px-4 py-6 text-sm text-zinc-500">
                 No announcements yet.
               </p>
             ) : (
@@ -194,7 +194,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
                   <Link
                     key={item.id}
                     href="/announcements"
-                    className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-4 py-3 transition hover:border-violet-500/30"
+                    className="block rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-4 py-3 transition hover:border-zinc-600/50"
                   >
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-zinc-100">{item.title}</p>
@@ -216,7 +216,7 @@ export function PublicProfileView({ username }: PublicProfileViewProps) {
           {profile.isRapDev && (
             <Link
               href="/premiere"
-              className="mt-5 inline-flex items-center gap-2 text-sm text-violet-300 hover:underline"
+              className="mt-5 inline-flex items-center gap-2 text-sm text-zinc-300 hover:underline"
             >
               <Rocket className="h-4 w-4" />
               See premiere drops

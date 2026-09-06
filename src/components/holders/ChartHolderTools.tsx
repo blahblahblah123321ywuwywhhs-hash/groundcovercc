@@ -70,7 +70,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
   ];
 
   return (
-    <div className="border-b border-purple-900/20 bg-zinc-900/20">
+    <div className="border-b border-zinc-800/40 bg-zinc-900/20">
       <div className="flex flex-wrap items-center gap-2 px-3 py-2">
         <span className="text-[10px] font-medium uppercase tracking-wide text-zinc-600">
           Chart tools
@@ -83,8 +83,8 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] transition",
               activeTab === id
-                ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+                ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
             )}
           >
             <Icon className="h-3 w-3" />
@@ -94,7 +94,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
       </div>
 
       {activeTab && (
-        <div className="relative border-t border-purple-900/20 bg-[#06060a]">
+        <div className="relative border-t border-zinc-800/40 bg-[#06060a]">
           <button
             type="button"
             onClick={() => setActiveTab(null)}
@@ -120,7 +120,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
                 </thead>
                 <tbody>
                   {holders.slice(0, 20).map((holder, index) => (
-                    <tr key={holder.address} className="border-t border-purple-900/15 text-zinc-300">
+                    <tr key={holder.address} className="border-t border-zinc-800/30 text-zinc-300">
                       <td className="py-2 pr-2 text-zinc-600">{index + 1}</td>
                       <td className="py-2 pr-2">
                         <p className="font-medium text-zinc-200">{holder.label}</p>
@@ -142,7 +142,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
                       <td className="py-2 pr-2 text-right font-mono">
                         {formatCompactNumber(holder.balance)}
                       </td>
-                      <td className="py-2 text-right font-mono text-violet-300">
+                      <td className="py-2 text-right font-mono text-zinc-300">
                         {holder.percent.toFixed(2)}%
                       </td>
                     </tr>
@@ -172,7 +172,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
                     {clusterReport.clusters.slice(0, 5).map((cluster) => (
                       <li
                         key={cluster.funderWallet}
-                        className="rounded-lg border border-purple-900/20 bg-zinc-900/40 px-3 py-2"
+                        className="rounded-lg border border-zinc-800/40 bg-zinc-900/40 px-3 py-2"
                       >
                         Funder {cluster.funderShort} · {cluster.walletCount} wallets ·{" "}
                         {cluster.combinedPercent.toFixed(1)}% supply
@@ -187,7 +187,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
               <iframe
                 title={`Bubblemaps for ${symbol}`}
                 src={embedUrl}
-                className="h-[260px] w-full rounded-lg border border-purple-900/20 bg-[#06060a]"
+                className="h-[260px] w-full rounded-lg border border-zinc-800/40 bg-[#06060a]"
                 loading="lazy"
                 referrerPolicy="no-referrer"
               />
@@ -195,7 +195,7 @@ export function ChartHolderTools({ mint, symbol }: ChartHolderToolsProps) {
                 href={externalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200"
+                className="mt-2 inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-zinc-200"
               >
                 Open full Bubblemaps
                 <ExternalLink className="h-3 w-3" />

@@ -25,8 +25,9 @@ function AppShellInner({ children }: { children: ReactNode }) {
   const sidebar = useSidebarToggle();
   const { isNative } = useExperience();
   const isDemoPage = pathname === "/demo";
+  const isMarketPage = pathname === "/market";
   const hideScrollbar =
-    isDemoPage || pathname === "/trade" || pathname.startsWith("/trade/");
+    isDemoPage || isMarketPage || pathname === "/trade" || pathname.startsWith("/trade/");
 
   useAutoHideScrollbar(mainRef, undefined, !hideScrollbar);
 
@@ -45,7 +46,7 @@ function AppShellInner({ children }: { children: ReactNode }) {
           ref={mainRef}
           className={cn(
             "app-main-scroll min-h-0 flex-1 bg-background",
-            isDemoPage
+            isDemoPage || isMarketPage
               ? "overflow-hidden p-0"
               : "overflow-y-auto overscroll-y-contain p-4 lg:p-6",
             hideScrollbar ? "scrollbar-none" : "main-auto-scrollbar",

@@ -3,7 +3,7 @@ import { Sparkles } from "lucide-react";
 
 export function PracticeModeCard() {
   return (
-    <div className="mx-4 mb-3 rounded-xl border border-sky-500/25 bg-gradient-to-br from-sky-500/10 via-[#0a0a0f] to-violet-500/5 p-4 lg:mx-6">
+    <div className="mx-4 mb-3 rounded-xl border border-sky-500/25 bg-gradient-to-br from-sky-500/10 via-[#181818] to-zinc-800/40 p-4 lg:mx-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <div className="rounded-lg bg-sky-500/15 p-2 text-sky-300">

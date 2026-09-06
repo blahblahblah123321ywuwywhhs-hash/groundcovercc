@@ -16,7 +16,7 @@ function GateRow({ gate }: { gate: GraduationProgressSnapshot["gates"]["age"] })
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="text-zinc-400">{gate.label}</span>
-        <span className={cn("font-mono", gate.met ? "text-violet-300" : "text-zinc-500")}>
+        <span className={cn("font-mono", gate.met ? "text-zinc-300" : "text-zinc-500")}>
           {gate.current.toLocaleString()} / {gate.required.toLocaleString()}
         </span>
       </div>
@@ -24,7 +24,7 @@ function GateRow({ gate }: { gate: GraduationProgressSnapshot["gates"]["age"] })
         <div
           className={cn(
             "h-full rounded-full transition-all",
-            gate.met ? "bg-violet-400" : "bg-violet-500/50",
+            gate.met ? "bg-zinc-300" : "bg-zinc-800/400",
           )}
           style={{ width: `${percent}%` }}
         />
@@ -54,15 +54,15 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
   if (progress.graduated) {
     const birthday = progress.birthdayFeeShare;
     return (
-      <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-5">
+      <div className="rounded-xl border border-zinc-600/50 bg-zinc-800/40 p-5">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-violet-500/15 p-3 text-violet-300">
+          <div className="rounded-xl bg-zinc-800/60 p-3 text-zinc-300">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-zinc-100">DrakeCoin tier</h2>
-              <span className="rounded-full bg-violet-500/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-200">
+              <span className="rounded-full bg-zinc-800/60 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-200">
                 Graduated
               </span>
             </div>
@@ -81,7 +81,7 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
               </p>
             )}
             <p className="mt-2 text-sm text-zinc-500">
-              Perk unlocked: <span className="text-violet-300">full Stack Exchange</span> — up to 5
+              Perk unlocked: <span className="text-zinc-300">full Stack Exchange</span> — up to 5
               collector listings with a wider RAP band. Pool trading stays open.
             </p>
           </div>
@@ -91,10 +91,10 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
   }
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-300">
+        <div className="rounded-lg border border-zinc-700/40 bg-zinc-800/40 p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-300">
             Stack lane
           </p>
           <p className="mt-1 text-xs leading-relaxed text-zinc-400">
@@ -116,7 +116,7 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold text-zinc-100">Path to DrakeCoin</h2>
-            <span className="rounded-full border border-purple-900/30 bg-zinc-900/60 px-2.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
+            <span className="rounded-full border border-zinc-800/50 bg-zinc-900/60 px-2.5 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
               {progress.trackLabel} track
             </span>
           </div>
@@ -128,7 +128,7 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
         </div>
         <div className="text-right">
           <p className="text-[10px] uppercase tracking-wide text-zinc-500">Overall</p>
-          <p className="font-mono text-2xl text-violet-300">{progress.overallPercent}%</p>
+          <p className="font-mono text-2xl text-zinc-300">{progress.overallPercent}%</p>
         </div>
       </div>
 
@@ -144,12 +144,12 @@ export function GraduationProgressPanel({ progress, symbol }: GraduationProgress
         className={cn(
           "mt-4 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs",
           progress.gates.lpLock.met
-            ? "border-violet-500/20 bg-violet-500/5 text-zinc-400"
+            ? "border-zinc-700/40 bg-zinc-800/40 text-zinc-400"
             : "border-amber-500/20 bg-amber-500/5 text-amber-100/80",
         )}
       >
         {progress.gates.lpLock.met ? (
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-zinc-300" />
         ) : null}
         <span>{progress.gates.lpLock.met ? progress.gates.lpLock.label : "LP lock still pending"}</span>
       </div>

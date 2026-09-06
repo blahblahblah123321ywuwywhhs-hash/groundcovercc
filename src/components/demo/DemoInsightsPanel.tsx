@@ -23,7 +23,7 @@ export function DemoInsightsPanel({ stats, className }: DemoInsightsPanelProps) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-purple-900/25 bg-[#0a0a0f] px-2 py-1 text-[11px] text-zinc-500 hover:text-zinc-300"
+        className="rounded-lg border border-zinc-800/40 bg-[#181818] px-2 py-1 text-[11px] text-zinc-500 hover:text-zinc-300"
       >
         Show insights
       </button>
@@ -31,7 +31,7 @@ export function DemoInsightsPanel({ stats, className }: DemoInsightsPanelProps) 
   }
 
   return (
-    <div className={cn("rounded-lg border border-purple-900/25 bg-[#0a0a0f] p-2", className)}>
+    <div className={cn("rounded-lg border border-zinc-800/40 bg-[#181818] p-2", className)}>
       <div className="mb-1.5 flex items-center justify-between">
         <h3 className="text-xs font-medium text-zinc-200">Insight</h3>
         <button
@@ -64,7 +64,7 @@ function InsightStat({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-md border border-purple-900/20 bg-zinc-900/30 px-2 py-1", className)}>
+    <div className={cn("rounded-md border border-zinc-800/40 bg-zinc-900/30 px-2 py-1", className)}>
       <p className="text-[9px] uppercase tracking-wide text-zinc-600">{label}</p>
       <p className="font-mono text-xs text-zinc-100">{value}</p>
     </div>

@@ -70,12 +70,12 @@ export function FanOnboardingWizard({ open, onClose }: FanOnboardingWizardProps)
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-md rounded-2xl border border-purple-900/40 bg-[#0a0a0f] p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-zinc-700/50 bg-[#181818] p-6 shadow-2xl"
       >
-        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+        <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-800/60 text-zinc-300">
           <Icon className="h-6 w-6" />
         </div>
-        <p className="text-xs uppercase tracking-wide text-violet-400">
+        <p className="text-xs uppercase tracking-wide text-zinc-400">
           Step {step + 1} of {SLIDES.length}
         </p>
         <h2 className="mt-2 text-xl font-semibold text-zinc-100">{slide.title}</h2>
@@ -86,7 +86,7 @@ export function FanOnboardingWizard({ open, onClose }: FanOnboardingWizardProps)
             <span
               key={index}
               className={`h-1.5 flex-1 rounded-full ${
-                index <= step ? "bg-violet-500" : "bg-zinc-800"
+                index <= step ? "bg-zinc-200" : "bg-zinc-800"
               }`}
             />
           ))}
@@ -105,7 +105,7 @@ export function FanOnboardingWizard({ open, onClose }: FanOnboardingWizardProps)
               <button
                 type="button"
                 onClick={() => setStep((current) => current + 1)}
-                className="flex-1 rounded-xl bg-violet-500 py-3 text-sm font-semibold text-black hover:bg-violet-400"
+                className="flex-1 rounded-xl bg-zinc-200 py-3 text-sm font-semibold text-black hover:bg-zinc-300"
               >
                 Next
               </button>
@@ -114,7 +114,7 @@ export function FanOnboardingWizard({ open, onClose }: FanOnboardingWizardProps)
             <button
               type="button"
               onClick={finish}
-              className="w-full rounded-xl bg-violet-500 py-3 text-sm font-semibold text-black hover:bg-violet-400"
+              className="w-full rounded-xl bg-zinc-200 py-3 text-sm font-semibold text-black hover:bg-zinc-300"
             >
               Let's go
             </button>

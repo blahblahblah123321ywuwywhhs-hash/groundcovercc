@@ -80,7 +80,7 @@ export function SettingsNav() {
         className="hidden shrink-0 lg:block lg:w-48 xl:w-52"
         aria-label="Settings sections"
       >
-        <div className="sticky top-20 space-y-0.5 rounded-2xl border border-purple-900/25 bg-[#0a0a0f] p-2">
+        <div className="sticky top-20 space-y-0.5 rounded-2xl border border-zinc-800/40 bg-[#181818] p-2">
           {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -89,7 +89,7 @@ export function SettingsNav() {
               className={cn(
                 "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition",
                 activeId === id
-                  ? "bg-violet-500/15 text-violet-200"
+                  ? "bg-zinc-800/60 text-zinc-200"
                   : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-200",
               )}
             >
@@ -109,8 +109,8 @@ export function SettingsNav() {
             className={cn(
               "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition",
               activeId === id
-                ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                : "border-purple-900/30 text-zinc-500",
+                ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                : "border-zinc-800/50 text-zinc-500",
             )}
           >
             {label}

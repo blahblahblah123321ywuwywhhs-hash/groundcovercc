@@ -71,15 +71,18 @@ html[data-chart-fill="gradient"] .bg-app-chart {
 }
 
 /* Keep legacy hardcoded surfaces in sync with the selected theme */
-.bg-\[\#030305\] {
+.bg-\[\#030305\],
+.bg-\[\#0c0c0c\] {
   background-color: var(--background) !important;
 }
 
-.bg-\[\#06060a\] {
+.bg-\[\#06060a\],
+.bg-\[\#0a0a0a\] {
   background-color: var(--surface-sidebar) !important;
 }
 
-.bg-\[\#07070c\] {
+.bg-\[\#07070c\],
+.bg-\[\#0f0f0f\] {
   background-color: var(--surface-chart) !important;
 }
 
@@ -87,11 +90,11 @@ html[data-chart-fill="gradient"] .bg-app-chart {
   background-color: var(--surface-header) !important;
 }
 
-.bg-\[\#0a0a0f\] {
+.bg-\[\#181818\] {
   background-color: var(--panel) !important;
 }
 
-.border-\[\#0a0a0f\] {
+.border-\[\#181818\] {
   border-color: var(--panel) !important;
 }
 

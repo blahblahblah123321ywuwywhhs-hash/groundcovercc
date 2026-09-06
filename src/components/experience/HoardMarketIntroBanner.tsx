@@ -5,10 +5,10 @@ import { Layers, LineChart, ShieldCheck } from "lucide-react";
 
 export function HoardMarketIntroBanner() {
   return (
-    <div className="mx-4 mb-1 rounded-xl border border-violet-500/20 bg-gradient-to-br from-violet-500/8 via-[#0a0a0f] to-[#0a0a0f] p-4 lg:mx-6">
+    <div className="mx-4 mb-1 rounded-xl border border-zinc-700/40 bg-gradient-to-br from-zinc-700/25 via-[#181818] to-[#181818] p-4 lg:mx-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="rounded-lg bg-violet-500/15 p-2 text-violet-300">
+          <div className="rounded-lg bg-zinc-800/60 p-2 text-zinc-300">
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
@@ -23,7 +23,7 @@ export function HoardMarketIntroBanner() {
             </p>
             <div className="mt-2 flex flex-wrap gap-2 text-[10px] text-zinc-500">
               <span className="inline-flex items-center gap-1 rounded-full bg-zinc-800/80 px-2 py-0.5">
-                <Layers className="h-3 w-3 text-violet-400" />
+                <Layers className="h-3 w-3 text-zinc-400" />
                 0.05–0.5 SOL stacks
               </span>
               <span className="rounded-full bg-zinc-800/80 px-2 py-0.5">Verified launches</span>

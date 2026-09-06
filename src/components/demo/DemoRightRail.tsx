@@ -13,8 +13,8 @@ interface DemoRightRailProps {
 /** Trade panel scrolls; Insight X sits below without clipping swap controls. */
 export function DemoRightRail({ priceUsd, tradeTick, onTrade }: DemoRightRailProps) {
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
-      <div className="min-h-0 shrink-0 overflow-y-auto border-b border-purple-900/20">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-zinc-800/40 bg-[#181818]">
+      <div className="min-h-0 shrink-0 overflow-y-auto border-b border-zinc-800/40">
         <DemoTradePanel priceUsd={priceUsd} onTrade={onTrade} compact />
       </div>
 

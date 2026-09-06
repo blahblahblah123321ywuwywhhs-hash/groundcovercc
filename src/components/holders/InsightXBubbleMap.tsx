@@ -148,7 +148,7 @@ export function InsightXBubbleMap({
         href={externalUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex shrink-0 items-center gap-0.5 text-[9px] text-violet-400 hover:text-violet-300"
+        className="inline-flex shrink-0 items-center gap-0.5 text-[9px] text-zinc-400 hover:text-zinc-300"
       >
         Open
         <ExternalLink className="h-2.5 w-2.5" />
@@ -161,7 +161,7 @@ export function InsightXBubbleMap({
       <div className={cn("flex h-full min-h-0 flex-col", compact ? "gap-0.5" : "gap-2")}>
         <div
           className={cn(
-            "relative min-h-0 flex-1 overflow-hidden rounded-lg border border-purple-900/20 bg-[#06060a]",
+            "relative min-h-0 flex-1 overflow-hidden rounded-lg border border-zinc-800/40 bg-[#06060a]",
             fill || corner ? "h-full" : compact ? "min-h-[160px]" : "min-h-[320px]",
           )}
         >
@@ -186,12 +186,12 @@ export function InsightXBubbleMap({
           <button
             type="button"
             onClick={load}
-            className="inline-flex items-center rounded-md border border-purple-900/30 px-1.5 py-1 text-zinc-400 hover:text-zinc-200"
+            className="inline-flex items-center rounded-md border border-zinc-800/50 px-1.5 py-1 text-zinc-400 hover:text-zinc-200"
             aria-label="Refresh InsightX map"
           >
             <RefreshCw className={cn("h-3 w-3", loading && "animate-spin")} />
           </button>
-          <div className="inline-flex items-center rounded-md border border-purple-900/30">
+          <div className="inline-flex items-center rounded-md border border-zinc-800/50">
             <button
               type="button"
               aria-label="Zoom out"
@@ -200,7 +200,7 @@ export function InsightXBubbleMap({
             >
               <Minus className="h-3 w-3" />
             </button>
-            <span className="min-w-[2.5rem] border-x border-purple-900/30 px-1 text-center text-[10px] text-zinc-500">
+            <span className="min-w-[2.5rem] border-x border-zinc-800/50 px-1 text-center text-[10px] text-zinc-500">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -218,7 +218,7 @@ export function InsightXBubbleMap({
       <div
         ref={canvasRef}
         className={cn(
-          "relative overflow-hidden rounded-lg border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.16),transparent_60%),#06060a]",
+          "relative overflow-hidden rounded-lg border border-zinc-800/40 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.16),transparent_60%),#06060a]",
           corner || fill ? "h-full min-h-0 flex-1" : "min-h-0 flex-1",
           panning ? "cursor-grabbing" : "cursor-grab",
         )}

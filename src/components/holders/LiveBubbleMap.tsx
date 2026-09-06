@@ -180,7 +180,7 @@ export function LiveBubbleMap({
   const liveHeight = fill ? "h-full min-h-0" : corner ? "h-full" : compact ? "h-full min-h-[120px]" : "min-h-[380px]";
 
   const zoomControls = zoomable ? (
-    <div className="inline-flex items-center rounded-md border border-purple-900/30">
+    <div className="inline-flex items-center rounded-md border border-zinc-800/50">
       <button
         type="button"
         aria-label="Zoom out"
@@ -189,7 +189,7 @@ export function LiveBubbleMap({
       >
         <Minus className="h-3 w-3" />
       </button>
-      <span className="min-w-[2.5rem] border-x border-purple-900/30 px-1 text-center text-[10px] text-zinc-500">
+      <span className="min-w-[2.5rem] border-x border-zinc-800/50 px-1 text-center text-[10px] text-zinc-500">
         {Math.round(zoom * 100)}%
       </span>
       <button
@@ -205,14 +205,14 @@ export function LiveBubbleMap({
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex rounded-lg border border-purple-900/30 p-0.5">
+      <div className="inline-flex rounded-lg border border-zinc-800/50 p-0.5">
         <button
           type="button"
           onClick={() => setView("bubblemaps")}
           className={cn(
             "rounded-md px-2.5 py-1.5 text-xs transition",
             view === "bubblemaps"
-              ? "bg-violet-500/15 text-violet-200"
+              ? "bg-zinc-800/60 text-zinc-200"
               : "text-zinc-500 hover:text-zinc-300",
           )}
         >
@@ -224,7 +224,7 @@ export function LiveBubbleMap({
           className={cn(
             "rounded-md px-2.5 py-1.5 text-xs transition",
             view === "live"
-              ? "bg-violet-500/15 text-violet-200"
+              ? "bg-zinc-800/60 text-zinc-200"
               : "text-zinc-500 hover:text-zinc-300",
           )}
         >
@@ -234,7 +234,7 @@ export function LiveBubbleMap({
       <button
         type="button"
         onClick={loadHolders}
-        className="inline-flex items-center gap-1 rounded-lg border border-purple-900/30 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+        className="inline-flex items-center gap-1 rounded-lg border border-zinc-800/50 px-2.5 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
       >
         <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
         {!compact && "Refresh"}
@@ -245,7 +245,7 @@ export function LiveBubbleMap({
           href={bubblemapsUrl ?? externalUrl}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1 rounded-lg border border-violet-500/30 px-2.5 py-1.5 text-xs text-violet-300 hover:text-violet-200"
+          className="inline-flex items-center gap-1 rounded-lg border border-zinc-600/50 px-2.5 py-1.5 text-xs text-zinc-300 hover:text-zinc-200"
         >
           Open full map
           <ExternalLink className="h-3.5 w-3.5" />
@@ -264,7 +264,7 @@ export function LiveBubbleMap({
               href="https://bubblemaps.io"
               target="_blank"
               rel="noreferrer"
-              className="text-violet-300 hover:text-violet-200"
+              className="text-zinc-300 hover:text-zinc-200"
             >
               Bubblemaps
             </a>{" "}
@@ -283,7 +283,7 @@ export function LiveBubbleMap({
 
       <div className={cn("min-h-0 flex-1", fill && "h-full")}>
       {view === "bubblemaps" ? (
-        <div className="overflow-hidden rounded-2xl border border-purple-900/20 bg-[#06060a]">
+        <div className="overflow-hidden rounded-2xl border border-zinc-800/40 bg-[#06060a]">
           {isDemo ? (
             <div
               className={cn(
@@ -308,7 +308,7 @@ export function LiveBubbleMap({
           <div
             ref={canvasRef}
             className={cn(
-              "relative overflow-hidden rounded-xl border border-purple-900/20 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]",
+              "relative overflow-hidden rounded-xl border border-zinc-800/40 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18),transparent_60%),radial-gradient(circle_at_20%_80%,rgba(56,189,248,0.08),transparent_40%),#06060a]",
               liveHeight,
               zoomable && (panning ? "cursor-grabbing" : "cursor-grab"),
             )}
@@ -385,7 +385,7 @@ export function LiveBubbleMap({
           {Object.entries(HOLDER_CATEGORY_LABELS).map(([key, label]) => (
             <span
               key={key}
-              className="inline-flex items-center gap-1.5 rounded-full border border-purple-900/30 px-2.5 py-1 text-[10px] text-zinc-400"
+              className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800/50 px-2.5 py-1 text-[10px] text-zinc-400"
             >
               <span
                 className="h-2 w-2 rounded-full"
@@ -402,7 +402,7 @@ export function LiveBubbleMap({
           {holders.slice(0, 6).map((holder) => (
             <div
               key={holder.address}
-              className="flex items-center justify-between rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2 text-xs"
+              className="flex items-center justify-between rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2 text-xs"
             >
               <div>
                 <p className="font-medium text-zinc-200">{holder.label}</p>

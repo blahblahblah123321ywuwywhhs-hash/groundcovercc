@@ -127,7 +127,7 @@ export function AdminMetricsPanel() {
         <button
           type="button"
           onClick={load}
-          className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 px-3 py-2 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
+          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 px-3 py-2 text-sm text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-200"
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -147,7 +147,7 @@ export function AdminMetricsPanel() {
           label="Fee wallet balance"
           primary={formatSol(earnings.solBalance)}
           secondary={formatUsd(earnings.estimatedUsd)}
-          accent="violet"
+          accent="zinc"
         />
         <MetricCard
           icon={TrendingUp}
@@ -175,7 +175,7 @@ export function AdminMetricsPanel() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+        <section className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
           <h2 className="text-sm font-semibold text-zinc-200">Revenue breakdown</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <Row label="Fee wallet (live)" value={formatSol(earnings.solBalance)} />
@@ -200,20 +200,20 @@ export function AdminMetricsPanel() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/admin/payouts"
-              className="text-sm text-violet-400 hover:underline"
+              className="text-sm text-zinc-400 hover:underline"
             >
               Payouts & bank →
             </Link>
             <Link
               href="/admin/graduation-fees"
-              className="text-sm text-violet-400 hover:underline"
+              className="text-sm text-zinc-400 hover:underline"
             >
               Pay artists →
             </Link>
           </div>
         </section>
 
-        <section className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+        <section className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-zinc-200">Fee wallet</h2>
             {earnings.solscanUrl && (
@@ -221,7 +221,7 @@ export function AdminMetricsPanel() {
                 href={earnings.solscanUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-violet-400 hover:underline"
+                className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:underline"
               >
                 Solscan
                 <ArrowUpRight className="h-3 w-3" />
@@ -241,12 +241,12 @@ export function AdminMetricsPanel() {
       </div>
 
       {ledger.recentAccruals.length > 0 && (
-        <section className="overflow-x-auto rounded-xl border border-purple-900/25">
-          <div className="border-b border-purple-900/25 px-4 py-3">
+        <section className="overflow-x-auto rounded-xl border border-zinc-800/40">
+          <div className="border-b border-zinc-800/40 px-4 py-3">
             <h2 className="text-sm font-semibold text-zinc-200">Recent fee accruals</h2>
           </div>
           <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-xs uppercase text-zinc-500">
+            <thead className="border-b border-zinc-800/40 bg-zinc-900/40 text-xs uppercase text-zinc-500">
               <tr>
                 <th className="px-4 py-3">When</th>
                 <th className="px-4 py-3">Mint</th>
@@ -257,7 +257,7 @@ export function AdminMetricsPanel() {
             </thead>
             <tbody>
               {ledger.recentAccruals.map((row) => (
-                <tr key={row.id} className="border-b border-purple-900/15">
+                <tr key={row.id} className="border-b border-zinc-800/30">
                   <td className="px-4 py-3 text-zinc-400">{formatDate(row.accruedAt)}</td>
                   <td className="px-4 py-3 font-mono text-xs text-zinc-300">
                     {shortenAddress(row.mint)}
@@ -292,13 +292,13 @@ function MetricCard({
   primary: string;
   secondary: string;
   hint?: string;
-  accent: "violet" | "emerald" | "sky" | "zinc";
+  accent: "zinc" | "emerald" | "sky" | "amber";
 }) {
   const accentClass = {
-    violet: "border-violet-500/25 bg-violet-500/5 text-violet-300",
+    zinc: "border-zinc-600/40 bg-zinc-800/40 text-zinc-300",
     emerald: "border-emerald-500/25 bg-emerald-500/5 text-emerald-300",
     sky: "border-sky-500/25 bg-sky-500/5 text-sky-300",
-    zinc: "border-purple-900/25 bg-zinc-900/40 text-zinc-300",
+    amber: "border-amber-500/25 bg-amber-500/5 text-amber-300",
   }[accent];
 
   return (

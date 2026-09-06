@@ -75,14 +75,14 @@ export function AdminPanel() {
           <button
             type="button"
             onClick={() => setPendingOnly((value) => !value)}
-            className="rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40"
+            className="rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50"
           >
             {pendingOnly ? "Show all users" : "Show pending only"}
           </button>
           <button
             type="button"
             onClick={loadUsers}
-            className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50"
           >
             <RefreshCw className="h-4 w-4" />
             Refresh
@@ -101,13 +101,13 @@ export function AdminPanel() {
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : users.length === 0 ? (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-10 text-center text-sm text-zinc-500">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-10 text-center text-sm text-zinc-500">
           No users to review.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-purple-900/25 bg-[#0a0a0f]">
+        <div className="overflow-x-auto rounded-xl border border-zinc-800/40 bg-[#181818]">
           <table className="min-w-full text-sm">
-            <thead className="border-b border-purple-900/25 bg-zinc-900/40 text-left text-xs font-medium text-zinc-500">
+            <thead className="border-b border-zinc-800/40 bg-zinc-900/40 text-left text-xs font-medium text-zinc-500">
               <tr>
                 <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">Role</th>
@@ -119,7 +119,7 @@ export function AdminPanel() {
             </thead>
             <tbody>
               {users.map((user) => (
-                <tr key={user.id} className="border-b border-purple-900/15 last:border-b-0">
+                <tr key={user.id} className="border-b border-zinc-800/30 last:border-b-0">
                   <td className="px-4 py-4">
                     <div className="font-medium text-zinc-100">{user.name ?? "Unknown"}</div>
                     <div className="text-xs text-zinc-500">{user.email}</div>
@@ -133,7 +133,7 @@ export function AdminPanel() {
                         href={user.producerPortfolioUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs text-violet-300 hover:text-violet-200"
+                        className="text-xs text-zinc-300 hover:text-zinc-200"
                       >
                         Open portfolio
                       </a>
@@ -145,7 +145,7 @@ export function AdminPanel() {
                             href={user.spotifyArtistUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-xs text-violet-300 hover:text-violet-200"
+                            className="text-xs text-zinc-300 hover:text-zinc-200"
                           >
                             Open Spotify
                           </a>

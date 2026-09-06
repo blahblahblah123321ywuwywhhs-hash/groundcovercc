@@ -4,7 +4,7 @@ import { getEnabledOAuthProviders } from "@/lib/auth/oauth-providers";
 
 function LoginFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#030305] text-sm text-zinc-500">
+    <div className="flex min-h-screen items-center justify-center bg-[#0c0c0c] text-sm text-zinc-500">
       Loading sign-in…
     </div>
   );

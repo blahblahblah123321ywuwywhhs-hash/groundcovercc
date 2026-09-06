@@ -87,7 +87,7 @@ export function DemoProChart(props: DemoProChartProps) {
     return (
       <div
         className={cn(
-          "flex h-full min-h-0 items-center justify-center border-b border-purple-900/20 bg-app-chart text-sm text-zinc-500",
+          "flex h-full min-h-0 items-center justify-center border-b border-zinc-800/40 bg-app-chart text-sm text-zinc-500",
           props.className,
         )}
       >
@@ -582,7 +582,7 @@ function DemoLightweightChart({
           y1: y1 as number,
           x2: x2 as number,
           y2: y2 as number,
-          color: "#a78bfa",
+          color: "#86efac",
         };
       })
       .filter((segment): segment is LineSegment => segment != null);
@@ -614,11 +614,11 @@ function DemoLightweightChart({
     <div
       ref={shellRef}
       className={cn(
-        "relative isolate flex h-full min-h-0 flex-col overflow-hidden border-b border-purple-900/20 bg-app-chart",
+        "relative isolate flex h-full min-h-0 flex-col overflow-hidden border-b border-zinc-800/40 bg-app-chart",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-purple-900/20 px-2 py-1">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-zinc-800/40 px-2 py-1">
         <div className="flex flex-wrap items-center gap-1">
           {CHART_TIMEFRAMES.map(({ label }) => (
             <button
@@ -628,7 +628,7 @@ function DemoLightweightChart({
               className={cn(
                 "rounded-md px-2.5 py-1 text-[11px] font-medium",
                 timeframe === label
-                  ? "bg-violet-500/15 text-violet-300"
+                  ? "bg-zinc-800/60 text-zinc-300"
                   : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
               )}
             >
@@ -666,8 +666,8 @@ function DemoLightweightChart({
             type="button"
             onClick={() => setSettingsOpen((value) => !value)}
             className={cn(
-              "rounded-md border border-purple-900/30 p-1.5 text-zinc-400 hover:text-zinc-200",
-              settingsOpen && "border-violet-500/40 text-violet-300",
+              "rounded-md border border-zinc-800/50 p-1.5 text-zinc-400 hover:text-zinc-200",
+              settingsOpen && "border-zinc-600/50 text-zinc-300",
             )}
             aria-label="Chart studies"
           >
@@ -677,7 +677,7 @@ function DemoLightweightChart({
       </div>
 
       {settingsOpen && (
-        <div className="flex flex-wrap gap-1.5 border-b border-purple-900/20 px-2 py-1">
+        <div className="flex flex-wrap gap-1.5 border-b border-zinc-800/40 px-2 py-1">
           <StudyChip active={showVolume} label="Volume" onClick={() => setShowVolume((v) => !v)} />
           <StudyChip active={showMa7} label="MA7" onClick={() => setShowMa7((v) => !v)} />
           <StudyChip active={showMa25} label="MA25" onClick={() => setShowMa25((v) => !v)} />
@@ -688,7 +688,7 @@ function DemoLightweightChart({
       )}
 
       {(drawMode !== "none" || pendingTrend) && (
-        <p className="border-b border-violet-500/20 bg-violet-500/10 px-2 py-1 text-[10px] text-violet-200">
+        <p className="border-b border-zinc-700/40 bg-zinc-800/50 px-2 py-1 text-[10px] text-zinc-200">
           {drawMode === "level" && "Click the chart to place a horizontal key level."}
           {drawMode === "trendline" && !pendingTrend && "Click start point, then click end point for trendline."}
           {pendingTrend && "Select the second point to finish the trendline."}
@@ -727,14 +727,14 @@ function DemoLightweightChart({
       </div>
 
       {showRsi && (
-        <div className="shrink-0 overflow-hidden border-t border-purple-900/20">
+        <div className="shrink-0 overflow-hidden border-t border-zinc-800/40">
           <p className="px-2 py-0.5 text-[9px] uppercase tracking-wide text-zinc-600">RSI (14)</p>
           <div ref={rsiRef} className="h-[52px] w-full overflow-hidden" />
         </div>
       )}
 
       {showMacd && (
-        <div className="shrink-0 overflow-hidden border-t border-purple-900/20">
+        <div className="shrink-0 overflow-hidden border-t border-zinc-800/40">
           <p className="px-2 py-0.5 text-[9px] uppercase tracking-wide text-zinc-600">MACD</p>
           <div ref={macdRef} className="h-[44px] w-full overflow-hidden" />
         </div>
@@ -761,8 +761,8 @@ function ToolButton({
       className={cn(
         "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] transition",
         active
-          ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-          : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+          ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+          : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
       )}
     >
       {icon}
@@ -787,8 +787,8 @@ function StudyChip({
       className={cn(
         "rounded-md border px-2 py-1 text-[11px] transition",
         active
-          ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-          : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+          ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+          : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
       )}
     >
       {label}

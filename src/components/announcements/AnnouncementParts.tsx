@@ -54,10 +54,10 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
   return (
     <form
       onSubmit={submit}
-      className="space-y-4 rounded-xl border border-violet-500/20 bg-violet-500/5 p-4"
+      className="space-y-4 rounded-xl border border-zinc-700/40 bg-zinc-800/40 p-4"
     >
       <div>
-        <h2 className="text-sm font-semibold text-violet-200">Post announcement</h2>
+        <h2 className="text-sm font-semibold text-zinc-200">Post announcement</h2>
         <p className="text-xs text-zinc-500">
           Share a video update or go live — paste a YouTube or Twitch link.
         </p>
@@ -72,8 +72,8 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs capitalize transition",
               kind === value
-                ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                : "border-purple-900/30 text-zinc-400 hover:text-zinc-200",
+                ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                : "border-zinc-800/50 text-zinc-400 hover:text-zinc-200",
             )}
           >
             {value === "live" ? <Radio className="h-3.5 w-3.5" /> : <Video className="h-3.5 w-3.5" />}
@@ -88,7 +88,7 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
         placeholder="Title"
         maxLength={120}
         required
-        className="w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+        className="w-full rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/60"
       />
 
       <textarea
@@ -97,7 +97,7 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
         placeholder="Optional caption"
         maxLength={500}
         rows={2}
-        className="w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+        className="w-full rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/60"
       />
 
       <input
@@ -106,7 +106,7 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
         placeholder="YouTube or Twitch URL"
         type="url"
         required
-        className="w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/50"
+        className="w-full rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/60"
       />
 
       {kind === "video" && (
@@ -115,7 +115,7 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
             type="checkbox"
             checked={isLive}
             onChange={(event) => setIsLive(event.target.checked)}
-            className="rounded border-purple-900/40"
+            className="rounded border-zinc-700/50"
           />
           Mark as live stream
         </label>
@@ -130,7 +130,7 @@ export function RapDevAnnouncementComposer({ onPosted }: Props) {
       <button
         type="submit"
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-lg bg-violet-500 px-4 py-2 text-sm font-medium text-black transition hover:bg-violet-400 disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-lg bg-zinc-200 px-4 py-2 text-sm font-medium text-black transition hover:bg-zinc-300 disabled:opacity-60"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Publish
@@ -151,8 +151,8 @@ export function AnnouncementCard({
   const embed = resolveMediaEmbed(announcement.mediaUrl, announcement.isLive);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f]">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-purple-900/20 px-4 py-3">
+    <article className="overflow-hidden rounded-xl border border-zinc-800/40 bg-[#181818]">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-800/40 px-4 py-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-medium text-zinc-100">{announcement.title}</h3>
@@ -162,7 +162,7 @@ export function AnnouncementCard({
                 Live
               </span>
             )}
-            <span className="rounded-full border border-purple-900/30 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
+            <span className="rounded-full border border-zinc-800/50 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-500">
               {announcement.kind}
             </span>
           </div>
@@ -203,7 +203,7 @@ export function AnnouncementCard({
             href={embed.watchUrl}
             target="_blank"
             rel="noreferrer"
-            className="text-sm text-violet-300 hover:text-violet-200"
+            className="text-sm text-zinc-300 hover:text-zinc-200"
           >
             Open media link
           </a>

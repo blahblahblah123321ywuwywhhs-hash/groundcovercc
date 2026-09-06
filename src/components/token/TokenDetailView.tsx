@@ -132,7 +132,7 @@ export function TokenDetailView({
         {isFanSimple ? "Back to discover" : "Back to feed"}
       </Link>
 
-      <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+      <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-4">
             <div className="relative h-14 w-14 overflow-hidden rounded-full bg-zinc-800">
@@ -202,7 +202,7 @@ export function TokenDetailView({
               href={token.website}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center gap-1 text-xs text-violet-400 hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:underline"
             >
               Website <ExternalLink className="h-3 w-3" />
             </a>
@@ -215,7 +215,7 @@ export function TokenDetailView({
       {isFanSimple && (
         <>
           <MarketModeBanner mode={marketMode} />
-          <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+          <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
             <MarketModeToggle
               mode={marketMode}
               chartUnlocked={chartUnlocked}
@@ -301,7 +301,7 @@ export function TokenDetailView({
           />
         ) : isFanSimple && marketMode === "hoard" ? (
           <>
-            <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
+            <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3">
               {tradePanel}
             </div>
             {chartPanel}
@@ -309,12 +309,12 @@ export function TokenDetailView({
         ) : (
           <>
             {(!isFanSimple || marketMode === "chart") && (
-              <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
+              <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3">
                 <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
               </div>
             )}
             {chartPanel}
-            <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-3">
+            <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3">
               {tradePanel}
             </div>
           </>
@@ -334,7 +334,7 @@ function Stat({
   valueClass?: string;
 }) {
   return (
-    <div className="rounded-lg border border-purple-900/25 bg-zinc-900/30 px-3 py-2">
+    <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2">
       <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className={`font-mono text-sm ${valueClass}`}>{value}</p>
     </div>

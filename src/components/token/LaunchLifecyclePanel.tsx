@@ -45,7 +45,7 @@ export function LaunchLifecyclePanel({ launch }: LaunchLifecyclePanelProps) {
   };
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
       <h2 className="text-sm font-semibold text-zinc-100">Artist lifecycle</h2>
       <p className="mt-1 text-xs text-zinc-500">
         One live coin at a time. Retire a dead launch or sunset graduated Genesis before Era II.
@@ -68,7 +68,7 @@ export function LaunchLifecyclePanel({ launch }: LaunchLifecyclePanelProps) {
             type="button"
             onClick={() => runAction("start_era_ii")}
             disabled={loading !== null}
-            className="inline-flex items-center gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs text-violet-200 hover:bg-violet-500/20 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-600/50 bg-zinc-800/50 px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-700/40 disabled:opacity-60"
           >
             {loading === "start_era_ii" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             Start Era II sunset

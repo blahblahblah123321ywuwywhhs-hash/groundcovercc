@@ -14,7 +14,7 @@ export function TokenArtistPanel({ artist }: TokenArtistPanelProps) {
   const displayName = artist.name ?? artist.username ?? "Artist";
 
   return (
-    <div className="mt-4 rounded-xl border border-purple-900/25 bg-zinc-900/30 p-4">
+    <div className="mt-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 p-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="h-12 w-12 overflow-hidden rounded-full bg-zinc-800">
@@ -37,7 +37,7 @@ export function TokenArtistPanel({ artist }: TokenArtistPanelProps) {
             {artist.username ? (
               <Link
                 href={`/profile/${artist.username}`}
-                className="font-semibold text-zinc-100 hover:text-violet-300"
+                className="font-semibold text-zinc-100 hover:text-zinc-300"
               >
                 {displayName}
               </Link>

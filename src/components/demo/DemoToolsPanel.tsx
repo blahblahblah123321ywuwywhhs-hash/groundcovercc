@@ -65,7 +65,7 @@ export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoT
   );
 
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="mb-4 flex flex-wrap gap-2">
         {TABS.map(({ id, label, icon: Icon }) => (
           <button
@@ -75,8 +75,8 @@ export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoT
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition",
               tab === id
-                ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+                ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
             )}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -90,7 +90,7 @@ export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoT
       {tab === "holders" && (
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="border-b border-purple-900/25 text-left text-xs text-zinc-500">
+            <thead className="border-b border-zinc-800/40 text-left text-xs text-zinc-500">
               <tr>
                 <th className="px-3 py-2">#</th>
                 <th className="px-3 py-2">Holder</th>
@@ -101,10 +101,10 @@ export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoT
             </thead>
             <tbody>
               {holders.map((holder) => (
-                <tr key={holder.address} className="border-b border-purple-900/15 last:border-b-0">
+                <tr key={holder.address} className="border-b border-zinc-800/30 last:border-b-0">
                   <td className="px-3 py-2 text-zinc-500">{holder.rank}</td>
                   <td className="px-3 py-2 text-zinc-200">{holder.displayName}</td>
-                  <td className="px-3 py-2 capitalize text-violet-300">{holder.category}</td>
+                  <td className="px-3 py-2 capitalize text-zinc-300">{holder.category}</td>
                   <td className="px-3 py-2 text-zinc-300">
                     {formatCompactNumber(holder.balanceTokens)} ({holder.percentOfSupply.toFixed(1)}%)
                   </td>
@@ -121,7 +121,7 @@ export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoT
           {mergedTrades.map((trade) => (
             <div
               key={trade.id}
-              className="flex items-center justify-between rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2 text-xs"
+              className="flex items-center justify-between rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2 text-xs"
             >
               <div>
                 <span
@@ -167,7 +167,7 @@ export function DemoToolsPanel({ holders, trades, stats, refreshKey = 0 }: DemoT
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-3">
+    <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-3">
       <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className="mt-1 font-mono text-sm text-zinc-100">{value}</p>
     </div>

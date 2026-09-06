@@ -22,8 +22,8 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
         Back to market
       </Link>
 
-      <div className="overflow-hidden rounded-2xl border border-purple-900/25 bg-[#0a0a0f]">
-        <div className="relative h-44 bg-gradient-to-br from-violet-900/50 via-[#120818] to-fuchsia-900/20 sm:h-52">
+      <div className="overflow-hidden rounded-2xl border border-zinc-800/40 bg-[#181818]">
+        <div className="relative h-44 bg-gradient-to-br from-zinc-900/50 via-[#141414] to-fuchsia-900/20 sm:h-52">
           {artist.imageUrl && (
             <Image
               src={artist.imageUrl}
@@ -33,14 +33,14 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
               unoptimized
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#181818] via-[#181818]/40 to-transparent" />
         </div>
 
         <div className="px-5 pb-6 sm:px-6">
           <div className="-mt-14 mb-6 flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-end gap-4">
               <div
-                className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-[#0a0a0f] shadow-xl"
+                className="relative h-28 w-28 overflow-hidden rounded-full border-4 border-[#181818] shadow-xl"
                 style={{
                   boxShadow: "0 0 32px rgba(139,92,246,0.35)",
                 }}
@@ -54,13 +54,13 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
                     unoptimized
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-violet-950 text-3xl font-bold text-violet-200">
+                  <div className="flex h-full w-full items-center justify-center bg-zinc-950 text-3xl font-bold text-zinc-200">
                     {artist.name.slice(0, 1)}
                   </div>
                 )}
               </div>
               <div className="pb-1">
-                <p className="text-xs uppercase tracking-wide text-violet-300/80">
+                <p className="text-xs uppercase tracking-wide text-zinc-300/80">
                   {artist.genreLabel}
                 </p>
                 <h1 className="text-2xl font-semibold text-zinc-50 sm:text-3xl">{artist.name}</h1>
@@ -71,7 +71,7 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/market?highlightArtist=${artist.spotifyId}`}
-                className="inline-flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-violet-500/40 hover:text-zinc-100"
+                className="inline-flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-100"
               >
                 <Map className="h-4 w-4" />
                 Find on map
@@ -95,9 +95,9 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
             <StatCard label="Primary lane" value={artist.genreLabel} />
           </div>
 
-          <section className="mb-6 rounded-xl border border-purple-900/20 bg-zinc-900/20 p-5">
+          <section className="mb-6 rounded-xl border border-zinc-800/40 bg-zinc-900/20 p-5">
             <div className="mb-3 flex items-center gap-2">
-              <Music2 className="h-4 w-4 text-violet-400" />
+              <Music2 className="h-4 w-4 text-zinc-400" />
               <h2 className="text-lg font-semibold text-zinc-100">About the music</h2>
             </div>
             <p className="text-sm leading-7 text-zinc-300">{artist.synopsis.summary}</p>
@@ -105,7 +105,7 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
               <span className="font-medium text-zinc-400">Signature sound:</span>{" "}
               {artist.synopsis.signature}
             </p>
-            <p className="mt-2 text-xs uppercase tracking-wide text-violet-300/70">
+            <p className="mt-2 text-xs uppercase tracking-wide text-zinc-300/70">
               {artist.synopsis.era}
             </p>
           </section>
@@ -118,7 +118,7 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
               {artist.synopsis.style.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-violet-500/25 bg-violet-500/10 px-3 py-1 text-xs text-violet-200"
+                  className="rounded-full border border-zinc-600/40 bg-zinc-800/50 px-3 py-1 text-xs text-zinc-200"
                 >
                   {tag}
                 </span>
@@ -126,7 +126,7 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
               {artist.genres.slice(0, 4).map((genre) => (
                 <span
                   key={genre}
-                  className="rounded-full border border-purple-900/30 bg-zinc-900/50 px-3 py-1 text-xs text-zinc-400"
+                  className="rounded-full border border-zinc-800/50 bg-zinc-900/50 px-3 py-1 text-xs text-zinc-400"
                 >
                   {genre}
                 </span>
@@ -145,7 +145,7 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
                   href={track.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 rounded-lg border border-purple-900/15 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30 hover:bg-violet-500/5"
+                  className="flex items-center gap-3 rounded-lg border border-zinc-800/30 bg-zinc-900/30 px-3 py-2.5 transition hover:border-zinc-600/50 hover:bg-zinc-800/40"
                 >
                   <span className="w-5 shrink-0 text-center font-mono text-xs text-zinc-600">
                     {index + 1}
@@ -181,7 +181,7 @@ export function ArtistDetailView({ artist }: ArtistDetailViewProps) {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5">
+    <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2.5">
       <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className={cn("mt-1 text-sm font-semibold text-zinc-100")}>{value}</p>
     </div>

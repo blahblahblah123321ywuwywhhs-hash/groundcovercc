@@ -17,7 +17,7 @@ export const HOLDER_CATEGORY_LABELS: Record<HolderCategory, string> = {
 };
 
 export const HOLDER_CATEGORY_COLORS: Record<HolderCategory, string> = {
-  whale: "#a78bfa",
+  whale: "#86efac",
   sniper: "#fb7185",
   bundler: "#fbbf24",
   dev: "#f472b6",

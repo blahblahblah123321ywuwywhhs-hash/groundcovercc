@@ -20,7 +20,7 @@ export function FanSellConfirmDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center">
       <div
-        className="w-full max-w-md rounded-xl border border-purple-900/40 bg-[#0a0a0f] p-5 shadow-xl"
+        className="w-full max-w-md rounded-xl border border-zinc-700/50 bg-[#181818] p-5 shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="fan-sell-confirm-title"
@@ -40,7 +40,7 @@ export function FanSellConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-lg border border-purple-900/40 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-900"
+            className="flex-1 rounded-lg border border-zinc-700/50 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-900"
           >
             Keep stacking
           </button>

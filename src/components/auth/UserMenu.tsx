@@ -129,26 +129,26 @@ export function UserMenu() {
     cn(
       "font-boring-time inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm transition",
       activeRole === role
-        ? "bg-violet-500/15 text-violet-300"
+        ? "bg-zinc-800/60 text-zinc-300"
         : "text-zinc-500 hover:text-zinc-300",
     );
 
   const roleBadgeClass =
-    "font-boring-time inline-flex items-center gap-1.5 rounded-md bg-violet-500/15 px-2.5 py-1 text-sm text-violet-300";
+    "font-boring-time inline-flex items-center gap-1.5 rounded-md bg-zinc-800/60 px-2.5 py-1 text-sm text-zinc-300";
 
   return (
     <div className="flex items-center gap-2">
       {isAdmin && (
         <Link
           href="/admin"
-          className="hidden rounded-lg border border-purple-900/30 bg-zinc-900/50 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:text-violet-300 sm:inline-flex sm:items-center sm:gap-1.5"
+          className="hidden rounded-lg border border-zinc-800/50 bg-zinc-900/50 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:text-zinc-300 sm:inline-flex sm:items-center sm:gap-1.5"
         >
           <Shield className="h-3.5 w-3.5" />
           Admin
         </Link>
       )}
 
-      <div className="flex items-center gap-1 rounded-lg border border-purple-900/30 bg-zinc-900/50 p-1">
+      <div className="flex items-center gap-1 rounded-lg border border-zinc-800/50 bg-zinc-900/50 p-1">
         {isAdmin ? (
           <>
             <button type="button" onClick={switchToFan} className={roleButtonClass("fan")}>
@@ -182,7 +182,7 @@ export function UserMenu() {
         )}
       </div>
 
-      <div className="flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/50 px-2.5 py-1.5">
+      <div className="flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/50 px-2.5 py-1.5">
         <Link
           href="/profile/edit"
           className="group relative shrink-0"
@@ -194,11 +194,11 @@ export function UserMenu() {
             <img
               src={session.user.image}
               alt={session?.user?.username ?? session?.user?.name ?? "Profile"}
-              className="h-7 w-7 rounded-full ring-2 ring-transparent transition group-hover:ring-violet-500/50"
+              className="h-7 w-7 rounded-full ring-2 ring-transparent transition group-hover:ring-zinc-500/50"
               referrerPolicy="no-referrer"
             />
           ) : (
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 ring-2 ring-transparent transition group-hover:ring-violet-500/50">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-800 ring-2 ring-transparent transition group-hover:ring-zinc-500/50">
               <User className="h-4 w-4 text-zinc-500" />
             </span>
           )}

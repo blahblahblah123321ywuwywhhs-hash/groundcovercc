@@ -38,16 +38,16 @@ export const SURFACE_COLOR_FIELDS: {
 ];
 
 export const DEFAULT_SURFACE_COLORS: SurfaceColors = {
-  page: "#030305",
-  sidebar: "#06060a",
-  header: "#08080d",
-  chart: "#07070c",
-  panel: "#0a0a0f",
-  table: "#07070c",
+  page: "#0c0c0c",
+  sidebar: "#0a0a0a",
+  header: "#141414",
+  chart: "#0f0f0f",
+  panel: "#181818",
+  table: "#141414",
 };
 
 export const BACKGROUND_THEME_OPTIONS: BackgroundThemeOption[] = [
-  { id: "groundcover", label: "GroundCover", surfaces: DEFAULT_SURFACE_COLORS },
+  { id: "groundcover", label: "Charcoal", surfaces: DEFAULT_SURFACE_COLORS },
   {
     id: "obsidian",
     label: "Obsidian",
@@ -111,7 +111,7 @@ export const BACKGROUND_THEME_OPTIONS: BackgroundThemeOption[] = [
 ];
 
 export const DEFAULT_BACKGROUND_THEME_ID: BackgroundThemeId = "groundcover";
-export const DEFAULT_CUSTOM_BACKGROUND_COLOR = "030305";
+export const DEFAULT_CUSTOM_BACKGROUND_COLOR = "0c0c0c";
 
 function normalizeHex(value: string): string | null {
   const raw = value.trim().replace(/^#/, "");

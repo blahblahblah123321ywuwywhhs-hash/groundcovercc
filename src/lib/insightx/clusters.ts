@@ -71,5 +71,5 @@ export function clusterColor(tags?: string[]): string {
   if (tag.includes("bundler")) return HOLDER_CATEGORY_COLORS.bundler;
   if (tag.includes("lp") || tag.includes("pool")) return HOLDER_CATEGORY_COLORS.lp;
   if (tag.includes("whale")) return HOLDER_CATEGORY_COLORS.whale;
-  return "#a78bfa";
+  return "#86efac";
 }

@@ -109,7 +109,7 @@ export default function PrivacyPage() {
         </p>
       </section>
 
-      <Link href="/login" className="text-sm text-violet-400 hover:text-violet-300">
+      <Link href="/login" className="text-sm text-zinc-400 hover:text-zinc-300">
         ← Back to sign in
       </Link>
     </main>

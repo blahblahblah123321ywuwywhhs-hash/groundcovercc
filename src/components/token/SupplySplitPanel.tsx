@@ -9,7 +9,7 @@ interface SupplySplitPanelProps {
 
 export function SupplySplitPanel({ breakdown, launch }: SupplySplitPanelProps) {
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
       <h2 className="text-lg font-semibold text-zinc-100">How the 1B supply splits</h2>
       <p className="mt-2 text-sm text-zinc-500">{breakdown.summary}</p>
 
@@ -30,7 +30,7 @@ export function SupplySplitPanel({ breakdown, launch }: SupplySplitPanelProps) {
         {breakdown.segments.map((segment) => (
           <li
             key={segment.id}
-            className="rounded-lg border border-purple-900/15 bg-zinc-900/30 px-3 py-2.5"
+            className="rounded-lg border border-zinc-800/30 bg-zinc-900/30 px-3 py-2.5"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">

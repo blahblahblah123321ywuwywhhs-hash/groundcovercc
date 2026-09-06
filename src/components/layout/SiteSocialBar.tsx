@@ -17,13 +17,13 @@ export function SiteSocialBar({
   return (
     <footer
       className={cn(
-        "shrink-0 border-t border-purple-900/25 px-4 py-1.5",
+        "shrink-0 border-t border-zinc-800/40 px-4 py-1.5",
         fixed &&
-          "fixed inset-x-0 bottom-0 z-20 border-purple-900/30",
+          "fixed inset-x-0 bottom-0 z-20 border-zinc-800/50",
         fixed && isNative && "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-0",
         isNative &&
           !fixed &&
-          "fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 border-purple-900/30 lg:relative lg:bottom-auto lg:z-auto",
+          "fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 border-zinc-800/50 lg:relative lg:bottom-auto lg:z-auto",
         className,
       )}
       aria-label="GroundCover social links"

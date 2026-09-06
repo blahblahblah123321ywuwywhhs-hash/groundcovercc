@@ -20,7 +20,7 @@ export function TokenAboutPanel({ name, symbol, stats }: TokenAboutPanelProps) {
   );
 
   return (
-    <section className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-4">
+    <section className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-zinc-100">
           About {symbol}
@@ -37,8 +37,8 @@ export function TokenAboutPanel({ name, symbol, stats }: TokenAboutPanelProps) {
             className={cn(
               "rounded-lg border px-3 py-2 text-left transition",
               activeWindow === item.label
-                ? "border-violet-500/40 bg-violet-500/10"
-                : "border-purple-900/25 bg-zinc-900/30 hover:border-violet-500/20",
+                ? "border-zinc-600/50 bg-zinc-800/50"
+                : "border-zinc-800/40 bg-zinc-900/30 hover:border-zinc-700/40",
             )}
           >
             <p className="text-[10px] uppercase tracking-wide text-zinc-500">{item.label}</p>
@@ -50,7 +50,7 @@ export function TokenAboutPanel({ name, symbol, stats }: TokenAboutPanelProps) {
         ))}
       </div>
 
-      <div className="mb-4 rounded-lg border border-purple-900/20 bg-zinc-900/20 px-3 py-2 text-xs text-zinc-500">
+      <div className="mb-4 rounded-lg border border-zinc-800/40 bg-zinc-900/20 px-3 py-2 text-xs text-zinc-500">
         Selected window ({activeWindow}):{" "}
         <span className={percentColor(activeChange)}>
           {activeChange >= 0 ? "+" : ""}
@@ -87,7 +87,7 @@ export function TokenAboutPanel({ name, symbol, stats }: TokenAboutPanelProps) {
 
       <button
         type="button"
-        className="mt-5 w-full rounded-lg border border-purple-900/30 bg-zinc-900/40 py-2.5 text-sm text-zinc-300 transition hover:border-violet-500/30 hover:text-zinc-100"
+        className="mt-5 w-full rounded-lg border border-zinc-800/50 bg-zinc-900/40 py-2.5 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-100"
       >
         View more
       </button>

@@ -18,7 +18,7 @@ export function DemoSocialsPanel({ className }: DemoSocialsPanelProps) {
   return (
     <div
       className={cn(
-        "flex h-full min-h-0 flex-col justify-end rounded-lg border border-purple-900/25 bg-[#0a0a0f]",
+        "flex h-full min-h-0 flex-col justify-end rounded-lg border border-zinc-800/40 bg-[#181818]",
         className,
       )}
     >
@@ -32,7 +32,7 @@ export function DemoSocialsPanel({ className }: DemoSocialsPanelProps) {
               rel="noreferrer"
               aria-label={label}
               title={label}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-purple-900/30 bg-zinc-900/50 text-violet-300 transition hover:border-violet-500/40 hover:bg-violet-500/10 hover:text-violet-200"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800/50 bg-zinc-900/50 text-zinc-300 transition hover:border-zinc-600/50 hover:bg-zinc-800/50 hover:text-zinc-200"
             >
               <Icon className="h-4 w-4" />
             </a>

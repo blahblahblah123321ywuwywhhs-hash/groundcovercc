@@ -17,8 +17,8 @@ export function DemoInsightXCorner({ refreshKey = 0, className }: DemoInsightXCo
   const [tab, setTab] = useState<CornerTab>("insightx");
 
   return (
-    <div className={cn("flex min-h-0 flex-col overflow-hidden bg-[#0a0a0f]", className)}>
-      <div className="flex shrink-0 gap-0.5 border-b border-purple-900/20 p-1">
+    <div className={cn("flex min-h-0 flex-col overflow-hidden bg-[#181818]", className)}>
+      <div className="flex shrink-0 gap-0.5 border-b border-zinc-800/40 p-1">
         {(
           [
             { id: "insightx" as const, label: "Insight X" },
@@ -32,7 +32,7 @@ export function DemoInsightXCorner({ refreshKey = 0, className }: DemoInsightXCo
             className={cn(
               "rounded-md px-2 py-0.5 text-[10px] font-medium transition",
               tab === id
-                ? "bg-violet-500/15 text-violet-200"
+                ? "bg-zinc-800/60 text-zinc-200"
                 : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-300",
             )}
           >
@@ -42,7 +42,7 @@ export function DemoInsightXCorner({ refreshKey = 0, className }: DemoInsightXCo
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col p-1">
-        <div className="relative min-h-0 flex-1 overflow-hidden rounded-md border border-purple-900/20 bg-[#06060a]">
+        <div className="relative min-h-0 flex-1 overflow-hidden rounded-md border border-zinc-800/40 bg-[#06060a]">
           {tab === "insightx" ? (
             <InsightXBubbleMap mint={DEMO_MINT} refreshKey={refreshKey} compact fill />
           ) : (

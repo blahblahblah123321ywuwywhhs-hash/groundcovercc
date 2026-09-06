@@ -17,7 +17,7 @@ export function BuyPresetsEditor({ presets, onChange }: BuyPresetsEditorProps) {
         {presets.map((value, index) => (
           <label
             key={index}
-            className="flex items-center justify-between gap-3 rounded-xl border border-purple-900/20 bg-zinc-900/30 px-4 py-3"
+            className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3"
           >
             <span className="text-sm text-zinc-300">Preset {index + 1}</span>
             <div className="flex items-center gap-2">
@@ -29,7 +29,7 @@ export function BuyPresetsEditor({ presets, onChange }: BuyPresetsEditorProps) {
                   onChange(next);
                 }}
                 inputMode="decimal"
-                className="w-24 rounded-lg border border-purple-900/30 bg-zinc-900 px-3 py-1.5 text-right font-mono text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-24 rounded-lg border border-zinc-800/50 bg-zinc-900 px-3 py-1.5 text-right font-mono text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
               <span className="text-xs text-zinc-500">SOL</span>
             </div>

@@ -161,8 +161,8 @@ export function EmailLoginWizard() {
         <>
           <label className="block text-left text-xs font-medium uppercase tracking-wide text-zinc-500">
             Email
-            <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5">
-              <Mail className="h-4 w-4 shrink-0 text-violet-400" />
+            <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2.5">
+              <Mail className="h-4 w-4 shrink-0 text-zinc-400" />
               <input
                 type="email"
                 value={email}
@@ -177,8 +177,8 @@ export function EmailLoginWizard() {
           {showPassword && (
             <label className="block text-left text-xs font-medium uppercase tracking-wide text-zinc-500">
               Password
-              <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5">
-                <Lock className="h-4 w-4 shrink-0 text-violet-400" />
+              <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2.5">
+                <Lock className="h-4 w-4 shrink-0 text-zinc-400" />
                 <input
                   type="password"
                   value={password}
@@ -195,7 +195,7 @@ export function EmailLoginWizard() {
             type="button"
             onClick={submitForm}
             disabled={busy || email.trim().length < 5 || (showPassword && password.length < 8)}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-600/50 bg-zinc-800/60 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700/40 disabled:opacity-60"
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {showPassword ? "Continue" : "Continue"}
@@ -215,8 +215,8 @@ export function EmailLoginWizard() {
           )}
           <label className="block text-left text-xs font-medium uppercase tracking-wide text-zinc-500">
             Verification code
-            <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2.5">
-              <KeyRound className="h-4 w-4 shrink-0 text-violet-400" />
+            <div className="mt-1.5 flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2.5">
+              <KeyRound className="h-4 w-4 shrink-0 text-zinc-400" />
               <input
                 value={code}
                 onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -232,7 +232,7 @@ export function EmailLoginWizard() {
             onClick={submitCode}
             disabled={busy || code.length !== 6}
             className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60",
+              "flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-600/50 bg-zinc-800/60 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700/40 disabled:opacity-60",
             )}
           >
             {busy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -242,7 +242,7 @@ export function EmailLoginWizard() {
             type="button"
             onClick={resendCode}
             disabled={busy}
-            className="w-full text-sm text-zinc-500 transition hover:text-violet-300 disabled:opacity-60"
+            className="w-full text-sm text-zinc-500 transition hover:text-zinc-300 disabled:opacity-60"
           >
             Resend code
           </button>
@@ -259,7 +259,7 @@ export function EmailLoginWizard() {
             setCode("");
             setDevCode(null);
           }}
-          className="w-full text-sm text-zinc-500 transition hover:text-violet-300"
+          className="w-full text-sm text-zinc-500 transition hover:text-zinc-300"
         >
           Back
         </button>

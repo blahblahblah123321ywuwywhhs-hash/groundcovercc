@@ -4,8 +4,8 @@
   "description": "Discover artist coins, check safety, and manage your vault.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#030305",
-  "theme_color": "#030305",
+  "background_color": "#0c0c0c",
+  "theme_color": "#0c0c0c",
   "orientation": "portrait-primary",
   "icons": [
     {

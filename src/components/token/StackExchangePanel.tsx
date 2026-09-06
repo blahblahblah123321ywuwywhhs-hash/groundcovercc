@@ -232,9 +232,9 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
   };
 
   const isAntique = state?.tier === "antique";
-  const borderClass = isAntique ? "border-amber-500/25 bg-amber-500/5" : "border-violet-500/25 bg-violet-500/5";
-  const accentText = isAntique ? "text-amber-100" : "text-violet-100";
-  const mutedText = isAntique ? "text-amber-100/70" : "text-violet-100/70";
+  const borderClass = isAntique ? "border-amber-500/25 bg-amber-500/5" : "border-zinc-600/40 bg-zinc-800/40";
+  const accentText = isAntique ? "text-amber-100" : "text-zinc-100";
+  const mutedText = isAntique ? "text-amber-100/70" : "text-zinc-100/70";
 
   return (
     <div id="stack-exchange" className={cn("scroll-mt-24 rounded-xl border p-5", borderClass)}>
@@ -242,7 +242,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
         {isAntique ? (
           <Tag className={cn("mt-0.5 h-5 w-5", "text-amber-300")} />
         ) : (
-          <ShoppingBag className={cn("mt-0.5 h-5 w-5", "text-violet-300")} />
+          <ShoppingBag className={cn("mt-0.5 h-5 w-5", "text-zinc-300")} />
         )}
         <div className="flex-1">
           <h2 className={cn("text-lg font-semibold", accentText)}>Stack Exchange</h2>
@@ -268,7 +268,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
           Loading Stack Exchange…
         </div>
       ) : !state?.unlocked ? (
-        <div className="mt-4 rounded-lg border border-purple-900/25 bg-black/20 px-4 py-3 text-sm text-zinc-400">
+        <div className="mt-4 rounded-lg border border-zinc-800/40 bg-black/20 px-4 py-3 text-sm text-zinc-400">
           Stack Exchange opens{" "}
           {state?.daysUntilUnlock
             ? `in ${state.daysUntilUnlock} day${state.daysUntilUnlock === 1 ? "" : "s"}`
@@ -286,13 +286,13 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                 return (
                   <li
                     key={listing.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-purple-900/15 bg-black/20 px-3 py-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800/30 bg-black/20 px-3 py-2 text-sm"
                   >
                     <div>
                       <span className="font-mono text-zinc-200">
                         {Number(listing.tokenAmount).toLocaleString()} {symbol}
                       </span>
-                      <span className="ml-2 text-violet-200">{listing.askPriceSol} SOL</span>
+                      <span className="ml-2 text-zinc-200">{listing.askPriceSol} SOL</span>
                       {listing.escrow && (
                         <span className="ml-2 text-[10px] uppercase tracking-wide text-emerald-400/80">
                           Escrow
@@ -317,7 +317,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                           type="button"
                           onClick={() => buyListing(listing)}
                           disabled={!connected || buyingId === listing.id}
-                          className="rounded-md bg-violet-500/20 px-2.5 py-1 text-xs font-medium text-violet-200 hover:bg-violet-500/30 disabled:opacity-60"
+                          className="rounded-md bg-zinc-700/40 px-2.5 py-1 text-xs font-medium text-zinc-200 hover:bg-zinc-200/30 disabled:opacity-60"
                         >
                           {buyingId === listing.id ? "Buying…" : "Buy with SOL"}
                         </button>
@@ -336,19 +336,19 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                   value={tokenAmount}
                   onChange={(e) => setTokenAmount(e.target.value.replace(/\D/g, ""))}
                   placeholder="Tokens to list"
-                  className="rounded-lg border border-purple-900/20 bg-zinc-950 px-3 py-2 text-sm"
+                  className="rounded-lg border border-zinc-800/40 bg-zinc-950 px-3 py-2 text-sm"
                 />
                 <input
                   value={askPriceSol}
                   onChange={(e) => setAskPriceSol(e.target.value)}
                   placeholder="Total ask (SOL)"
-                  className="rounded-lg border border-purple-900/20 bg-zinc-950 px-3 py-2 text-sm"
+                  className="rounded-lg border border-zinc-800/40 bg-zinc-950 px-3 py-2 text-sm"
                 />
                 <input
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Note (optional)"
-                  className="rounded-lg border border-purple-900/20 bg-zinc-950 px-3 py-2 text-sm sm:col-span-3"
+                  className="rounded-lg border border-zinc-800/40 bg-zinc-950 px-3 py-2 text-sm sm:col-span-3"
                 />
               </div>
               {impliedBand && (
@@ -366,7 +366,7 @@ export function StackExchangePanel({ mint, symbol, compact = false }: StackExcha
                 type="button"
                 onClick={postListing}
                 disabled={submitting || !connected}
-                className="mt-3 rounded-lg bg-violet-500/20 px-4 py-2 text-sm font-medium text-violet-100 transition hover:bg-violet-500/30 disabled:opacity-60"
+                className="mt-3 rounded-lg bg-zinc-700/40 px-4 py-2 text-sm font-medium text-zinc-100 transition hover:bg-zinc-200/30 disabled:opacity-60"
               >
                 {submitting
                   ? state.escrowEnabled

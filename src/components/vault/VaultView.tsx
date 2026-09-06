@@ -122,7 +122,7 @@ export function VaultView() {
           </h1>
           <p className="text-sm text-zinc-500">Connect your wallet to see what you&apos;ve stacked.</p>
         </div>
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 text-center">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-8 text-center">
           <Wallet className="mx-auto mb-3 h-8 w-8 text-zinc-500" />
           <p className="text-sm text-zinc-500">
             Connect your wallet to stack artist coins and support rappers you follow.
@@ -155,7 +155,7 @@ export function VaultView() {
               </p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                 That&apos;s a normal chill day — check{" "}
-                <Link href="/announcements" className="text-violet-300 hover:underline">
+                <Link href="/announcements" className="text-zinc-300 hover:underline">
                   artist updates
                 </Link>{" "}
                 instead of staring at the chart.
@@ -165,12 +165,12 @@ export function VaultView() {
         </div>
       )}
 
-      <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4">
+      <div className="rounded-xl border border-zinc-700/40 bg-zinc-800/40 p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <ShoppingBag className="mt-0.5 h-5 w-5 shrink-0 text-violet-300" />
+            <ShoppingBag className="mt-0.5 h-5 w-5 shrink-0 text-zinc-300" />
             <div>
-              <p className="text-sm font-medium text-violet-100">Stack Exchange</p>
+              <p className="text-sm font-medium text-zinc-100">Stack Exchange</p>
               <p className="mt-1 text-xs leading-relaxed text-zinc-400">
                 {isFanSimple
                   ? "Resell coins from your stack — tap List on Exchange on any coin below (opens after week 1 on that coin)."
@@ -196,13 +196,13 @@ export function VaultView() {
           Loading your stack...
         </div>
       ) : holdings.length === 0 ? (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-8 text-center">
-          <Layers className="mx-auto mb-3 h-8 w-8 text-violet-400" />
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-8 text-center">
+          <Layers className="mx-auto mb-3 h-8 w-8 text-zinc-400" />
           <p className="text-sm text-zinc-400">Nothing in your stack yet.</p>
           <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
             <Link
               href="/market"
-              className="inline-flex rounded-lg bg-violet-500 px-4 py-2 text-sm font-semibold text-black hover:bg-violet-400"
+              className="inline-flex rounded-lg bg-zinc-200 px-4 py-2 text-sm font-semibold text-black hover:bg-zinc-300"
             >
               Discover rappers
             </Link>
@@ -224,7 +224,7 @@ export function VaultView() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-3">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3">
       <p className="text-[10px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className="mt-1 font-mono text-lg text-zinc-100">{value}</p>
     </div>

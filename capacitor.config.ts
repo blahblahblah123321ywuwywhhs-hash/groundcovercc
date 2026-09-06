@@ -17,13 +17,13 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: "automatic",
     scheme: "GroundCover",
-    backgroundColor: "#030305",
+    backgroundColor: "#0c0c0c",
   },
   plugins: {
     SplashScreen: {
       launchShowDuration: 1200,
       launchAutoHide: true,
-      backgroundColor: "#030305",
+      backgroundColor: "#0c0c0c",
       showSpinner: false,
     },
   },

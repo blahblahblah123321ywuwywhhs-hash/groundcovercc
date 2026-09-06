@@ -73,7 +73,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-violet-500/20 bg-[#0a0a0f] p-5">
+    <div className="rounded-2xl border border-zinc-700/40 bg-[#181818] p-5">
       <h2 className="text-base font-semibold text-zinc-100">Drop a beat</h2>
       <p className="mt-1 text-sm text-zinc-500">
         Upload an MP3, crop the preview, and open bidding for fans.
@@ -82,7 +82,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
       <div className="mt-4 space-y-4">
         <label className="block">
           <span className="mb-1.5 block text-xs font-medium text-zinc-400">Audio file</span>
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-purple-900/35 bg-zinc-900/30 px-4 py-6 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200">
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-800/50 bg-zinc-900/30 px-4 py-6 text-sm text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-200">
             <Upload className="h-4 w-4" />
             {file ? file.name : "Choose MP3, WAV, or WebM"}
             <input
@@ -112,14 +112,14 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
               onChange={(event) => setTitle(event.target.value)}
               maxLength={80}
               placeholder="Midnight drill sketch"
-              className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
             />
           </Field>
           <Field label="Type">
             <select
               value={kind}
               onChange={(event) => setKind(event.target.value as "beat" | "snippet")}
-              className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+              className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
             >
               <option value="beat">Beat</option>
               <option value="snippet">Unreleased snippet</option>
@@ -134,7 +134,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
             maxLength={300}
             rows={2}
             placeholder="What's this announcement about?"
-            className="w-full resize-none rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+            className="w-full resize-none rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
           />
         </Field>
 
@@ -142,7 +142,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
           <select
             value={biddingHours}
             onChange={(event) => setBiddingHours(Number(event.target.value))}
-            className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+            className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
           >
             {BIDDING_HOUR_OPTIONS.map((hours) => (
               <option key={hours} value={hours}>
@@ -167,7 +167,7 @@ export function BeatDropComposer({ onCreated }: BeatDropComposerProps) {
           type="button"
           onClick={submit}
           disabled={busy || !cropPayload}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 py-3 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-200 py-3 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Publish beat drop & open bids

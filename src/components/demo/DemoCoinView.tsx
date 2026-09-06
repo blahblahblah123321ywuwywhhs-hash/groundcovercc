@@ -348,10 +348,10 @@ function DemoTokenStrip({
   const priceUsd = token?.priceUsd ?? 0;
 
   return (
-    <div className="shrink-0 overflow-hidden rounded-lg border border-purple-900/20 bg-[#0a0a0f] px-2.5 py-1.5">
+    <div className="shrink-0 overflow-hidden rounded-lg border border-zinc-800/40 bg-[#181818] px-2.5 py-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-[10px] font-bold text-violet-300">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-800/60 text-[10px] font-bold text-zinc-300">
             DM
           </div>
           <h1 className="text-xs font-semibold text-zinc-100">
@@ -382,7 +382,7 @@ function DemoTokenStrip({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-purple-900/20 bg-zinc-900/30 px-1.5 py-0.5">
+    <div className="rounded-md border border-zinc-800/40 bg-zinc-900/30 px-1.5 py-0.5">
       <p className="text-[8px] uppercase tracking-wide text-zinc-500">{label}</p>
       <p className="font-mono text-[11px] text-zinc-100">{value}</p>
     </div>

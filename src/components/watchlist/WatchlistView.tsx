@@ -24,7 +24,7 @@ export function WatchlistView() {
       </div>
 
       {entries.length === 0 ? (
-        <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-10 text-center text-sm text-zinc-500">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-10 text-center text-sm text-zinc-500">
           No watchlist coins yet. Star a token on its page or in search.
         </div>
       ) : (
@@ -32,10 +32,10 @@ export function WatchlistView() {
           {entries.map((entry) => (
             <div
               key={entry.mint}
-              className="flex items-center justify-between rounded-xl border border-purple-900/25 bg-[#0a0a0f] px-4 py-3"
+              className="flex items-center justify-between rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3"
             >
               <div>
-                <Link href={`/token/${entry.poolAddress}`} className="font-semibold text-violet-300 hover:text-violet-200">
+                <Link href={`/token/${entry.poolAddress}`} className="font-semibold text-zinc-300 hover:text-zinc-200">
                   {entry.symbol}
                 </Link>
                 <p className="text-sm text-zinc-500">{entry.name}</p>
@@ -43,14 +43,14 @@ export function WatchlistView() {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/token/${entry.poolAddress}?lane=stack`}
-                  className="rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-semibold text-black hover:bg-violet-400"
+                  className="rounded-lg bg-zinc-200 px-3 py-1.5 text-xs font-semibold text-black hover:bg-zinc-300"
                 >
                   Trade
                 </Link>
                 <button
                   type="button"
                   onClick={() => removeFromWatchlist(entry.mint)}
-                  className="rounded-lg border border-purple-900/30 p-2 text-zinc-500 hover:text-rose-300"
+                  className="rounded-lg border border-zinc-800/50 p-2 text-zinc-500 hover:text-rose-300"
                   aria-label="Remove from watchlist"
                 >
                   <Trash2 className="h-4 w-4" />

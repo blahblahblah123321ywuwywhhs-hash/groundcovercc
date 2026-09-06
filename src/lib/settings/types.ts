@@ -208,13 +208,16 @@ function migrateLegacySettings(
       navVisibility["/dictionary"] = true;
     }
 
-    const settingsVersion = 7;
+    const settingsVersion = 8;
 
-    const backgroundTheme = parsed.backgroundTheme ?? DEFAULT_BACKGROUND_THEME_ID;
+    const backgroundTheme =
+      version < 8 ? DEFAULT_BACKGROUND_THEME_ID : (parsed.backgroundTheme ?? DEFAULT_BACKGROUND_THEME_ID);
     const customBackgroundColor = parsed.customBackgroundColor ?? DEFAULT_CUSTOM_BACKGROUND_COLOR;
 
     let terminalTheme = DEFAULT_TERMINAL_THEME;
-    if (parsed.terminalTheme) {
+    if (version < 8) {
+      terminalTheme = structuredClone(DEFAULT_TERMINAL_THEME);
+    } else if (parsed.terminalTheme) {
       terminalTheme = normalizeTerminalTheme(parsed.terminalTheme);
     } else if (parsed.settingsVersion && parsed.settingsVersion >= 6 && parsed.surfaceColors) {
       terminalTheme = themeFromSurfaceColors(

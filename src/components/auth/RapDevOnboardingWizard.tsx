@@ -108,18 +108,18 @@ export function RapDevOnboardingWizard({
         role="dialog"
         aria-modal="true"
         aria-labelledby="rap-dev-onboarding-title"
-        className="relative z-[103] w-full max-w-lg rounded-xl border border-purple-900/30 bg-[#0a0a0f] p-8 shadow-2xl shadow-black/60"
+        className="relative z-[103] w-full max-w-lg rounded-xl border border-zinc-800/50 bg-[#181818] p-8 shadow-2xl shadow-black/60"
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-md p-1 text-zinc-500 transition hover:bg-violet-500/10 hover:text-zinc-300"
+          className="absolute right-4 top-4 rounded-md p-1 text-zinc-500 transition hover:bg-zinc-800/50 hover:text-zinc-300"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <p className="text-xs font-medium uppercase tracking-widest text-violet-400">
+        <p className="text-xs font-medium uppercase tracking-widest text-zinc-400">
           Rap Dev · {slideIndex + 1} / {SLIDES.length}
         </p>
         <h2 id="rap-dev-onboarding-title" className="mt-3 font-boring-time text-3xl text-zinc-100">
@@ -133,7 +133,7 @@ export function RapDevOnboardingWizard({
               key={index}
               className={cn(
                 "h-1.5 rounded-full transition-all",
-                index === slideIndex ? "w-8 bg-violet-400" : "w-2 bg-zinc-700",
+                index === slideIndex ? "w-8 bg-zinc-300" : "w-2 bg-zinc-700",
               )}
             />
           ))}
@@ -141,15 +141,15 @@ export function RapDevOnboardingWizard({
 
         <div className="mt-8 space-y-3">
           {!canAdvance ? (
-            <div className="flex items-center justify-center gap-2 rounded-lg border border-purple-900/25 bg-zinc-900/50 px-4 py-3 text-sm text-zinc-500">
-              <Loader2 className="h-4 w-4 animate-spin text-violet-400" />
+            <div className="flex items-center justify-center gap-2 rounded-lg border border-zinc-800/40 bg-zinc-900/50 px-4 py-3 text-sm text-zinc-500">
+              <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
               Next slide in {secondsLeft}s…
             </div>
           ) : (
             <button
               type="button"
               onClick={advance}
-              className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25"
+              className="w-full rounded-lg border border-zinc-600/50 bg-zinc-800/60 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700/40"
             >
               {isLastSlide ? finishLabel : "Next"}
             </button>
@@ -158,7 +158,7 @@ export function RapDevOnboardingWizard({
           <button
             type="button"
             onClick={onClose}
-            className="w-full rounded-lg border border-purple-900/30 bg-zinc-900/80 px-4 py-3 text-sm font-medium text-zinc-400 transition hover:border-violet-500/40 hover:text-zinc-200"
+            className="w-full rounded-lg border border-zinc-800/50 bg-zinc-900/80 px-4 py-3 text-sm font-medium text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-200"
           >
             Cancel
           </button>

@@ -3,7 +3,7 @@ import { ARTIST_ALLOCATION_MAX_PCT, LAUNCH_PARTNER_ROLE, OWNERSHIP_MODEL } from 
 
 export function LaunchOwnershipGuide() {
   return (
-    <div className="rounded-xl border border-purple-900/25 bg-[#0a0a0f] p-5">
+    <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-5">
       <h2 className="text-sm font-semibold text-zinc-100">Who owns the coin?</h2>
       <p className="mt-2 text-sm leading-relaxed text-zinc-500">
         {OWNERSHIP_MODEL.summary}
@@ -27,7 +27,7 @@ export function LaunchOwnershipGuide() {
         />
       </div>
 
-      <div className="mt-4 rounded-lg border border-purple-900/20 bg-zinc-900/30 p-4">
+      <div className="mt-4 rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-4">
         <p className="text-sm font-medium text-zinc-200">{LAUNCH_PARTNER_ROLE.title} (optional)</p>
         <p className="mt-1 text-xs leading-relaxed text-zinc-500">
           {LAUNCH_PARTNER_ROLE.summary} If used, their wallet and allocation appear publicly on the
@@ -54,8 +54,8 @@ function GuideCard({
   body: string;
 }) {
   return (
-    <div className="rounded-lg border border-purple-900/20 bg-zinc-900/30 p-4">
-      <Icon className="mb-2 h-4 w-4 text-violet-300" />
+    <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-4">
+      <Icon className="mb-2 h-4 w-4 text-zinc-300" />
       <p className="text-sm font-medium text-zinc-200">{title}</p>
       <p className="mt-1 text-xs leading-relaxed text-zinc-500">{body}</p>
     </div>

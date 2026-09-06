@@ -201,8 +201,8 @@ export function TokenSearchMenu() {
         className={cn(
           "relative flex items-center rounded-lg border bg-zinc-900/70 transition",
           open
-            ? "border-violet-500/50 ring-1 ring-violet-500/30"
-            : "border-purple-900/30",
+            ? "border-zinc-600/60 ring-1 ring-zinc-500/30"
+            : "border-zinc-800/50",
         )}
       >
         <Search className="pointer-events-none absolute left-3 h-4 w-4 text-zinc-500" />
@@ -218,15 +218,15 @@ export function TokenSearchMenu() {
           className="w-full bg-transparent py-2 pl-10 pr-16 text-sm text-zinc-100 outline-none"
         />
         {open && (
-          <span className="absolute right-3 rounded border border-purple-900/30 px-1.5 py-0.5 text-[10px] text-zinc-500">
+          <span className="absolute right-3 rounded border border-zinc-800/50 px-1.5 py-0.5 text-[10px] text-zinc-500">
             Esc
           </span>
         )}
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 min-w-[22rem] overflow-hidden rounded-xl border border-purple-900/25 bg-[#08080d] shadow-2xl shadow-black/60 sm:min-w-[28rem]">
-          <div className="flex flex-wrap gap-2 border-b border-purple-900/20 p-3">
+        <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 min-w-[22rem] overflow-hidden rounded-xl border border-zinc-800/40 bg-[#08080d] shadow-2xl shadow-black/60 sm:min-w-[28rem]">
+          <div className="flex flex-wrap gap-2 border-b border-zinc-800/40 p-3">
             {ENTITY_TABS.map(({ id, label }) => (
               <button
                 key={id}
@@ -235,8 +235,8 @@ export function TokenSearchMenu() {
                 className={cn(
                   "rounded-full border px-3 py-1 text-xs transition",
                   entity === id
-                    ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                    : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+                    ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                    : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
                 )}
               >
                 {label}
@@ -245,7 +245,7 @@ export function TokenSearchMenu() {
           </div>
 
           {entity === "coins" && (
-            <div className="flex flex-wrap gap-2 border-b border-purple-900/20 px-3 pb-3">
+            <div className="flex flex-wrap gap-2 border-b border-zinc-800/40 px-3 pb-3">
               {TABS.map(({ id, label }) => (
                 <button
                   key={id}
@@ -254,8 +254,8 @@ export function TokenSearchMenu() {
                   className={cn(
                     "rounded-full border px-3 py-1 text-xs transition",
                     tab === id
-                      ? "border-violet-500/40 bg-violet-500/15 text-violet-200"
-                      : "border-purple-900/30 text-zinc-500 hover:text-zinc-300",
+                      ? "border-zinc-600/50 bg-zinc-800/60 text-zinc-200"
+                      : "border-zinc-800/50 text-zinc-500 hover:text-zinc-300",
                   )}
                 >
                   {label}
@@ -264,7 +264,7 @@ export function TokenSearchMenu() {
             </div>
           )}
 
-          <div className="flex items-center justify-between gap-2 border-b border-purple-900/20 px-3 py-2">
+          <div className="flex items-center justify-between gap-2 border-b border-zinc-800/40 px-3 py-2">
             <div className="flex items-center gap-1 text-[10px] uppercase tracking-wide text-zinc-500">
               <History className="h-3 w-3" />
               {query.trim() ? "Results" : entity === "artists" ? "Search artists" : "Coins"}
@@ -280,7 +280,7 @@ export function TokenSearchMenu() {
                     className={cn(
                       "rounded px-1.5 py-0.5 text-[10px]",
                       sort === id
-                        ? "bg-violet-500/15 text-violet-300"
+                        ? "bg-zinc-800/60 text-zinc-300"
                         : "text-zinc-500 hover:text-zinc-300",
                     )}
                   >
@@ -292,13 +292,13 @@ export function TokenSearchMenu() {
           </div>
 
           {!query.trim() && history.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 border-b border-purple-900/20 px-3 py-2">
+            <div className="flex flex-wrap items-center gap-2 border-b border-zinc-800/40 px-3 py-2">
               {history.map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => setQuery(item)}
-                  className="rounded-full border border-purple-900/30 px-2.5 py-1 text-[11px] text-zinc-400 hover:text-zinc-200"
+                  className="rounded-full border border-zinc-800/50 px-2.5 py-1 text-[11px] text-zinc-400 hover:text-zinc-200"
                 >
                   {item}
                 </button>
@@ -334,7 +334,7 @@ export function TokenSearchMenu() {
                   key={`${token.poolAddress}-${token.symbol}`}
                   type="button"
                   onClick={() => openToken(token)}
-                  className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2.5 border-b border-purple-900/10 px-3 py-2.5 text-left text-sm transition hover:bg-violet-500/5 min-[520px]:grid-cols-[2.5rem_minmax(0,1fr)_9.5rem_4.25rem_auto]"
+                  className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-2.5 border-b border-zinc-800/25 px-3 py-2.5 text-left text-sm transition hover:bg-zinc-800/40 min-[520px]:grid-cols-[2.5rem_minmax(0,1fr)_9.5rem_4.25rem_auto]"
                 >
                   <TokenAvatar token={token} />
                   <div className="min-w-0 overflow-hidden">
@@ -343,8 +343,8 @@ export function TokenSearchMenu() {
                         className={cn(
                           "shrink-0 text-[11px] font-semibold leading-none",
                           token.symbol === "SOL"
-                            ? "rounded-full bg-violet-500 px-2 py-0.5 text-black"
-                            : "rounded-md border border-purple-900/30 bg-zinc-900/80 px-1.5 py-0.5 text-zinc-100",
+                            ? "rounded-full bg-zinc-200 px-2 py-0.5 text-black"
+                            : "rounded-md border border-zinc-800/50 bg-zinc-900/80 px-1.5 py-0.5 text-zinc-100",
                         )}
                       >
                         {token.symbol}
@@ -454,7 +454,7 @@ function ArtistResults({
       key={`${artist.id}-${artist.name}`}
       type="button"
       onClick={() => onSelect(artist)}
-      className="flex w-full items-center gap-3 border-b border-purple-900/10 px-3 py-3 text-left transition hover:bg-violet-500/5"
+      className="flex w-full items-center gap-3 border-b border-zinc-800/25 px-3 py-3 text-left transition hover:bg-zinc-800/40"
     >
       <div
         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border"
@@ -494,7 +494,7 @@ function ArtistResults({
 function TokenAvatar({ token }: { token: TokenRow }) {
   if (token.symbol === "SOL") {
     return (
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-500 text-xs font-bold text-black">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-200 text-xs font-bold text-black">
         SOL
       </div>
     );

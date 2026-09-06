@@ -25,7 +25,7 @@ export function RedDayBanner({ priceChange24h, artistName, symbol, poolAddress }
           <h3 className="text-sm font-semibold text-sky-100">Cooling off today — that&apos;s normal</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-400">
             {fanChangeDetail(priceChange24h)} Check{" "}
-            <Link href="/announcements" className="text-violet-300 hover:underline">
+            <Link href="/announcements" className="text-zinc-300 hover:underline">
               artist updates
             </Link>{" "}
             for {artist} — you don&apos;t have to stare at the chart.

@@ -224,13 +224,13 @@ export function ProfileEditView() {
         Back
       </Link>
 
-      <div className="overflow-hidden rounded-2xl border border-purple-900/25 bg-[#0a0a0f]">
+      <div className="overflow-hidden rounded-2xl border border-zinc-800/40 bg-[#181818]">
         <div className="relative h-40 sm:h-48">
           {banner ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={banner} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="h-full w-full bg-gradient-to-br from-violet-900/40 via-[#120818] to-sky-900/20" />
+            <div className="h-full w-full bg-gradient-to-br from-zinc-900/40 via-[#141414] to-sky-900/20" />
           )}
           <button
             type="button"
@@ -259,7 +259,7 @@ export function ProfileEditView() {
             <button
               type="button"
               onClick={() => avatarInputRef.current?.click()}
-              className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-[#0a0a0f] bg-zinc-800 shadow-xl"
+              className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-[#181818] bg-zinc-800 shadow-xl"
               aria-label="Change profile picture"
             >
               {image ? (
@@ -294,7 +294,7 @@ export function ProfileEditView() {
 
           <div className="space-y-4">
             <Field label="Username">
-              <div className="flex items-center rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3">
+              <div className="flex items-center rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3">
                 <span className="text-zinc-500">@</span>
                 <input
                   value={username}
@@ -313,7 +313,7 @@ export function ProfileEditView() {
                   className={cn(
                     "mt-2 text-xs",
                     usernameStatus === "available" && "text-emerald-300",
-                    usernameStatus === "yours" && "text-violet-300",
+                    usernameStatus === "yours" && "text-zinc-300",
                     (usernameStatus === "claimed" ||
                       usernameStatus === "reserved" ||
                       usernameStatus === "invalid") &&
@@ -328,7 +328,7 @@ export function ProfileEditView() {
                 username.trim() && (
                 <Link
                   href={`/profile/${savedUsername}`}
-                  className="mt-2 inline-block text-xs text-violet-300 hover:underline"
+                  className="mt-2 inline-block text-xs text-zinc-300 hover:underline"
                 >
                   View public profile
                 </Link>
@@ -347,7 +347,7 @@ export function ProfileEditView() {
                 value={displayName}
                 onChange={(event) => setDisplayName(event.target.value)}
                 maxLength={48}
-                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
             </Field>
 
@@ -357,7 +357,7 @@ export function ProfileEditView() {
                 onChange={(event) => setBio(event.target.value.slice(0, 160))}
                 rows={4}
                 placeholder="Tell people what you're trading or launching…"
-                className="w-full resize-none rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-full resize-none rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
             </Field>
 
@@ -367,7 +367,7 @@ export function ProfileEditView() {
                 onChange={(event) => setTwitter(event.target.value)}
                 placeholder="@handle or https://x.com/you"
                 maxLength={80}
-                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
             </Field>
 
@@ -377,7 +377,7 @@ export function ProfileEditView() {
                 onChange={(event) => setInstagram(event.target.value)}
                 placeholder="@handle or https://instagram.com/you"
                 maxLength={200}
-                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
             </Field>
 
@@ -387,7 +387,7 @@ export function ProfileEditView() {
                 onChange={(event) => setSoundcloud(event.target.value)}
                 placeholder="https://soundcloud.com/you"
                 maxLength={200}
-                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
             </Field>
 
@@ -397,7 +397,7 @@ export function ProfileEditView() {
                 onChange={(event) => setSpotify(event.target.value)}
                 placeholder="https://open.spotify.com/artist/..."
                 maxLength={200}
-                className="w-full rounded-xl border border-purple-900/30 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+                className="w-full rounded-xl border border-zinc-800/50 bg-zinc-900/60 px-3 py-3 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
               />
             </Field>
           </div>
@@ -410,7 +410,7 @@ export function ProfileEditView() {
               type="button"
               onClick={save}
               disabled={busy || !canSaveUsername}
-              className="inline-flex items-center gap-2 rounded-xl bg-violet-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-violet-400 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-zinc-200 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:opacity-60"
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {usernameStatus === "available" && username.trim()
@@ -421,7 +421,7 @@ export function ProfileEditView() {
               <button
                 type="button"
                 onClick={() => setImage(null)}
-                className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 hover:text-zinc-200"
+                className="rounded-xl border border-zinc-800/50 px-4 py-2.5 text-sm text-zinc-400 hover:text-zinc-200"
               >
                 Remove photo
               </button>
@@ -430,7 +430,7 @@ export function ProfileEditView() {
               <button
                 type="button"
                 onClick={() => setBanner(null)}
-                className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 hover:text-zinc-200"
+                className="rounded-xl border border-zinc-800/50 px-4 py-2.5 text-sm text-zinc-400 hover:text-zinc-200"
               >
                 Remove banner
               </button>

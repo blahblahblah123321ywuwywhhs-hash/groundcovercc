@@ -84,7 +84,7 @@ export function SettingsView() {
           >
             <Link
               href="/profile/edit"
-              className="inline-flex rounded-xl border border-purple-900/30 bg-zinc-900/40 px-4 py-2.5 text-sm text-violet-300 transition hover:border-violet-500/30 hover:text-violet-200"
+              className="inline-flex rounded-xl border border-zinc-800/50 bg-zinc-900/40 px-4 py-2.5 text-sm text-zinc-300 transition hover:border-zinc-600/50 hover:text-zinc-200"
             >
               Edit profile
             </Link>
@@ -114,7 +114,7 @@ export function SettingsView() {
             id="appearance"
             icon={Palette}
             title="Appearance"
-            description="How GroundCover looks on your device."
+            description="How Charcoal looks on your device."
           >
             <SelectRow
               label="Chart theme"
@@ -210,7 +210,7 @@ export function SettingsView() {
             <button
               type="button"
               onClick={resetNavItems}
-              className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-violet-500/30 hover:text-violet-200"
+              className="rounded-xl border border-zinc-800/50 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-zinc-600/50 hover:text-zinc-200"
             >
               Reset sidebar to default
             </button>
@@ -249,7 +249,7 @@ export function SettingsView() {
                   window.localStorage.removeItem("groundcover-watchlist");
                 }
               }}
-              className="rounded-xl border border-purple-900/30 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-rose-500/30 hover:text-rose-300"
+              className="rounded-xl border border-zinc-800/50 px-4 py-2.5 text-sm text-zinc-400 transition hover:border-rose-500/30 hover:text-rose-300"
             >
               Clear local watchlist & search history
             </button>
@@ -261,7 +261,7 @@ export function SettingsView() {
             title="Token page metrics"
             description={`${enabledCount} metric${enabledCount === 1 ? "" : "s"} visible on token pages.`}
           >
-            <div className="mb-3 flex rounded-lg border border-purple-900/25 p-1">
+            <div className="mb-3 flex rounded-lg border border-zinc-800/40 p-1">
               {(["simplified", "advanced"] as const).map((value) => (
                 <button
                   key={value}
@@ -270,7 +270,7 @@ export function SettingsView() {
                   className={cn(
                     "flex-1 rounded-md py-2 text-xs font-medium capitalize transition",
                     metricsTab === value
-                      ? "bg-violet-500/15 text-violet-200"
+                      ? "bg-zinc-800/60 text-zinc-200"
                       : "text-zinc-500 hover:text-zinc-300",
                   )}
                 >
@@ -312,10 +312,10 @@ function SettingsSection({
   return (
     <section
       id={settingsSectionId(id)}
-      className="scroll-mt-24 rounded-2xl border border-purple-900/25 bg-app-panel/95 p-5 lg:p-6"
+      className="scroll-mt-24 rounded-2xl border border-zinc-800/40 bg-app-panel/95 p-5 lg:p-6"
     >
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/10 text-violet-300">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-800/50 text-zinc-300">
           <Icon className="h-4 w-4" />
         </span>
         <div>
@@ -340,12 +340,12 @@ function SelectRow({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="flex items-center justify-between gap-4 rounded-xl border border-purple-900/20 bg-zinc-900/30 px-4 py-3">
+    <label className="flex items-center justify-between gap-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3">
       <span className="text-sm text-zinc-300">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-purple-900/30 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+        className="rounded-lg border border-zinc-800/50 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -369,7 +369,7 @@ function ToggleRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-purple-900/20 bg-zinc-900/30 px-4 py-3">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3">
       <span>
         <span className="block text-sm text-zinc-300">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-zinc-600">{description}</span>}
@@ -378,7 +378,7 @@ function ToggleRow({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 rounded border-purple-900/40 bg-zinc-900 text-violet-500 focus:ring-violet-500/30"
+        className="h-4 w-4 rounded border-zinc-700/50 bg-zinc-900 text-zinc-500 focus:ring-zinc-500/30"
       />
     </label>
   );

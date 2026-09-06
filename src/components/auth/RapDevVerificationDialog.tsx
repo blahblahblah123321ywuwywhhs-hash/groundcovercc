@@ -181,18 +181,18 @@ export function RapDevVerificationDialog({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-[101] w-full max-w-md rounded-xl border border-purple-900/30 bg-[#0a0a0f] p-8 text-center shadow-2xl shadow-black/60"
+        className="relative z-[101] w-full max-w-md rounded-xl border border-zinc-800/50 bg-[#181818] p-8 text-center shadow-2xl shadow-black/60"
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-md p-1 text-zinc-500 transition hover:bg-violet-500/10 hover:text-zinc-300"
+          className="absolute right-4 top-4 rounded-md p-1 text-zinc-500 transition hover:bg-zinc-800/50 hover:text-zinc-300"
           aria-label="Close"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-violet-500/15 text-violet-400">
+        <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800/60 text-zinc-400">
           {status?.approved ? (
             <CheckCircle2 className="h-5 w-5" />
           ) : (
@@ -218,13 +218,13 @@ export function RapDevVerificationDialog({
                   : "Your account is approved for Rap Dev."}
             </p>
             {status.spotifyArtistName && (
-              <p className="text-sm text-violet-300">{status.spotifyArtistName}</p>
+              <p className="text-sm text-zinc-300">{status.spotifyArtistName}</p>
             )}
             <button
               type="button"
               onClick={enterDevMode}
               disabled={submitting}
-              className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
+              className="w-full rounded-lg border border-zinc-600/50 bg-zinc-800/60 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700/40 disabled:opacity-60"
             >
               {submitting
                 ? "Switching..."
@@ -241,13 +241,13 @@ export function RapDevVerificationDialog({
                 : "Request submitted. An admin will review your Spotify profile."}
             </p>
             {status.producerPortfolioUrl && (
-              <div className="rounded-lg border border-purple-900/25 bg-zinc-900/50 p-3 text-left text-sm">
+              <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/50 p-3 text-left text-sm">
                 <p className="font-medium text-zinc-200">Portfolio</p>
-                <p className="mt-1 break-all text-violet-300">{status.producerPortfolioUrl}</p>
+                <p className="mt-1 break-all text-zinc-300">{status.producerPortfolioUrl}</p>
               </div>
             )}
             {status.spotifyArtistName && (
-              <div className="rounded-lg border border-purple-900/25 bg-zinc-900/50 p-3 text-left text-sm">
+              <div className="rounded-lg border border-zinc-800/40 bg-zinc-900/50 p-3 text-left text-sm">
                 <p className="font-medium text-zinc-200">{status.spotifyArtistName}</p>
                 {status.spotifyMonthlyListeners != null && (
                   <p className="mt-1 text-zinc-500">
@@ -321,7 +321,7 @@ export function RapDevVerificationDialog({
         <button
           type="button"
           onClick={onClose}
-          className="mt-6 w-full rounded-lg border border-purple-900/30 bg-zinc-900/80 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:border-violet-500/40 hover:bg-violet-500/10"
+          className="mt-6 w-full rounded-lg border border-zinc-800/50 bg-zinc-900/80 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:border-zinc-600/50 hover:bg-zinc-800/50"
         >
           Close
         </button>
@@ -354,13 +354,13 @@ function ProducerRequestForm({
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
           placeholder="Your producer name"
-          className="mt-1 w-full rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-violet-500/40"
+          className="mt-1 w-full rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-500/50"
         />
       </label>
       <label className="block text-xs text-zinc-500">
         Portfolio link
-        <div className="mt-1 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2">
-          <Music2 className="h-4 w-4 shrink-0 text-violet-400" />
+        <div className="mt-1 flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2">
+          <Music2 className="h-4 w-4 shrink-0 text-zinc-400" />
           <input
             value={portfolioUrl}
             onChange={(event) => setPortfolioUrl(event.target.value)}
@@ -373,7 +373,7 @@ function ProducerRequestForm({
         type="button"
         onClick={onSubmit}
         disabled={submitting || portfolioUrl.trim().length < 8}
-        className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
+        className="w-full rounded-lg border border-zinc-600/50 bg-zinc-800/60 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700/40 disabled:opacity-60"
       >
         {submitting ? "Submitting..." : "Submit for review"}
       </button>
@@ -396,8 +396,8 @@ function SpotifyRequestForm({
     <div className="space-y-3 text-left">
       <label className="block text-xs text-zinc-500">
         Spotify artist URL
-        <div className="mt-1 flex items-center gap-2 rounded-lg border border-purple-900/30 bg-zinc-900/70 px-3 py-2">
-          <Music2 className="h-4 w-4 shrink-0 text-violet-400" />
+        <div className="mt-1 flex items-center gap-2 rounded-lg border border-zinc-800/50 bg-zinc-900/70 px-3 py-2">
+          <Music2 className="h-4 w-4 shrink-0 text-zinc-400" />
           <input
             value={spotifyUrl}
             onChange={(event) => setSpotifyUrl(event.target.value)}
@@ -410,7 +410,7 @@ function SpotifyRequestForm({
         type="button"
         onClick={onSubmit}
         disabled={submitting || spotifyUrl.trim().length < 8}
-        className="w-full rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-3 text-sm font-medium text-violet-100 transition hover:bg-violet-500/25 disabled:opacity-60"
+        className="w-full rounded-lg border border-zinc-600/50 bg-zinc-800/60 px-4 py-3 text-sm font-medium text-zinc-100 transition hover:bg-zinc-700/40 disabled:opacity-60"
       >
         {submitting ? "Submitting..." : "Submit for review"}
       </button>

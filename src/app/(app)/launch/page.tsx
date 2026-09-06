@@ -17,7 +17,7 @@ export default function LaunchPage() {
       <div>
         <h1 className="text-xl font-semibold text-zinc-100">Launch your coin</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Use <span className="text-violet-300">Recommended</span> if you are not sure — GroundCover
+          Use <span className="text-zinc-300">Recommended</span> if you are not sure — GroundCover
           sets the safety rules. You keep ownership; fans see the trust panel.
         </p>
       </div>

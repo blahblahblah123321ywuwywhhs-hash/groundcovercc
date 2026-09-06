@@ -33,6 +33,9 @@ type DragMode =
 
 const PANEL_FIT_CONTENT: DemoPanelId[] = ["bubbleMap"];
 
+/** Panels whose top row must stay interactive while customizing (tab bar, etc.). */
+const PANEL_MOVE_HANDLE_BOTTOM: DemoPanelId[] = ["holderBoard"];
+
 const PANEL_SCROLL: Partial<Record<DemoPanelId, boolean>> = {
   chart: false,
   holderBoard: false,
@@ -214,7 +217,7 @@ export function DemoDraggableTerminal({
         ref={gridRef}
         className={cn(
           "relative grid h-full min-h-0 grid-cols-12 gap-px",
-          editMode && "rounded-lg border border-violet-500/30 bg-violet-500/[0.03] p-1",
+          editMode && "rounded-lg border border-zinc-600/50 bg-zinc-800/30 p-1",
         )}
         style={{
           gridTemplateRows: editMode
@@ -236,7 +239,7 @@ export function DemoDraggableTerminal({
             {Array.from({ length: rows * GRID_COLS }).map((_, index) => (
               <div
                 key={`grid-cell-${index}`}
-                className="rounded-sm border border-dashed border-purple-900/25"
+                className="rounded-sm border border-dashed border-zinc-800/40"
               />
             ))}
           </div>
@@ -269,8 +272,8 @@ export function DemoDraggableTerminal({
                 "relative min-h-0 min-w-0",
                 scrollable ? "overflow-auto" : "overflow-hidden",
                 fitContent && !editMode && "flex flex-col justify-start",
-                editMode && "rounded-md ring-1 ring-purple-900/40",
-                dragging && "z-20 opacity-50 ring-2 ring-violet-400",
+                editMode && "rounded-md ring-1 ring-zinc-700/50",
+                dragging && "z-20 opacity-50 ring-2 ring-zinc-400",
                 !editMode && "z-0",
               )}
               style={{
@@ -281,21 +284,26 @@ export function DemoDraggableTerminal({
               {editMode && (
                 <>
                   <div
-                    className="absolute inset-x-0 top-0 z-30 flex cursor-grab items-center justify-between gap-2 border-b border-violet-500/30 bg-[#0f0f14]/95 px-2 py-0.5 active:cursor-grabbing"
+                    className={cn(
+                      "absolute z-20 flex max-w-[calc(100%-2rem)] cursor-grab items-center gap-1 rounded-md border border-zinc-600/50 bg-[#181818]/95 px-2 py-0.5 shadow-md active:cursor-grabbing",
+                      PANEL_MOVE_HANDLE_BOTTOM.includes(panel.id)
+                        ? "bottom-7 left-2"
+                        : "left-2 top-2",
+                    )}
                     onPointerDown={(event) => startMove(panel.id, event)}
                   >
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-violet-200">
-                      <GripHorizontal className="h-3 w-3" />
-                      {DEMO_PANEL_LABELS[panel.id]}
+                    <span className="inline-flex min-w-0 items-center gap-1 text-[10px] font-medium text-zinc-200">
+                      <GripHorizontal className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{DEMO_PANEL_LABELS[panel.id]}</span>
                     </span>
-                    <span className="text-[9px] text-zinc-500">
+                    <span className="shrink-0 text-[9px] text-zinc-500">
                       {placement.colSpan}×{placement.rowSpan}
                     </span>
                   </div>
                   <button
                     type="button"
                     aria-label={`Stretch ${DEMO_PANEL_LABELS[panel.id]} vertically`}
-                    className="absolute bottom-0 left-1/2 z-30 flex h-2 w-12 -translate-x-1/2 cursor-ns-resize items-center justify-center rounded-t-md border border-violet-500/40 bg-violet-500/20 text-violet-200"
+                    className="absolute bottom-0 left-1/2 z-30 flex h-2 w-12 -translate-x-1/2 cursor-ns-resize items-center justify-center rounded-t-md border border-zinc-600/50 bg-zinc-700/40 text-zinc-200"
                     onPointerDown={(event) => startResizeVertical(panel.id, event)}
                   >
                     <GripVertical className="h-2.5 w-2.5" />
@@ -303,7 +311,7 @@ export function DemoDraggableTerminal({
                   <button
                     type="button"
                     aria-label={`Resize ${DEMO_PANEL_LABELS[panel.id]}`}
-                    className="absolute right-0 bottom-0 z-30 flex h-4 w-4 cursor-se-resize items-center justify-center rounded-tl-md border border-violet-500/40 bg-violet-500/20 text-violet-200"
+                    className="absolute right-0 bottom-0 z-30 flex h-4 w-4 cursor-se-resize items-center justify-center rounded-tl-md border border-zinc-600/50 bg-zinc-700/40 text-zinc-200"
                     onPointerDown={(event) => startResize(panel.id, event)}
                   >
                     <Maximize2 className="h-2.5 w-2.5 rotate-90" />
@@ -311,12 +319,7 @@ export function DemoDraggableTerminal({
                 </>
               )}
 
-              <div
-                className={cn(
-                  fitContent ? "h-fit w-full shrink-0" : "h-full min-h-0",
-                  editMode && "pt-6",
-                )}
-              >
+              <div className={cn(fitContent ? "h-fit w-full shrink-0" : "h-full min-h-0")}>
                 {renderPanel(panel.id)}
               </div>
             </div>

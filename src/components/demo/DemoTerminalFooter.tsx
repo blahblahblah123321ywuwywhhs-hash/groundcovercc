@@ -19,7 +19,7 @@ export function DemoTerminalFooter({
   onPaletteDragStart,
 }: DemoTerminalFooterProps) {
   return (
-    <div className="shrink-0 overflow-hidden rounded-lg border border-purple-900/25 bg-[#0a0a0f]">
+    <div className="shrink-0 overflow-hidden rounded-lg border border-zinc-800/40 bg-[#181818]">
       <DemoLayoutToolbar
         layout={layout}
         editMode={editMode}

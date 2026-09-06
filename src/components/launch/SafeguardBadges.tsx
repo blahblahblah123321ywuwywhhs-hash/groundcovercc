@@ -32,7 +32,7 @@ export function SafeguardBadges({
             className={cn(
               "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium",
               enabled
-                ? "border-violet-500/30 bg-violet-500/10 text-violet-300"
+                ? "border-zinc-600/50 bg-zinc-800/50 text-zinc-300"
                 : "border-zinc-700 bg-zinc-900/50 text-zinc-500",
             )}
           >
@@ -59,8 +59,8 @@ export function SafeguardChecklist({ safeguards }: { safeguards: LaunchSafeguard
           className={cn(
             "flex items-center justify-between rounded-lg border px-3 py-2 text-sm",
             safeguards[key]
-              ? "border-violet-500/20 bg-violet-500/5 text-violet-200"
-              : "border-purple-900/30 bg-zinc-900/30 text-zinc-500",
+              ? "border-zinc-700/40 bg-zinc-800/40 text-zinc-200"
+              : "border-zinc-800/50 bg-zinc-900/30 text-zinc-500",
           )}
         >
           <span>{SAFEGUARD_LABELS[key]}</span>

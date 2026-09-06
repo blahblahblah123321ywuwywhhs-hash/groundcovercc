@@ -145,8 +145,8 @@ export function NotificationsMenu() {
         type="button"
         onClick={toggleOpen}
         className={cn(
-          "relative rounded-lg border border-purple-900/30 bg-zinc-900/50 p-2 text-zinc-400 transition hover:border-purple-800/40 hover:text-zinc-200",
-          open && "border-violet-500/40 text-violet-300",
+          "relative rounded-lg border border-zinc-800/50 bg-zinc-900/50 p-2 text-zinc-400 transition hover:border-zinc-700/50 hover:text-zinc-200",
+          open && "border-zinc-600/50 text-zinc-300",
         )}
         aria-label="Notifications"
       >
@@ -159,8 +159,8 @@ export function NotificationsMenu() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-96 flex-col overflow-hidden rounded-xl border border-purple-900/25 bg-[#0a0a0f] shadow-2xl shadow-black/50">
-          <div className="shrink-0 border-b border-purple-900/25 px-4 py-3">
+        <div className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(28rem,calc(100dvh-6rem))] w-96 flex-col overflow-hidden rounded-xl border border-zinc-800/40 bg-[#181818] shadow-2xl shadow-black/50">
+          <div className="shrink-0 border-b border-zinc-800/40 px-4 py-3">
             <h3 className="text-sm font-semibold text-zinc-100">Notifications</h3>
             <p className="text-xs text-zinc-500">
               Alerts from artists you follow
@@ -170,9 +170,9 @@ export function NotificationsMenu() {
 
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
             {!hasFollows && (
-              <div className="mb-4 rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-3 text-xs text-zinc-400">
+              <div className="mb-4 rounded-lg border border-zinc-700/40 bg-zinc-800/40 px-3 py-3 text-xs text-zinc-400">
                 Follow Rap Dev artists on{" "}
-                <Link href="/premiere" onClick={closePanel} className="text-violet-300 hover:underline">
+                <Link href="/premiere" onClick={closePanel} className="text-zinc-300 hover:underline">
                   Premiere
                 </Link>{" "}
                 to get drop and announcement alerts here.
@@ -182,27 +182,27 @@ export function NotificationsMenu() {
             <section className="mb-4">
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                  <Rocket className="h-3.5 w-3.5 text-violet-400" />
+                  <Rocket className="h-3.5 w-3.5 text-zinc-400" />
                   Premiere drops
                 </div>
                 <Link
                   href="/premiere"
                   onClick={closePanel}
-                  className="text-[11px] text-violet-300 hover:underline"
+                  className="text-[11px] text-zinc-300 hover:underline"
                 >
                   View all
                 </Link>
               </div>
               {!settings.premiereAlerts ? (
-                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
                   Premiere alerts are off in Settings.
                 </p>
               ) : loading && filteredPremieres.length === 0 ? (
-                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
                   Loading premieres…
                 </p>
               ) : filteredPremieres.length === 0 ? (
-                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
                   No premiere alerts from followed artists.
                 </p>
               ) : (
@@ -212,7 +212,7 @@ export function NotificationsMenu() {
                       key={item.id}
                       href="/premiere"
                       onClick={closePanel}
-                      className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30"
+                      className="block rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2.5 transition hover:border-zinc-600/50"
                     >
                       <p className="text-sm font-medium text-zinc-100">
                         {item.symbol} · {item.name}
@@ -235,21 +235,21 @@ export function NotificationsMenu() {
                 <Link
                   href="/announcements"
                   onClick={closePanel}
-                  className="text-[11px] text-violet-300 hover:underline"
+                  className="text-[11px] text-zinc-300 hover:underline"
                 >
                   View all
                 </Link>
               </div>
               {!settings.announcementAlerts ? (
-                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
                   Announcement alerts are off in Settings.
                 </p>
               ) : loading && filteredAnnouncements.length === 0 ? (
-                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
                   Loading announcements…
                 </p>
               ) : filteredAnnouncements.length === 0 ? (
-                <p className="rounded-lg border border-purple-900/20 px-3 py-4 text-xs text-zinc-500">
+                <p className="rounded-lg border border-zinc-800/40 px-3 py-4 text-xs text-zinc-500">
                   No announcement alerts from followed artists.
                 </p>
               ) : (
@@ -259,7 +259,7 @@ export function NotificationsMenu() {
                       key={item.id}
                       href="/announcements"
                       onClick={closePanel}
-                      className="block rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2.5 transition hover:border-violet-500/30"
+                      className="block rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2.5 transition hover:border-zinc-600/50"
                     >
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-medium text-zinc-100">{item.title}</p>

@@ -17,7 +17,7 @@ export interface SupplySplitBreakdown {
 }
 
 const SEGMENT_COLORS = {
-  artist: "#a78bfa",
+  artist: "#86efac",
   partner: "#f472b6",
   fans: "#67e8f9",
 } as const;

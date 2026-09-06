@@ -25,7 +25,7 @@ export function HolderBubbleMap({ holders = DEMO_HOLDERS }: HolderBubbleMapProps
         Bubble size = share of supply. Color = wallet type (whale, sniper, bundler, etc.).
       </p>
 
-      <div className="relative min-h-[280px] rounded-xl border border-purple-900/20 bg-[#06060a] p-4">
+      <div className="relative min-h-[280px] rounded-xl border border-zinc-800/40 bg-[#06060a] p-4">
         <div className="flex flex-wrap items-center justify-center gap-3">
           {sorted.map((holder) => {
             const size = Math.max(44, Math.sqrt(holder.percentOfSupply) * 36);
@@ -58,7 +58,7 @@ export function HolderBubbleMap({ holders = DEMO_HOLDERS }: HolderBubbleMapProps
         {Object.entries(HOLDER_CATEGORY_LABELS).map(([key, label]) => (
           <span
             key={key}
-            className="inline-flex items-center gap-1.5 rounded-full border border-purple-900/30 px-2.5 py-1 text-[10px] text-zinc-400"
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800/50 px-2.5 py-1 text-[10px] text-zinc-400"
           >
             <span
               className="h-2 w-2 rounded-full"
@@ -73,7 +73,7 @@ export function HolderBubbleMap({ holders = DEMO_HOLDERS }: HolderBubbleMapProps
         {sorted.slice(0, 6).map((holder) => (
           <div
             key={holder.address}
-            className="flex items-center justify-between rounded-lg border border-purple-900/20 bg-zinc-900/30 px-3 py-2 text-xs"
+            className="flex items-center justify-between rounded-lg border border-zinc-800/40 bg-zinc-900/30 px-3 py-2 text-xs"
           >
             <div>
               <p className="font-medium text-zinc-200">{holder.displayName}</p>
