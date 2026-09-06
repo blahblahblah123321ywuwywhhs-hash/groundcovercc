@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
-import { isAdminEmail } from "@/lib/users/admin";
+import { canAccessRapDev, isAdminEmail } from "@/lib/users/admin";
 import { resolveAccountEmail } from "@/lib/users/session-email";
 import {
   isStagingProtectionEnabled,
@@ -172,16 +172,21 @@ export default auth(async (request) => {
     );
   }
 
+  const canUseRapDev = canAccessRapDev(email, session.user.rapDevStatus);
+
   if (
     DEV_ONLY_PATHS.some((path) => pathname.startsWith(path)) &&
-    session.user.mode !== "dev"
+    session.user.mode !== "dev" &&
+    !canUseRapDev
   ) {
     return applySecurityHeaders(NextResponse.redirect(new URL("/market", request.url)));
   }
 
   if (pathname.startsWith("/admin")) {
     if (!isAdmin) {
-      return applySecurityHeaders(NextResponse.redirect(new URL("/market", request.url)));
+      const deniedUrl = new URL("/market", request.url);
+      deniedUrl.searchParams.set("admin", "denied");
+      return applySecurityHeaders(NextResponse.redirect(deniedUrl));
     }
   }
 

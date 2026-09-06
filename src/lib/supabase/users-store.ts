@@ -118,10 +118,26 @@ export async function supabaseUserCount(): Promise<number> {
   return count ?? 0;
 }
 
+export async function supabaseDeleteUser(authUserId: string): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.from("users").delete().eq("auth_user_id", authUserId);
+  if (error) throw new Error(error.message);
+}
+
 export async function supabaseImportUsers(users: PlatformUser[]): Promise<void> {
   if (users.length === 0) return;
+
+  const deduped = new Map<string, PlatformUser>();
+  for (const user of users) {
+    const key = normalizeEmail(user.email);
+    const existing = deduped.get(key);
+    if (!existing || (user.updatedAt ?? 0) >= (existing.updatedAt ?? 0)) {
+      deduped.set(key, user);
+    }
+  }
+
   const supabase = getSupabaseAdmin();
-  const rows = users.map((user) => ({
+  const rows = [...deduped.values()].map((user) => ({
     ...userToRow(user),
     updated_at: new Date(user.updatedAt).toISOString(),
     created_at: new Date(user.createdAt).toISOString(),

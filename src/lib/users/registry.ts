@@ -7,6 +7,7 @@ import {
   shouldUseSupabase,
 } from "@/lib/supabase/registry-backend";
 import {
+  supabaseDeleteUser,
   supabaseGetAllUsers,
   supabaseGetUserByEmail,
   supabaseGetUserById,
@@ -188,29 +189,45 @@ export async function upsertOAuthUser(input: {
   image?: string | null;
 }): Promise<PlatformUser> {
   const now = Date.now();
-  const existing = await getUserById(input.id);
+  const normalizedEmail = normalizeEmail(input.email);
+  let existing = await getUserById(input.id);
+
+  if (!existing) {
+    existing = await getUserByEmail(normalizedEmail);
+  }
 
   if (existing) {
+    const previousId = existing.id;
     const updated: PlatformUser = {
       ...existing,
-      email: input.email,
+      id: input.id,
+      email: normalizedEmail,
       name: input.name ?? existing.name,
       image: input.image ?? existing.image,
       updatedAt: now,
     };
     if (shouldUseSupabase()) {
+      if (previousId !== input.id) {
+        await supabaseDeleteUser(previousId);
+      }
       return supabaseUpsertUser(updated);
     }
     const users = await ensureUsersFile();
-    const index = users.findIndex((user) => user.id === input.id);
-    users[index] = updated;
-    await writeUsers(users);
+    const withoutPrevious =
+      previousId !== input.id ? users.filter((user) => user.id !== previousId) : users;
+    const index = withoutPrevious.findIndex((user) => user.id === input.id);
+    if (index >= 0) {
+      withoutPrevious[index] = updated;
+    } else {
+      withoutPrevious.unshift(updated);
+    }
+    await writeUsers(withoutPrevious);
     return updated;
   }
 
   const created: PlatformUser = {
     id: input.id,
-    email: input.email,
+    email: normalizedEmail,
     name: input.name ?? null,
     image: input.image ?? null,
     username: null,

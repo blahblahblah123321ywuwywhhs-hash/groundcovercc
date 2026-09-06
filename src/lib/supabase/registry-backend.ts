@@ -15,14 +15,24 @@ export async function ensureUsersImportedFromFiles(
   importFn: () => Promise<void>,
 ): Promise<void> {
   if (!shouldUseSupabase() || usersImported) return;
-  usersImported = true;
-  await importFn();
+  try {
+    await importFn();
+    usersImported = true;
+  } catch (error) {
+    console.error("[supabase] users import failed:", error);
+    throw error;
+  }
 }
 
 export async function ensureLaunchesImportedFromFiles(
   importFn: () => Promise<void>,
 ): Promise<void> {
   if (!shouldUseSupabase() || launchesImported) return;
-  launchesImported = true;
-  await importFn();
+  try {
+    await importFn();
+    launchesImported = true;
+  } catch (error) {
+    console.error("[supabase] launches import failed:", error);
+    throw error;
+  }
 }
