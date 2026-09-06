@@ -91,14 +91,11 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
   const visibleCount = mainItems.length + devItems.length + (isAdmin ? 1 : 0);
   const layout = getNavLayoutScale(visibleCount, compact);
   const sidebarWidth = compact ? "w-52" : "w-60";
-  const navScrollable = visibleCount > 12;
-  const fillSidebar = !navScrollable;
 
   const navLinkClass = (active: boolean, bookmarkFont?: boolean) =>
     cn(
       "font-bookmark flex shrink-0 items-center transition-colors",
       layout.itemClass,
-      fillSidebar && "min-h-0 flex-1",
       bookmarkFont ? layout.bookmarkText : layout.regularText,
       active
         ? "bg-zinc-800/90 text-zinc-100"
@@ -124,8 +121,8 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
           <Link
             href="/market"
             className={cn(
-              "flex items-center transition hover:bg-zinc-800/40",
-              compact ? "gap-2.5 px-4 py-3.5" : "gap-3 px-5 py-5",
+              "flex shrink-0 items-center transition hover:bg-zinc-800/40",
+              compact ? "gap-2.5 px-4 py-3" : "gap-3 px-4 py-4",
             )}
           >
             <BrandLogo
@@ -145,9 +142,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
           <nav
             className={cn(
-              "flex min-h-0 flex-1 flex-col",
-              navScrollable ? "overflow-y-auto scrollbar-none" : "overflow-hidden",
-              fillSidebar && "justify-stretch",
+              "flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none",
               layout.navGap,
               layout.navPadding,
             )}
@@ -194,8 +189,8 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
 
           <p
             className={cn(
-              "shrink-0 border-t border-zinc-800/40 leading-relaxed text-zinc-600",
-              compact ? "px-4 py-3 text-[10px]" : "px-5 py-4 text-xs",
+              "mt-auto shrink-0 border-t border-zinc-800/40 leading-relaxed text-zinc-600",
+              compact ? "px-4 py-2.5 text-[10px]" : "px-4 py-3 text-xs",
             )}
           >
             Trade fast. Stack what you love.

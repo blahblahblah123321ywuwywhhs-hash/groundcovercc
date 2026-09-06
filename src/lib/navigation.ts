@@ -61,57 +61,24 @@ export interface NavLayoutScale {
   regularText: string;
 }
 
-export function getNavLayoutScale(visibleCount: number, devCompact: boolean): NavLayoutScale {
+export function getNavLayoutScale(_visibleCount: number, devCompact: boolean): NavLayoutScale {
   if (devCompact) {
     return {
-      navGap: "gap-1",
-      navPadding: "px-2.5 py-3",
-      itemClass: "gap-2.5 rounded-lg px-3 py-2.5",
+      navGap: "gap-0.5",
+      navPadding: "px-2.5 py-2",
+      itemClass: "gap-2.5 rounded-lg px-3 py-2",
       iconClass: "h-4 w-4",
-      bookmarkText: "text-base",
-      regularText: "text-sm",
-    };
-  }
-
-  if (visibleCount <= 4) {
-    return {
-      navGap: "gap-2",
-      navPadding: "px-3 py-5",
-      itemClass: "gap-4 rounded-xl px-4 py-4",
-      iconClass: "h-5 w-5",
-      bookmarkText: "text-xl",
-      regularText: "text-lg",
-    };
-  }
-
-  if (visibleCount <= 6) {
-    return {
-      navGap: "gap-1.5",
-      navPadding: "px-3 py-4",
-      itemClass: "gap-3.5 rounded-xl px-4 py-3.5",
-      iconClass: "h-5 w-5",
-      bookmarkText: "text-lg",
-      regularText: "text-base",
-    };
-  }
-
-  if (visibleCount <= 8) {
-    return {
-      navGap: "gap-1.5",
-      navPadding: "px-3 py-3.5",
-      itemClass: "gap-3 rounded-xl px-4 py-3",
-      iconClass: "h-4 w-4",
-      bookmarkText: "text-base",
+      bookmarkText: "text-sm",
       regularText: "text-sm",
     };
   }
 
   return {
-    navGap: "gap-1",
-    navPadding: "px-3 py-3",
-    itemClass: "gap-3 rounded-xl px-4 py-2.5",
+    navGap: "gap-0.5",
+    navPadding: "px-3 py-2",
+    itemClass: "gap-3 rounded-lg px-3 py-2",
     iconClass: "h-4 w-4",
-    bookmarkText: "text-base",
+    bookmarkText: "text-sm",
     regularText: "text-sm",
   };
 }
