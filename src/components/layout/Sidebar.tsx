@@ -26,7 +26,7 @@ function SidebarToggleButton({
   return (
     <div
       className={cn(
-        "group/toggle fixed top-0 z-50 hidden h-dvh w-5 lg:block",
+        "sidebar-toggle-rail group/toggle fixed top-0 z-50 hidden h-dvh w-5 lg:block",
         visible ? (compact ? "left-[calc(13rem-10px)]" : "left-[calc(15rem-10px)]") : "left-0",
       )}
     >
@@ -34,10 +34,8 @@ function SidebarToggleButton({
         type="button"
         onClick={toggleSidebar}
         className={cn(
-          "sidebar-toggle absolute top-1/2 flex -translate-y-1/2 items-center justify-center opacity-0 transition-[opacity,transform,border-color,color] duration-500 group-hover/toggle:opacity-100 focus-visible:opacity-100",
-          visible
-            ? "-translate-x-1/2 rounded-lg"
-            : "translate-x-0 rounded-r-lg",
+          "sidebar-toggle absolute top-1/2 flex -translate-y-1/2 items-center justify-center",
+          visible ? "-translate-x-1/2 rounded-lg" : "translate-x-0 rounded-r-lg",
           compact ? "h-8 w-8" : "h-10 w-10",
           "bg-zinc-900/95 text-zinc-400 shadow-lg shadow-black/50 hover:text-zinc-200",
         )}

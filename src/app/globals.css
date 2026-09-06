@@ -218,24 +218,35 @@ html.native-app body {
   font-synthesis: none;
 }
 
+.sidebar-rail[data-sidebar-open="true"] .sidebar-toggle-rail {
+  transition: left 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-rail[data-sidebar-open="false"] .sidebar-toggle-rail {
+  transition: left 1100ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 .sidebar-rail[data-sidebar-open="true"] .sidebar-toggle {
   transition:
-    opacity 520ms ease,
     transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
     color 320ms ease;
 }
 
 .sidebar-rail[data-sidebar-open="false"] .sidebar-toggle {
   transition:
-    opacity 520ms ease,
     transform 1100ms cubic-bezier(0.32, 0.72, 0, 1),
     color 320ms ease;
 }
 
 .sidebar-toggle {
-  transition:
-    opacity 520ms ease,
-    color 320ms ease;
+  opacity: 0;
+  transition: opacity 1.4s ease-out;
+}
+
+.sidebar-toggle-rail:hover .sidebar-toggle,
+.sidebar-toggle:focus-visible {
+  opacity: 1;
+  transition: opacity 0.9s ease-in;
 }
 
 ::-webkit-scrollbar {
