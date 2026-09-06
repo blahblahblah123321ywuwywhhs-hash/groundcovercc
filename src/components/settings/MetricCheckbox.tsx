@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MetricCheckboxProps {
@@ -8,9 +7,19 @@ interface MetricCheckboxProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
+  /** Sidebar nav uses filled circles; metric toggles use plain squares. */
+  indicator?: "square" | "circle";
 }
 
-export function MetricCheckbox({ label, checked, onChange, disabled = false }: MetricCheckboxProps) {
+export function MetricCheckbox({
+  label,
+  checked,
+  onChange,
+  disabled = false,
+  indicator = "square",
+}: MetricCheckboxProps) {
+  const isCircle = indicator === "circle";
+
   return (
     <label
       className={cn(
@@ -30,14 +39,17 @@ export function MetricCheckbox({ label, checked, onChange, disabled = false }: M
       />
       <span
         className={cn(
-          "flex h-4 w-4 shrink-0 items-center justify-center rounded border transition",
+          "shrink-0 border transition",
+          isCircle ? "h-4 w-4 rounded-full" : "h-4 w-4 rounded-sm",
           checked
-            ? "border-zinc-400 bg-zinc-200 text-black"
-            : "border-zinc-700/50 bg-zinc-950",
+            ? isCircle
+              ? "border-white bg-white"
+              : "border-zinc-400 bg-zinc-300/90"
+            : isCircle
+              ? "border-zinc-600 bg-transparent"
+              : "border-zinc-700/50 bg-zinc-950",
         )}
-      >
-        {checked && <Check className="h-3 w-3 stroke-[3]" />}
-      </span>
+      />
       <span
         className={cn(
           "text-xs leading-snug",

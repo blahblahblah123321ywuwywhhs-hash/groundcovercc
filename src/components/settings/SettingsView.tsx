@@ -203,6 +203,7 @@ export function SettingsView() {
                     checked={pinned ? true : isNavItemVisible(href)}
                     onChange={(checked) => toggleNavItem(href, checked)}
                     disabled={Boolean(pinned)}
+                    indicator="circle"
                   />
                 </li>
               ))}
@@ -378,7 +379,14 @@ function ToggleRow({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 rounded border-zinc-700/50 bg-zinc-900 text-zinc-500 focus:ring-zinc-500/30"
+        className="sr-only"
+      />
+      <span
+        aria-hidden
+        className={cn(
+          "h-4 w-4 shrink-0 rounded-sm border transition",
+          checked ? "border-zinc-400 bg-zinc-300/90" : "border-zinc-700/50 bg-zinc-950",
+        )}
       />
     </label>
   );
