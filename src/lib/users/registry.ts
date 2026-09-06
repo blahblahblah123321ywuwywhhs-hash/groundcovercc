@@ -2,6 +2,19 @@ import { promises as fs } from "fs";
 import path from "path";
 import type { PlatformUser, RapDevStatus } from "./types";
 import { normalizeEmail } from "@/lib/auth/email-normalize";
+import {
+  ensureUsersImportedFromFiles,
+  shouldUseSupabase,
+} from "@/lib/supabase/registry-backend";
+import {
+  supabaseGetAllUsers,
+  supabaseGetUserByEmail,
+  supabaseGetUserById,
+  supabaseGetUserByUsername,
+  supabaseImportUsers,
+  supabaseUpsertUser,
+  supabaseUserCount,
+} from "@/lib/supabase/users-store";
 
 const BUNDLED_USERS_FILE = path.join(process.cwd(), "data", "users.json");
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -61,50 +74,80 @@ async function writeUsers(users: PlatformUser[]): Promise<void> {
   await fs.writeFile(SERVERLESS_USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
 }
 
+async function maybeMigrateUsersFromFiles(): Promise<void> {
+  await ensureUsersImportedFromFiles(async () => {
+    const count = await supabaseUserCount();
+    if (count > 0) return;
+    const local = await ensureUsersFile();
+    if (local.length > 0) {
+      await supabaseImportUsers(local);
+    }
+  });
+}
+
 export async function getAllUsers(): Promise<PlatformUser[]> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateUsersFromFiles();
+    return supabaseGetAllUsers();
+  }
   return ensureUsersFile();
 }
 
 export async function getUserById(userId: string): Promise<PlatformUser | null> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateUsersFromFiles();
+    return supabaseGetUserById(userId);
+  }
   const users = await ensureUsersFile();
   return users.find((user) => user.id === userId) ?? null;
 }
 
 export async function getUserByEmail(email: string): Promise<PlatformUser | null> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateUsersFromFiles();
+    return supabaseGetUserByEmail(email);
+  }
   const normalized = normalizeEmail(email);
   const users = await ensureUsersFile();
   return users.find((user) => normalizeEmail(user.email) === normalized) ?? null;
 }
 
 export async function getUserByUsername(username: string): Promise<PlatformUser | null> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateUsersFromFiles();
+    return supabaseGetUserByUsername(username);
+  }
   const normalized = username.trim().toLowerCase();
   if (!normalized) return null;
   const users = await ensureUsersFile();
-  return (
-    users.find((user) => user.username?.trim().toLowerCase() === normalized) ?? null
-  );
+  return users.find((user) => user.username?.trim().toLowerCase() === normalized) ?? null;
 }
 
 export async function registerEmailUser(input: {
   email: string;
   passwordHash: string;
 }): Promise<PlatformUser> {
-  const users = await ensureUsersFile();
-  const now = Date.now();
   const normalized = normalizeEmail(input.email);
-  const index = users.findIndex((user) => normalizeEmail(user.email) === normalized);
+  const now = Date.now();
+  const existing = await getUserByEmail(normalized);
 
-  if (index >= 0) {
-    users[index] = {
-      ...users[index],
+  if (existing) {
+    const updated: PlatformUser = {
+      ...existing,
       email: normalized,
       passwordHash: input.passwordHash,
       emailVerified: true,
-      authProvider: users[index].authProvider ?? "email",
+      authProvider: existing.authProvider ?? "email",
       updatedAt: now,
     };
+    if (shouldUseSupabase()) {
+      return supabaseUpsertUser(updated);
+    }
+    const users = await ensureUsersFile();
+    const index = users.findIndex((user) => user.id === existing.id);
+    users[index] = updated;
     await writeUsers(users);
-    return users[index];
+    return updated;
   }
 
   const created: PlatformUser = {
@@ -128,6 +171,11 @@ export async function registerEmailUser(input: {
     updatedAt: now,
   };
 
+  if (shouldUseSupabase()) {
+    return supabaseUpsertUser(created);
+  }
+
+  const users = await ensureUsersFile();
   users.unshift(created);
   await writeUsers(users);
   return created;
@@ -139,20 +187,25 @@ export async function upsertOAuthUser(input: {
   name?: string | null;
   image?: string | null;
 }): Promise<PlatformUser> {
-  const users = await ensureUsersFile();
   const now = Date.now();
-  const index = users.findIndex((user) => user.id === input.id);
+  const existing = await getUserById(input.id);
 
-  if (index >= 0) {
-    users[index] = {
-      ...users[index],
+  if (existing) {
+    const updated: PlatformUser = {
+      ...existing,
       email: input.email,
-      name: input.name ?? users[index].name,
-      image: input.image ?? users[index].image,
+      name: input.name ?? existing.name,
+      image: input.image ?? existing.image,
       updatedAt: now,
     };
+    if (shouldUseSupabase()) {
+      return supabaseUpsertUser(updated);
+    }
+    const users = await ensureUsersFile();
+    const index = users.findIndex((user) => user.id === input.id);
+    users[index] = updated;
     await writeUsers(users);
-    return users[index];
+    return updated;
   }
 
   const created: PlatformUser = {
@@ -173,6 +226,11 @@ export async function upsertOAuthUser(input: {
     updatedAt: now,
   };
 
+  if (shouldUseSupabase()) {
+    return supabaseUpsertUser(created);
+  }
+
+  const users = await ensureUsersFile();
   users.unshift(created);
   await writeUsers(users);
   return created;
@@ -211,19 +269,25 @@ export async function updateUser(
   userId: string,
   patch: Partial<PlatformUser>,
 ): Promise<PlatformUser | null> {
-  const users = await ensureUsersFile();
-  const index = users.findIndex((user) => user.id === userId);
-  if (index < 0) return null;
+  const existing = await getUserById(userId);
+  if (!existing) return null;
 
-  users[index] = {
-    ...users[index],
+  const updated: PlatformUser = {
+    ...existing,
     ...patch,
-    id: users[index].id,
+    id: existing.id,
     updatedAt: Date.now(),
   };
 
+  if (shouldUseSupabase()) {
+    return supabaseUpsertUser(updated);
+  }
+
+  const users = await ensureUsersFile();
+  const index = users.findIndex((user) => user.id === userId);
+  users[index] = updated;
   await writeUsers(users);
-  return users[index];
+  return updated;
 }
 
 export async function setRapDevStatus(

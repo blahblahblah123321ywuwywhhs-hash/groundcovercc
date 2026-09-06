@@ -2,6 +2,19 @@ import { promises as fs } from "fs";
 import path from "path";
 import { normalizeRegisteredLaunch } from "./normalize";
 import type { RegisteredLaunch } from "./types";
+import {
+  ensureLaunchesImportedFromFiles,
+  shouldUseSupabase,
+} from "@/lib/supabase/registry-backend";
+import {
+  supabaseGetAllLaunches,
+  supabaseGetLaunchByMint,
+  supabaseGetLaunchesByOwner,
+  supabaseImportLaunches,
+  supabaseLaunchCount,
+  supabaseRegisterLaunch,
+  supabaseUpdateLaunch,
+} from "@/lib/supabase/launches-store";
 
 const BUNDLED_LAUNCHES_FILE = path.join(process.cwd(), "data", "launches.json");
 const LOCAL_DATA_DIR = path.join(process.cwd(), "data");
@@ -38,7 +51,6 @@ async function ensureDataFile(): Promise<RegisteredLaunch[]> {
     return [];
   }
 
-  // Vercel/Lambda: never mkdir under /var/task — only /tmp is writable.
   const cached = await readFileIfExists(SERVERLESS_LAUNCHES_FILE);
   if (cached) return cached;
 
@@ -65,43 +77,75 @@ async function writeLaunches(launches: RegisteredLaunch[]): Promise<void> {
   await fs.writeFile(SERVERLESS_LAUNCHES_FILE, JSON.stringify(launches, null, 2), "utf-8");
 }
 
+async function maybeMigrateLaunchesFromFiles(): Promise<void> {
+  await ensureLaunchesImportedFromFiles(async () => {
+    const count = await supabaseLaunchCount();
+    if (count > 0) return;
+    const local = await ensureDataFile();
+    if (local.length > 0) {
+      await supabaseImportLaunches(local);
+    }
+  });
+}
+
 export async function getAllLaunches(): Promise<RegisteredLaunch[]> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateLaunchesFromFiles();
+    return supabaseGetAllLaunches();
+  }
   return ensureDataFile();
 }
 
 export async function getLaunchByMint(mint: string): Promise<RegisteredLaunch | null> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateLaunchesFromFiles();
+    return supabaseGetLaunchByMint(mint);
+  }
   const launches = await ensureDataFile();
   return launches.find((launch) => launch.mint === mint) ?? null;
 }
 
 export async function getLaunchesByOwner(ownerUserId: string): Promise<RegisteredLaunch[]> {
+  if (shouldUseSupabase()) {
+    await maybeMigrateLaunchesFromFiles();
+    return supabaseGetLaunchesByOwner(ownerUserId);
+  }
   const launches = await ensureDataFile();
   return launches.filter((launch) => launch.ownerUserId === ownerUserId);
 }
 
 export async function registerLaunch(launch: RegisteredLaunch): Promise<RegisteredLaunch> {
+  const normalized = normalizeRegisteredLaunch(launch);
+  if (shouldUseSupabase()) {
+    return supabaseRegisterLaunch(normalized);
+  }
+
   const launches = await ensureDataFile();
-  const existing = launches.findIndex((item) => item.mint === launch.mint);
+  const existing = launches.findIndex((item) => item.mint === normalized.mint);
 
   if (existing >= 0) {
-    launches[existing] = launch;
+    launches[existing] = normalized;
   } else {
-    launches.unshift(launch);
+    launches.unshift(normalized);
   }
 
   await writeLaunches(launches);
-  return launch;
+  return normalized;
 }
 
 export async function updateLaunch(
   mint: string,
   patch: Partial<RegisteredLaunch>,
 ): Promise<RegisteredLaunch | null> {
+  if (shouldUseSupabase()) {
+    return supabaseUpdateLaunch(mint, patch);
+  }
+
   const launches = await ensureDataFile();
   const index = launches.findIndex((item) => item.mint === mint);
   if (index < 0) return null;
 
-  launches[index] = { ...launches[index], ...patch };
+  launches[index] = normalizeRegisteredLaunch({ ...launches[index], ...patch });
   await writeLaunches(launches);
   return launches[index];
 }

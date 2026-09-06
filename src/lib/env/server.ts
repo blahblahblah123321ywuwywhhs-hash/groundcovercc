@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getSupabaseServiceRoleKey as getKeyFromConfig, getSupabaseUrl as getUrlFromConfig } from "@/lib/supabase/config";
+
 /**
  * Server-only secrets. Never import this module from client components.
  */
@@ -15,6 +17,10 @@ export function getStagingAccessPassword(): string | undefined {
   return process.env.STAGING_ACCESS_PASSWORD?.trim() || undefined;
 }
 
+export function getSupabaseUrl(): string | undefined {
+  return getUrlFromConfig();
+}
+
 export function getSupabaseServiceRoleKey(): string | undefined {
-  return process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || undefined;
+  return getKeyFromConfig();
 }

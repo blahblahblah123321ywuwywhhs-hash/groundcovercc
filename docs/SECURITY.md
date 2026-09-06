@@ -42,13 +42,13 @@ Visitors hit `/staging-access` and receive an httpOnly cookie after posting the 
 
 Also enable **Vercel Deployment Protection** on preview branches in the Vercel dashboard.
 
-## Supabase
+## Supabase (Letter B)
 
-1. Run `supabase/migrations/001_enable_rls.sql`
-2. Store `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in Vercel **server env only**
-3. Do **not** ship the service role key to Capacitor or client bundles
-4. Prefer Next.js API routes over direct browser Supabase queries
-5. In Supabase Dashboard → **Project Settings → API**, restrict anon key usage if you disable client access entirely
+1. Run `supabase/migrations/001_enable_rls.sql` then `002_jsonb_storage.sql` in the SQL editor.
+2. Set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` and Vercel Production.
+3. Redeploy. When both vars are set, `users/registry.ts` and `launch/registry.ts` use Supabase automatically.
+4. On first request, existing `data/users.json` / `data/launches.json` are imported if Supabase tables are empty.
+5. Without env vars, the app falls back to JSON files (local dev behavior unchanged).
 
 ## Inspect Element
 
