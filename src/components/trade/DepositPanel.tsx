@@ -2,35 +2,23 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { fetchWalletBalanceLamports, formatWalletSol } from "@/lib/wallet/balance-client";
 import { Copy, Wallet } from "lucide-react";
 import { shortenAddress } from "@/lib/format";
-
-function formatSolBalance(lamports: number): string {
-  const sol = lamports / LAMPORTS_PER_SOL;
-  if (sol === 0) return "0 SOL";
-  if (sol >= 100) return `${sol.toFixed(2)} SOL`;
-  if (sol >= 1) return `${sol.toFixed(3)} SOL`;
-  return `${sol.toFixed(4)} SOL`;
-}
 
 export function DepositPanel() {
   const { connection } = useConnection();
   const { publicKey, connected } = useWallet();
-  const [balance, setBalance] = useState(0);
+  const [balance, setBalance] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
   const loadBalance = useCallback(async () => {
     if (!publicKey) {
-      setBalance(0);
+      setBalance(null);
       return;
     }
-    try {
-      const lamports = await connection.getBalance(publicKey, "confirmed");
-      setBalance(lamports);
-    } catch {
-      setBalance(0);
-    }
+    const lamports = await fetchWalletBalanceLamports(publicKey, connection);
+    setBalance(lamports);
   }, [connection, publicKey]);
 
   useEffect(() => {
@@ -61,7 +49,11 @@ export function DepositPanel() {
           <h4 className="text-sm font-semibold">Your balance</h4>
         </div>
         <p className="mt-2 font-mono text-2xl text-zinc-100">
-          {connected ? formatSolBalance(balance) : "0 SOL"}
+          {connected
+            ? balance != null
+              ? formatWalletSol(balance)
+              : "—"
+            : "Connect wallet"}
         </p>
         <p className="mt-1 text-xs text-zinc-500">
           No extra apps — connect Phantom or Solflare, then fund this wallet.

@@ -5,6 +5,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, PublicKey, VersionedTransaction } from "@solana/web3.js";
 import { getAssociatedTokenAddress, getMint } from "@solana/spl-token";
 import { Loader2 } from "lucide-react";
+import { fetchWalletBalanceLamports } from "@/lib/wallet/balance-client";
 import { SOL_MINT } from "@/lib/constants";
 import { formatUsd, parseNumber } from "@/lib/format";
 import { fromRawAmount, toLamports } from "@/lib/jupiter";
@@ -118,8 +119,8 @@ export function SwapPanel({
     }
 
     try {
-      const lamports = await connection.getBalance(publicKey, "confirmed");
-      setSolBalance(lamports / LAMPORTS_PER_SOL);
+      const lamports = await fetchWalletBalanceLamports(publicKey, connection);
+      setSolBalance(lamports != null ? lamports / LAMPORTS_PER_SOL : 0);
 
       const mint = new PublicKey(token.address);
       const mintInfo = await getMint(connection, mint);
