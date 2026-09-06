@@ -4,9 +4,9 @@ import type { PlatformUser, RapDevStatus } from "./types";
 import { normalizeEmail } from "@/lib/auth/email-normalize";
 import {
   ensureUsersImportedFromFiles,
-  runWithSupabase,
   shouldUseSupabase,
 } from "@/lib/supabase/registry-backend";
+import { isUsersSchemaReady } from "@/lib/supabase/health";
 import {
   supabaseGetAllUsers,
   supabaseGetUserByEmail,
@@ -126,52 +126,75 @@ async function maybeMigrateUsersFromFiles(): Promise<void> {
 }
 
 async function readUserById(userId: string): Promise<PlatformUser | null> {
-  return runWithSupabase(
-    async () => {
+  if (shouldUseSupabase() && (await isUsersSchemaReady())) {
+    try {
       await maybeMigrateUsersFromFiles();
-      return (await supabaseGetUserById(userId)) ?? findUserInFileById(userId);
-    },
-    () => findUserInFileById(userId),
-  );
+      const fromDb = await supabaseGetUserById(userId);
+      if (fromDb) return fromDb;
+    } catch (error) {
+      console.error("[registry] Supabase read by id failed:", error);
+    }
+  }
+  return findUserInFileById(userId);
 }
 
 async function readUserByEmail(email: string): Promise<PlatformUser | null> {
-  return runWithSupabase(
-    async () => {
+  if (shouldUseSupabase() && (await isUsersSchemaReady())) {
+    try {
       await maybeMigrateUsersFromFiles();
-      return (await supabaseGetUserByEmail(email)) ?? findUserInFileByEmail(email);
-    },
-    () => findUserInFileByEmail(email),
-  );
+      const fromDb = await supabaseGetUserByEmail(email);
+      if (fromDb) return fromDb;
+    } catch (error) {
+      console.error("[registry] Supabase read by email failed:", error);
+    }
+  }
+  return findUserInFileByEmail(email);
 }
 
 async function writeUser(user: PlatformUser): Promise<PlatformUser> {
   const saved = await persistUserToFile(user);
-  if (!shouldUseSupabase()) return saved;
+  await syncUserToSupabase(saved);
+  return saved;
+}
 
-  return runWithSupabase(
-    async () => {
-      await maybeMigrateUsersFromFiles();
-      const existingByEmail = await supabaseGetUserByEmail(user.email);
-      if (existingByEmail && existingByEmail.id !== user.id) {
-        return supabaseRekeyUser(existingByEmail.id, user);
-      }
-      return supabaseUpsertUser(user);
-    },
-    async () => saved,
-  );
+/** Push a known user record to Supabase (self-heal after migration or failed login sync). */
+export async function syncUserToSupabase(
+  user: PlatformUser,
+): Promise<{ ok: boolean; error?: string }> {
+  if (!shouldUseSupabase()) {
+    return { ok: false, error: "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY not set" };
+  }
+  if (!(await isUsersSchemaReady())) {
+    return { ok: false, error: "users.profile column missing — run 002_jsonb_storage.sql" };
+  }
+
+  try {
+    await maybeMigrateUsersFromFiles();
+    const existingByEmail = await supabaseGetUserByEmail(user.email);
+    if (existingByEmail && existingByEmail.id !== user.id) {
+      await supabaseRekeyUser(existingByEmail.id, user);
+    } else {
+      await supabaseUpsertUser(user);
+    }
+    return { ok: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Supabase write failed";
+    console.error("[registry] Supabase user sync failed:", error);
+    return { ok: false, error: message };
+  }
 }
 
 export async function getAllUsers(): Promise<PlatformUser[]> {
-  return runWithSupabase(
-    async () => {
+  if (shouldUseSupabase() && (await isUsersSchemaReady())) {
+    try {
       await maybeMigrateUsersFromFiles();
       const fromDb = await supabaseGetAllUsers();
       if (fromDb.length > 0) return fromDb;
-      return ensureUsersFile();
-    },
-    () => ensureUsersFile(),
-  );
+    } catch (error) {
+      console.error("[registry] Supabase getAllUsers failed:", error);
+    }
+  }
+  return ensureUsersFile();
 }
 
 export async function getUserById(userId: string): Promise<PlatformUser | null> {
@@ -183,13 +206,16 @@ export async function getUserByEmail(email: string): Promise<PlatformUser | null
 }
 
 export async function getUserByUsername(username: string): Promise<PlatformUser | null> {
-  return runWithSupabase(
-    async () => {
+  if (shouldUseSupabase() && (await isUsersSchemaReady())) {
+    try {
       await maybeMigrateUsersFromFiles();
-      return (await supabaseGetUserByUsername(username)) ?? findUserInFileByUsername(username);
-    },
-    () => findUserInFileByUsername(username),
-  );
+      const fromDb = await supabaseGetUserByUsername(username);
+      if (fromDb) return fromDb;
+    } catch (error) {
+      console.error("[registry] Supabase read by username failed:", error);
+    }
+  }
+  return findUserInFileByUsername(username);
 }
 
 export async function registerEmailUser(input: {

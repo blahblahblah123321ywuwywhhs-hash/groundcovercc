@@ -94,6 +94,7 @@ export async function supabaseUpsertUser(user: PlatformUser): Promise<PlatformUs
     .upsert(
       {
         ...row,
+        created_at: new Date(user.createdAt).toISOString(),
         updated_at: new Date().toISOString(),
       },
       { onConflict: "auth_user_id" },
