@@ -112,6 +112,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
         "sidebar-rail relative hidden h-dvh shrink-0 lg:block",
         visible ? sidebarWidth : "w-0 overflow-visible",
       )}
+      data-sidebar-open={visible ? "true" : "false"}
     >
       <div className="h-dvh overflow-hidden">
         <aside

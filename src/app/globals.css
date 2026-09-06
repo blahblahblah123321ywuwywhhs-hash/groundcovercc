@@ -183,16 +183,27 @@ html.native-app body {
   background: #3f3f46;
 }
 
-/* Sidebar — slow, smooth collapse */
-.sidebar-rail {
-  transition: width 620ms cubic-bezier(0.32, 0.72, 0, 1);
+/* Sidebar — fast open, slower close */
+.sidebar-rail[data-sidebar-open="true"] {
+  transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-rail[data-sidebar-open="false"] {
+  transition: width 1100ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sidebar-rail[data-sidebar-open="true"] .sidebar-panel {
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-rail[data-sidebar-open="false"] .sidebar-panel {
+  transition: transform 1100ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sidebar-panel {
   font-family: "Proxima Nova Regular", ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
   font-synthesis: none;
-  transition: transform 620ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .sidebar-panel :where(a, p, span, div, button) {
@@ -207,11 +218,23 @@ html.native-app body {
   font-synthesis: none;
 }
 
+.sidebar-rail[data-sidebar-open="true"] .sidebar-toggle {
+  transition:
+    opacity 520ms ease,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms ease;
+}
+
+.sidebar-rail[data-sidebar-open="false"] .sidebar-toggle {
+  transition:
+    opacity 520ms ease,
+    transform 1100ms cubic-bezier(0.32, 0.72, 0, 1),
+    color 320ms ease;
+}
+
 .sidebar-toggle {
   transition:
     opacity 520ms ease,
-    transform 620ms cubic-bezier(0.32, 0.72, 0, 1),
-    border-color 320ms ease,
     color 320ms ease;
 }
 
