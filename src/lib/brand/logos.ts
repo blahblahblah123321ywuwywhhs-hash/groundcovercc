@@ -3,8 +3,8 @@ export type BrandLogoVariant = "web" | "mobile";
 
 export const BRAND_LOGOS: Record<BrandLogoVariant, { src: string; label: string }> = {
   web: {
-    src: "/brand/groundcover-logo-web.png",
-    label: "GroundCover web logo",
+    src: "/brand/groundcover-mark.png",
+    label: "GroundCover wordmark",
   },
   mobile: {
     src: "/brand/groundcover-logo-mobile.png",

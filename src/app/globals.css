@@ -139,7 +139,12 @@ body {
   font-synthesis: none;
 }
 
-.font-trebuc,
+.font-trebuc {
+  font-family: "Trebuchet MS", "Trebuchet", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-synthesis: none;
+}
+
 .font-boring-time,
 .font-bookmark {
   font-family: "Proxima Nova Bold", ui-sans-serif, system-ui, sans-serif;

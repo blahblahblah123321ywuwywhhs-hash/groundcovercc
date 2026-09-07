@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Shield } from "lucide-react";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { BrandWordmark } from "@/components/brand/BrandWordmark";
 import { EmailLoginWizard } from "@/components/auth/EmailLoginWizard";
 import { OAuthSignInButtons } from "@/components/auth/OAuthSignInButtons";
-import { BRAND_NAME } from "@/lib/constants";
 import type { OAuthProviderId } from "@/lib/auth/oauth-providers";
 import { useIsNativeApp } from "@/lib/native/platform";
 
@@ -37,8 +36,7 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
     >
       <div className="w-full max-w-md rounded-xl border border-zinc-800/40 bg-[#181818] p-8 shadow-2xl shadow-black/40">
         <div className="mb-8 flex flex-col items-center text-center">
-          <BrandLogo size="login" variant="auto" priority className="mb-5" />
-          <h1 className="text-2xl font-bold text-zinc-100">{BRAND_NAME}</h1>
+          <BrandWordmark tagline="Rap Dev" taglineItalic className="justify-center" />
           <p className="mt-2 text-sm text-zinc-500">
             {isNative
               ? "Follow rappers. Discover coins. Stack what you like."

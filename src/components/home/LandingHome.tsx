@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { BrandWordmark } from "@/components/brand/BrandWordmark";
 import { LandingBackgroundVideo } from "@/components/home/LandingBackgroundVideo";
 import { AppStoreBadge, GooglePlayBadge } from "@/components/home/StoreBadges";
-import { BRAND_NAME } from "@/lib/constants";
 
 export function LandingHome() {
   return (
@@ -24,13 +23,12 @@ export function LandingHome() {
 
       <main className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6">
         <div className="flex flex-col items-center">
-          <BrandLogo size="landing" variant="web" priority />
-          <h1
-            className="font-trebuc mt-10 text-center text-4xl font-bold tracking-[0.32em] text-black sm:text-5xl"
-            style={{ paddingLeft: "0.16em" }}
-          >
-            {BRAND_NAME.toUpperCase()}
-          </h1>
+          <BrandWordmark
+            tagline="Rap Dev"
+            taglineItalic
+            tone="dark"
+            className="scale-125 sm:scale-150"
+          />
         </div>
       </main>
     </div>

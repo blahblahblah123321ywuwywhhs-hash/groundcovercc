@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { BrandWordmark } from "@/components/brand/BrandWordmark";
 import { SidebarMoreMenu } from "@/components/layout/SidebarMoreMenu";
-import { BRAND_NAME } from "@/lib/constants";
 import { DEV_NAV, filterVisibleNavItems, getNavLayoutScale, isNavActive, MAIN_NAV } from "@/lib/navigation";
 import { getNavLabel } from "@/lib/experience/labels";
 import { useExperience } from "@/lib/experience/useExperience";
@@ -142,22 +141,14 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
             href="/market"
             className={cn(
               "flex shrink-0 items-center transition hover:bg-zinc-800/40",
-              compact ? "gap-2.5 px-4 py-3" : "gap-3 px-4 py-4",
+              compact ? "px-4 py-3" : "px-4 py-4",
             )}
           >
-            <BrandLogo
-              size={compact ? "sidebarDev" : "sidebar"}
-              variant="auto"
-              priority
+            <BrandWordmark
+              compact={compact}
+              tagline={isDev ? "Rap Dev" : isFanSimple ? "For fans" : "Trading"}
+              taglineItalic={isDev}
             />
-            <div>
-              <p className={cn("text-zinc-100", compact ? "text-sm" : "text-base")}>
-                {BRAND_NAME}
-              </p>
-              <p className={cn("text-zinc-500", compact ? "text-xs" : "text-sm")}>
-                {isDev ? "Rap Dev" : isFanSimple ? "For fans" : "Trading"}
-              </p>
-            </div>
           </Link>
 
           <nav
