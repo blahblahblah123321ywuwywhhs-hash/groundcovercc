@@ -1,6 +1,9 @@
 import type { BubbleNode } from "@/lib/bubbles/layout";
 
 export const WARP_RADIUS_SAMPLES = 96;
+export const MAX_RADIUS_RATIO = 1.14;
+/** Extra inset so warped outlines + stroke stay inside the viewport. */
+export const BUBBLE_RENDER_EDGE_PAD = 18;
 const CONTACT_RANGE = 10;
 const SURFACE_GAP = 5;
 const WALL_PAD = 14;
@@ -11,11 +14,13 @@ const SPRING_STOP_STRENGTH = 0.03;
 const SPRING_DURATION = 0.95;
 const SPRING_MAX_SPEED = 72;
 const MIN_RADIUS_RATIO = 0.72;
-const MAX_RADIUS_RATIO = 1.14;
 
 export function createSoftBodyState() {
   return {
     springStrength: 0,
+    warpPhase: Math.random() * Math.PI * 2,
+    warpDrift: 0.55 + Math.random() * 0.9,
+    warpNoise: Math.random() * 100,
   } as const;
 }
 
@@ -226,6 +231,45 @@ function outlinePointsFromRadii(node: BubbleNode, radii: Float32Array): Array<{ 
   return points;
 }
 
+function organicFlowOffset(
+  node: BubbleNode,
+  angle: number,
+  sampleIndex: number,
+  time: number,
+  contactPressure: number,
+): number {
+  const phase = node.warpPhase ?? 0;
+  const drift = node.warpDrift ?? 0.8;
+  const noise = node.warpNoise ?? 0;
+  const wobble =
+    Math.sin(angle * 2.6 + phase + time * drift * 0.62 + noise * 0.01) * 0.028 +
+    Math.sin(angle * 4.1 - phase * 1.35 + time * 0.34 + sampleIndex * 0.09) * 0.016 +
+    Math.cos(angle * 6.4 + phase * 0.7 - time * 0.21 + noise * 0.017) * 0.009;
+  const pressureBoost = 0.45 + Math.min(1, contactPressure) * 0.85;
+  return node.r * wobble * pressureBoost;
+}
+
+function contactPressureAtAngle(node: BubbleNode, angle: number, nodes: BubbleNode[]): number {
+  let contactPressure = 0;
+
+  for (const other of nodes) {
+    if (other.id === node.id) continue;
+    const dx = other.x - node.x;
+    const dy = other.y - node.y;
+    const dist = Math.hypot(dx, dy) || 0.001;
+    const sumR = node.r + other.r + SURFACE_GAP;
+    if (dist >= sumR + CONTACT_RANGE) continue;
+    const overlap = Math.max(0, sumR - dist);
+    const pressure = Math.min(1, overlap / (sumR * 0.38));
+    const alignment = Math.cos(angle - Math.atan2(dy, dx));
+    if (alignment > -0.05) {
+      contactPressure = Math.max(contactPressure, pressure * Math.max(0.15, alignment));
+    }
+  }
+
+  return contactPressure;
+}
+
 export function updateBubbleElasticWarps(
   nodes: BubbleNode[],
   width: number,
@@ -233,6 +277,8 @@ export function updateBubbleElasticWarps(
 ): void {
   const anyDragged = nodes.some((node) => node.fx != null);
   const blend = anyDragged ? ELASTIC_BLEND_DRAG : ELASTIC_BLEND;
+  const time =
+    typeof performance !== "undefined" ? performance.now() * 0.001 : Date.now() * 0.001;
 
   for (const node of nodes) {
     if (!node.warpRadii || node.warpRadii.length !== WARP_RADIUS_SAMPLES) {
@@ -240,15 +286,21 @@ export function updateBubbleElasticWarps(
     }
 
     const dragBlend = node.fx != null ? ELASTIC_BLEND_DRAG : blend;
+    const smoothingPasses = 2 + Math.floor((node.warpNoise ?? 0) % 3);
 
     for (let index = 0; index < WARP_RADIUS_SAMPLES; index += 1) {
       const angle = (index / WARP_RADIUS_SAMPLES) * Math.PI * 2;
-      const target = targetRadiusAtAngle(node, angle, nodes, width, height);
+      let target = targetRadiusAtAngle(node, angle, nodes, width, height);
+      const pressure = contactPressureAtAngle(node, angle, nodes);
+      target += organicFlowOffset(node, angle, index, time, pressure);
+
       const current = node.warpRadii[index] ?? node.r;
-      node.warpRadii[index] = current + (target - current) * dragBlend;
+      const sampleBlend =
+        dragBlend * (0.9 + (((index * 5 + (node.warpPhase ?? 0) * 40) % 20) / 100));
+      node.warpRadii[index] = current + (target - current) * sampleBlend;
     }
 
-    smoothRadiiInPlace(node.warpRadii, 3);
+    smoothRadiiInPlace(node.warpRadii, smoothingPasses);
   }
 }
 

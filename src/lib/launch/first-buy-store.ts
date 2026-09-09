@@ -12,6 +12,10 @@ export interface FirstBuyRecord {
   boughtAt: number;
 }
 
+export async function listAllFirstBuys(): Promise<FirstBuyRecord[]> {
+  return readJsonArray<FirstBuyRecord>(FILE);
+}
+
 export async function listFirstBuysForMint(mint: string): Promise<FirstBuyRecord[]> {
   const rows = await readJsonArray<FirstBuyRecord>(FILE);
   return rows

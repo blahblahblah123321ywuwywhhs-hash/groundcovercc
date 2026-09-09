@@ -12,10 +12,12 @@ import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
 import { artistBubbleSizeValue } from "@/lib/bubbles/filters";
 import { getBubbleChange, radiusFromRange, type BubbleTimeframe } from "./metrics";
 import {
+  BUBBLE_RENDER_EDGE_PAD,
   clearBubbleSpring,
   createBubbleSpringForce,
   createSoftBodyState,
   createWarpRadii,
+  MAX_RADIUS_RATIO,
   startBubbleSpring,
   updateBubbleElasticWarps,
 } from "./soft-body";
@@ -39,6 +41,9 @@ export interface BubbleNode {
   anchorY?: number;
   springStrength: number;
   springElapsed?: number;
+  warpPhase?: number;
+  warpDrift?: number;
+  warpNoise?: number;
   warpRadii: Float32Array;
 }
 
@@ -72,7 +77,6 @@ export function packBubbleNodes(
 
   const values = tokens.map(sizeValue);
   const { min, max } = sizeStats(values);
-  const padding = 12;
   const cx = width / 2;
   const cy = height / 2;
 
@@ -81,6 +85,7 @@ export function packBubbleNodes(
 
   for (const token of sorted) {
     const r = radiusForValue(sizeValue(token), min, max);
+    const padding = edgeInset(r);
     let placed = false;
 
     for (let attempt = 0; attempt < 800 && !placed; attempt += 1) {
@@ -126,7 +131,6 @@ export function packArtistBubbleNodes(
 
   const values = artists.map((artist) => artistBubbleSizeValue(artist, sizeBy));
   const { min, max } = sizeStats(values);
-  const padding = 12;
   const cx = width / 2;
   const cy = height / 2;
   const nodes: BubbleNode[] = [];
@@ -137,6 +141,7 @@ export function packArtistBubbleNodes(
 
   for (const artist of sorted) {
     const r = radiusForValue(artistBubbleSizeValue(artist, sizeBy), min, max);
+    const padding = edgeInset(r);
     let placed = false;
 
     for (let attempt = 0; attempt < 900 && !placed; attempt += 1) {
@@ -174,6 +179,10 @@ export function packArtistBubbleNodes(
 
 const BOUNDARY_PADDING = 10;
 const SURFACE_GAP = 5;
+
+function edgeInset(r: number): number {
+  return BOUNDARY_PADDING + BUBBLE_RENDER_EDGE_PAD + r * (MAX_RADIUS_RATIO - 1);
+}
 
 /** Push overlapping bubbles apart — solid boundaries, zero penetration. */
 function resolveBubbleOverlaps(nodes: BubbleNode[], width: number, height: number): void {
@@ -238,9 +247,10 @@ export function clampBubbleCenter(
   width: number,
   height: number,
 ): { x: number; y: number } {
+  const inset = edgeInset(r);
   return {
-    x: Math.max(BOUNDARY_PADDING + r, Math.min(width - BOUNDARY_PADDING - r, x)),
-    y: Math.max(BOUNDARY_PADDING + r, Math.min(height - BOUNDARY_PADDING - r, y)),
+    x: Math.max(inset, Math.min(width - inset, x)),
+    y: Math.max(inset, Math.min(height - inset, y)),
   };
 }
 

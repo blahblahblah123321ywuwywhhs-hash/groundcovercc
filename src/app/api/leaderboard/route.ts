@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { fetchKolLeaderboard } from "@/lib/demo/kol-leaderboard";
 import {
   fetchHoardedLeaderboard,
+  fetchKolLeaderboard,
   fetchTopHoldersLeaderboard,
-} from "@/lib/demo/leaderboard";
+} from "@/lib/leaderboard";
 import type { LeaderboardMode } from "@/lib/demo/types";
 import { rateLimit, requireAuth } from "@/lib/security/api-guard";
 
@@ -19,12 +19,12 @@ export async function GET(request: NextRequest) {
   const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 100) : 100;
 
   if (mode === "holders") {
-    const entries = await fetchTopHoldersLeaderboard();
+    const entries = await fetchTopHoldersLeaderboard(limit);
     return NextResponse.json({ mode, entries });
   }
 
   if (mode === "hoarded") {
-    const entries = await fetchHoardedLeaderboard();
+    const entries = await fetchHoardedLeaderboard(limit);
     return NextResponse.json({ mode, entries });
   }
 

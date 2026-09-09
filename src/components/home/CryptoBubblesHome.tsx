@@ -352,7 +352,7 @@ export function CryptoBubblesHome() {
   }, [filteredTokens]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col">
       <div className="shrink-0 space-y-1.5 border-b border-zinc-800/40 px-3 py-2 lg:px-4">
         {isDesktopWeb && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -461,8 +461,8 @@ export function CryptoBubblesHome() {
       <div
         ref={canvasRef}
         className={cn(
-          "relative min-h-0 flex-1 touch-none bg-background",
-          freeBubbleMotion ? "cursor-grabbing overflow-visible" : "cursor-grab overflow-hidden",
+          "relative min-h-0 flex-1 touch-none overflow-visible bg-background px-4 py-3 sm:px-5 sm:py-4",
+          freeBubbleMotion ? "cursor-grabbing" : "cursor-grab",
         )}
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={handleCanvasPointerMove}

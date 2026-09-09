@@ -38,6 +38,17 @@ export type ListingValidationResult =
   | { ok: true; rap: RapSnapshot }
   | { ok: false; reason: string };
 
+export async function listAllStackListings(): Promise<StackListing[]> {
+  return readJsonArray<StackListing>(LISTINGS_FILE);
+}
+
+export async function listFilledStackListings(): Promise<StackListing[]> {
+  const rows = await listAllStackListings();
+  return rows
+    .filter((row) => row.status === "filled")
+    .sort((a, b) => (b.filledAt ?? b.createdAt) - (a.filledAt ?? a.createdAt));
+}
+
 export async function listOpenListingsForMint(mint: string): Promise<StackListing[]> {
   const rows = await readJsonArray<StackListing>(LISTINGS_FILE);
   return rows

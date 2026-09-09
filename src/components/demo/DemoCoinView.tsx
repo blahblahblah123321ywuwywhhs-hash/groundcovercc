@@ -233,13 +233,7 @@ export function DemoCoinView() {
         </div>
       )}
 
-      <DemoTokenStrip
-        token={token}
-        stats={stats}
-        editMode={layoutControls.editMode}
-        onEditModeChange={layoutControls.onEditModeChange}
-        onLayoutChange={layoutControls.onLayoutChange}
-      />
+      <DemoTokenStrip token={token} stats={stats} />
 
       <div className="min-h-0 flex-1 overflow-hidden">
         <DemoDraggableTerminal
@@ -249,6 +243,12 @@ export function DemoCoinView() {
           renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutControls)}
         />
       </div>
+
+      <DemoLayoutFooter
+        editMode={editMode}
+        onEditModeChange={setEditMode}
+        onLayoutChange={setLayout}
+      />
     </div>
   );
 }
@@ -337,15 +337,9 @@ function renderPanel(
 function DemoTokenStrip({
   token,
   stats,
-  editMode,
-  onEditModeChange,
-  onLayoutChange,
 }: {
   token: TokenDetail | null;
   stats: PanelContext["stats"];
-  editMode: boolean;
-  onEditModeChange: (next: boolean) => void;
-  onLayoutChange: (layout: DemoLayoutConfig) => void;
 }) {
   const priceUsd = token?.priceUsd ?? 0;
 
@@ -368,36 +362,11 @@ function DemoTokenStrip({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-baseline gap-1.5">
-            <p className="text-base font-semibold text-zinc-100">{formatUsd(priceUsd)}</p>
-            <p className={`text-[10px] ${percentColor(token?.priceChange24h ?? 0)}`}>
-              {formatPercent(token?.priceChange24h ?? 0)} 24h
-            </p>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onLayoutChange(DEFAULT_DEMO_LAYOUT)}
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-700/50 bg-zinc-900/50 px-2 py-0.5 text-[10px] font-medium text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
-              title="Reset layout"
-            >
-              <RotateCcw className="h-2.5 w-2.5" />
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={() => onEditModeChange(!editMode)}
-              className={cn(
-                "rounded-md px-2 py-0.5 text-[10px] font-semibold transition",
-                editMode
-                  ? "bg-zinc-200 text-black hover:bg-zinc-300"
-                  : "border border-zinc-600/50 bg-zinc-800/60 text-zinc-200 hover:bg-zinc-700/40",
-              )}
-            >
-              {editMode ? "Done" : "Customize"}
-            </button>
-          </div>
+        <div className="flex items-baseline gap-1.5">
+          <p className="text-base font-semibold text-zinc-100">{formatUsd(priceUsd)}</p>
+          <p className={`text-[10px] ${percentColor(token?.priceChange24h ?? 0)}`}>
+            {formatPercent(token?.priceChange24h ?? 0)} 24h
+          </p>
         </div>
       </div>
 
@@ -409,6 +378,42 @@ function DemoTokenStrip({
         <MiniStat label="Txns" value={formatCompactNumber(token?.txns24h ?? 0)} />
         <MiniStat label="Holders" value={String(stats.holderCount)} />
       </div>
+    </div>
+  );
+}
+
+function DemoLayoutFooter({
+  editMode,
+  onEditModeChange,
+  onLayoutChange,
+}: {
+  editMode: boolean;
+  onEditModeChange: (next: boolean) => void;
+  onLayoutChange: (layout: DemoLayoutConfig) => void;
+}) {
+  return (
+    <div className="flex shrink-0 items-center justify-end gap-2 rounded-lg border border-zinc-800/40 bg-[#181818] px-2.5 py-1.5">
+      <button
+        type="button"
+        onClick={() => onLayoutChange(DEFAULT_DEMO_LAYOUT)}
+        className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/50 bg-zinc-900/50 px-2.5 py-1 text-xs font-medium text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
+        title="Reset layout"
+      >
+        <RotateCcw className="h-3 w-3" />
+        Reset
+      </button>
+      <button
+        type="button"
+        onClick={() => onEditModeChange(!editMode)}
+        className={cn(
+          "rounded-md px-2.5 py-1 text-xs font-semibold transition",
+          editMode
+            ? "bg-zinc-200 text-black hover:bg-zinc-300"
+            : "border border-zinc-600/50 bg-zinc-800/60 text-zinc-200 hover:bg-zinc-700/40",
+        )}
+      >
+        {editMode ? "Done" : "Customize"}
+      </button>
     </div>
   );
 }

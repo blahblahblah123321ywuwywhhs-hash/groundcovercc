@@ -51,10 +51,11 @@ export function MarketBubbleCanvas({
   return (
     <>
       <svg
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 overflow-visible"
         width={width}
         height={height}
         aria-hidden
+        style={{ overflow: "visible" }}
       >
         <defs>
           {orderedNodes.map((node) => {
