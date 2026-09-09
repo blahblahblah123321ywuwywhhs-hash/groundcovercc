@@ -28,11 +28,11 @@ export function SiteSocialBar({
       )}
       aria-label="GroundCover footer"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-        <SiteSocialLinks align="start" />
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-0.5">
         <p className="text-[10px] leading-none text-zinc-600">
           <span aria-hidden>©</span> 2026 GroundCover<span aria-hidden>™</span>
         </p>
+        <SiteSocialLinks align="end" />
       </div>
     </footer>
   );

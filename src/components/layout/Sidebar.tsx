@@ -142,7 +142,7 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
             href="/market"
             className={cn(
               "flex shrink-0 items-center transition hover:bg-zinc-800/40",
-              compact ? "px-4 py-3" : "px-4 py-4",
+              compact ? "px-4 py-3.5" : "px-4 py-5",
             )}
           >
             <BrandWordmark

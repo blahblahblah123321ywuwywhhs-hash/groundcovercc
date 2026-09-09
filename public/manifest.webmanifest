@@ -15,8 +15,8 @@
       "purpose": "any"
     },
     {
-      "src": "/brand/groundcover-logo-mobile.png",
-      "sizes": "591x422",
+      "src": "/favicon.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }

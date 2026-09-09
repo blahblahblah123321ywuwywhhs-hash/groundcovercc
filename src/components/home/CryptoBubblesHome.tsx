@@ -239,6 +239,8 @@ export function CryptoBubblesHome() {
   }, [canvasSize.width, canvasSize.height]);
 
   const nodes = nodesRef.current;
+  const freeBubbleMotion =
+    draggedId != null || nodes.some((node) => (node.springStrength ?? 0) > 0);
 
   const getCanvasPoint = useCallback((clientX: number, clientY: number) => {
     const element = canvasRef.current;
@@ -275,7 +277,7 @@ export function CryptoBubblesHome() {
 
       event.preventDefault();
       event.currentTarget.setPointerCapture(event.pointerId);
-      pinBubbleForDrag(node, point.x, point.y, canvasSize.width, canvasSize.height);
+      pinBubbleForDrag(node, point.x, point.y);
       simulationRef.current?.alpha(0.55).restart();
       dragRef.current = {
         pointerId: event.pointerId,
@@ -308,7 +310,7 @@ export function CryptoBubblesHome() {
         drag.moved = true;
       }
 
-      pinBubbleForDrag(drag.node, point.x, point.y, canvasSize.width, canvasSize.height);
+      pinBubbleForDrag(drag.node, point.x, point.y);
       simulationRef.current?.alpha(0.45).restart();
       setTick((value) => value + 1);
     },
@@ -324,14 +326,8 @@ export function CryptoBubblesHome() {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
 
-      releaseBubbleFromDrag(
-        drag.node,
-        drag.anchorX,
-        drag.anchorY,
-        canvasSize.width,
-        canvasSize.height,
-      );
-      simulationRef.current?.velocityDecay(0.32).alpha(0.78).restart();
+      releaseBubbleFromDrag(drag.node, canvasSize.width, canvasSize.height);
+      simulationRef.current?.velocityDecay(0.28).alpha(0.92).restart();
 
       if (!drag.moved) {
         if (drag.node.kind === "artist" && drag.node.artist) {
@@ -465,8 +461,8 @@ export function CryptoBubblesHome() {
       <div
         ref={canvasRef}
         className={cn(
-          "relative min-h-0 flex-1 touch-none overflow-hidden bg-background",
-          draggedId ? "cursor-grabbing" : "cursor-grab",
+          "relative min-h-0 flex-1 touch-none bg-background",
+          freeBubbleMotion ? "cursor-grabbing overflow-visible" : "cursor-grab overflow-hidden",
         )}
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={handleCanvasPointerMove}

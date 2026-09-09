@@ -222,11 +222,11 @@ function resolveBubbleOverlaps(nodes: BubbleNode[], width: number, height: numbe
     }
 
     for (const node of nodes) {
+      if (node.fx != null && node.fy != null) continue;
+      if ((node.springStrength ?? 0) > 0) continue;
       const clamped = clampBubbleCenter(node.x, node.y, node.r, width, height);
       node.x = clamped.x;
       node.y = clamped.y;
-      if (node.fx != null) node.fx = clamped.x;
-      if (node.fy != null) node.fy = clamped.y;
     }
   }
 }
@@ -246,11 +246,11 @@ export function clampBubbleCenter(
 
 function clampBubbleBounds(nodes: BubbleNode[], width: number, height: number): void {
   for (const node of nodes) {
+    if (node.fx != null && node.fy != null) continue;
+    if ((node.springStrength ?? 0) > 0) continue;
     const clamped = clampBubbleCenter(node.x, node.y, node.r, width, height);
     node.x = clamped.x;
     node.y = clamped.y;
-    if (node.fx != null) node.fx = clamped.x;
-    if (node.fy != null) node.fy = clamped.y;
   }
 }
 
@@ -284,31 +284,22 @@ export function findBubbleAtPoint(
   return null;
 }
 
-export function pinBubbleForDrag(
-  node: BubbleNode,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): void {
+export function pinBubbleForDrag(node: BubbleNode, x: number, y: number): void {
   clearBubbleSpring(node);
-  const clamped = clampBubbleCenter(x, y, node.r, width, height);
-  node.fx = clamped.x;
-  node.fy = clamped.y;
-  node.x = clamped.x;
-  node.y = clamped.y;
+  node.fx = x;
+  node.fy = y;
+  node.x = x;
+  node.y = y;
   node.vx = 0;
   node.vy = 0;
 }
 
 export function releaseBubbleFromDrag(
   node: BubbleNode,
-  anchorX: number,
-  anchorY: number,
   width: number,
   height: number,
 ): void {
-  startBubbleSpring(node, anchorX, anchorY, width / 2, height / 2);
+  startBubbleSpring(node, node.x, node.y, width / 2, height / 2);
 }
 
 export type BubbleForceSimulation = Simulation<BubbleNode, undefined>;

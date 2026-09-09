@@ -11,8 +11,8 @@ import {
 import {
   ARTIST_HIGHLIGHT_RING,
   ARTIST_RING,
-  ARTIST_GLOW,
-  ARTIST_HIGHLIGHT_GLOW,
+  TOKEN_RING_DOWN,
+  TOKEN_RING_UP,
 } from "@/lib/bubbles/theme";
 import { cn, percentColor } from "@/lib/utils";
 
@@ -111,34 +111,28 @@ export function MarketBubbleCanvas({
                 d={path}
                 fill={`url(#bubble-grad-${node.id})`}
                 stroke={highlighted ? ARTIST_HIGHLIGHT_RING : ARTIST_RING}
-                strokeWidth={highlighted ? 1.25 : 0.75}
+                strokeWidth={highlighted ? 2 : 1.5}
                 strokeLinejoin="round"
+                strokeLinecap="round"
+                paintOrder="stroke fill"
                 vectorEffect="non-scaling-stroke"
-                style={{
-                  filter: highlighted
-                    ? `drop-shadow(0 0 14px ${ARTIST_HIGHLIGHT_GLOW})`
-                    : `drop-shadow(0 0 10px ${ARTIST_GLOW})`,
-                }}
               />
             );
           }
 
           const positive = node.changePct >= 0;
-          const glow = positive ? "rgba(34,197,94,0.45)" : "rgba(244,63,94,0.45)";
-          const ring = positive ? "rgba(74,222,128,0.55)" : "rgba(251,113,133,0.55)";
 
           return (
             <path
               key={`shape-${node.id}`}
               d={path}
               fill={`url(#bubble-grad-${node.id})`}
-              stroke={ring}
-              strokeWidth={0.75}
+              stroke={positive ? TOKEN_RING_UP : TOKEN_RING_DOWN}
+              strokeWidth={1.5}
               strokeLinejoin="round"
+              strokeLinecap="round"
+              paintOrder="stroke fill"
               vectorEffect="non-scaling-stroke"
-              style={{
-                filter: `drop-shadow(0 0 12px ${glow})`,
-              }}
             />
           );
         })}

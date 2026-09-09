@@ -1,12 +1,15 @@
 /** Shared market / artist bubble visuals — neutral grey glass style. */
 
-export const ARTIST_RING = "rgba(161,161,170,0.5)";
+export const ARTIST_RING = "#a1a1aa";
 export const ARTIST_GLOW = "rgba(113,113,122,0.32)";
 export const ARTIST_FILL =
   "radial-gradient(circle at 32% 26%, rgba(212,212,216,0.22), rgba(39,39,42,0.92) 68%, rgba(24,24,27,0.98) 100%)";
 
-export const ARTIST_HIGHLIGHT_RING = "rgba(228,228,231,0.75)";
+export const ARTIST_HIGHLIGHT_RING = "#e4e4e7";
 export const ARTIST_HIGHLIGHT_GLOW = "rgba(161,161,170,0.45)";
+
+export const TOKEN_RING_UP = "#4ade80";
+export const TOKEN_RING_DOWN = "#fb7185";
 
 export function artistBubbleShadow(highlighted = false): string {
   if (highlighted) {

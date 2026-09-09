@@ -6,9 +6,10 @@ const SURFACE_GAP = 5;
 const WALL_PAD = 14;
 const ELASTIC_BLEND = 0.34;
 const ELASTIC_BLEND_DRAG = 0.52;
-const SPRING_STOP_DIST = 6;
+const SPRING_STOP_DIST = 8;
 const SPRING_STOP_STRENGTH = 0.03;
-const SPRING_DURATION = 1.15;
+const SPRING_DURATION = 0.95;
+const SPRING_MAX_SPEED = 72;
 const MIN_RADIUS_RATIO = 0.72;
 const MAX_RADIUS_RATIO = 1.14;
 
@@ -45,14 +46,13 @@ export function startBubbleSpring(
   node.springStrength = 1;
   node.springElapsed = 0;
 
-  const targetX = anchorX * 0.55 + centerX * 0.45;
-  const targetY = anchorY * 0.55 + centerY * 0.45;
-  const dx = targetX - node.x;
-  const dy = targetY - node.y;
+  const dx = centerX - node.x;
+  const dy = centerY - node.y;
   const dist = Math.hypot(dx, dy) || 1;
+  const speed = Math.min(SPRING_MAX_SPEED, 8 + dist * 0.12);
 
-  node.vx = (dx / dist) * Math.min(dist * 0.2, 14);
-  node.vy = (dy / dist) * Math.min(dist * 0.2, 14);
+  node.vx = (dx / dist) * speed;
+  node.vy = (dy / dist) * speed;
 }
 
 function wallRadiusAtAngle(
@@ -310,10 +310,8 @@ export function createBubbleSpringForce(dimensions: { width: number; height: num
       const progress = Math.min(1, node.springElapsed / SPRING_DURATION);
       const eased = easeOutCubic(progress);
 
-      const goalX = node.anchorX * (1 - eased) + centerX * eased;
-      const goalY = node.anchorY * (1 - eased) + centerY * eased;
-      const dx = goalX - node.x;
-      const dy = goalY - node.y;
+      const dx = centerX - node.x;
+      const dy = centerY - node.y;
       const dist = Math.hypot(dx, dy);
 
       if (progress >= 1 && dist < SPRING_STOP_DIST) {
@@ -321,11 +319,15 @@ export function createBubbleSpringForce(dimensions: { width: number; height: num
         continue;
       }
 
-      const pull = (0.07 * (1 - eased * 0.9) + 0.012) * node.springStrength * Math.max(alpha, 0.3);
+      const distanceBoost = Math.min(2.8, 1 + dist / 280);
+      const pull =
+        (0.11 * distanceBoost * (1 - eased * 0.35) + 0.018) *
+        node.springStrength *
+        Math.max(alpha, 0.35);
       node.vx += dx * pull;
       node.vy += dy * pull;
 
-      const drag = 0.01 + eased * 0.06;
+      const drag = 0.008 + eased * 0.04;
       node.vx *= 1 - drag;
       node.vy *= 1 - drag;
     }
