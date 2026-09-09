@@ -9,9 +9,16 @@ interface MarketModeBannerProps {
   mode: "hoard" | "chart";
   compact?: boolean;
   className?: string;
+  /** When false, badge reads as trader-facing instead of fan-safe. */
+  fanAudience?: boolean;
 }
 
-export function MarketModeBanner({ mode, compact = false, className }: MarketModeBannerProps) {
+export function MarketModeBanner({
+  mode,
+  compact = false,
+  className,
+  fanAudience = true,
+}: MarketModeBannerProps) {
   const copy = MARKET_MODE_COPY[mode];
   const Icon = mode === "hoard" ? Layers : LineChart;
 
@@ -39,7 +46,7 @@ export function MarketModeBanner({ mode, compact = false, className }: MarketMod
             <h3 className="text-sm font-semibold text-zinc-100">{copy.title}</h3>
             <span className="inline-flex items-center gap-1 rounded-full bg-zinc-800/80 px-2 py-0.5 text-[10px] uppercase tracking-wide text-zinc-400">
               <Shield className="h-3 w-3" />
-              Fan-safe
+              {fanAudience ? "Fan-safe" : "Two lanes"}
             </span>
           </div>
           <p className="mt-1 text-xs text-zinc-400">{copy.subtitle}</p>

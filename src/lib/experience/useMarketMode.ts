@@ -8,9 +8,13 @@ import {
   type MarketMode,
 } from "@/lib/experience/market-modes";
 
-export function useMarketMode(initialLane?: string | null) {
-  const [mode, setModeState] = useState<MarketMode>("hoard");
-  const [chartUnlocked, setChartUnlocked] = useState(false);
+export function useMarketMode(
+  initialLane?: string | null,
+  options?: { preferChart?: boolean; chartUnlockedByDefault?: boolean },
+) {
+  const preferChart = options?.preferChart ?? false;
+  const [mode, setModeState] = useState<MarketMode>(preferChart ? "chart" : "hoard");
+  const [chartUnlocked, setChartUnlocked] = useState(options?.chartUnlockedByDefault ?? false);
 
   useEffect(() => {
     if (initialLane === "stack" || initialLane === "hoard") {
@@ -20,10 +24,12 @@ export function useMarketMode(initialLane?: string | null) {
       saveMarketMode("chart");
       setModeState("chart");
     } else {
-      setModeState(loadMarketMode());
+      setModeState(loadMarketMode({ preferChart }));
     }
-    setChartUnlocked(isChartMarketUnlocked());
-  }, [initialLane]);
+    setChartUnlocked(
+      (options?.chartUnlockedByDefault ?? false) || isChartMarketUnlocked(),
+    );
+  }, [initialLane, preferChart, options?.chartUnlockedByDefault]);
 
   const setMode = useCallback((next: MarketMode) => {
     saveMarketMode(next);

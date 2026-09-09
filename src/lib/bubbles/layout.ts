@@ -12,17 +12,20 @@ import type { ArtistBubbleFilter } from "@/lib/bubbles/filters";
 import { artistBubbleSizeValue } from "@/lib/bubbles/filters";
 import { getBubbleChange, radiusFromRange, type BubbleTimeframe } from "./metrics";
 import {
-  BUBBLE_RENDER_EDGE_PAD,
   clearBubbleSpring,
   createBubbleSpringForce,
   createSoftBodyState,
   createWarpRadii,
-  MAX_RADIUS_RATIO,
   startBubbleSpring,
   updateBubbleElasticWarps,
 } from "./soft-body";
+import {
+  resolveSquarePlayfield,
+  toLocalPlayfield,
+  type BubblePlayfield,
+} from "./playfield";
 
-const simulationDimensions = { width: 0, height: 0 };
+let simulationField: BubblePlayfield = resolveSquarePlayfield(0, 0);
 
 export interface BubbleNode {
   id: string;
@@ -66,6 +69,13 @@ function radiusForValue(value: number, minValue: number, maxValue: number): numb
   return radiusFromRange(value, minValue, maxValue, MIN_RADIUS, MAX_RADIUS);
 }
 
+export function resolveBubblePlayfield(
+  canvasWidth: number,
+  canvasHeight: number,
+): BubblePlayfield {
+  return toLocalPlayfield(resolveSquarePlayfield(canvasWidth, canvasHeight));
+}
+
 export function packBubbleNodes(
   tokens: TokenRow[],
   width: number,
@@ -73,12 +83,13 @@ export function packBubbleNodes(
   sizeValue: (token: TokenRow) => number,
   timeframe: BubbleTimeframe,
 ): BubbleNode[] {
-  if (width <= 0 || height <= 0 || tokens.length === 0) return [];
+  const field = resolveBubblePlayfield(width, height);
+  if (field.width <= 0 || field.height <= 0 || tokens.length === 0) return [];
 
   const values = tokens.map(sizeValue);
   const { min, max } = sizeStats(values);
-  const cx = width / 2;
-  const cy = height / 2;
+  const cx = field.centerX;
+  const cy = field.centerY;
 
   const sorted = [...tokens].sort((a, b) => sizeValue(b) - sizeValue(a));
   const nodes: BubbleNode[] = [];
@@ -94,7 +105,12 @@ export function packBubbleNodes(
       const x = cx + Math.cos(angle) * dist;
       const y = cy + Math.sin(angle) * dist;
 
-      if (x - r < padding || x + r > width - padding || y - r < padding || y + r > height - padding) {
+      if (
+        x - r < field.left + padding ||
+        x + r > field.right - padding ||
+        y - r < field.top + padding ||
+        y + r > field.bottom - padding
+      ) {
         continue;
       }
 
@@ -127,12 +143,13 @@ export function packArtistBubbleNodes(
   existing: BubbleNode[],
   sizeBy: ArtistBubbleFilter = "monthlyListeners",
 ): BubbleNode[] {
-  if (width <= 0 || height <= 0 || artists.length === 0) return [];
+  const field = resolveBubblePlayfield(width, height);
+  if (field.width <= 0 || field.height <= 0 || artists.length === 0) return [];
 
   const values = artists.map((artist) => artistBubbleSizeValue(artist, sizeBy));
   const { min, max } = sizeStats(values);
-  const cx = width / 2;
-  const cy = height / 2;
+  const cx = field.centerX;
+  const cy = field.centerY;
   const nodes: BubbleNode[] = [];
 
   const sorted = [...artists].sort(
@@ -150,7 +167,12 @@ export function packArtistBubbleNodes(
       const x = cx + Math.cos(angle) * dist;
       const y = cy + Math.sin(angle) * dist;
 
-      if (x - r < padding || x + r > width - padding || y - r < padding || y + r > height - padding) {
+      if (
+        x - r < field.left + padding ||
+        x + r > field.right - padding ||
+        y - r < field.top + padding ||
+        y + r > field.bottom - padding
+      ) {
         continue;
       }
 
@@ -177,15 +199,14 @@ export function packArtistBubbleNodes(
   return nodes;
 }
 
-const BOUNDARY_PADDING = 10;
 const SURFACE_GAP = 5;
 
 function edgeInset(r: number): number {
-  return BOUNDARY_PADDING + BUBBLE_RENDER_EDGE_PAD + r * (MAX_RADIUS_RATIO - 1);
+  return r * 0.82;
 }
 
 /** Push overlapping bubbles apart — solid boundaries, zero penetration. */
-function resolveBubbleOverlaps(nodes: BubbleNode[], width: number, height: number): void {
+function resolveBubbleOverlaps(nodes: BubbleNode[], field: BubblePlayfield): void {
   for (let pass = 0; pass < 10; pass += 1) {
     for (let i = 0; i < nodes.length; i += 1) {
       for (let j = i + 1; j < nodes.length; j += 1) {
@@ -233,7 +254,7 @@ function resolveBubbleOverlaps(nodes: BubbleNode[], width: number, height: numbe
     for (const node of nodes) {
       if (node.fx != null && node.fy != null) continue;
       if ((node.springStrength ?? 0) > 0) continue;
-      const clamped = clampBubbleCenter(node.x, node.y, node.r, width, height);
+      const clamped = clampBubbleCenter(node.x, node.y, node.r, field);
       node.x = clamped.x;
       node.y = clamped.y;
     }
@@ -244,23 +265,46 @@ export function clampBubbleCenter(
   x: number,
   y: number,
   r: number,
-  width: number,
-  height: number,
+  field: BubblePlayfield,
 ): { x: number; y: number } {
   const inset = edgeInset(r);
   return {
-    x: Math.max(inset, Math.min(width - inset, x)),
-    y: Math.max(inset, Math.min(height - inset, y)),
+    x: Math.max(field.left + inset, Math.min(field.right - inset, x)),
+    y: Math.max(field.top + inset, Math.min(field.bottom - inset, y)),
   };
 }
 
-function clampBubbleBounds(nodes: BubbleNode[], width: number, height: number): void {
+function clampBubbleBounds(nodes: BubbleNode[], field: BubblePlayfield): void {
   for (const node of nodes) {
     if (node.fx != null && node.fy != null) continue;
     if ((node.springStrength ?? 0) > 0) continue;
-    const clamped = clampBubbleCenter(node.x, node.y, node.r, width, height);
+    const clamped = clampBubbleCenter(node.x, node.y, node.r, field);
     node.x = clamped.x;
     node.y = clamped.y;
+  }
+}
+
+function pushBubbleOffWalls(node: BubbleNode, field: BubblePlayfield): void {
+  const inset = edgeInset(node.r);
+  const minX = field.left + inset;
+  const maxX = field.right - inset;
+  const minY = field.top + inset;
+  const maxY = field.bottom - inset;
+
+  if (node.x < minX) {
+    node.x = minX;
+    node.vx = Math.abs(node.vx) * 0.35;
+  } else if (node.x > maxX) {
+    node.x = maxX;
+    node.vx = -Math.abs(node.vx) * 0.35;
+  }
+
+  if (node.y < minY) {
+    node.y = minY;
+    node.vy = Math.abs(node.vy) * 0.35;
+  } else if (node.y > maxY) {
+    node.y = maxY;
+    node.vy = -Math.abs(node.vy) * 0.35;
   }
 }
 
@@ -304,12 +348,8 @@ export function pinBubbleForDrag(node: BubbleNode, x: number, y: number): void {
   node.vy = 0;
 }
 
-export function releaseBubbleFromDrag(
-  node: BubbleNode,
-  width: number,
-  height: number,
-): void {
-  startBubbleSpring(node, node.x, node.y, width / 2, height / 2);
+export function releaseBubbleFromDrag(node: BubbleNode, field: BubblePlayfield): void {
+  startBubbleSpring(node, node.x, node.y, field.centerX, field.centerY);
 }
 
 export type BubbleForceSimulation = Simulation<BubbleNode, undefined>;
@@ -319,10 +359,9 @@ export function createBubbleForceSimulation(
   width: number,
   height: number,
 ): BubbleForceSimulation {
-  simulationDimensions.width = width;
-  simulationDimensions.height = height;
-  const cx = width / 2;
-  const cy = height / 2;
+  simulationField = resolveBubblePlayfield(width, height);
+  const cx = simulationField.centerX;
+  const cy = simulationField.centerY;
 
   return forceSimulation(nodes)
     .force(
@@ -335,7 +374,7 @@ export function createBubbleForceSimulation(
     .force("center", forceCenter(cx, cy).strength(0.035))
     .force("x", forceX(cx).strength(0.016))
     .force("y", forceY(cy).strength(0.016))
-    .force("spring", createBubbleSpringForce(simulationDimensions))
+    .force("spring", createBubbleSpringForce(simulationField))
     .velocityDecay(0.34)
     .alphaMin(0.014)
     .alphaTarget(0.028);
@@ -346,13 +385,13 @@ export function configureBubbleForceSimulation(
   width: number,
   height: number,
 ): void {
-  simulationDimensions.width = width;
-  simulationDimensions.height = height;
-  const cx = width / 2;
-  const cy = height / 2;
+  simulationField = resolveBubblePlayfield(width, height);
+  const cx = simulationField.centerX;
+  const cy = simulationField.centerY;
   simulation.force("center", forceCenter(cx, cy).strength(0.045));
   simulation.force("x", forceX(cx).strength(0.022));
   simulation.force("y", forceY(cy).strength(0.022));
+  simulation.force("spring", createBubbleSpringForce(simulationField));
 }
 
 export function setBubbleForceNodes(
@@ -371,11 +410,21 @@ export function tickBubbleForceSimulation(
   width: number,
   height: number,
 ): void {
+  const field = resolveBubblePlayfield(width, height);
+  simulationField = field;
   simulation.tick();
-  resolveBubbleOverlaps(simulation.nodes(), width, height);
-  clampBubbleBounds(simulation.nodes(), width, height);
-  updateBubbleElasticWarps(simulation.nodes(), width, height);
-  resolveBubbleOverlaps(simulation.nodes(), width, height);
+
+  const nodes = simulation.nodes();
+  for (const node of nodes) {
+    if (node.fx == null && node.fy == null) {
+      pushBubbleOffWalls(node, field);
+    }
+  }
+
+  resolveBubbleOverlaps(nodes, field);
+  clampBubbleBounds(nodes, field);
+  updateBubbleElasticWarps(nodes, field);
+  resolveBubbleOverlaps(nodes, field);
 }
 
 /** @deprecated Use createBubbleForceSimulation + tickBubbleForceSimulation */

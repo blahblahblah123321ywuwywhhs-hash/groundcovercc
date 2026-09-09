@@ -6,10 +6,13 @@ export const MARKET_MODE_KEY = "groundcover-market-mode-v1";
 export const FAN_CHART_UNLOCK_KEY = "groundcover-fan-chart-unlock-v1";
 export const FAN_PRACTICE_TRADE_KEY = "groundcover-fan-practice-trade-v1";
 
-export function loadMarketMode(): MarketMode {
-  if (typeof window === "undefined") return "hoard";
+export function loadMarketMode(options?: { preferChart?: boolean }): MarketMode {
+  if (typeof window === "undefined") {
+    return options?.preferChart ? "chart" : "hoard";
+  }
   const stored = window.localStorage.getItem(MARKET_MODE_KEY);
-  return stored === "chart" ? "chart" : "hoard";
+  if (stored === "chart" || stored === "hoard") return stored;
+  return options?.preferChart ? "chart" : "hoard";
 }
 
 export function saveMarketMode(mode: MarketMode): void {

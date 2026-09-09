@@ -14,6 +14,7 @@ import {
   packBubbleNodes,
   pinBubbleForDrag,
   releaseBubbleFromDrag,
+  resolveBubblePlayfield,
   setBubbleForceNodes,
   tickBubbleForceSimulation,
   type BubbleForceSimulation,
@@ -55,6 +56,7 @@ export function CryptoBubblesHome() {
   const searchParams = useSearchParams();
   const highlightArtistId = searchParams.get("highlightArtist");
   const { isDesktopWeb, isFanSimple } = useExperience();
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodesRef = useRef<BubbleNode[]>([]);
   const simulationRef = useRef<BubbleForceSimulation | null>(null);
@@ -92,7 +94,11 @@ export function CryptoBubblesHome() {
   const [coinFilter, setCoinFilter] = useState<CoinBubbleFilter>("marketCap");
   const [artistFilter, setArtistFilter] = useState<ArtistBubbleFilter>("monthlyListeners");
   const [bubbleCount, setBubbleCount] = useState<BubbleCountFilter>("12");
-  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const canvasSize = {
+    width: Math.min(containerSize.width, containerSize.height),
+    height: Math.min(containerSize.width, containerSize.height),
+  };
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [, setTick] = useState(0);
 
@@ -133,12 +139,12 @@ export function CryptoBubblesHome() {
   }, [loadTokens]);
 
   useEffect(() => {
-    const element = canvasRef.current;
+    const element = containerRef.current;
     if (!element) return;
 
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setCanvasSize({ width, height });
+      setContainerSize({ width, height });
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -252,6 +258,18 @@ export function CryptoBubblesHome() {
     };
   }, []);
 
+  const clampDragPoint = useCallback(
+    (node: BubbleNode, x: number, y: number) => {
+      const field = resolveBubblePlayfield(canvasSize.width, canvasSize.height);
+      const inset = node.r * 0.18;
+      return {
+        x: Math.max(field.left + inset, Math.min(field.right - inset, x)),
+        y: Math.max(field.top + inset, Math.min(field.bottom - inset, y)),
+      };
+    },
+    [canvasSize.height, canvasSize.width],
+  );
+
   const openArtist = useCallback(
     (artist: NonNullable<BubbleNode["artist"]>) => {
       router.push(artistRoutePath(artist));
@@ -277,21 +295,22 @@ export function CryptoBubblesHome() {
 
       event.preventDefault();
       event.currentTarget.setPointerCapture(event.pointerId);
-      pinBubbleForDrag(node, point.x, point.y);
+      const clamped = clampDragPoint(node, point.x, point.y);
+      pinBubbleForDrag(node, clamped.x, clamped.y);
       simulationRef.current?.alpha(0.55).restart();
       dragRef.current = {
         pointerId: event.pointerId,
         node,
         startX: event.clientX,
         startY: event.clientY,
-        anchorX: node.x,
-        anchorY: node.y,
+        anchorX: clamped.x,
+        anchorY: clamped.y,
         moved: false,
       };
       setDraggedId(node.id);
       setTick((value) => value + 1);
     },
-    [canvasSize.height, canvasSize.width, getCanvasPoint],
+    [canvasSize.height, canvasSize.width, clampDragPoint, getCanvasPoint],
   );
 
   const handleCanvasPointerMove = useCallback(
@@ -310,11 +329,12 @@ export function CryptoBubblesHome() {
         drag.moved = true;
       }
 
-      pinBubbleForDrag(drag.node, point.x, point.y);
+      const clamped = clampDragPoint(drag.node, point.x, point.y);
+      pinBubbleForDrag(drag.node, clamped.x, clamped.y);
       simulationRef.current?.alpha(0.45).restart();
       setTick((value) => value + 1);
     },
-    [canvasSize.height, canvasSize.width, getCanvasPoint],
+    [canvasSize.height, canvasSize.width, clampDragPoint, getCanvasPoint],
   );
 
   const finishCanvasPointer = useCallback(
@@ -326,7 +346,10 @@ export function CryptoBubblesHome() {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
 
-      releaseBubbleFromDrag(drag.node, canvasSize.width, canvasSize.height);
+      releaseBubbleFromDrag(
+        drag.node,
+        resolveBubblePlayfield(canvasSize.width, canvasSize.height),
+      );
       simulationRef.current?.velocityDecay(0.28).alpha(0.92).restart();
 
       if (!drag.moved) {
@@ -448,7 +471,7 @@ export function CryptoBubblesHome() {
         </div>
       </div>
 
-      {isFanSimple && <HoardMarketIntroBanner />}
+      <HoardMarketIntroBanner />
       {isFanSimple && <FeaturedArtistSpotlight token={spotlightToken} />}
       {isFanSimple && <PracticeModeCard />}
 
@@ -459,35 +482,45 @@ export function CryptoBubblesHome() {
       )}
 
       <div
-        ref={canvasRef}
-        className={cn(
-          "relative min-h-0 flex-1 touch-none overflow-visible bg-background px-4 py-3 sm:px-5 sm:py-4",
-          freeBubbleMotion ? "cursor-grabbing" : "cursor-grab",
-        )}
-        onPointerDown={handleCanvasPointerDown}
-        onPointerMove={handleCanvasPointerMove}
-        onPointerUp={finishCanvasPointer}
-        onPointerCancel={finishCanvasPointer}
+        ref={containerRef}
+        className="relative flex min-h-0 flex-1 items-center justify-center touch-none px-4 py-3 sm:px-5 sm:py-4"
       >
-        {(loading || artistsLoading) && nodes.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-zinc-500">
-            Loading market…
-          </div>
-        ) : showEmpty ? (
-          <div className="flex h-full items-center justify-center text-sm text-zinc-500">
-            No coins or artists match these filters.
-          </div>
-        ) : (
-          <MarketBubbleCanvas
-            nodes={nodes}
-            width={canvasSize.width}
-            height={canvasSize.height}
-            draggedId={draggedId}
-            artistFilter={artistFilter}
-            highlightArtistId={highlightArtistId}
-            resolveArtistId={resolveArtistRouteId}
-          />
-        )}
+        <div
+          ref={canvasRef}
+          className={cn(
+            "relative aspect-square max-h-full max-w-full overflow-hidden bg-background",
+            freeBubbleMotion ? "cursor-grabbing" : "cursor-grab",
+          )}
+          style={
+            canvasSize.width > 0
+              ? { width: canvasSize.width, height: canvasSize.height }
+              : undefined
+          }
+          onPointerDown={handleCanvasPointerDown}
+          onPointerMove={handleCanvasPointerMove}
+          onPointerUp={finishCanvasPointer}
+          onPointerCancel={finishCanvasPointer}
+        >
+          {(loading || artistsLoading) && nodes.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-sm text-zinc-500">
+              Loading market…
+            </div>
+          ) : showEmpty ? (
+            <div className="flex h-full items-center justify-center text-sm text-zinc-500">
+              No coins or artists match these filters.
+            </div>
+          ) : canvasSize.width > 0 ? (
+            <MarketBubbleCanvas
+              nodes={nodes}
+              width={canvasSize.width}
+              height={canvasSize.height}
+              draggedId={draggedId}
+              artistFilter={artistFilter}
+              highlightArtistId={highlightArtistId}
+              resolveArtistId={resolveArtistRouteId}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );

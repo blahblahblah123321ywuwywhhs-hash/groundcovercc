@@ -1,19 +1,18 @@
 import type { BubbleNode } from "@/lib/bubbles/layout";
+import type { BubblePlayfield } from "@/lib/bubbles/playfield";
 
 export const WARP_RADIUS_SAMPLES = 96;
-export const MAX_RADIUS_RATIO = 1.14;
-/** Extra inset so warped outlines + stroke stay inside the viewport. */
-export const BUBBLE_RENDER_EDGE_PAD = 18;
-const CONTACT_RANGE = 10;
-const SURFACE_GAP = 5;
-const WALL_PAD = 14;
-const ELASTIC_BLEND = 0.34;
-const ELASTIC_BLEND_DRAG = 0.52;
+export const MAX_RADIUS_RATIO = 1.12;
+export const BUBBLE_RENDER_EDGE_PAD = 2;
+const CONTACT_RANGE = 12;
+const SURFACE_GAP = 4;
+const ELASTIC_BLEND = 0.36;
+const ELASTIC_BLEND_DRAG = 0.58;
 const SPRING_STOP_DIST = 8;
 const SPRING_STOP_STRENGTH = 0.03;
 const SPRING_DURATION = 0.95;
 const SPRING_MAX_SPEED = 72;
-const MIN_RADIUS_RATIO = 0.72;
+const MIN_RADIUS_RATIO = 0.06;
 
 export function createSoftBodyState() {
   return {
@@ -63,19 +62,38 @@ export function startBubbleSpring(
 function wallRadiusAtAngle(
   node: BubbleNode,
   angle: number,
-  width: number,
-  height: number,
+  field: BubblePlayfield,
 ): number {
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   let minDist = Number.POSITIVE_INFINITY;
 
-  if (cos > 0.001) minDist = Math.min(minDist, (width - WALL_PAD - node.x) / cos);
-  if (cos < -0.001) minDist = Math.min(minDist, (node.x - WALL_PAD) / -cos);
-  if (sin > 0.001) minDist = Math.min(minDist, (height - WALL_PAD - node.y) / sin);
-  if (sin < -0.001) minDist = Math.min(minDist, (node.y - WALL_PAD) / -sin);
+  if (cos > 0.001) minDist = Math.min(minDist, (field.right - node.x) / cos);
+  if (cos < -0.001) minDist = Math.min(minDist, (node.x - field.left) / -cos);
+  if (sin > 0.001) minDist = Math.min(minDist, (field.bottom - node.y) / sin);
+  if (sin < -0.001) minDist = Math.min(minDist, (node.y - field.top) / -sin);
 
   return minDist;
+}
+
+function nearestWallPressure(
+  node: BubbleNode,
+  field: BubblePlayfield,
+): { normalAngle: number; pressure: number } {
+  const distLeft = node.x - field.left;
+  const distRight = field.right - node.x;
+  const distTop = node.y - field.top;
+  const distBottom = field.bottom - node.y;
+  const minDist = Math.min(distLeft, distRight, distTop, distBottom);
+
+  let normalAngle = 0;
+  if (minDist === distLeft) normalAngle = Math.PI;
+  else if (minDist === distRight) normalAngle = 0;
+  else if (minDist === distTop) normalAngle = -Math.PI / 2;
+  else normalAngle = Math.PI / 2;
+
+  const pressure = Math.min(1, Math.max(0, (node.r - minDist + 6) / (node.r * 0.72)));
+  return { normalAngle, pressure };
 }
 
 function rayCircleLimit(
@@ -118,8 +136,7 @@ function targetRadiusAtAngle(
   node: BubbleNode,
   angle: number,
   nodes: BubbleNode[],
-  width: number,
-  height: number,
+  field: BubblePlayfield,
 ): number {
   let squash = 0;
   let bulgeX = 0;
@@ -150,11 +167,26 @@ function targetRadiusAtAngle(
     }
   }
 
-  const wallDist = wallRadiusAtAngle(node, angle, width, height);
-  if (wallDist < node.r + CONTACT_RANGE) {
-    const wallPressure = Math.min(1, (node.r + CONTACT_RANGE - wallDist) / (node.r * 0.38));
-    if (wallDist <= node.r + SURFACE_GAP) {
-      squash = Math.max(squash, wallPressure * 0.46);
+  const wallDist = wallRadiusAtAngle(node, angle, field);
+  const wallCap = Math.max(0.35, wallDist - 0.5);
+  const wallInfo = nearestWallPressure(node, field);
+
+  if (wallInfo.pressure > 0.01) {
+    const facingWall = Math.max(0, Math.cos(angle - wallInfo.normalAngle));
+    if (facingWall > 0.02) {
+      const flatness = facingWall ** 2.4;
+      squash = Math.max(squash, wallInfo.pressure * flatness * 0.98);
+      const flatRadius = wallCap * flatness + node.r * (1 - flatness) * (1 - squash);
+      return Math.max(node.r * MIN_RADIUS_RATIO, Math.min(flatRadius, wallCap));
+    }
+
+    const awayFromWall = Math.max(0, -Math.cos(angle - wallInfo.normalAngle));
+    if (awayFromWall > 0.35 && wallInfo.pressure > 0.12) {
+      const bulge = (awayFromWall - 0.35) * wallInfo.pressure * 0.1;
+      return Math.min(
+        node.r * MAX_RADIUS_RATIO,
+        Math.max(node.r * MIN_RADIUS_RATIO, node.r * (1 - squash) + node.r * bulge),
+      );
     }
   }
 
@@ -173,11 +205,7 @@ function targetRadiusAtAngle(
     radius = Math.min(radius, neighborLimit);
   }
 
-  if (wallDist < node.r + SURFACE_GAP) {
-    radius = Math.min(radius, Math.max(node.r * MIN_RADIUS_RATIO, wallDist - SURFACE_GAP));
-  }
-
-  return Math.max(node.r * MIN_RADIUS_RATIO, radius);
+  return Math.max(node.r * MIN_RADIUS_RATIO, Math.min(radius, wallCap));
 }
 
 function smoothRadiiInPlace(radii: Float32Array, passes = 4): void {
@@ -237,15 +265,18 @@ function organicFlowOffset(
   sampleIndex: number,
   time: number,
   contactPressure: number,
+  wallPressure: number,
 ): number {
+  if (wallPressure > 0.2) return 0;
+
   const phase = node.warpPhase ?? 0;
   const drift = node.warpDrift ?? 0.8;
   const noise = node.warpNoise ?? 0;
   const wobble =
-    Math.sin(angle * 2.6 + phase + time * drift * 0.62 + noise * 0.01) * 0.028 +
-    Math.sin(angle * 4.1 - phase * 1.35 + time * 0.34 + sampleIndex * 0.09) * 0.016 +
-    Math.cos(angle * 6.4 + phase * 0.7 - time * 0.21 + noise * 0.017) * 0.009;
-  const pressureBoost = 0.45 + Math.min(1, contactPressure) * 0.85;
+    Math.sin(angle * 2.6 + phase + time * drift * 0.62 + noise * 0.01) * 0.018 +
+    Math.sin(angle * 4.1 - phase * 1.35 + time * 0.34 + sampleIndex * 0.09) * 0.01 +
+    Math.cos(angle * 6.4 + phase * 0.7 - time * 0.21 + noise * 0.017) * 0.006;
+  const pressureBoost = 0.35 + Math.min(1, contactPressure) * 0.65;
   return node.r * wobble * pressureBoost;
 }
 
@@ -272,8 +303,7 @@ function contactPressureAtAngle(node: BubbleNode, angle: number, nodes: BubbleNo
 
 export function updateBubbleElasticWarps(
   nodes: BubbleNode[],
-  width: number,
-  height: number,
+  field: BubblePlayfield,
 ): void {
   const anyDragged = nodes.some((node) => node.fx != null);
   const blend = anyDragged ? ELASTIC_BLEND_DRAG : ELASTIC_BLEND;
@@ -287,12 +317,13 @@ export function updateBubbleElasticWarps(
 
     const dragBlend = node.fx != null ? ELASTIC_BLEND_DRAG : blend;
     const smoothingPasses = 2 + Math.floor((node.warpNoise ?? 0) % 3);
+    const wallInfo = nearestWallPressure(node, field);
 
     for (let index = 0; index < WARP_RADIUS_SAMPLES; index += 1) {
       const angle = (index / WARP_RADIUS_SAMPLES) * Math.PI * 2;
-      let target = targetRadiusAtAngle(node, angle, nodes, width, height);
+      let target = targetRadiusAtAngle(node, angle, nodes, field);
       const pressure = contactPressureAtAngle(node, angle, nodes);
-      target += organicFlowOffset(node, angle, index, time, pressure);
+      target += organicFlowOffset(node, angle, index, time, pressure, wallInfo.pressure);
 
       const current = node.warpRadii[index] ?? node.r;
       const sampleBlend =
@@ -300,7 +331,7 @@ export function updateBubbleElasticWarps(
       node.warpRadii[index] = current + (target - current) * sampleBlend;
     }
 
-    smoothRadiiInPlace(node.warpRadii, smoothingPasses);
+    smoothRadiiInPlace(node.warpRadii, wallInfo.pressure > 0.15 ? 2 : smoothingPasses);
   }
 }
 
@@ -348,13 +379,10 @@ function easeOutCubic(t: number): number {
   return 1 - (1 - t) ** 3;
 }
 
-export function createBubbleSpringForce(dimensions: { width: number; height: number }) {
+export function createBubbleSpringForce(field: BubblePlayfield) {
   let nodes: BubbleNode[] = [];
 
   function force(alpha: number) {
-    const centerX = dimensions.width / 2;
-    const centerY = dimensions.height / 2;
-
     for (const node of nodes) {
       if (!node.springStrength || node.anchorX == null || node.anchorY == null) continue;
 
@@ -362,8 +390,8 @@ export function createBubbleSpringForce(dimensions: { width: number; height: num
       const progress = Math.min(1, node.springElapsed / SPRING_DURATION);
       const eased = easeOutCubic(progress);
 
-      const dx = centerX - node.x;
-      const dy = centerY - node.y;
+      const dx = field.centerX - node.x;
+      const dy = field.centerY - node.y;
       const dist = Math.hypot(dx, dy);
 
       if (progress >= 1 && dist < SPRING_STOP_DIST) {

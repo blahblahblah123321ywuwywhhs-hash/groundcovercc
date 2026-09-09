@@ -2,7 +2,6 @@
 
 import type { TokenAnalytics } from "@/lib/token/analytics";
 import { buildLiquidityHealthReport } from "@/lib/token/liquidity-health";
-import { useExperience } from "@/lib/experience/useExperience";
 import { cn } from "@/lib/utils";
 
 interface HoardMetricsStripProps {
@@ -10,6 +9,7 @@ interface HoardMetricsStripProps {
   liquidityUsd: number;
   marketCapUsd: number;
   className?: string;
+  visible?: boolean;
 }
 
 export function HoardMetricsStrip({
@@ -17,11 +17,11 @@ export function HoardMetricsStrip({
   liquidityUsd,
   marketCapUsd,
   className,
+  visible = true,
 }: HoardMetricsStripProps) {
-  const { isFanSimple } = useExperience();
   const health = buildLiquidityHealthReport({ liquidityUsd, marketCapUsd });
 
-  if (!isFanSimple) return null;
+  if (!visible) return null;
 
   const metrics = [
     { label: "Holders", value: analytics.simplified.holders },

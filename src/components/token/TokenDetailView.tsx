@@ -77,7 +77,10 @@ export function TokenDetailView({
   const initialTab = searchParams.get("tab") === "send" ? "send" : "swap";
   const initialLane = searchParams.get("lane");
   const { mode: marketMode, setMode: setMarketMode, chartUnlocked, refreshUnlock } =
-    useMarketMode(initialLane);
+    useMarketMode(initialLane, {
+      preferChart: isDesktopWeb,
+      chartUnlockedByDefault: isDesktopWeb,
+    });
   const artistName = artist?.name ?? artist?.username;
   const lifecycleStatus = launch ? resolveLifecycleStatus(launch) : null;
   const swapEnabled = isSwapEnabled(launch);
@@ -94,7 +97,7 @@ export function TokenDetailView({
           : undefined;
   const showStackExchange = Boolean(launch);
   const showBuyback = launch && Boolean(launch.buybackTreasuryUnlockedAt);
-  const hoardMarketLayout = isFanSimple && marketMode === "hoard";
+  const hoardMarketLayout = marketMode === "hoard";
 
   const tradePanel = (
     <NativeTradePanel
@@ -105,13 +108,13 @@ export function TokenDetailView({
       swapDisabled={swapDisabled}
       buyDisabled={buyDisabled}
       disabledMessage={disabledMessage}
-      terminalEmbedded={isDesktopWeb}
-      marketMode={isFanSimple ? marketMode : "chart"}
+      terminalEmbedded={isDesktopWeb && marketMode === "chart"}
+      marketMode={marketMode}
     />
   );
 
   const chartPanel = (
-    <FanChartSafetyFrame mode={isFanSimple ? marketMode : "chart"} symbol={token.symbol}>
+    <FanChartSafetyFrame mode={marketMode} symbol={token.symbol}>
       <TokenChartPanel
         poolAddress={token.poolAddress}
         initialData={chart}
@@ -214,19 +217,18 @@ export function TokenDetailView({
         {artist && <TokenArtistPanel artist={artist} />}
       </div>
 
-      {isFanSimple && (
-        <>
-          <MarketModeBanner mode={marketMode} />
-          <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
-            <MarketModeToggle
-              mode={marketMode}
-              chartUnlocked={chartUnlocked}
-              onModeChange={setMarketMode}
-              onUnlock={refreshUnlock}
-            />
-          </div>
-        </>
-      )}
+      <>
+        <MarketModeBanner mode={marketMode} fanAudience={isFanSimple} />
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-4">
+          <MarketModeToggle
+            mode={marketMode}
+            chartUnlocked={chartUnlocked}
+            onModeChange={setMarketMode}
+            onUnlock={refreshUnlock}
+            showPracticeHint={isFanSimple}
+          />
+        </div>
+      </>
 
       {isFanSimple && (
         <RedDayBanner
@@ -249,6 +251,7 @@ export function TokenDetailView({
         analytics={analytics}
         liquidityUsd={token.liquidityUsd}
         marketCapUsd={token.marketCapUsd}
+        visible={marketMode === "hoard"}
       />
 
       {launch && <LifecycleBanner launch={launch} successorSymbol={successorSymbol} />}
@@ -290,13 +293,15 @@ export function TokenDetailView({
 
       <div className={isDesktopWeb ? undefined : "space-y-6"}>
         {hoardMarketLayout ? (
-          <div className="space-y-4">
-            {chartPanel}
-            {showStackExchange && launch && (
-              <StackExchangePanel mint={launch.mint} symbol={token.symbol} compact />
-            )}
-            <HoardStackLeaderboard mint={token.address} symbol={token.symbol} />
-            <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3 lg:max-w-md">
+          <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:items-start lg:gap-4 lg:space-y-0">
+            <div className="space-y-4">
+              {chartPanel}
+              {showStackExchange && launch && (
+                <StackExchangePanel mint={launch.mint} symbol={token.symbol} compact />
+              )}
+              <HoardStackLeaderboard mint={token.address} symbol={token.symbol} />
+            </div>
+            <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3 lg:sticky lg:top-4">
               {tradePanel}
             </div>
           </div>

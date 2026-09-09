@@ -15,6 +15,7 @@ interface MarketModeToggleProps {
   onModeChange: (mode: MarketMode) => void;
   onUnlock?: () => void;
   className?: string;
+  showPracticeHint?: boolean;
 }
 
 export function MarketModeToggle({
@@ -23,6 +24,7 @@ export function MarketModeToggle({
   onModeChange,
   onUnlock,
   className,
+  showPracticeHint = true,
 }: MarketModeToggleProps) {
   const tryChart = () => {
     if (chartUnlocked) {
@@ -79,7 +81,7 @@ export function MarketModeToggle({
       <p className="text-[11px] leading-relaxed text-zinc-500">
         {MARKET_MODE_COPY[mode].detail}
       </p>
-      {!chartUnlocked && (
+      {showPracticeHint && !chartUnlocked && (
         <p className="text-[11px] text-zinc-600">
           New?{" "}
           <Link href="/demo" className="text-sky-300 hover:underline">
