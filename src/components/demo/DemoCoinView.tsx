@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2, RotateCcw } from "lucide-react";
+import { FileText, Loader2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
 import { DemoDraggableTerminal } from "@/components/demo/DemoDraggableTerminal";
@@ -353,12 +353,18 @@ function DemoTokenStrip({
     <div className="shrink-0 overflow-hidden rounded-lg border border-zinc-800/40 bg-[#181818] px-2.5 py-1.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-800/60 text-[10px] font-bold text-zinc-300">
-            DM
+          <div
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400/90"
+            title="Paper trading — no real SOL"
+          >
+            <FileText className="h-3.5 w-3.5" strokeWidth={2} />
           </div>
           <h1 className="text-xs font-semibold text-zinc-100">
             {token?.name ?? "GroundCover Demo"}{" "}
             <span className="text-zinc-500">({token?.symbol ?? "DEMO"})</span>
+            <span className="ml-1.5 rounded border border-amber-500/20 bg-amber-500/10 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-amber-400/90">
+              Paper
+            </span>
           </h1>
         </div>
 

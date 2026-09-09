@@ -11,7 +11,7 @@ import {
   Palette,
   Settings,
   Shield,
-  Sparkles,
+  FileText,
   User,
 } from "lucide-react";
 import { AppearanceModeToggle } from "@/components/settings/AppearanceModeToggle";
@@ -33,7 +33,7 @@ const QUICK_LINKS = [
   { href: "/settings", hash: "history", label: "Trade history", icon: History },
   { href: "/profile/edit", label: "Edit profile", icon: User },
   { href: "/privacy", label: "Privacy", icon: Shield },
-  { href: "/demo", label: "Practice terminal", icon: Sparkles },
+  { href: "/demo", label: "Practice terminal", icon: FileText },
 ] as const;
 
 export function SidebarMoreMenu({

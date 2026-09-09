@@ -4,6 +4,7 @@ export interface SiteSocialLink {
 }
 
 export const SITE_SOCIAL_LINKS: SiteSocialLink[] = [
+  { label: "Docs", href: "#" },
   { label: "X", href: "https://x.com/groundcover" },
   { label: "Discord", href: "https://discord.gg/groundcover" },
   { label: "Telegram", href: "https://t.me/groundcover" },

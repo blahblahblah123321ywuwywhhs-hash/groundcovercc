@@ -1,10 +1,11 @@
 "use client";
 
-import { Globe, MessageCircle } from "lucide-react";
+import { FileText, Globe, MessageCircle } from "lucide-react";
 import { SITE_SOCIAL_LINKS } from "@/lib/site/social-links";
 import { cn } from "@/lib/utils";
 
 const ICONS = {
+  Docs: FileText,
   X: XIcon,
   Discord: DiscordIcon,
   Telegram: MessageCircle,
@@ -30,14 +31,16 @@ export function SiteSocialLinks({
     >
       {SITE_SOCIAL_LINKS.map(({ label, href }) => {
         const Icon = ICONS[label as keyof typeof ICONS] ?? Globe;
+        const isPlaceholder = href === "#";
         return (
           <a
             key={label}
             href={href}
-            target="_blank"
-            rel="noreferrer"
+            target={isPlaceholder ? undefined : "_blank"}
+            rel={isPlaceholder ? undefined : "noreferrer"}
             aria-label={label}
-            title={label}
+            title={isPlaceholder ? `${label} (coming soon)` : label}
+            onClick={isPlaceholder ? (event) => event.preventDefault() : undefined}
             className="flex h-7 w-7 items-center justify-center text-zinc-300 transition hover:text-zinc-200"
           >
             <Icon className="h-3.5 w-3.5" />

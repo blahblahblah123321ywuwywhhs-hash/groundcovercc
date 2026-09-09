@@ -26,9 +26,14 @@ export function SiteSocialBar({
           "fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 border-zinc-800/50 lg:relative lg:bottom-auto lg:z-auto",
         className,
       )}
-      aria-label="GroundCover social links"
+      aria-label="GroundCover footer"
     >
-      <SiteSocialLinks align="end" />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+        <SiteSocialLinks align="start" />
+        <p className="text-[10px] leading-none text-zinc-600">
+          <span aria-hidden>©</span> 2026 GroundCover<span aria-hidden>™</span>
+        </p>
+      </div>
     </footer>
   );
 }
