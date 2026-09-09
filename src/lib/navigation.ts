@@ -4,6 +4,7 @@ import {
   Megaphone,
   Music2,
   Newspaper,
+  Package,
   Rocket,
   Eye,
   FileText,
@@ -25,6 +26,7 @@ export interface NavItem {
 
 export const MAIN_NAV: NavItem[] = [
   { href: "/market", label: "Market", icon: Eye, bookmarkFont: true, pinned: true },
+  { href: "/hoarding", label: "Hoarding", icon: Package, bookmarkFont: true },
   { href: "/feed", label: "Feed", icon: Newspaper, bookmarkFont: true },
   { href: "/announcements", label: "Announcements", icon: Megaphone, bookmarkFont: true },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, bookmarkFont: true },
@@ -44,6 +46,7 @@ export const ALL_NAV_ITEMS: NavItem[] = [...MAIN_NAV, ...DEV_NAV];
 
 export function isNavActive(pathname: string, href: string): boolean {
   if (href === "/market") return pathname === "/market";
+  if (href === "/hoarding") return pathname === "/hoarding";
   return pathname.startsWith(href);
 }
 
@@ -130,6 +133,7 @@ export function getNavLayoutScale(visibleCount: number, devCompact: boolean): Na
 export const MOBILE_NAV = MAIN_NAV.filter((item) =>
   [
     "/market",
+    "/hoarding",
     "/feed",
     "/announcements",
     "/leaderboard",

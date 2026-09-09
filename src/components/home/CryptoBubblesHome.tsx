@@ -41,6 +41,7 @@ import { PracticeModeCard } from "@/components/home/PracticeModeCard";
 import { HoardMarketIntroBanner } from "@/components/experience/HoardMarketIntroBanner";
 import { FeaturedArtistSpotlight } from "@/components/market/FeaturedArtistSpotlight";
 import { BubbleFilterDropdown } from "@/components/market/BubbleFilterDropdown";
+import { MarketSubNav } from "@/components/market/MarketSubNav";
 import { useGenreArtists } from "@/components/trade/useGenreArtists";
 import { useExperience } from "@/lib/experience/useExperience";
 import { artistRoutePath, resolveArtistRouteId } from "@/lib/spotify/artist-id";
@@ -376,6 +377,7 @@ export function CryptoBubblesHome() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      <MarketSubNav />
       <div className="shrink-0 space-y-1.5 border-b border-zinc-800/40 px-3 py-2 lg:px-4">
         {isDesktopWeb && (
           <div className="flex flex-wrap items-center gap-1.5">
@@ -463,9 +465,18 @@ export function CryptoBubblesHome() {
               Pro table view
             </Link>
           )}
+          <Link
+            href="/hoarding"
+            className={cn(
+              "text-[11px] text-emerald-400/80 hover:text-emerald-300",
+              isDesktopWeb ? "ml-auto" : "",
+            )}
+          >
+            Hoarding board
+          </Link>
           {!isDesktopWeb && (
-            <Link href="/demo" className="ml-auto text-[11px] text-sky-400/80 hover:text-sky-300">
-              Try practice mode
+            <Link href="/demo" className="text-[11px] text-sky-400/80 hover:text-sky-300">
+              Practice mode
             </Link>
           )}
         </div>

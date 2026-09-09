@@ -3,6 +3,7 @@ import type { NavItem } from "@/lib/navigation";
 /** Friendlier sidebar labels for fans (app + mobile web). */
 export const FAN_NAV_LABELS: Record<string, string> = {
   "/market": "Discover",
+  "/hoarding": "Hoarding",
   "/feed": "What's moving",
   "/announcements": "Artist updates",
   "/leaderboard": "Leaderboard",

@@ -123,6 +123,7 @@ export function createDefaultNavVisibility(): Record<string, boolean> {
   const visibility: Record<string, boolean> = {};
   for (const { href } of [
     { href: "/market" },
+    { href: "/hoarding" },
     { href: "/feed" },
     { href: "/announcements" },
     { href: "/leaderboard" },

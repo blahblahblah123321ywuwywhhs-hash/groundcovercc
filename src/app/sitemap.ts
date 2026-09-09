@@ -3,6 +3,7 @@ import { absoluteUrl } from "@/lib/seo/site";
 
 const PUBLIC_ROUTES = [
   "/",
+  "/hoarding",
   "/feed",
   "/announcements",
   "/leaderboard",

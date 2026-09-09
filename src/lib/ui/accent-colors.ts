@@ -7,6 +7,7 @@ export interface IconAccent {
 
 export const NAV_ICON_ACCENTS: Record<string, IconAccent> = {
   "/market": { active: "text-emerald-400", idle: "text-emerald-500/50" },
+  "/hoarding": { active: "text-teal-400", idle: "text-teal-500/50" },
   "/feed": { active: "text-sky-400", idle: "text-sky-500/50" },
   "/announcements": { active: "text-rose-400", idle: "text-rose-500/50" },
   "/leaderboard": { active: "text-amber-400", idle: "text-amber-500/50" },
