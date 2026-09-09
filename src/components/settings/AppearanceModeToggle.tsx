@@ -36,7 +36,7 @@ export function AppearanceModeToggle({ className }: AppearanceModeToggleProps) {
       <Moon
         className={cn(
           "pointer-events-none absolute right-1 top-1/2 h-3 w-3 -translate-y-1/2",
-          isDark ? "text-zinc-300" : "text-zinc-500/70",
+          isDark ? "text-sky-300/85" : "text-sky-500/45",
         )}
       />
       <span

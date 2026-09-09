@@ -58,8 +58,9 @@ export function MetricCheckbox({
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
-      onClick={() => {
+      onClick={(event) => {
         if (!disabled) onChange(!checked);
+        event.currentTarget.blur();
       }}
       className={cn(
         "flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition",

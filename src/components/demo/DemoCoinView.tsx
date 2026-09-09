@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Loader2 } from "lucide-react";
-import { DemoTerminalFooter } from "@/components/demo/DemoTerminalFooter";
+import { Loader2, RotateCcw } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
 import { DemoDraggableTerminal } from "@/components/demo/DemoDraggableTerminal";
 import { DemoHolderBoard } from "@/components/demo/DemoHolderBoard";
@@ -51,7 +51,6 @@ export function DemoCoinView() {
     setLayout(loadDemoLayout());
   }, []);
   const [editMode, setEditMode] = useState(false);
-  const [paletteDragId, setPaletteDragId] = useState<DemoPanelId | null>(null);
   const hasLoadedRef = useRef(false);
 
   const loadDemo = useCallback(async () => {
@@ -199,15 +198,11 @@ export function DemoCoinView() {
 
   const priceUsd = token?.priceUsd ?? 0;
   const chartHidden = !isPanelVisible(layout, "chart");
-  const layoutToolbarProps = {
+  const layoutControls = {
     layout,
     editMode,
-    onEditModeChange: (next: boolean) => {
-      setEditMode(next);
-      if (!next) setPaletteDragId(null);
-    },
-    onChange: setLayout,
-    onPaletteDragStart: setPaletteDragId,
+    onEditModeChange: setEditMode,
+    onLayoutChange: setLayout,
   };
   const panelCtx = {
     token,
@@ -232,26 +227,28 @@ export function DemoCoinView() {
         </div>
       )}
 
-      {chartHidden && (
+      {chartHidden && !editMode && (
         <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
-          Chart panel is hidden. Click <strong>Customize</strong>, then restore Chart from hidden panels.
+          Chart panel is hidden. Click <strong>Customize</strong> to restore it.
         </div>
       )}
 
-      <DemoTokenStrip token={token} stats={stats} />
+      <DemoTokenStrip
+        token={token}
+        stats={stats}
+        editMode={layoutControls.editMode}
+        onEditModeChange={layoutControls.onEditModeChange}
+        onLayoutChange={layoutControls.onLayoutChange}
+      />
 
       <div className="min-h-0 flex-1 overflow-hidden">
         <DemoDraggableTerminal
           layout={layout}
           editMode={editMode}
-          paletteDragId={paletteDragId}
           onLayoutChange={setLayout}
-          onPaletteDrop={() => setPaletteDragId(null)}
-          renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutToolbarProps)}
+          renderPanel={(panelId) => renderPanel(panelId, panelCtx, layoutControls)}
         />
       </div>
-
-      <DemoTerminalFooter {...layoutToolbarProps} />
     </div>
   );
 }
@@ -280,12 +277,11 @@ interface PanelContext {
 function renderPanel(
   panelId: DemoPanelId,
   ctx: PanelContext,
-  toolbar: {
+  controls: {
     layout: DemoLayoutConfig;
     editMode: boolean;
     onEditModeChange: (next: boolean) => void;
-    onChange: (layout: DemoLayoutConfig) => void;
-    onPaletteDragStart: (id: DemoPanelId) => void;
+    onLayoutChange: (layout: DemoLayoutConfig) => void;
   },
 ) {
   switch (panelId) {
@@ -306,9 +302,9 @@ function renderPanel(
           holders={ctx.holders}
           trades={ctx.trades}
           priceUsd={ctx.priceUsd}
-          layout={toolbar.layout}
-          editMode={toolbar.editMode}
-          onLayoutChange={toolbar.onChange}
+          layout={controls.layout}
+          editMode={controls.editMode}
+          onLayoutChange={controls.onLayoutChange}
           className="h-full border-0"
           compact
         />
@@ -341,9 +337,15 @@ function renderPanel(
 function DemoTokenStrip({
   token,
   stats,
+  editMode,
+  onEditModeChange,
+  onLayoutChange,
 }: {
   token: TokenDetail | null;
   stats: PanelContext["stats"];
+  editMode: boolean;
+  onEditModeChange: (next: boolean) => void;
+  onLayoutChange: (layout: DemoLayoutConfig) => void;
 }) {
   const priceUsd = token?.priceUsd ?? 0;
 
@@ -360,11 +362,36 @@ function DemoTokenStrip({
           </h1>
         </div>
 
-        <div className="flex items-baseline gap-1.5">
-          <p className="text-base font-semibold text-zinc-100">{formatUsd(priceUsd)}</p>
-          <p className={`text-[10px] ${percentColor(token?.priceChange24h ?? 0)}`}>
-            {formatPercent(token?.priceChange24h ?? 0)} 24h
-          </p>
+        <div className="flex items-center gap-2">
+          <div className="flex items-baseline gap-1.5">
+            <p className="text-base font-semibold text-zinc-100">{formatUsd(priceUsd)}</p>
+            <p className={`text-[10px] ${percentColor(token?.priceChange24h ?? 0)}`}>
+              {formatPercent(token?.priceChange24h ?? 0)} 24h
+            </p>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onLayoutChange(DEFAULT_DEMO_LAYOUT)}
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-700/50 bg-zinc-900/50 px-2 py-0.5 text-[10px] font-medium text-zinc-400 transition hover:border-zinc-600 hover:text-zinc-200"
+              title="Reset layout"
+            >
+              <RotateCcw className="h-2.5 w-2.5" />
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => onEditModeChange(!editMode)}
+              className={cn(
+                "rounded-md px-2 py-0.5 text-[10px] font-semibold transition",
+                editMode
+                  ? "bg-zinc-200 text-black hover:bg-zinc-300"
+                  : "border border-zinc-600/50 bg-zinc-800/60 text-zinc-200 hover:bg-zinc-700/40",
+              )}
+            >
+              {editMode ? "Done" : "Customize"}
+            </button>
+          </div>
         </div>
       </div>
 

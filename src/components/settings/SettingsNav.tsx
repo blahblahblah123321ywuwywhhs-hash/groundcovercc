@@ -7,6 +7,7 @@ import {
   settingsSectionId,
 } from "@/lib/settings/sections";
 import { getMainScrollContainer, scrollElementInMain } from "@/lib/scroll/main-panel";
+import { getSettingsSectionAccent } from "@/lib/ui/accent-colors";
 import { cn } from "@/lib/utils";
 
 export function SettingsNav() {
@@ -81,22 +82,31 @@ export function SettingsNav() {
         aria-label="Settings sections"
       >
         <div className="sticky top-20 space-y-0.5 rounded-2xl border border-zinc-800/40 bg-[#181818] p-2">
-          {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => scrollToSection(id)}
-              className={cn(
-                "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition",
-                activeId === id
-                  ? "bg-zinc-800/60 text-zinc-200"
-                  : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-200",
-              )}
-            >
-              <Icon className="h-4 w-4 shrink-0 opacity-80" />
-              <span className="leading-snug">{label}</span>
-            </button>
-          ))}
+          {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => {
+            const accent = getSettingsSectionAccent(id);
+            const active = activeId === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => scrollToSection(id)}
+                className={cn(
+                  "flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition",
+                  active
+                    ? "bg-zinc-800/60 text-zinc-200"
+                    : "text-zinc-500 hover:bg-zinc-900/60 hover:text-zinc-200",
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "h-4 w-4 shrink-0",
+                    active ? accent.icon : `${accent.icon} opacity-60`,
+                  )}
+                />
+                <span className="leading-snug">{label}</span>
+              </button>
+            );
+          })}
         </div>
       </nav>
 

@@ -19,6 +19,10 @@ function LandingPage({
   );
 }
 
+function AccentDot({ className }: { className: string }) {
+  return <span className={`mr-2 inline-block h-1.5 w-1.5 rounded-full ${className}`} />;
+}
+
 export function LandingHome() {
   return (
     <div className="landing-home bg-[#0c0c0c] text-zinc-100">
@@ -37,7 +41,7 @@ export function LandingHome() {
         <LandingPage>
           <BrandWordmark tagline="Rap Dev" taglineItalic className="mb-10" />
           <h1 className="font-trebuc text-4xl leading-tight text-zinc-50 sm:text-5xl">
-            where fans stack artists.
+            where fans <span className="text-amber-400/90">stack</span> artists.
           </h1>
           <p className="mt-4 text-lg text-zinc-400">
             Rapper memecoins on Solana. One terminal.
@@ -46,27 +50,30 @@ export function LandingHome() {
 
         <LandingPage>
           <p className="text-sm uppercase tracking-widest text-zinc-500">
+            <AccentDot className="bg-emerald-400/80" />
             the only fan-first rap terminal
           </p>
           <h2 className="font-trebuc mt-8 text-2xl text-zinc-100 sm:text-3xl">
-            never miss a drop
+            never miss a <span className="text-orange-400/90">drop</span>
           </h2>
           <p className="mt-3 text-lg text-zinc-300">Follow Rap Dev artists.</p>
           <p className="mt-2 text-sm text-zinc-500">
-            Premiere alerts when new coins go live.
+            <span className="text-orange-400/80">Premiere</span> alerts when new coins go live.
           </p>
         </LandingPage>
 
         <LandingPage>
           <h2 className="font-trebuc text-2xl text-zinc-100 sm:text-3xl">
-            trade what you stack
+            trade what you <span className="text-teal-400/90">stack</span>
           </h2>
-          <p className="mt-3 text-lg text-zinc-300">Buy and sell on Solana.</p>
+          <p className="mt-3 text-lg text-zinc-300">
+            Buy and sell on <span className="text-emerald-400/80">Solana</span>.
+          </p>
           <p className="mt-2 text-sm text-zinc-500">Fast swaps. Your Phantom wallet.</p>
 
           <div className="mt-16 border-t border-zinc-800 pt-16">
             <h2 className="font-trebuc text-2xl text-zinc-100 sm:text-3xl">
-              see what&apos;s moving
+              see what&apos;s <span className="text-sky-400/90">moving</span>
             </h2>
             <p className="mt-3 text-lg text-zinc-300">Feed, market, leaderboard.</p>
             <p className="mt-2 text-sm text-zinc-500">
@@ -77,7 +84,7 @@ export function LandingHome() {
 
         <LandingPage>
           <h2 className="font-trebuc text-2xl text-zinc-100 sm:text-3xl">
-            practice first
+            <span className="text-cyan-400/90">practice</span> first
           </h2>
           <p className="mt-3 text-lg text-zinc-300">Demo mode is free.</p>
           <p className="mt-2 text-sm text-zinc-500">
@@ -85,7 +92,9 @@ export function LandingHome() {
           </p>
 
           <div className="mt-16 border-t border-zinc-800 pt-16">
-            <h2 className="font-trebuc text-2xl text-zinc-100 sm:text-3xl">for artists</h2>
+            <h2 className="font-trebuc text-2xl text-zinc-100 sm:text-3xl">
+              for <span className="text-pink-400/90">artists</span>
+            </h2>
             <p className="mt-3 text-lg text-zinc-300">Launch. Premiere. Announce.</p>
             <p className="mt-2 text-sm text-zinc-500">One profile fans can follow.</p>
           </div>

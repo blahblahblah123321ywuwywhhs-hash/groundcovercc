@@ -15,6 +15,7 @@ import {
   User,
 } from "lucide-react";
 import { AppearanceModeToggle } from "@/components/settings/AppearanceModeToggle";
+import { getQuickLinkAccentClass } from "@/lib/ui/accent-colors";
 import { cn } from "@/lib/utils";
 
 interface SidebarMoreMenuProps {
@@ -96,7 +97,10 @@ export function SidebarMoreMenu({
               ),
         )}
       >
-        <MoreHorizontal className={cn("shrink-0", iconClass)} aria-hidden />
+        <MoreHorizontal
+          className={cn("shrink-0 text-zinc-500/70", iconClass)}
+          aria-hidden
+        />
       </button>
 
       {open && (
@@ -140,7 +144,7 @@ export function SidebarMoreMenu({
                   pathname === "/settings" ? "text-zinc-100" : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
-                <Settings className="h-4 w-4 shrink-0" />
+                <Settings className={cn("h-4 w-4 shrink-0", getQuickLinkAccentClass("/settings"))} />
                 All settings
               </Link>
             </li>
@@ -160,7 +164,12 @@ export function SidebarMoreMenu({
                       active ? "text-zinc-100" : "text-zinc-400 hover:text-zinc-200",
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon
+                      className={cn(
+                        "h-4 w-4 shrink-0",
+                        getQuickLinkAccentClass(hash ?? href),
+                      )}
+                    />
                     {label}
                   </Link>
                 </li>

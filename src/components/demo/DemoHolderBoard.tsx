@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { GripVertical } from "lucide-react";
+import { GripVertical, X } from "lucide-react";
 import type { DemoHolder } from "@/lib/demo/holders";
 import { HOLDER_CATEGORY_LABELS } from "@/lib/demo/holders";
 import type { DemoTrade } from "@/lib/demo/trades";
@@ -13,7 +13,10 @@ import {
 } from "@/lib/demo/portfolio";
 import {
   HOLDER_BOARD_TAB_LABELS,
+  hiddenHolderBoardTabs,
+  hideHolderBoardTab,
   reorderHolderBoardTabs,
+  showHolderBoardTab,
   visibleHolderBoardTabs,
   type DemoLayoutConfig,
   type HolderBoardTabId,
@@ -50,6 +53,7 @@ export function DemoHolderBoard({
   compact = false,
 }: DemoHolderBoardProps) {
   const tabs = visibleHolderBoardTabs(layout);
+  const hiddenTabs = hiddenHolderBoardTabs(layout);
   const [tab, setTab] = useState<HolderBoardTabId>(tabs[0]?.id ?? "positions");
   const [dragTabId, setDragTabId] = useState<HolderBoardTabId | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -167,9 +171,41 @@ export function DemoHolderBoard({
               {editMode && <GripVertical className="h-3 w-3 shrink-0 text-zinc-300/80" />}
               {label}
               {count != null && <span className="ml-1 text-zinc-600">({count})</span>}
+              {editMode && tabs.length > 1 && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Hide ${label} tab`}
+                  className="ml-0.5 shrink-0 rounded p-0.5 text-zinc-400 transition hover:bg-rose-500/20 hover:text-rose-300"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onLayoutChange?.(hideHolderBoardTab(layout, id));
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onLayoutChange?.(hideHolderBoardTab(layout, id));
+                    }
+                  }}
+                >
+                  <X className="h-3 w-3" />
+                </span>
+              )}
             </button>
           );
         })}
+          {editMode &&
+            hiddenTabs.map(({ id }) => (
+              <button
+                key={`restore-${id}`}
+                type="button"
+                onClick={() => onLayoutChange?.(showHolderBoardTab(layout, id))}
+                className="inline-flex items-center rounded-md border border-dashed border-zinc-600/50 bg-zinc-800/50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-200 hover:bg-zinc-700/40"
+              >
+                + {HOLDER_BOARD_TAB_LABELS[id]}
+              </button>
+            ))}
         </div>
 
         <div
@@ -191,12 +227,6 @@ export function DemoHolderBoard({
           </p>
         </div>
       </div>
-
-      {editMode && (
-        <p className="relative z-10 border-b border-zinc-800/30 px-2 py-0.5 text-[9px] text-zinc-200/80">
-          Drag tabs here to reorder · hide or restore tabs in Workspace below
-        </p>
-      )}
 
       <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div

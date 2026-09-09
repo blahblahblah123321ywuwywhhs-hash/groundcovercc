@@ -11,6 +11,7 @@ import { DEV_NAV, filterVisibleNavItems, getNavLayoutScale, isNavActive, MAIN_NA
 import { getNavLabel } from "@/lib/experience/labels";
 import { useExperience } from "@/lib/experience/useExperience";
 import { useSettings } from "@/lib/settings/context";
+import { getNavIconAccentClass } from "@/lib/ui/accent-colors";
 import { cn } from "@/lib/utils";
 import type { useSidebarToggle } from "./useSidebarToggle";
 
@@ -159,34 +160,54 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
               layout.navPadding,
             )}
           >
-            {mainItems.map(({ href, label, icon: Icon, bookmarkFont }) => (
-              <Link
-                key={href}
-                href={href}
-                className={navLinkClass(isNavActive(pathname, href), bookmarkFont)}
-              >
-                <Icon className={cn("shrink-0", layout.iconClass)} />
-                {getNavLabel({ href, label, icon: Icon, bookmarkFont }, isFanSimple)}
-              </Link>
-            ))}
+            {mainItems.map(({ href, label, icon: Icon, bookmarkFont }) => {
+              const active = isNavActive(pathname, href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={navLinkClass(active, bookmarkFont)}
+                >
+                  <Icon
+                    className={cn(
+                      "shrink-0",
+                      layout.iconClass,
+                      getNavIconAccentClass(href, active),
+                    )}
+                  />
+                  {getNavLabel({ href, label, icon: Icon, bookmarkFont }, isFanSimple)}
+                </Link>
+              );
+            })}
 
-            {devItems.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className={navLinkClass(isNavActive(pathname, href))}
-              >
-                <Icon className={cn("shrink-0", layout.iconClass)} />
-                {getNavLabel({ href, label, icon: Icon }, isFanSimple)}
-              </Link>
-            ))}
+            {devItems.map(({ href, label, icon: Icon }) => {
+              const active = isNavActive(pathname, href);
+              return (
+                <Link key={href} href={href} className={navLinkClass(active)}>
+                  <Icon
+                    className={cn(
+                      "shrink-0",
+                      layout.iconClass,
+                      getNavIconAccentClass(href, active),
+                    )}
+                  />
+                  {getNavLabel({ href, label, icon: Icon }, isFanSimple)}
+                </Link>
+              );
+            })}
 
             {isAdmin && (
               <Link
                 href="/admin"
                 className={navLinkClass(isNavActive(pathname, "/admin"))}
               >
-                <Shield className={cn("shrink-0", layout.iconClass)} />
+                <Shield
+                  className={cn(
+                    "shrink-0",
+                    layout.iconClass,
+                    getNavIconAccentClass("/admin", isNavActive(pathname, "/admin")),
+                  )}
+                />
                 Admin
               </Link>
             )}
@@ -205,7 +226,8 @@ export function Sidebar({ visible, toggleSidebar }: SidebarProps) {
               compact ? "px-4 py-2.5 text-[10px]" : "px-4 py-3 text-xs",
             )}
           >
-            Trade fast. Stack what you love.
+            Trade fast. Stack what you{" "}
+            <span className="text-amber-500/70">love</span>.
           </p>
         </aside>
       </div>

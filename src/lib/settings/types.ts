@@ -116,6 +116,7 @@ export interface TerminalSettings {
   snippetBidAlerts: boolean;
   priceAlertSounds: boolean;
   autoRefreshFeed: boolean;
+  notificationsEnabled: boolean;
 }
 
 export function createDefaultNavVisibility(): Record<string, boolean> {
@@ -171,6 +172,7 @@ export const DEFAULT_SETTINGS: TerminalSettings = {
   snippetBidAlerts: true,
   priceAlertSounds: false,
   autoRefreshFeed: true,
+  notificationsEnabled: true,
 };
 
 export const LANGUAGE_OPTIONS: { id: AppLanguage; label: string }[] = [

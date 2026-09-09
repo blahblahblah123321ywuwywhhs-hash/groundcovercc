@@ -33,6 +33,7 @@ import {
   type ChartThemePreference,
   normalizeBuyOrderPresets,
 } from "@/lib/settings/types";
+import { getSettingsSectionAccent } from "@/lib/ui/accent-colors";
 import { cn } from "@/lib/utils";
 
 type MetricsTab = "simplified" | "advanced";
@@ -163,6 +164,12 @@ export function SettingsView() {
             title="Notifications"
             description="Alerts from artists you follow on Premiere."
           >
+            <ToggleRow
+              label="Notification bell"
+              description="Master switch — or double-click the bell in the header to pause."
+              checked={settings.notificationsEnabled}
+              onChange={(checked) => updateSettings({ notificationsEnabled: checked })}
+            />
             <ToggleRow
               label="Premiere alerts"
               description="Premiere drops from followed artists in your bell feed."
@@ -316,14 +323,21 @@ function SettingsSection({
   description: string;
   children: React.ReactNode;
 }) {
+  const accent = getSettingsSectionAccent(id);
+
   return (
     <section
       id={settingsSectionId(id)}
       className="scroll-mt-24 rounded-2xl border border-zinc-800/40 bg-app-panel/95 p-5 lg:p-6"
     >
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-800/50 text-zinc-300">
-          <Icon className="h-4 w-4" />
+        <span
+          className={cn(
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
+            accent.badge,
+          )}
+        >
+          <Icon className={cn("h-4 w-4", accent.icon)} />
         </span>
         <div>
           <h2 className="text-base font-semibold text-zinc-100">{title}</h2>
@@ -376,24 +390,29 @@ function ToggleRow({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3">
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={(event) => {
+        onChange(!checked);
+        event.currentTarget.blur();
+      }}
+      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl border border-zinc-800/40 bg-zinc-900/30 px-4 py-3 text-left transition hover:border-zinc-700/50"
+    >
       <span>
         <span className="block text-sm text-zinc-300">{label}</span>
         {description && <span className="mt-0.5 block text-xs text-zinc-600">{description}</span>}
       </span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="sr-only"
-      />
       <span
         aria-hidden
         className={cn(
           "h-4 w-4 shrink-0 rounded-sm border transition",
-          checked ? "border-zinc-400 bg-zinc-300/90" : "border-zinc-700/50 bg-zinc-950",
+          checked
+            ? "border-emerald-500/50 bg-emerald-400/90"
+            : "border-zinc-700/50 bg-zinc-950",
         )}
       />
-    </label>
+    </button>
   );
 }

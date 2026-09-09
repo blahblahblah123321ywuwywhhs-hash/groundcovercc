@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
-import { Bell, Megaphone, Rocket, UserPlus } from "lucide-react";
+import { Bell, BellOff, Megaphone, Rocket, UserPlus } from "lucide-react";
 import type { Announcement } from "@/lib/announcements/types";
 import type { PremiereLaunch } from "@/lib/demo/types";
 import type { FollowerNotification } from "@/lib/follows/types";
@@ -34,8 +34,9 @@ function formatWhen(timestamp: number): string {
 }
 
 export function NotificationsMenu() {
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const panelRef = useRef<HTMLDivElement>(null);
+  const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [open, setOpen] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [premieres, setPremieres] = useState<PremiereLaunch[]>([]);
@@ -107,19 +108,19 @@ export function NotificationsMenu() {
   const followingSet = useMemo(() => new Set(following), [following]);
 
   const filteredPremieres = useMemo(() => {
-    if (!settings.premiereAlerts) return [];
+    if (!settings.notificationsEnabled || !settings.premiereAlerts) return [];
     return premieres.filter((item) => followingSet.has(item.artistUserId));
-  }, [followingSet, premieres, settings.premiereAlerts]);
+  }, [followingSet, premieres, settings.notificationsEnabled, settings.premiereAlerts]);
 
   const filteredAnnouncements = useMemo(() => {
-    if (!settings.announcementAlerts) return [];
+    if (!settings.notificationsEnabled || !settings.announcementAlerts) return [];
     return announcements.filter((item) => followingSet.has(item.authorUserId));
-  }, [announcements, followingSet, settings.announcementAlerts]);
+  }, [announcements, followingSet, settings.announcementAlerts, settings.notificationsEnabled]);
 
   const filteredFollowerNotifications = useMemo(() => {
-    if (!settings.followerAlerts) return [];
+    if (!settings.notificationsEnabled || !settings.followerAlerts) return [];
     return followerNotifications;
-  }, [followerNotifications, settings.followerAlerts]);
+  }, [followerNotifications, settings.followerAlerts, settings.notificationsEnabled]);
 
   const unreadCount = useMemo(() => {
     const announcementUnread = countUnreadAnnouncements(
@@ -163,7 +164,32 @@ export function NotificationsMenu() {
     else openPanel();
   };
 
-  const displayCount = open ? 0 : unreadCount;
+  const handleBellClick = () => {
+    if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
+    clickTimerRef.current = setTimeout(() => {
+      toggleOpen();
+      clickTimerRef.current = null;
+    }, 220);
+  };
+
+  const handleBellDoubleClick = (event: ReactMouseEvent) => {
+    event.preventDefault();
+    if (clickTimerRef.current) {
+      clearTimeout(clickTimerRef.current);
+      clickTimerRef.current = null;
+    }
+    updateSettings({ notificationsEnabled: !settings.notificationsEnabled });
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
+    };
+  }, []);
+
+  const notificationsPaused = !settings.notificationsEnabled;
+  const displayCount = open || notificationsPaused ? 0 : unreadCount;
   const hasFollows = following.length > 0;
   const hasFollowerAlerts = filteredFollowerNotifications.length > 0;
 
@@ -180,14 +206,27 @@ export function NotificationsMenu() {
     <div className="relative" ref={panelRef}>
       <button
         type="button"
-        onClick={toggleOpen}
+        onClick={handleBellClick}
+        onDoubleClick={handleBellDoubleClick}
+        title={
+          notificationsPaused
+            ? "Notifications paused — double-click to turn on"
+            : "Notifications — double-click to pause"
+        }
         className={cn(
           "relative rounded-lg border border-zinc-800/50 bg-zinc-900/50 p-2 text-zinc-400 transition hover:border-zinc-700/50 hover:text-zinc-200",
           open && "border-zinc-600/50 text-zinc-300",
+          notificationsPaused && "border-zinc-700/30 text-zinc-600",
+          !notificationsPaused && displayCount > 0 && "text-amber-400/90",
         )}
-        aria-label="Notifications"
+        aria-label={notificationsPaused ? "Notifications paused" : "Notifications"}
+        aria-pressed={!notificationsPaused}
       >
-        <Bell className="h-4 w-4" />
+        {notificationsPaused ? (
+          <BellOff className="h-4 w-4" />
+        ) : (
+          <Bell className="h-4 w-4" />
+        )}
         {displayCount > 0 && (
           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
             {displayCount > 9 ? "9+" : displayCount}
@@ -200,8 +239,9 @@ export function NotificationsMenu() {
           <div className="shrink-0 border-b border-zinc-800/40 px-4 py-3">
             <h3 className="text-sm font-semibold text-zinc-100">Notifications</h3>
             <p className="text-xs text-zinc-500">
-              Drops, announcements, and new followers
-              {hasFollows ? ` · ${following.length} followed` : ""}
+              {notificationsPaused
+                ? "Paused — double-click the bell to turn alerts back on"
+                : `Drops, announcements, and new followers${hasFollows ? ` · ${following.length} followed` : ""}`}
             </p>
           </div>
 

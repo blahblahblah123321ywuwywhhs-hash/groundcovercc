@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { GripHorizontal, GripVertical, Maximize2 } from "lucide-react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import { GripHorizontal, GripVertical, Maximize2, X } from "lucide-react";
 import {
   DEMO_PANEL_LABELS,
   GRID_COLS,
   GRID_ROW_PX,
   PANEL_MIN_SIZE,
+  PINNED_DEMO_PANELS,
   gridRowCount,
+  hiddenPanels,
+  hidePanel,
   showPanel,
   updatePanelPlacement,
   visiblePanels,
@@ -20,9 +23,7 @@ import { cn } from "@/lib/utils";
 interface DemoDraggableTerminalProps {
   layout: DemoLayoutConfig;
   editMode: boolean;
-  paletteDragId?: DemoPanelId | null;
   onLayoutChange: (layout: DemoLayoutConfig) => void;
-  onPaletteDrop?: () => void;
   renderPanel: (id: DemoPanelId) => ReactNode;
 }
 
@@ -47,9 +48,7 @@ const PANEL_SCROLL: Partial<Record<DemoPanelId, boolean>> = {
 export function DemoDraggableTerminal({
   layout,
   editMode,
-  paletteDragId = null,
   onLayoutChange,
-  onPaletteDrop,
   renderPanel,
 }: DemoDraggableTerminalProps) {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -57,20 +56,9 @@ export function DemoDraggableTerminal({
   const [preview, setPreview] = useState<DemoPanelPlacement | null>(null);
 
   const visible = visiblePanels(layout);
+  const hidden = hiddenPanels(layout);
   const rows = gridRowCount(layout);
   const ghostPlacement = preview;
-
-  useEffect(() => {
-    if (!paletteDragId) return;
-    const onUp = (event: PointerEvent) => {
-      if (!gridRef.current?.contains(event.target as Node)) {
-        onPaletteDrop?.();
-        setPreview(null);
-      }
-    };
-    window.addEventListener("pointerup", onUp);
-    return () => window.removeEventListener("pointerup", onUp);
-  }, [paletteDragId, onPaletteDrop]);
 
   const pointerToCell = useCallback(
     (clientX: number, clientY: number) => {
@@ -130,20 +118,6 @@ export function DemoDraggableTerminal({
   };
 
   const onPointerMove = (event: React.PointerEvent) => {
-    if (paletteDragId && editMode && !dragMode) {
-      const cell = pointerToCell(event.clientX, event.clientY);
-      const mins = PANEL_MIN_SIZE[paletteDragId];
-      const col = Math.min(cell.col, GRID_COLS - mins.colSpan + 1);
-      setPreview({
-        id: paletteDragId,
-        col: Math.max(1, col),
-        row: cell.row,
-        colSpan: mins.colSpan,
-        rowSpan: mins.rowSpan,
-      });
-      return;
-    }
-
     if (!dragMode || !preview) return;
     const cell = pointerToCell(event.clientX, event.clientY);
     const mins = PANEL_MIN_SIZE[dragMode.id];
@@ -173,23 +147,6 @@ export function DemoDraggableTerminal({
   };
 
   const onPointerUp = (event: React.PointerEvent) => {
-    if (paletteDragId && editMode) {
-      const cell = pointerToCell(event.clientX, event.clientY);
-      const mins = PANEL_MIN_SIZE[paletteDragId];
-      const col = Math.min(cell.col, GRID_COLS - mins.colSpan + 1);
-      onLayoutChange(
-        showPanel(layout, paletteDragId, {
-          col: Math.max(1, col),
-          row: cell.row,
-          colSpan: mins.colSpan,
-          rowSpan: mins.rowSpan,
-        }),
-      );
-      onPaletteDrop?.();
-      setPreview(null);
-      return;
-    }
-
     if (!dragMode || !preview) return;
     applyPlacement(dragMode.id, {
       col: preview.col,
@@ -212,11 +169,27 @@ export function DemoDraggableTerminal({
   };
 
   return (
-    <div className="relative h-full min-h-0">
+    <div className="relative flex h-full min-h-0 flex-col">
+      {editMode && hidden.length > 0 && (
+        <div className="mb-1 flex shrink-0 flex-wrap items-center gap-1 px-0.5">
+          <span className="text-[10px] text-zinc-500">Restore:</span>
+          {hidden.map((panel) => (
+            <button
+              key={panel.id}
+              type="button"
+              onClick={() => onLayoutChange(showPanel(layout, panel.id))}
+              className="rounded-md border border-dashed border-zinc-600/50 bg-zinc-800/50 px-2 py-0.5 text-[10px] font-medium text-zinc-200 hover:bg-zinc-700/40"
+            >
+              + {DEMO_PANEL_LABELS[panel.id]}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div
         ref={gridRef}
         className={cn(
-          "relative grid h-full min-h-0 grid-cols-12 gap-px",
+          "relative grid min-h-0 flex-1 grid-cols-12 gap-px",
           editMode && "rounded-lg border border-zinc-600/50 bg-zinc-800/30 p-1",
         )}
         style={{
@@ -224,9 +197,9 @@ export function DemoDraggableTerminal({
             ? `repeat(${rows}, minmax(${GRID_ROW_PX}px, 1fr))`
             : `repeat(${rows}, minmax(0, 1fr))`,
         }}
-        onPointerMove={dragMode || paletteDragId ? onPointerMove : undefined}
-        onPointerUp={dragMode || paletteDragId ? onPointerUp : undefined}
-        onPointerCancel={dragMode || paletteDragId ? onPointerUp : undefined}
+        onPointerMove={dragMode ? onPointerMove : undefined}
+        onPointerUp={dragMode ? onPointerUp : undefined}
+        onPointerCancel={dragMode ? onPointerUp : undefined}
       >
         {editMode && (
           <div
@@ -299,6 +272,20 @@ export function DemoDraggableTerminal({
                     <span className="shrink-0 text-[9px] text-zinc-500">
                       {placement.colSpan}×{placement.rowSpan}
                     </span>
+                    {!PINNED_DEMO_PANELS.includes(panel.id) && (
+                      <button
+                        type="button"
+                        aria-label={`Hide ${DEMO_PANEL_LABELS[panel.id]}`}
+                        className="ml-0.5 shrink-0 rounded p-0.5 text-zinc-400 transition hover:bg-rose-500/20 hover:text-rose-300"
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onLayoutChange(hidePanel(layout, panel.id));
+                        }}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
                   </div>
                   <button
                     type="button"
