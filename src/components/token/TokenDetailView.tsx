@@ -24,6 +24,7 @@ import { RedDayBanner } from "@/components/token/RedDayBanner";
 import { TokenTrustPanel } from "@/components/token/TokenTrustPanel";
 import { LiquidityHealthPanel } from "@/components/token/LiquidityHealthPanel";
 import { HoardMetricsStrip } from "@/components/token/HoardMetricsStrip";
+import { HoardStackLeaderboard } from "@/components/token/HoardStackLeaderboard";
 import { FanChartSafetyFrame } from "@/components/experience/FanChartSafetyFrame";
 import { MarketModeBanner } from "@/components/experience/MarketModeBanner";
 import { MarketModeToggle } from "@/components/experience/MarketModeToggle";
@@ -93,6 +94,7 @@ export function TokenDetailView({
           : undefined;
   const showStackExchange = Boolean(launch);
   const showBuyback = launch && Boolean(launch.buybackTreasuryUnlockedAt);
+  const hoardMarketLayout = isFanSimple && marketMode === "hoard";
 
   const tradePanel = (
     <NativeTradePanel
@@ -269,7 +271,7 @@ export function TokenDetailView({
         />
       )}
 
-      {showStackExchange && launch && (
+      {showStackExchange && launch && !hoardMarketLayout && (
         <StackExchangePanel mint={launch.mint} symbol={token.symbol} />
       )}
 
@@ -287,25 +289,25 @@ export function TokenDetailView({
       )}
 
       <div className={isDesktopWeb ? undefined : "space-y-6"}>
-        {isDesktopWeb ? (
+        {hoardMarketLayout ? (
+          <div className="space-y-4">
+            {chartPanel}
+            {showStackExchange && launch && (
+              <StackExchangePanel mint={launch.mint} symbol={token.symbol} compact />
+            )}
+            <HoardStackLeaderboard mint={token.address} symbol={token.symbol} />
+            <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3 lg:max-w-md">
+              {tradePanel}
+            </div>
+          </div>
+        ) : isDesktopWeb ? (
           <TradeTerminalLayout
             mint={token.address}
             symbol={token.symbol}
-            bubbleMap={
-              isFanSimple && marketMode === "hoard" ? undefined : (
-                <LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />
-              )
-            }
+            bubbleMap={<LiveBubbleMap mint={token.address} compact defaultView="bubblemaps" />}
             chart={chartPanel}
             tradePanel={tradePanel}
           />
-        ) : isFanSimple && marketMode === "hoard" ? (
-          <>
-            <div className="rounded-xl border border-zinc-800/40 bg-[#181818] p-3">
-              {tradePanel}
-            </div>
-            {chartPanel}
-          </>
         ) : (
           <>
             {(!isFanSimple || marketMode === "chart") && (

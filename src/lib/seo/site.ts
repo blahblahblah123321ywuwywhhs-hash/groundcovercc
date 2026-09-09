@@ -89,9 +89,12 @@ export function getRootMetadata(): Metadata {
       telephone: false,
     },
     icons: {
-      icon: [{ url: "/favicon.png", type: "image/png" }],
-      apple: [{ url: "/favicon.png", type: "image/png" }],
-      shortcut: ["/favicon.png"],
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/favicon.png", type: "image/png", sizes: "512x512" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/favicon.png", type: "image/png", sizes: "180x180" }],
     },
   };
 }
