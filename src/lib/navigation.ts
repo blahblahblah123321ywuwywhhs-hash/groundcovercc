@@ -5,7 +5,7 @@ import {
   Music2,
   Newspaper,
   Rocket,
-  Shield,
+  Eye,
   FileText,
   Star,
   Trophy,
@@ -24,7 +24,7 @@ export interface NavItem {
 }
 
 export const MAIN_NAV: NavItem[] = [
-  { href: "/market", label: "Market", icon: Shield, bookmarkFont: true, pinned: true },
+  { href: "/market", label: "Market", icon: Eye, bookmarkFont: true, pinned: true },
   { href: "/feed", label: "Feed", icon: Newspaper, bookmarkFont: true },
   { href: "/announcements", label: "Announcements", icon: Megaphone, bookmarkFont: true },
   { href: "/leaderboard", label: "Leaderboard", icon: Trophy, bookmarkFont: true },

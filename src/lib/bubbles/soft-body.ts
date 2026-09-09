@@ -1,13 +1,16 @@
 import type { BubbleNode } from "@/lib/bubbles/layout";
 
 export const WARP_RADIUS_SAMPLES = 96;
-const CONTACT_RANGE = 4;
+const CONTACT_RANGE = 10;
+const SURFACE_GAP = 5;
 const WALL_PAD = 14;
-const ELASTIC_BLEND = 0.22;
-const ELASTIC_BLEND_DRAG = 0.32;
+const ELASTIC_BLEND = 0.34;
+const ELASTIC_BLEND_DRAG = 0.52;
 const SPRING_STOP_DIST = 6;
 const SPRING_STOP_STRENGTH = 0.03;
 const SPRING_DURATION = 1.15;
+const MIN_RADIUS_RATIO = 0.72;
+const MAX_RADIUS_RATIO = 1.14;
 
 export function createSoftBodyState() {
   return {
@@ -70,6 +73,42 @@ function wallRadiusAtAngle(
   return minDist;
 }
 
+function rayCircleLimit(
+  node: BubbleNode,
+  angle: number,
+  other: BubbleNode,
+  gap: number,
+): number {
+  const ox = other.x - node.x;
+  const oy = other.y - node.y;
+  const ux = Math.cos(angle);
+  const uy = Math.sin(angle);
+  const projection = ox * ux + oy * uy;
+  if (projection <= gap) return Number.POSITIVE_INFINITY;
+
+  const distSq = ox * ox + oy * oy;
+  const discriminant = projection * projection - distSq + other.r * other.r;
+  if (discriminant < 0) return Number.POSITIVE_INFINITY;
+
+  return projection - Math.sqrt(discriminant) - gap;
+}
+
+function neighborSurfaceLimit(
+  node: BubbleNode,
+  angle: number,
+  nodes: BubbleNode[],
+  gap: number,
+): number {
+  let limit = Number.POSITIVE_INFINITY;
+
+  for (const other of nodes) {
+    if (other.id === node.id) continue;
+    limit = Math.min(limit, rayCircleLimit(node, angle, other, gap));
+  }
+
+  return limit;
+}
+
 function targetRadiusAtAngle(
   node: BubbleNode,
   angle: number,
@@ -77,52 +116,63 @@ function targetRadiusAtAngle(
   width: number,
   height: number,
 ): number {
-  if (node.fx != null) return node.r;
-
   let squash = 0;
   let bulgeX = 0;
   let bulgeY = 0;
+  let contactPressure = 0;
 
   for (const other of nodes) {
     if (other.id === node.id) continue;
 
     const dx = other.x - node.x;
     const dy = other.y - node.y;
-    const dist = Math.hypot(dx, dy);
-    const sumR = node.r + other.r;
+    const dist = Math.hypot(dx, dy) || 0.001;
+    const sumR = node.r + other.r + SURFACE_GAP;
     if (dist >= sumR + CONTACT_RANGE) continue;
 
     const overlap = Math.max(0, sumR - dist);
-    const pressure = Math.min(1, overlap / (sumR * 0.45));
+    const pressure = Math.min(1, overlap / (sumR * 0.38));
+    contactPressure = Math.max(contactPressure, pressure);
     const otherAngle = Math.atan2(dy, dx);
     const alignment = Math.cos(angle - otherAngle);
 
-    if (alignment > 0) {
-      squash = Math.max(squash, pressure * alignment ** 1.6 * 0.22);
-    } else {
+    if (alignment > 0.05) {
+      squash = Math.max(squash, pressure * alignment ** 1.35 * 0.42);
+    } else if (alignment < -0.15) {
       const away = -alignment;
-      bulgeX += (-dx / (dist || 1)) * pressure * away;
-      bulgeY += (-dy / (dist || 1)) * pressure * away;
+      bulgeX += (-dx / dist) * pressure * away ** 1.2;
+      bulgeY += (-dy / dist) * pressure * away ** 1.2;
     }
   }
 
   const wallDist = wallRadiusAtAngle(node, angle, width, height);
   if (wallDist < node.r + CONTACT_RANGE) {
-    const wallPressure = Math.min(1, (node.r + CONTACT_RANGE - wallDist) / (node.r * 0.45));
-    if (wallDist <= node.r) {
-      squash = Math.max(squash, wallPressure * 0.28);
+    const wallPressure = Math.min(1, (node.r + CONTACT_RANGE - wallDist) / (node.r * 0.38));
+    if (wallDist <= node.r + SURFACE_GAP) {
+      squash = Math.max(squash, wallPressure * 0.46);
     }
   }
 
   const bulgeMag = Math.hypot(bulgeX, bulgeY);
   let bulgeBoost = 0;
-  if (bulgeMag > 0.001) {
+  if (bulgeMag > 0.001 && contactPressure > 0.08) {
     const bulgeAngle = Math.atan2(bulgeY, bulgeX);
-    bulgeBoost = bulgeMag * 0.16 * Math.max(0, Math.cos(angle - bulgeAngle));
+    bulgeBoost = bulgeMag * 0.28 * Math.max(0, Math.cos(angle - bulgeAngle) ** 1.4);
   }
 
-  const radius = node.r * (1 - squash) + node.r * bulgeBoost;
-  return Math.max(node.r * 0.82, Math.min(node.r * 1.18, radius));
+  let radius = node.r * (1 - squash) + node.r * bulgeBoost;
+  radius = Math.max(node.r * MIN_RADIUS_RATIO, Math.min(node.r * MAX_RADIUS_RATIO, radius));
+
+  const neighborLimit = neighborSurfaceLimit(node, angle, nodes, SURFACE_GAP);
+  if (Number.isFinite(neighborLimit)) {
+    radius = Math.min(radius, neighborLimit);
+  }
+
+  if (wallDist < node.r + SURFACE_GAP) {
+    radius = Math.min(radius, Math.max(node.r * MIN_RADIUS_RATIO, wallDist - SURFACE_GAP));
+  }
+
+  return Math.max(node.r * MIN_RADIUS_RATIO, radius);
 }
 
 function smoothRadiiInPlace(radii: Float32Array, passes = 4): void {
@@ -134,7 +184,9 @@ function smoothRadiiInPlace(radii: Float32Array, passes = 4): void {
       const prev = radii[(index - 1 + count) % count]!;
       const curr = radii[index]!;
       const next = radii[(index + 1) % count]!;
-      scratch[index] = prev * 0.2 + curr * 0.6 + next * 0.2;
+      const prev2 = radii[(index - 2 + count) % count]!;
+      const next2 = radii[(index + 2) % count]!;
+      scratch[index] = prev2 * 0.06 + prev * 0.16 + curr * 0.56 + next * 0.16 + next2 * 0.06;
     }
     radii.set(scratch);
   }
@@ -187,19 +239,16 @@ export function updateBubbleElasticWarps(
       node.warpRadii = createWarpRadii(node.r);
     }
 
-    if (node.fx != null) {
-      node.warpRadii.fill(node.r);
-      continue;
-    }
+    const dragBlend = node.fx != null ? ELASTIC_BLEND_DRAG : blend;
 
     for (let index = 0; index < WARP_RADIUS_SAMPLES; index += 1) {
       const angle = (index / WARP_RADIUS_SAMPLES) * Math.PI * 2;
       const target = targetRadiusAtAngle(node, angle, nodes, width, height);
       const current = node.warpRadii[index] ?? node.r;
-      node.warpRadii[index] = current + (target - current) * blend;
+      node.warpRadii[index] = current + (target - current) * dragBlend;
     }
 
-    smoothRadiiInPlace(node.warpRadii, 2);
+    smoothRadiiInPlace(node.warpRadii, 3);
   }
 }
 

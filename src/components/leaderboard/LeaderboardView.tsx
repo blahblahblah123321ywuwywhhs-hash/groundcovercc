@@ -60,13 +60,13 @@ export function LeaderboardView() {
       </div>
 
       {top && !loading && (
-        <div className="rounded-xl border border-amber-500/25 bg-gradient-to-r from-amber-500/10 via-zinc-700/20 to-transparent px-4 py-3">
+        <div className="rounded-xl border border-zinc-800/40 bg-[#181818] px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-zinc-800/50 bg-zinc-900/60 text-zinc-400">
               <Trophy className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-amber-300/80">#1 KOL</p>
+              <p className="text-[10px] uppercase tracking-wide text-zinc-500">#1</p>
               <p className="font-semibold text-zinc-100">
                 {top.displayName}{" "}
                 <span className="font-normal text-zinc-500">@{top.handle}</span>
@@ -116,12 +116,7 @@ export function LeaderboardView() {
                 {entries.map((entry) => (
                   <tr
                     key={entry.id}
-                    className={cn(
-                      "border-b border-zinc-800/25 last:border-b-0 hover:bg-zinc-900/40",
-                      entry.rank === 1 && "bg-amber-500/[0.04]",
-                      entry.rank === 2 && "bg-zinc-400/[0.04]",
-                      entry.rank === 3 && "bg-orange-500/[0.04]",
-                    )}
+                    className="border-b border-zinc-800/25 last:border-b-0 hover:bg-zinc-900/40"
                   >
                     <td className="px-4 py-2.5 font-mono text-zinc-500">{entry.rank}</td>
                     <td className="px-4 py-2.5">
