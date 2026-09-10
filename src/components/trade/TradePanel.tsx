@@ -7,11 +7,13 @@ import { SendPanel } from "@/components/send/SendPanel";
 import { SwapPanel } from "@/components/trade/SwapPanel";
 import { useExperience } from "@/lib/experience/useExperience";
 import type { TrustReport } from "@/lib/launch/trust";
+import type { RegisteredLaunch } from "@/lib/launch/types";
 import type { TokenDetail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface TradePanelProps {
   token: TokenDetail;
+  launch?: RegisteredLaunch | null;
   trust?: TrustReport;
   initialSide?: "buy" | "sell";
   initialTab?: TradeTab;
@@ -27,6 +29,7 @@ type TradeTab = "swap" | "deposit" | "send";
 
 export function TradePanel({
   token,
+  launch,
   trust,
   initialSide = "buy",
   initialTab = "swap",
@@ -85,6 +88,7 @@ export function TradePanel({
       {tab === "swap" ? (
         <SwapPanel
           token={token}
+          launch={launch}
           trust={trust}
           initialSide={initialSide}
           embedded

@@ -12,6 +12,7 @@ import {
   canStartEraIiSunset,
   resolveLifecycleStatus,
 } from "@/lib/launch/lifecycle";
+import { validateLaunchFanGuardrails } from "@/lib/launch/fan-guardrails";
 import { normalizeLaunchConfig } from "@/lib/launch/types";
 import { verifyLaunchMint } from "@/lib/launch/verify-mint";
 import { getRpcConnection } from "@/lib/solana";
@@ -83,6 +84,16 @@ export async function POST(request: NextRequest) {
     parsed.data.launchPartner.wallet === parsed.data.artistWallet
   ) {
     return jsonError("Launch partner wallet must differ from the artist wallet");
+  }
+
+  const fanGuardrailErrors = validateLaunchFanGuardrails({
+    config: parsed.data.config,
+    affiliatedWallets: parsed.data.affiliatedWallets ?? [],
+    artistWallet: parsed.data.artistWallet,
+    affiliatedDisclosureAt: parsed.data.affiliatedDisclosureAt,
+  });
+  if (fanGuardrailErrors.length > 0) {
+    return jsonError(fanGuardrailErrors[0]?.message ?? "Launch fan guardrails failed", 422);
   }
 
   const onChain = await verifyLaunchMint(getRpcConnection(), parsed.data.mint);

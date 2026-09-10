@@ -40,7 +40,7 @@ export const RECOMMENDED_LAUNCH_STEPS = [
 
 export const RECOMMENDED_LAUNCH_INCLUDES = [
   "Fixed 1 billion supply — nobody can mint more",
-  "10% artist allocation, locked with a 7-day cliff then 90-day unlock",
+  "10% artist allocation, locked with a 30-day cliff then 1-year unlock",
   "2% max wallet for the first 24 hours (stops one wallet from buying everything)",
   "24-hour premiere countdown before trading (fans get a heads-up)",
   "5 SOL minimum liquidity — standard fan-safe drop size",

@@ -35,6 +35,9 @@ export function isSwapEnabled(launch: RegisteredLaunch | null | undefined, now =
 
 export function isBuyEnabled(launch: RegisteredLaunch | null | undefined, now = Date.now()): boolean {
   if (!isSwapEnabled(launch, now)) return false;
+  if (launch?.premiereEnabled && launch.premiereAt && now < launch.premiereAt) {
+    return false;
+  }
   const status = launch ? resolveLifecycleStatus(launch) : "live";
   return status !== "sunset_closing";
 }

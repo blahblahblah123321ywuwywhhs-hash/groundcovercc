@@ -5,6 +5,10 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Loader2, Rocket, Settings2, Sparkles } from "lucide-react";
 import { SafeguardBadges } from "@/components/launch/SafeguardBadges";
 import { buildCreateTokenTransaction } from "@/lib/launch/create-token";
+import {
+  FAN_GUARDRAIL_POLICY,
+  validateLaunchFanGuardrails,
+} from "@/lib/launch/fan-guardrails";
 import { ARTIST_ALLOCATION_MAX_PCT, LAUNCH_DEFAULTS, LAUNCH_PARTNER_MAX_PCT } from "@/lib/launch/constants";
 import {
   buildRecommendedLaunchConfig,
@@ -21,6 +25,7 @@ import {
   partnerAllocationAmount,
   validateLaunchConfig,
   validateLaunchPartner,
+  type AffiliatedWallet,
   type LaunchConfig,
   type LaunchPartner,
 } from "@/lib/launch/types";
@@ -53,6 +58,25 @@ export function LaunchWizard() {
   });
   const [launchBlock, setLaunchBlock] = useState<string | null>(null);
   const [eraPredecessorMint, setEraPredecessorMint] = useState<string | null>(null);
+  const [affiliatedWallets, setAffiliatedWallets] = useState<AffiliatedWallet[]>([]);
+  const [affiliatedDisclosure, setAffiliatedDisclosure] = useState(false);
+
+  const addAffiliatedWallet = () => {
+    setAffiliatedWallets((prev) => {
+      if (prev.length >= FAN_GUARDRAIL_POLICY.maxAffiliatedWallets) return prev;
+      return [...prev, { label: "", wallet: "", holdCapPct: 0 }];
+    });
+  };
+
+  const updateAffiliatedWallet = (index: number, patch: Partial<AffiliatedWallet>) => {
+    setAffiliatedWallets((prev) =>
+      prev.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)),
+    );
+  };
+
+  const removeAffiliatedWallet = (index: number) => {
+    setAffiliatedWallets((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const applyRecommended = useCallback(() => {
     setConfig((prev) =>
@@ -102,11 +126,21 @@ export function LaunchWizard() {
   }, [connected]);
 
   const safeguards = buildSafeguards(config);
+  const artistWallet = publicKey?.toBase58() ?? "";
   const validationErrors = validateLaunchConfig(config);
+  const fanGuardrailErrors =
+    connected && publicKey
+      ? validateLaunchFanGuardrails({
+          config,
+          affiliatedWallets,
+          artistWallet,
+          affiliatedDisclosureAt: affiliatedDisclosure ? Date.now() : null,
+        })
+      : [];
   const partnerErrors = connected && publicKey
-    ? validateLaunchPartner(includePartner ? partner : null, publicKey.toBase58())
+    ? validateLaunchPartner(includePartner ? partner : null, artistWallet)
     : [];
-  const allErrors = [...validationErrors, ...partnerErrors];
+  const allErrors = [...validationErrors, ...fanGuardrailErrors, ...partnerErrors];
   const { devAmount, publicAmount } = computeAllocationAmounts(config);
 
   const updateConfig = useCallback(
@@ -220,6 +254,12 @@ export function LaunchWizard() {
                 vestingDurationDays: config.vestingDurationDays,
               }
             : null,
+          affiliatedWallets: affiliatedWallets.map((entry) => ({
+            label: entry.label.trim(),
+            wallet: entry.wallet.trim(),
+            holdCapPct: entry.holdCapPct,
+          })),
+          affiliatedDisclosureAt: now,
           premiereAt,
           premiereEnabled,
           createdAt: now,
@@ -290,9 +330,9 @@ export function LaunchWizard() {
 
       {setupMode === "recommended" && (
         <div className="mb-5 rounded-lg border border-zinc-700/40 bg-zinc-800/40 px-3 py-2.5 text-xs leading-relaxed text-zinc-100/90">
-          <span className="font-medium text-zinc-200">Recommended pack active.</span> Artist lock,
-          buy limits, premiere countdown, and liquidity minimum are set for you. Only fill in your
-          coin name below.
+          <span className="font-medium text-zinc-200">Recommended pack active.</span> 10% locked
+          for 1 year, 2% fan buy cap day 1, premiere countdown, and liquidity minimum — already
+          set. Name your coin and list any mod/friend wallets below.
         </div>
       )}
 
@@ -499,6 +539,84 @@ export function LaunchWizard() {
             </div>
           </>
         )}
+      </div>
+
+      <div className="mt-5 rounded-xl border border-zinc-800/40 bg-zinc-900/30 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p className="text-sm font-medium text-zinc-200">Mods, editors, friends</p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+              List wallets that know before fans. Combined cap{" "}
+              {FAN_GUARDRAIL_POLICY.affiliatedCombinedHoldMaxPct}% · sell-locked{" "}
+              {FAN_GUARDRAIL_POLICY.affiliatedSellLockDays} days · cannot buy during fan launch
+              window.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addAffiliatedWallet}
+            disabled={affiliatedWallets.length >= FAN_GUARDRAIL_POLICY.maxAffiliatedWallets}
+            className="rounded-md border border-zinc-700/50 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-800/60 disabled:opacity-40"
+          >
+            Add wallet
+          </button>
+        </div>
+
+        {affiliatedWallets.length > 0 && (
+          <div className="mt-3 space-y-3">
+            {affiliatedWallets.map((entry, index) => (
+              <div key={index} className="grid gap-2 sm:grid-cols-[1fr_1.4fr_0.7fr_auto]">
+                <input
+                  value={entry.label}
+                  onChange={(e) => updateAffiliatedWallet(index, { label: e.target.value })}
+                  className={inputClass}
+                  placeholder="Mod, editor…"
+                  maxLength={48}
+                />
+                <input
+                  value={entry.wallet}
+                  onChange={(e) =>
+                    updateAffiliatedWallet(index, { wallet: e.target.value.trim() })
+                  }
+                  className={inputClass}
+                  placeholder="Solana wallet"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  max={FAN_GUARDRAIL_POLICY.affiliatedCombinedHoldMaxPct}
+                  step={0.1}
+                  value={entry.holdCapPct}
+                  onChange={(e) =>
+                    updateAffiliatedWallet(index, { holdCapPct: Number(e.target.value) })
+                  }
+                  className={inputClass}
+                  title="Hold cap %"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeAffiliatedWallet(index)}
+                  className="rounded-md px-2 text-xs text-zinc-500 hover:text-rose-300"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <label className="mt-4 flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={affiliatedDisclosure}
+            onChange={(event) => setAffiliatedDisclosure(event.target.checked)}
+            className="mt-1 h-4 w-4 rounded border-zinc-700/50 bg-zinc-950"
+          />
+          <span className="text-xs leading-relaxed text-zinc-400">
+            I listed every mod/editor/friend wallet that might trade this coin, or confirmed there
+            are none.
+          </span>
+        </label>
       </div>
 
       <div className="mt-4 rounded-lg border border-zinc-800/40 bg-zinc-900/30 p-3 text-xs text-zinc-400">

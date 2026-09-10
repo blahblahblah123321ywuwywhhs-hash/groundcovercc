@@ -66,6 +66,12 @@ export const launchPartnerSchema = z.object({
   vestingDurationDays: z.number().int().min(1).max(730),
 });
 
+export const affiliatedWalletSchema = z.object({
+  label: z.string().trim().min(1).max(48),
+  wallet: solanaAddressSchema,
+  holdCapPct: z.number().min(0).max(5),
+});
+
 export const registerLaunchSchema = z.object({
   id: z.string().uuid(),
   mint: solanaAddressSchema,
@@ -96,6 +102,8 @@ export const registerLaunchSchema = z.object({
   lpLockVerified: z.boolean(),
   lpLockUnlockAt: z.number().int().positive().optional(),
   launchPartner: launchPartnerSchema.nullable().optional(),
+  affiliatedWallets: z.array(affiliatedWalletSchema).max(10).default([]),
+  affiliatedDisclosureAt: z.number().int().positive(),
   premiereAt: z.number().int().positive().optional(),
   premiereEnabled: z.boolean().optional(),
   createdAt: z.number().int().positive(),

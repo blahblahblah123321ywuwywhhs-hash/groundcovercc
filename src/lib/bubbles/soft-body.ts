@@ -168,7 +168,7 @@ function targetRadiusAtAngle(
   }
 
   const wallDist = wallRadiusAtAngle(node, angle, field);
-  const wallCap = Math.max(0.35, wallDist - 0.5);
+  const wallCap = Math.max(0.35, wallDist + BUBBLE_RENDER_EDGE_PAD);
   const wallInfo = nearestWallPressure(node, field);
 
   if (wallInfo.pressure > 0.01) {

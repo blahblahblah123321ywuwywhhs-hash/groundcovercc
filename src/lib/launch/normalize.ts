@@ -37,6 +37,8 @@ export function normalizeRegisteredLaunch(
     lpLockVerified: launch.lpLockVerified ?? false,
     lpLockUnlockAt: launch.lpLockUnlockAt,
     launchPartner: launch.launchPartner ?? null,
+    affiliatedWallets: launch.affiliatedWallets ?? [],
+    affiliatedDisclosureAt: launch.affiliatedDisclosureAt,
     premiereAt: launch.premiereAt,
     premiereEnabled: launch.premiereEnabled,
     createdAt: launch.createdAt ?? Date.now(),

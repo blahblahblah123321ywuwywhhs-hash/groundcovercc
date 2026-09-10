@@ -11,7 +11,9 @@ import { SOL_MINT } from "@/lib/constants";
 import { formatUsd, parseNumber } from "@/lib/format";
 import { fromRawAmount, toLamports } from "@/lib/jupiter";
 import type { SwapQuote, TokenDetail } from "@/lib/types";
+import { evaluateInsiderTradeGuardrails } from "@/lib/launch/fan-guardrails";
 import type { TrustReport } from "@/lib/launch/trust";
+import type { RegisteredLaunch } from "@/lib/launch/types";
 import { notifyVaultRefresh } from "@/lib/vault/holdings";
 import { recordTrade } from "@/lib/trades/history";
 import { useVault } from "@/lib/vault/context";
@@ -48,6 +50,7 @@ const PRO_SELL_PERCENTAGES = [25, 50, 100] as const;
 
 interface SwapPanelProps {
   token: TokenDetail;
+  launch?: RegisteredLaunch | null;
   trust?: TrustReport;
   initialSide?: Side;
   embedded?: boolean;
@@ -68,6 +71,7 @@ function formatBalance(value: number, symbol: string): string {
 
 export function SwapPanel({
   token,
+  launch,
   trust,
   initialSide = "buy",
   embedded = false,
@@ -248,6 +252,15 @@ export function SwapPanel({
   const sellPercentOfBalance =
     side === "sell" && tokenBalance > 0 ? (amountNum / tokenBalance) * 100 : 0;
 
+  const insiderGuardrails =
+    launch && publicKey
+      ? evaluateInsiderTradeGuardrails({
+          launch,
+          wallet: publicKey.toBase58(),
+          side,
+        })
+      : null;
+
   const fanGuardrails = isFanSimple
     ? evaluateFanSwapGuardrails({
         side,
@@ -406,6 +419,10 @@ export function SwapPanel({
   };
 
   const executeSwap = () => {
+    if (insiderGuardrails && !insiderGuardrails.canProceed) {
+      setError(insiderGuardrails.blockedReason);
+      return;
+    }
     if (fanGuardrails && !fanGuardrails.canProceed) {
       setError(fanGuardrails.blockedReason);
       return;
@@ -432,6 +449,12 @@ export function SwapPanel({
       {(swapDisabled || disabledMessage) && (
         <div className="mb-4 rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5 text-xs text-amber-100/90">
           {disabledMessage ?? "Live Jupiter market is closed for this coin."}
+        </div>
+      )}
+
+      {insiderGuardrails?.blockedReason && (
+        <div className="mb-4 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-xs leading-relaxed text-rose-200">
+          {insiderGuardrails.blockedReason}
         </div>
       )}
 
@@ -667,6 +690,7 @@ export function SwapPanel({
           loadingQuote ||
           parseNumber(amount) <= 0 ||
           (buyDisabled && side === "buy") ||
+          (insiderGuardrails != null && !insiderGuardrails.canProceed) ||
           (fanGuardrails != null && !fanGuardrails.canProceed)
         }
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-200 py-3 text-sm font-semibold text-black transition hover:bg-zinc-300 disabled:cursor-not-allowed disabled:opacity-50"

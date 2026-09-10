@@ -5,8 +5,8 @@ export const FIXED_TOKEN_SUPPLY = 1_000_000_000;
 export const LAUNCH_DEFAULTS = {
   totalSupply: FIXED_TOKEN_SUPPLY,
   devAllocationPct: 10,
-  vestingCliffDays: 7,
-  vestingDurationDays: 90,
+  vestingCliffDays: 30,
+  vestingDurationDays: 365,
   minLiquiditySol: 5,
   maxWalletPct: 2,
   launchPeriodHours: 24,

@@ -1,3 +1,4 @@
+import { FAN_GUARDRAIL_POLICY } from "./fan-guardrails";
 import { FIXED_TOKEN_SUPPLY, LAUNCH_PARTNER_ROLE } from "./constants";
 import type { OnChainMintVerification } from "./verify-mint";
 import type { LaunchPartner, RegisteredLaunch } from "./types";
@@ -134,6 +135,22 @@ export function buildTrustReport(params: {
       detail: `${launch.config.vestingCliffDays}d cliff · ${launch.config.vestingDurationDays}d vesting schedule.`,
     },
   ];
+
+  const affiliated = launch.affiliatedWallets ?? [];
+  if (affiliated.length > 0) {
+    const combinedCap = affiliated.reduce((sum, entry) => sum + entry.holdCapPct, 0);
+    checks.push({
+      label: "Affiliated wallets disclosed",
+      status: launch.affiliatedDisclosureAt ? "pass" : "warn",
+      detail: `${affiliated.length} wallet(s) · combined cap ${combinedCap}% · sell-locked ${FAN_GUARDRAIL_POLICY.affiliatedSellLockDays}d`,
+    });
+  } else if (launch.affiliatedDisclosureAt) {
+    checks.push({
+      label: "Affiliated wallets",
+      status: "pass",
+      detail: "Creator declared no undisclosed mod/friend wallets at launch.",
+    });
+  }
 
   if (launchPartner) {
     checks.push({

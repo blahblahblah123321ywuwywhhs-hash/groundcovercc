@@ -1,6 +1,13 @@
 import type { ProducerFeeCredit } from "@/lib/producers/economics";
 import { ARTIST_ALLOCATION_MAX_PCT, FIXED_TOKEN_SUPPLY, LAUNCH_DEFAULTS, LAUNCH_PARTNER_MAX_PCT } from "./constants";
 
+export interface AffiliatedWallet {
+  label: string;
+  wallet: string;
+  /** Disclosed holding cap (% of supply). Combined sum capped at 5%. */
+  holdCapPct: number;
+}
+
 export type ArtistGraduationTrack = "mainstream" | "underground";
 
 export type GraduationDisplayTier = "launch" | "drakecoin" | "genesis_antique";
@@ -86,6 +93,9 @@ export interface RegisteredLaunch {
   lpLockVerified: boolean;
   lpLockUnlockAt?: number;
   launchPartner?: LaunchPartner | null;
+  /** Mods, editors, friends — disclosed at launch; trade limits enforced. */
+  affiliatedWallets?: AffiliatedWallet[];
+  affiliatedDisclosureAt?: number;
   premiereAt?: number;
   premiereEnabled?: boolean;
   createdAt: number;

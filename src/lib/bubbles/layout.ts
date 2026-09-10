@@ -19,13 +19,9 @@ import {
   startBubbleSpring,
   updateBubbleElasticWarps,
 } from "./soft-body";
-import {
-  resolveSquarePlayfield,
-  toLocalPlayfield,
-  type BubblePlayfield,
-} from "./playfield";
+import { resolveRectPlayfield, type BubblePlayfield } from "./playfield";
 
-let simulationField: BubblePlayfield = resolveSquarePlayfield(0, 0);
+let simulationField: BubblePlayfield = resolveRectPlayfield(0, 0);
 
 export interface BubbleNode {
   id: string;
@@ -73,7 +69,7 @@ export function resolveBubblePlayfield(
   canvasWidth: number,
   canvasHeight: number,
 ): BubblePlayfield {
-  return toLocalPlayfield(resolveSquarePlayfield(canvasWidth, canvasHeight));
+  return resolveRectPlayfield(canvasWidth, canvasHeight);
 }
 
 export function packBubbleNodes(
@@ -201,8 +197,9 @@ export function packArtistBubbleNodes(
 
 const SURFACE_GAP = 5;
 
+/** Bubble center inset — body meets the hard rect; stroke clips at the canvas edge. */
 function edgeInset(r: number): number {
-  return r * 0.82;
+  return r;
 }
 
 /** Push overlapping bubbles apart — solid boundaries, zero penetration. */

@@ -96,10 +96,7 @@ export function CryptoBubblesHome() {
   const [artistFilter, setArtistFilter] = useState<ArtistBubbleFilter>("monthlyListeners");
   const [bubbleCount, setBubbleCount] = useState<BubbleCountFilter>("12");
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-  const canvasSize = {
-    width: Math.min(containerSize.width, containerSize.height),
-    height: Math.min(containerSize.width, containerSize.height),
-  };
+  const canvasSize = containerSize;
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [, setTick] = useState(0);
 
@@ -499,14 +496,9 @@ export function CryptoBubblesHome() {
         <div
           ref={canvasRef}
           className={cn(
-            "relative aspect-square max-h-full max-w-full overflow-hidden bg-background",
+            "relative h-full w-full min-h-0 overflow-hidden bg-background",
             freeBubbleMotion ? "cursor-grabbing" : "cursor-grab",
           )}
-          style={
-            canvasSize.width > 0
-              ? { width: canvasSize.width, height: canvasSize.height }
-              : undefined
-          }
           onPointerDown={handleCanvasPointerDown}
           onPointerMove={handleCanvasPointerMove}
           onPointerUp={finishCanvasPointer}

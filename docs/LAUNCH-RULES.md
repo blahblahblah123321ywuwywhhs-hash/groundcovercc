@@ -266,6 +266,6 @@ Fans should always see **status on the coin page:** Active · Legacy · Wind-dow
 
 - Product hooks: `src/lib/launch/`, fan caps in `src/lib/experience/fan-safety.ts`, Stack Exchange in `docs/STACK-EXCHANGE.md`.
 - Leaderboard / hoarding: real holder data when RPC + verified feed available.
-- This doc is policy until enforced in launch wizard + admin review — flag gaps when onboarding first looksmaxxer cohort.
+- **Enforced in product:** top-3 fan guardrails in `src/lib/launch/fan-guardrails.ts` (launch wizard + `/api/launch` + insider trade blocks). Admin review still needed for attribution disputes.
 
 **Last updated:** 2026-09-10

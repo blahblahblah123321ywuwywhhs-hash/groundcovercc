@@ -102,6 +102,7 @@ export function TokenDetailView({
   const tradePanel = (
     <NativeTradePanel
       token={token}
+      launch={launch}
       trust={analytics.trust}
       initialSide={initialSide}
       initialTab={initialTab}
