@@ -19,7 +19,7 @@ export default function HoardingPage() {
         <MobileNav />
       </Suspense>
       <MarketSubNav />
-      <div className="min-h-0 flex-1 overflow-y-auto p-4 lg:p-6">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-4 lg:p-6">
         <HoardingView />
       </div>
     </div>
