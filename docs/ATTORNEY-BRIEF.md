@@ -2,7 +2,7 @@
 
 One-page summary for an initial **securities / crypto regulatory** consult (and follow-up **money transmission** review if card deposits are discussed). Not legal advice — factual product description as of doc date.
 
-**Related:** `docs/LAUNCH-RULES.md` (creator policy) · `docs/GROUNDCOVER.md` (internal product context) · `docs/DEPOSITS_SETUP.md` (Stripe → SOL, if relevant)
+**Related:** `docs/LAUNCH-RULES.md` (creator policy) · `docs/MONETIZATION.md` (fees & tiers) · `docs/GROUNDCOVER.md` (internal product context) · `docs/DEPOSITS_SETUP.md` (Stripe → SOL, if relevant)
 
 ---
 

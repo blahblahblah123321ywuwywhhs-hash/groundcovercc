@@ -373,6 +373,8 @@ Insiders can sell vested tokens; LP lock expires separately.
 ## Related docs
 
 - `docs/ATTORNEY-BRIEF.md` — one-page summary for legal consult (pre-launch)
+- `docs/PITCH.md` — investor / creator pitch + “some will say” rebuttals
+- `docs/MONETIZATION.md` — revenue streams (fees, tiers, SaaS, Stack Exchange)
 - `docs/LAUNCH-RULES.md` — creator / fan launch policy
 - `docs/APP_STORE_CHECKLIST.md` — iOS / TestFlight steps
 - `README.md` — quick start only
