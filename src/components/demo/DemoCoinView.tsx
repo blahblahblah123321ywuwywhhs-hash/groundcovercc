@@ -52,6 +52,8 @@ export function DemoCoinView() {
   }, []);
   const [editMode, setEditMode] = useState(false);
   const hasLoadedRef = useRef(false);
+  const sessionStartRef = useRef(Date.now());
+  const anchorPriceRef = useRef(DEMO_TOKEN.priceUsd);
 
   const loadDemo = useCallback(async () => {
     setError(null);
@@ -70,6 +72,8 @@ export function DemoCoinView() {
       if (!response.ok) throw new Error(json.error ?? "Failed to load demo coin");
 
       const seedPrice = json.candles?.[json.candles.length - 1]?.close ?? DEMO_TOKEN.priceUsd;
+      sessionStartRef.current = Date.now();
+      anchorPriceRef.current = seedPrice;
       setToken((current) => {
         const base = json.token ?? current ?? DEMO_TOKEN;
         return {
@@ -151,7 +155,11 @@ export function DemoCoinView() {
         if (previous.length === 0) return previous;
 
         const startPrice = previous[previous.length - 1]?.close ?? DEMO_TOKEN.priceUsd;
-        const pulse = rollDemoBotPulse(startPrice, sequence);
+        const pulse = rollDemoBotPulse(startPrice, sequence, {
+          timeframe,
+          elapsedMs: Date.now() - sessionStartRef.current,
+          anchorPriceUsd: anchorPriceRef.current,
+        });
         let nextCandles = previous;
         let nextPrice = startPrice;
         let volumeBump = 0;
@@ -232,6 +240,11 @@ export function DemoCoinView() {
           Chart panel is hidden. Click <strong>Customize</strong> to restore it.
         </div>
       )}
+
+      <div className="rounded-md border border-zinc-700/40 bg-zinc-900/35 px-3 py-1.5 text-[11px] leading-snug text-zinc-500">
+        Simulated market — fake fans, snipers, and insiders. Not real order flow; price drifts around
+        the demo anchor so 1s charts don&apos;t only pump.
+      </div>
 
       <DemoTokenStrip token={token} stats={stats} />
 

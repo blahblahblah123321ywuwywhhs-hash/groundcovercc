@@ -1,10 +1,24 @@
 import { getDemoIntervalSec } from "@/lib/chart/timeframes";
+import { DEMO_BOT_TICK_MS } from "@/lib/demo/bot-trades";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import type { OhlcvCandle } from "@/lib/types";
 
 const MAX_CANDLES = 300;
-/** Small per-trade impact so candles stay realistic at high bot frequency. */
+/** Base per-SOL impact at 5m; scaled down for shorter candles and high tick rate. */
 const IMPACT_PCT_PER_SOL = 0.055;
+
+function demoTradeImpactPct(
+  side: "buy" | "sell",
+  solAmount: number,
+  timeframe: ChartTimeframe,
+): number {
+  const intervalSec = getDemoIntervalSec(timeframe);
+  const ticksPerCandle = Math.max(1, (intervalSec * 1000) / DEMO_BOT_TICK_MS);
+  const timeframeScale = Math.max(0.04, Math.min(1, intervalSec / 300));
+  const tickDampen = 1 / Math.sqrt(ticksPerCandle);
+  const signed = side === "buy" ? 1 : -1;
+  return signed * solAmount * IMPACT_PCT_PER_SOL * timeframeScale * tickDampen;
+}
 
 export interface DemoTradeImpact {
   side: "buy" | "sell";
@@ -31,7 +45,7 @@ export function advanceDemoCandles(
   let cursor = last.time;
   while (cursor + intervalSec <= now) {
     const open = last.close;
-    const drift = (Math.random() - 0.47) * 0.022 * driftScale;
+    const drift = (Math.random() - 0.5) * 0.022 * driftScale;
     const close = Math.max(open * (1 + drift), 0.000001);
     const wick = open * (0.0015 + Math.random() * 0.006) * Math.max(0.2, driftScale);
 
@@ -69,7 +83,7 @@ export function applyDemoTradeToCandles(
   const last = next[next.length - 1];
   if (!last) return { candles: next, priceUsd: 0 };
 
-  const impactPct = (side === "buy" ? 1 : -1) * solAmount * IMPACT_PCT_PER_SOL;
+  const impactPct = demoTradeImpactPct(side, solAmount, timeframe);
   const newClose = Math.max(last.close * (1 + impactPct / 100), 0.000001);
 
   last.close = newClose;
