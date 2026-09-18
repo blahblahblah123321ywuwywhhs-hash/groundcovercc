@@ -21,7 +21,7 @@ Rapper memecoin terminal for mainstream fans — artist-owned coins, not anonymo
 - **Feed** — big moves news board (`/feed`)
 - **Leaderboard** — most hoarded coins / top holders by $ (`/leaderboard`)
 - **Premiere** — countdown launches + follow Rap Dev drops (`/premiere`)
-- **Demo Coin** — TradingView-style chart + holder board (`/demo`)
+- **Demo Coin** — TradingView-style chart + holder board + **audience map** (Fomo benchmark vs fan-first target) (`/demo`) · `docs/AUDIENCE-PERSONAS.md`
 - **My Vault** — stack-style holdings from quick buys
 - **Stack Exchange** *(planned)* — collector listings (Roblox-style), opens **after launch week**; full lane on graduation. See `docs/STACK-EXCHANGE.md`. **Day 1 = pool only.**
 - **Launch rules** — creators (rappers, looksmaxxers, meme originals), fan-sided caps, Pump.fun deal sketch. See `docs/LAUNCH-RULES.md`.
@@ -374,6 +374,7 @@ Insiders can sell vested tokens; LP lock expires separately.
 
 - `docs/ATTORNEY-BRIEF.md` — one-page summary for legal consult (pre-launch)
 - `docs/PITCH.md` — investor / creator pitch + “some will say” rebuttals
+- `docs/AUDIENCE-PERSONAS.md` — Fomo benchmark vs GroundCover fan-first mix (wired in `/demo`)
 - `docs/MONETIZATION.md` — revenue streams (fees, tiers, SaaS, Stack Exchange)
 - `docs/LAUNCH-RULES.md` — creator / fan launch policy
 - `docs/APP_STORE_CHECKLIST.md` — iOS / TestFlight steps

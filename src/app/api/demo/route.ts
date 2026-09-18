@@ -4,6 +4,7 @@ import { getDemoHolders, getHolderStats } from "@/lib/demo/holders";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import { CHART_TIMEFRAME_LABELS } from "@/lib/chart/timeframes";
 import { fetchKolLeaderboard } from "@/lib/demo/kol-leaderboard";
+import { buildAudienceMapPayload } from "@/lib/audience/personas";
 import { generateDemoTrades } from "@/lib/demo/trades";
 import { jsonError, rateLimit, requireAuth } from "@/lib/security/api-guard";
 
@@ -35,5 +36,6 @@ export async function GET(request: NextRequest) {
     trades,
     stats,
     leaderboardPreview: leaderboard.slice(0, 5),
+    audienceMap: buildAudienceMapPayload(),
   });
 }

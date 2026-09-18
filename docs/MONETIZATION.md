@@ -2,9 +2,11 @@
 
 How the platform makes money **without** taking creator token supply. Plain English for product, creators, and counsel follow-ups.
 
-**Related:** `docs/ATTORNEY-BRIEF.md` · `docs/LAUNCH-RULES.md` · `docs/STACK-EXCHANGE.md` · `docs/GROUNDCOVER.md`
+**Related:** `docs/ATTORNEY-BRIEF.md` · `docs/LAUNCH-RULES.md` · `docs/STACK-EXCHANGE.md` · `docs/GROUNDCOVER.md` · `docs/AUDIENCE-PERSONAS.md`
 
 **Principle:** Charge for **services, routing, and marketplace** — not for a hidden bag or performance on token price.
+
+**Audience:** Most visitors are **watchers**; revenue does **not** assume Fomo-like degen volume. See `docs/AUDIENCE-PERSONAS.md` (creator-side fees + Stack Exchange are the core engine).
 
 ---
 

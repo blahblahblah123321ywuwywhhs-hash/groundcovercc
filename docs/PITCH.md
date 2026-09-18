@@ -2,7 +2,7 @@
 
 Use this for investors, creator managers, and skeptical friends. **Not** legal advice.
 
-**Related:** `docs/MONETIZATION.md` · `docs/LAUNCH-RULES.md` · `docs/ATTORNEY-BRIEF.md`
+**Related:** `docs/MONETIZATION.md` · `docs/LAUNCH-RULES.md` · `docs/ATTORNEY-BRIEF.md` · `docs/AUDIENCE-PERSONAS.md`
 
 ---
 
@@ -150,6 +150,22 @@ Most viewers still **won’t** buy. The product assumes that.
 
 ---
 
+## Market context — Fomo vs GroundCover (who’s actually on the tape)
+
+Social trading apps (e.g. **Fomo**) disclose **reach**, not a normie vs degen split. Useful public anchors:
+
+- **~625k** signups · **~29%** ever traded · **~68k** first-time crypto buyers (**~11%** of signups)
+- **~50–60k DAU** (founder quote) — much smaller than registrations
+- **No** published % of “experienced memecoin traders”
+
+**Working inference** (label it in the room): on **memecoin buy clicks**, degens + intermediates **over-index** vs signups — think **~50%+** tape experience, not “mostly normies clicking buy.” On **all signups**, **~70%+** never trade (watchers).
+
+**GroundCover target** is the opposite shape: **official creator coin page** — **~86% watchers**, **~10% normie fans** who stack merch-sized, **&lt;2%** degens. We make money on **launch + SaaS + Stack Exchange**, not on converting every viewer into a trench warrior.
+
+Live comparison wired in **`/demo`** (Audience map panel) and **`docs/AUDIENCE-PERSONAS.md`**.
+
+---
+
 ## Close (30 seconds)
 
 GroundCover isn’t **Pump #47** or **Twitter for rappers**. It’s where a **creator’s official coin** lives with **rules fans can see**, where **we get paid like a platform** (launch + SaaS + Stack Exchange), and where **most fans watch while a few stack** — and that’s enough if the **creator sends the link**.
@@ -158,4 +174,4 @@ GroundCover isn’t **Pump #47** or **Twitter for rappers**. It’s where a **cr
 
 ---
 
-**Last updated:** 2026-09-11
+**Last updated:** 2026-09-17

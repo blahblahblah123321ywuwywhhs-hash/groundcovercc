@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GripVertical, X } from "lucide-react";
 import type { DemoHolder } from "@/lib/demo/holders";
 import { HOLDER_CATEGORY_LABELS } from "@/lib/demo/holders";
+import { AUDIENCE_PERSONAS, personaFromWalletLabel } from "@/lib/audience/personas";
 import type { DemoTrade } from "@/lib/demo/trades";
 import {
   computeDemoPnl,
@@ -313,10 +314,15 @@ function toHolderRow(holder: DemoHolder): RowData {
 
 function toTraderRow(trade: DemoTrade, index: number): RowData {
   const pnl = trade.side === "buy" ? trade.amountUsd * 0.12 : -trade.amountUsd * 0.08;
+  const personaId = trade.personaId ?? personaFromWalletLabel(trade.walletLabel);
+  const personaLabel = AUDIENCE_PERSONAS[personaId].shortLabel;
   return {
     id: trade.id,
     cells: [
-      { value: trade.walletLabel, className: "text-zinc-100" },
+      {
+        value: `${trade.walletLabel} · ${personaLabel}`,
+        className: "text-zinc-100",
+      },
       { value: formatUsd(trade.amountUsd * (3 + index), true), className: "font-mono" },
       { value: String(12 + index * 3), className: "font-mono" },
       { value: `${(48 + index * 3) % 70}%`, className: "font-mono" },

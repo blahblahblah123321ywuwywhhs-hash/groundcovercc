@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { countPersonasFromTrades } from "@/lib/audience/personas";
 import { FileText, Loader2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DemoInsightXCorner } from "@/components/demo/DemoInsightXCorner";
@@ -205,6 +206,7 @@ export function DemoCoinView() {
   }
 
   const priceUsd = token?.priceUsd ?? 0;
+  const liveTapeMix = useMemo(() => countPersonasFromTrades(trades.slice(0, 60)), [trades]);
   const chartHidden = !isPanelVisible(layout, "chart");
   const layoutControls = {
     layout,
@@ -223,6 +225,7 @@ export function DemoCoinView() {
     trades,
     priceUsd,
     tradeTick,
+    liveTapeMix,
     setTradeTick,
     onDemoTrade: handleDemoTrade,
   };
@@ -242,8 +245,9 @@ export function DemoCoinView() {
       )}
 
       <div className="rounded-md border border-zinc-700/40 bg-zinc-900/35 px-3 py-1.5 text-[11px] leading-snug text-zinc-500">
-        Simulated market — fake fans, snipers, and insiders. Not real order flow; price drifts around
-        the demo anchor so 1s charts don&apos;t only pump.
+        Simulated market — persona-tagged fake flow (fan / casual / degen). Compare{' '}
+        <strong className="font-medium text-zinc-400">Audience map</strong> on the right to Fomo-like
+        apps vs GroundCover&apos;s fan-first target. Not real order flow.
       </div>
 
       <DemoTokenStrip token={token} stats={stats} />
@@ -283,6 +287,7 @@ interface PanelContext {
   trades: DemoTrade[];
   priceUsd: number;
   tradeTick: number;
+  liveTapeMix: ReturnType<typeof countPersonasFromTrades>;
   setTradeTick: React.Dispatch<React.SetStateAction<number>>;
   onDemoTrade: (trade: DemoTradeImpact) => void;
 }
@@ -327,6 +332,7 @@ function renderPanel(
         <DemoRightRail
           priceUsd={ctx.priceUsd}
           tradeTick={ctx.tradeTick}
+          liveTapeMix={ctx.liveTapeMix}
           onTrade={ctx.onDemoTrade}
         />
       );

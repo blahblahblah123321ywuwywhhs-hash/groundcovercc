@@ -1,3 +1,4 @@
+import { personaFromBotProfile } from "@/lib/audience/personas";
 import type { ChartTimeframe } from "@/lib/demo/types";
 import type { DemoTrade } from "@/lib/demo/trades";
 
@@ -95,6 +96,7 @@ function buildTrade(
   priceUsd: number,
   walletLabel: string,
   id: string,
+  personaId: DemoTrade["personaId"],
 ): DemoTrade {
   const amountUsd = solAmount * 150;
   return {
@@ -103,6 +105,7 @@ function buildTrade(
     amountUsd,
     amountTokens: amountUsd / Math.max(priceUsd, 0.000001),
     walletLabel,
+    personaId,
     timestamp: Date.now(),
   };
 }
@@ -132,6 +135,7 @@ export function rollDemoBotPulse(
         runningPrice,
         walletLabel,
         `bot-${sequence}-${index}-${Date.now()}`,
+        personaFromBotProfile(profile, phase),
       ),
     );
 

@@ -12,8 +12,8 @@ export function PracticeModeCard() {
           <div>
             <p className="text-sm font-semibold text-zinc-100">New here? Try practice first</p>
             <p className="mt-1 max-w-md text-xs leading-relaxed text-zinc-500">
-              Fake money, real vibes — see a red day happen without risking SOL. Most fans try this
-              before their first stack.
+              Fake money, real vibes — see a red day and who&apos;s on the tape (fans vs degens) without
+              risking SOL. Built for normie fans, not Fomo-style trench defaults.
             </p>
           </div>
         </div>

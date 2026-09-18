@@ -1,3 +1,6 @@
+import type { AudiencePersonaId } from "@/lib/audience/personas";
+import { personaFromWalletLabel } from "@/lib/audience/personas";
+
 export interface DemoTrade {
   id: string;
   side: "buy" | "sell";
@@ -5,6 +8,8 @@ export interface DemoTrade {
   amountTokens: number;
   walletLabel: string;
   timestamp: number;
+  /** Simulated trader type — maps to audience personas doc. */
+  personaId?: AudiencePersonaId;
 }
 
 const WALLETS = [
@@ -34,12 +39,14 @@ export function generateDemoTrades(count = 20, priceUsd = 0.0042): DemoTrade[] {
     const amountUsd = 40 + rand() * 4200;
     const amountTokens = amountUsd / priceUsd;
 
+    const walletLabel = WALLETS[Math.floor(rand() * WALLETS.length)] ?? "Trader";
     trades.push({
       id: `demo-trade-${index}`,
       side,
       amountUsd,
       amountTokens,
-      walletLabel: WALLETS[Math.floor(rand() * WALLETS.length)] ?? "Trader",
+      walletLabel,
+      personaId: personaFromWalletLabel(walletLabel),
       timestamp: now - index * (30_000 + rand() * 120_000),
     });
   }
