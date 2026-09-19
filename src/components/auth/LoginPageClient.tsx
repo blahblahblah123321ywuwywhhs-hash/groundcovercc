@@ -83,6 +83,10 @@ export function LoginPageClient({ oauthProviders }: LoginPageClientProps) {
         )}
 
         <p className="mt-3 text-center text-xs text-zinc-600">
+          <Link href="/pitch" className="hover:text-zinc-400">
+            Pitch
+          </Link>
+          <span className="mx-2 text-zinc-700">·</span>
           <Link href="/privacy" className="hover:text-zinc-400">
             Privacy Policy
           </Link>

@@ -122,7 +122,10 @@ export function LandingHome() {
             </Link>
           </div>
           <p className="mt-8 text-xs text-zinc-600">
-            Memecoins are risky. Only spend what you&apos;re cool losing.
+            Memecoins are risky. Only spend what you&apos;re cool losing.{" "}
+            <Link href="/pitch" className="text-zinc-500 hover:text-zinc-400">
+              Pitch
+            </Link>
           </p>
         </LandingPage>
       </main>

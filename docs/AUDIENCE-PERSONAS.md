@@ -90,6 +90,7 @@ Revenue model assumes **creator-paid launch + SaaS + Stack Exchange**, not “ev
 
 | Surface | What |
 |---------|------|
+| `/pitch` | Public one-pager — audience comparison + business model (no login) |
 | `/demo` | Simulated traders tagged by persona; **Audience** panel (Fomo vs GroundCover vs live tape) |
 | `/api/demo` | Returns `audienceMap` JSON (same constants as code) |
 | Practice card (home) | Points fans to demo before first stack |

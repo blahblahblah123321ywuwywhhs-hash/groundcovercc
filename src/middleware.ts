@@ -17,7 +17,15 @@ import {
 
 const { auth } = NextAuth(authConfig);
 
-const PUBLIC_PATHS = ["/", "/login", "/select-mode", "/staging-access", "/people-preview-access"];
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/pitch",
+  "/privacy",
+  "/select-mode",
+  "/staging-access",
+  "/people-preview-access",
+];
 const AUTH_API_PREFIX = "/api/auth";
 const CRON_API_PREFIX = "/api/cron";
 const STAGING_API_PREFIX = "/api/staging";

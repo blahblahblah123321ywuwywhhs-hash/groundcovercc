@@ -162,7 +162,7 @@ Social trading apps (e.g. **Fomo**) disclose **reach**, not a normie vs degen sp
 
 **GroundCover target** is the opposite shape: **official creator coin page** — **~86% watchers**, **~10% normie fans** who stack merch-sized, **&lt;2%** degens. We make money on **launch + SaaS + Stack Exchange**, not on converting every viewer into a trench warrior.
 
-Live comparison wired in **`/demo`** (Audience map panel) and **`docs/AUDIENCE-PERSONAS.md`**.
+Live comparison wired in **`/demo`** (Audience map panel), public **`/pitch`**, and **`docs/AUDIENCE-PERSONAS.md`**.
 
 ---
 
