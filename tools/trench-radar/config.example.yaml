@@ -1,0 +1,34 @@
+# Copy to config.yaml and edit. Secrets go in .env (see README).
+
+# --- Pulse proxy (new pump.fun launches per window) ---
+# Axiom Pulse "New Pairs" has no official public API; this counts creates via PumpDev WS.
+pulse:
+  enabled: true
+  window_minutes: 10
+  threshold: 50          # alert when this many new tokens in the window
+  cooldown_seconds: 120  # min time between pulse alerts
+
+# --- J7 Tracker feed (Socket.IO) ---
+# JWT: from J7 while logged in (see README). Never commit real JWT.
+j7:
+  enabled: true
+  host: https://nyc.j7tracker.io
+  # Watch these X handles (lowercase)
+  handles:
+    - elonmusk
+  # If tweet text contains any of these (case-insensitive), treat as "OG narrative" alert
+  og_keywords:
+    - examplepet
+    - example coin name from 6 months ago
+  cooldown_seconds: 60
+
+# --- On alert ---
+actions:
+  open_axiom_pulse: true
+  axiom_pulse_url: https://axiom.trade/pulse
+  play_sound: true       # macOS system sound
+
+# --- Red overlay ---
+overlay:
+  alpha: 0.45            # 0–1 red wash
+  auto_dismiss_seconds: 8  # 0 = click to dismiss only
