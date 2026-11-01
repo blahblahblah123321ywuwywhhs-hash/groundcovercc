@@ -5,8 +5,27 @@
 pulse:
   enabled: true
   window_minutes: 10
-  threshold: 50          # alert when this many new tokens in the window
-  cooldown_seconds: 120  # min time between pulse alerts
+  threshold: 50          # legacy mode only (runner.enabled: false)
+  cooldown_seconds: 120
+
+# Flexible runner gauge (recommended). Scores 0–100 from launch *quality* in the window.
+runner:
+  enabled: true
+  replace_pulse: true    # use score instead of raw threshold
+  window_minutes: 10
+  recent_minutes: 2      # acceleration: last N min vs rest of window
+  baseline_launches: 50  # “normal hot day” reference for velocity
+  watch_score: 48        # log [runner watch] only
+  alert_score: 62        # sound + browser + overlay (tighten → fewer alerts)
+  strong_score: 78       # same but louder title
+  cooldown_seconds: 120
+  log_signals: true      # append features to signals.jsonl (for future tuning / ML)
+  weights:               # must sum ~1.0; tweak without code changes
+    velocity: 0.30
+    acceleration: 0.25
+    uniqueness: 0.20     # diverse symbols vs copy-paste spam
+    clean_ratio: 0.25    # non–meta-keyword launches
+    kol_activity_boost: 0.10  # +10 pts if a watched KOL tweeted in last 10m
 
 # --- J7 Tracker feed (Socket.IO) ---
 # JWT: from J7 while logged in (see README). Never commit real JWT.

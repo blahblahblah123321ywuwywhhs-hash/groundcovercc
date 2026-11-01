@@ -1,4 +1,8 @@
 .venv/
 config.yaml
 .env
+signals.jsonl
+labels.jsonl
+overlay.log
+radar.log
 __pycache__/

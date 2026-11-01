@@ -80,6 +80,21 @@ Enable in `config.yaml` under `actions.dexscreener` (see `config.example.yaml`).
 
 Copy `kol` and `dev` sections from `config.example.yaml`. Add dev wallet pubkeys from Solscan/Axiom. Tune `meta_keywords` / `meta_threshold` for poo-meta waves.
 
+## Roadmap + learning loop
+
+- **`docs/ROADMAP.md`** — phases from alerts → labels → small model → richer features.
+- **`tune_runner.py`** — after you trade/watch, label mints and nudge weights:
+
+```bash
+cd tools/trench-radar && source .venv/bin/activate
+python tune_runner.py label <MINT> good --note "volume held"
+python tune_runner.py report
+python tune_runner.py suggest
+python tune_runner.py apply   # optional: writes config.yaml
+```
+
+- **`docs/MEV-REALITY.md`** — why an MEV bot is not “radar with extra steps.”
+
 ## Menu bar app (no Terminal)
 
 See **`macos/README-XCODE.md`** — Xcode menu bar toggle runs `radar.py` in the background.

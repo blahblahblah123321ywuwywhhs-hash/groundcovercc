@@ -28,6 +28,7 @@ import yaml
 from websocket import WebSocketApp
 
 from overlay import RedAlertOverlay
+from runner_score import RunnerScorer
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.yaml"
@@ -122,6 +123,7 @@ class TrenchRadar:
         self._meta_keywords = [
             k.lower() for k in dev.get("meta_keywords", []) if isinstance(k, str) and k.strip()
         ]
+        self.runner = RunnerScorer(cfg, self._meta_keywords)
 
     def _cooldown_ok(self, kind: str, seconds: int) -> bool:
         now = time.time()
@@ -201,6 +203,8 @@ class TrenchRadar:
         window_sec = int(pc.get("window_minutes", 10)) * 60
         threshold = int(pc.get("threshold", 50))
         cooldown = int(pc.get("cooldown_seconds", 120))
+        use_runner = self.runner.enabled
+        runner_cd = self.runner.cooldown if use_runner else cooldown
 
         def on_message(_ws: WebSocketApp, raw: str) -> None:
             try:
@@ -230,7 +234,36 @@ class TrenchRadar:
             if self._meta_keywords:
                 self._maybe_meta_spike(sym_l, sym, mint_s)
 
-            if count >= threshold:
+            creator_s = creator if isinstance(creator, str) else None
+            if use_runner:
+                ev = self.runner.ingest(symbol=str(sym), mint=mint_s, creator=creator_s)
+                if ev.tier == "watch":
+                    print(
+                        f"[runner watch] score={ev.score} "
+                        f"launches={int(ev.features.get('launches', 0))} "
+                        f"clean={ev.features.get('clean_ratio', 0):.2f} "
+                        f"latest=${sym}"
+                    )
+                elif ev.tier in ("alert", "strong"):
+                    title = (
+                        "RUNNER GAUGE — STRONG"
+                        if ev.tier == "strong"
+                        else "RUNNER GAUGE — ALERT"
+                    )
+                    f = ev.features
+                    self.fire(
+                        title,
+                        f"Score {ev.score}/100 (tune in config runner.*).\n"
+                        f"{int(f.get('launches', 0))} launches / {window_sec // 60}m · "
+                        f"recent {int(f.get('recent_launches', 0))} · "
+                        f"unique {int(f.get('unique_symbols', 0))} · "
+                        f"clean ratio {f.get('clean_ratio', 0):.0%}\n"
+                        f"Latest: ${sym} — look for **date + MC + holder quality**, not 100x — NFA.",
+                        "runner",
+                        runner_cd,
+                        mint=mint_s,
+                    )
+            elif count >= threshold:
                 self.fire(
                     "PULSE SPIKE",
                     f"{count} new pump.fun launches in the last {window_sec // 60} min "
@@ -357,6 +390,7 @@ class TrenchRadar:
                     )
                 else:
                     print(f"[kol] @{handle}: {snippet[:160]}…")
+                self.runner.note_kol_activity()
 
             if handle not in handles:
                 return
