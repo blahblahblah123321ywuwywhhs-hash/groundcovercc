@@ -91,6 +91,8 @@ python tune_runner.py label <MINT> good --note "volume held"
 python tune_runner.py report
 python tune_runner.py suggest
 python tune_runner.py apply   # optional: writes config.yaml
+python tune_runner.py train   # Phase 2 → runner_model.json
+# then config.yaml: runner.use_model: true
 ```
 
 - **`docs/MEV-REALITY.md`** — why an MEV bot is not “radar with extra steps.”

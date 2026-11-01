@@ -3,6 +3,7 @@ config.yaml
 .env
 signals.jsonl
 labels.jsonl
+runner_model.json
 overlay.log
 radar.log
 __pycache__/

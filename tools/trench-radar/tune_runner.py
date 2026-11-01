@@ -2,13 +2,14 @@
 """
 Label runner alerts and suggest config tweaks from your feedback.
 
-Not ML training yet (Phase 2) — heuristic weight nudges from good vs bad labels.
+Label mints, tune YAML weights, or train runner_model.json (Phase 2).
 
 Usage:
   python tune_runner.py label <mint> good|bad|spam [--note "..."]
   python tune_runner.py report
   python tune_runner.py suggest
   python tune_runner.py apply [--dry-run]
+  python tune_runner.py train [--out runner_model.json]
 """
 
 from __future__ import annotations
@@ -21,12 +22,13 @@ from pathlib import Path
 
 import yaml
 
+from runner_model import FEATURE_KEYS, save_model, train_logistic
+
 ROOT = Path(__file__).resolve().parent
 SIGNALS_PATH = ROOT / "signals.jsonl"
 LABELS_PATH = ROOT / "labels.jsonl"
 CONFIG_PATH = ROOT / "config.yaml"
-
-FEATURE_KEYS = ("velocity", "acceleration", "uniqueness", "clean_ratio")
+DEFAULT_MODEL_PATH = ROOT / "runner_model.json"
 WEIGHT_KEYS = ("velocity", "acceleration", "uniqueness", "clean_ratio")
 POSITIVE = {"good", "runner", "yes", "1", "true", "worth"}
 NEGATIVE = {"bad", "spam", "no", "0", "false", "skip", "rug"}
@@ -177,6 +179,48 @@ def cmd_suggest() -> dict:
     return {"weights": suggested, "alert_score": alert_score}
 
 
+def training_samples() -> list[tuple[dict, int]]:
+    samples: list[tuple[dict, int]] = []
+    for lab, sig in labeled_rows():
+        feats = sig.get("features") or {}
+        if not all(k in feats for k in FEATURE_KEYS):
+            continue
+        y = 1 if lab.get("label") == "good" else 0
+        samples.append((feats, y))
+    return samples
+
+
+def cmd_train(out_path: Path) -> None:
+    samples = training_samples()
+    if len(samples) < 8:
+        print(f"Need ≥8 linked labels with features (have {len(samples)}).")
+        print("Label more mints from alerts, then re-run train.")
+        return
+    good = sum(1 for _, y in samples if y == 1)
+    bad = len(samples) - good
+    if good == 0 or bad == 0:
+        print("Need both 'good' and 'bad' labels to train.")
+        return
+    try:
+        model = train_logistic(samples)
+    except ValueError as e:
+        print(e)
+        return
+    save_model(out_path, model)
+    m = model["metrics"]
+    print(f"Wrote {out_path}")
+    print(
+        f"Train acc={m['train_accuracy']:.3f}  "
+        f"Holdout acc={m['holdout_accuracy']:.3f}  "
+        f"(n_train={m['n_train']} holdout={m['n_holdout']})"
+    )
+    print("\nEnable in config.yaml:")
+    print("  runner:")
+    print("    use_model: true")
+    print("    model_blend: 0.5   # 0=rules only, 1=model only")
+    print("Then toggle Radar OFF/ON.")
+
+
 def cmd_apply(dry_run: bool) -> None:
     suggestion = cmd_suggest()
     if not suggestion:
@@ -216,6 +260,15 @@ def main() -> None:
     ap = sub.add_parser("apply", help="Write suggestions to config.yaml")
     ap.add_argument("--dry-run", action="store_true")
     ap.set_defaults(func=lambda a: cmd_apply(a.dry_run))
+
+    tp = sub.add_parser("train", help="Train runner_model.json from labels")
+    tp.add_argument(
+        "--out",
+        type=Path,
+        default=DEFAULT_MODEL_PATH,
+        help="Output model path",
+    )
+    tp.set_defaults(func=lambda a: cmd_train(a.out))
 
     args = p.parse_args()
     args.func(args)

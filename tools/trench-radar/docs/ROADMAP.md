@@ -40,19 +40,15 @@ NFA. Educational tooling only — not financial advice, not auto-buy.
 
 ---
 
-## Phase 2 — Small learned model (next code milestone)
+## Phase 2 — Small learned model ✅ wired
 
-**Goal:** Load a **`runner_model.json`** trained from `signals.jsonl` + `labels.jsonl`.
+| Item | Status |
+|------|--------|
+| Train | `python tune_runner.py train` → `runner_model.json` |
+| Inference | `runner.use_model: true`, `model_blend: 0.5` in `config.yaml` |
+| Metrics | Train / holdout accuracy printed after train |
 
-| Item | Plan |
-|------|------|
-| Model | Logistic regression or lightweight gradient descent (stdlib / optional `numpy`) |
-| Input | Same features as today |
-| Output | `P(good)` blended with rule score: `final = 0.5 * rule + 0.5 * model` |
-| Retrain | `tune_runner.py train` → writes `runner_model.json` |
-| Radar | `runner.use_model: true` in config |
-
-**Success metric:** Model beats fixed weights on a **holdout** set of your labels (report precision/recall in CLI).
+**Loop:** label → train → toggle radar → repeat weekly.
 
 **Still not exponential** — improves in **steps** each time you label + retrain.
 

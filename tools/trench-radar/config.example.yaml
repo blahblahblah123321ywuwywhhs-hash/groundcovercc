@@ -20,6 +20,10 @@ runner:
   strong_score: 78       # same but louder title
   cooldown_seconds: 120
   log_signals: true      # append features to signals.jsonl (for future tuning / ML)
+  # Phase 2 — after: python tune_runner.py train
+  use_model: false
+  model_blend: 0.5       # final = (1-blend)*rule_score + blend*model_score
+  model_path: runner_model.json
   weights:               # must sum ~1.0; tweak without code changes
     velocity: 0.30
     acceleration: 0.25

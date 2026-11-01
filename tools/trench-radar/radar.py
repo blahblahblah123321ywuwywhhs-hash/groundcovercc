@@ -253,7 +253,9 @@ class TrenchRadar:
                     f = ev.features
                     self.fire(
                         title,
-                        f"Score {ev.score}/100 (tune in config runner.*).\n"
+                        f"Score {ev.score}/100 "
+                        f"(rule {int(f.get('rule_score', ev.score))}"
+                        f"{', model ' + str(int(f.get('model_score', 0))) if f.get('model_score') is not None else ''}).\n"
                         f"{int(f.get('launches', 0))} launches / {window_sec // 60}m · "
                         f"recent {int(f.get('recent_launches', 0))} · "
                         f"unique {int(f.get('unique_symbols', 0))} · "

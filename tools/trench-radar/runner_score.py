@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 import time
 from collections import deque
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from runner_model import FEATURE_KEYS, load_model, predict_proba
 
 ROOT = Path(__file__).resolve().parent
 
@@ -54,6 +56,19 @@ class RunnerScorer:
             self.meta_keywords = meta_keywords
         self.events: deque[CreateEvent] = deque()
         self._last_kol_ts = 0.0
+        self.use_model = bool(rc.get("use_model", False))
+        self.model_blend = max(0.0, min(1.0, float(rc.get("model_blend", 0.5))))
+        model_path = rc.get("model_path", "runner_model.json")
+        self.model = None
+        if self.use_model:
+            path = ROOT / str(model_path)
+            self.model = load_model(path)
+            if self.model is None:
+                print(
+                    f"[runner] use_model true but no valid model at {path} — rules only",
+                    file=__import__("sys").stderr,
+                )
+                self.use_model = False
 
     def note_kol_activity(self) -> None:
         self._last_kol_ts = time.time()
@@ -116,7 +131,7 @@ class RunnerScorer:
         if self.kol_boost and (now - self._last_kol_ts) < 600:
             score_f += 100.0 * self.kol_boost
 
-        score = int(max(0, min(100, round(score_f))))
+        rule_score = int(max(0, min(100, round(score_f))))
         features = {
             "launches": float(n),
             "recent_launches": float(recent),
@@ -126,7 +141,17 @@ class RunnerScorer:
             "acceleration": accel,
             "uniqueness": uniqueness,
             "clean_ratio": clean_ratio,
+            "rule_score": float(rule_score),
         }
+
+        score = rule_score
+        if self.use_model and self.model is not None:
+            p = predict_proba(self.model, features)
+            model_score = int(max(0, min(100, round(p * 100))))
+            blend = self.model_blend
+            score = int(max(0, min(100, round((1.0 - blend) * rule_score + blend * model_score))))
+            features["model_p"] = round(p, 4)
+            features["model_score"] = float(model_score)
 
         if score >= self.strong_score:
             tier = "strong"
