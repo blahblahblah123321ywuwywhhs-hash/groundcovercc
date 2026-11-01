@@ -34,8 +34,8 @@ struct MenuBarRootView: View {
     }
 }
 
-/// AppKit status item — shows reliably; SwiftUI `MenuBarExtra` often missing in ad‑hoc Xcode projects.
-final class TrenchRadarAppDelegate: NSObject, NSApplicationDelegate {
+@main
+final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
     let runner = RadarRunner()
 
     private var statusItem: NSStatusItem?
@@ -105,23 +105,5 @@ final class TrenchRadarAppDelegate: NSObject, NSApplicationDelegate {
         image?.isTemplate = true
         statusItem?.button?.image = image
         statusItem?.button?.toolTip = running ? "Trench Radar — ON" : "Trench Radar — OFF"
-    }
-}
-
-@main
-struct TrenchRadarApp: App {
-    @NSApplicationDelegateAdaptor(TrenchRadarAppDelegate.self) private var appDelegate
-
-    var body: some Scene {
-        Settings {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Trench Radar")
-                    .font(.headline)
-                Text("Click the power icon in the menu bar (top-right). Right‑click the icon to open logs.")
-                    .foregroundStyle(.secondary)
-            }
-            .padding(20)
-            .frame(width: 360)
-        }
     }
 }
