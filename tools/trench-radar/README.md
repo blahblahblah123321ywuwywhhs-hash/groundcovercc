@@ -8,6 +8,9 @@ Local alert overlay for trenching — **not** auto-buy, **not** official Axiom/J
 |--------|-----|-----------------------------|
 | **Pulse spike** | Counts new **pump.fun** creates via [PumpDev](https://pumpdev.io/data-api) WebSocket (proxy for “lots of new pairs”) | When ≥ `threshold` in `window_minutes` |
 | **J7 OG narrative** | [J7 Tracker](https://docs.j7tracker.io/docs/feed) Socket.IO `tweet` / `tweet_update` | When `@handle` tweet contains an `og_keywords` substring |
+| **KOL watch** | Same J7 feed, `j7.kol.handles` | Log-only by default; optional `full_alert` (sound + browser) |
+| **Dev wallet** | PumpDev `create` events | When `traderPublicKey` is in `dev.wallets` |
+| **Meta spam** | PumpDev creates whose symbol/name matches `dev.meta_keywords` | When count ≥ `meta_threshold` in `meta_window_minutes` (e.g. poo coins) |
 
 On alert: fullscreen **red wash**, macOS sound, optional **`open`** Axiom Pulse in browser.
 
@@ -55,9 +58,27 @@ python radar.py
 
 Keep **Axiom** on another monitor; radar only **opens** Pulse URL if `actions.open_axiom_pulse: true`.
 
+## What opens in Chrome (on any full alert)
+
+When `fire()` runs (pulse, J7 keyword hit, dev wallet, meta spam, or KOL with `full_alert: true`):
+
+1. **Sound** — if `actions.play_sound`
+2. **Axiom Pulse** — if `actions.open_axiom_pulse`
+3. **Dexscreener** — if `actions.dexscreener.enabled`:
+   - **Pulse spike:** token page `/solana/{mint}` when mint is in the WS message; else **new pairs** list if `open_new_pairs: true`
+   - **J7 / KOL:** search `?q=` keyword or handle
+   - **Dev / meta:** token page when mint is present
+4. **Red overlay** + Mac **notification banner** (fallback if tk fails)
+
+So yes — your last hit was almost certainly **pulse spike** (many new pump.fun launches in the window), not “one random pair.”
+
 ## Dexscreener
 
 Enable in `config.yaml` under `actions.dexscreener` (see `config.example.yaml`). On alert, opens Dex in the browser (token page, search, or new Solana pairs list). No API key.
+
+### KOL + dev blocks
+
+Copy `kol` and `dev` sections from `config.example.yaml`. Add dev wallet pubkeys from Solscan/Axiom. Tune `meta_keywords` / `meta_threshold` for poo-meta waves.
 
 ## Menu bar app (no Terminal)
 

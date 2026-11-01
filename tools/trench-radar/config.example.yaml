@@ -21,9 +21,32 @@ j7:
     - examplepet
     - example coin name from 6 months ago
   cooldown_seconds: 60
+  # KOL gauge (not copy-trade): log or optional full alert when these accounts tweet
+  kol:
+    enabled: false
+    handles:
+      - examplekol
+    full_alert: false   # false = print [kol] lines to radar.log only
+    cooldown_seconds: 300
+
+# --- Dev / spam meta (pump.fun creates via PumpDev WS) ---
+dev:
+  enabled: true
+  # Creator wallet pubkeys — alert when they launch a new token
+  wallets: []
+  cooldown_seconds: 90
+  # “Poo wave” proxy: count tokens whose symbol/name contains these substrings
+  meta_keywords:
+    - poo
+    - poop
+  meta_window_minutes: 5
+  meta_threshold: 20
+  meta_cooldown_seconds: 180
 
 # --- On alert ---
 actions:
+  # macOS app name for links (default: chrome). Use "default" for system browser.
+  browser: chrome
   open_axiom_pulse: true
   axiom_pulse_url: https://axiom.trade/pulse
   play_sound: true       # macOS system sound
@@ -38,3 +61,4 @@ actions:
 overlay:
   alpha: 0.45            # 0–1 red wash
   auto_dismiss_seconds: 8  # 0 = click to dismiss only
+  mac_notification_fallback: true  # Mac banner if red tk window fails

@@ -60,6 +60,8 @@ The **Radar ON** panel is the real UI. You can open it either way:
 
 Turn **Radar ON** in the panel when you’re ready to listen. Use **Open logs** if something fails.
 
+**Red flash missing but sound/links work?** After updating, toggle Radar OFF/ON. If still no red: **System Settings → Privacy & Security → Accessibility** → allow **Python** (or **Terminal**) if macOS lists them.
+
 ## Still no **TR** in the menu bar?
 
 1. **Activity Monitor** → search **Trench Radar** → quit all copies.

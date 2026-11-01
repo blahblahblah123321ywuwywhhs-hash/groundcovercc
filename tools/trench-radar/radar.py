@@ -4,6 +4,8 @@ Trench Radar — Mac alert layer for trenching (NFA, educational).
 
 - Pulse proxy: counts new pump.fun creates (PumpDev WS), alerts when rate spikes.
 - J7: listens to J7 Tracker Socket.IO feed for configured handles + OG keywords.
+- KOL watch: optional ping when listed accounts tweet (gauge, not copy-trade).
+- Dev watch: known creator wallets + optional “meta spam” (e.g. poo-themed) launch rate.
 
 Does NOT auto-buy. Does NOT official Axiom API. Can open Axiom Pulse in browser.
 """
@@ -18,7 +20,7 @@ import threading
 import time
 import urllib.parse
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import socketio
@@ -56,14 +58,47 @@ def mac_sound() -> None:
     )
 
 
-def open_url(url: str) -> None:
-    subprocess.run(["open", url], check=False)
+def mac_notification(title: str, message: str) -> None:
+    """Fallback when tk overlay cannot draw (common from menu-bar app subprocess)."""
+    safe_t = title.replace('"', "'").replace("\\", "")[:80]
+    safe_m = message.replace('"', "'").replace("\\", "").replace("\n", " ")[:220]
+    script = f'display notification "{safe_m}" with title "{safe_t}" sound name "Basso"'
+    subprocess.run(["osascript", "-e", script], check=False, capture_output=True)
+
+
+def browser_app_from_actions(actions: dict) -> str | None:
+    """macOS `open -a` name. None = system default browser."""
+    if actions.get("browser_app"):
+        return str(actions["browser_app"]).strip() or None
+    aliases = {
+        "default": None,
+        "system": None,
+        "chrome": "Google Chrome",
+        "google chrome": "Google Chrome",
+        "brave": "Brave Browser",
+        "safari": "Safari",
+        "firefox": "Firefox",
+    }
+    raw = str(actions.get("browser", "chrome")).strip()
+    if not raw:
+        return None
+    key = raw.lower()
+    if key in aliases:
+        return aliases[key]
+    return raw
+
+
+def open_url(url: str, browser_app: str | None = None) -> None:
+    cmd = ["open"]
+    if browser_app:
+        cmd.extend(["-a", browser_app])
+    cmd.append(url)
+    subprocess.run(cmd, check=False)
 
 
 @dataclass
 class AlertState:
-    last_pulse: float = 0.0
-    last_j7: float = 0.0
+    last_alert: dict[str, float] = field(default_factory=dict)
 
 
 class TrenchRadar:
@@ -76,18 +111,24 @@ class TrenchRadar:
             auto_dismiss_seconds=int(ov.get("auto_dismiss_seconds", 8)),
         )
         self.create_times: deque[float] = deque()
+        self.meta_times: deque[float] = deque()
         self._create_lock = threading.Lock()
+        self._meta_lock = threading.Lock()
+        self.browser_app = browser_app_from_actions(cfg.get("actions", {}))
+        dev = cfg.get("dev", {}) or {}
+        self._dev_wallets = {
+            w.strip() for w in dev.get("wallets", []) if isinstance(w, str) and w.strip()
+        }
+        self._meta_keywords = [
+            k.lower() for k in dev.get("meta_keywords", []) if isinstance(k, str) and k.strip()
+        ]
 
     def _cooldown_ok(self, kind: str, seconds: int) -> bool:
         now = time.time()
-        if kind == "pulse":
-            if now - self.state.last_pulse < seconds:
-                return False
-            self.state.last_pulse = now
-            return True
-        if now - self.state.last_j7 < seconds:
+        last = self.state.last_alert
+        if now - last.get(kind, 0.0) < seconds:
             return False
-        self.state.last_j7 = now
+        last[kind] = now
         return True
 
     def _open_dexscreener(
@@ -114,8 +155,11 @@ class TrenchRadar:
                     "https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana",
                 )
             )
+        browser = self.browser_app
         for url in urls:
-            threading.Thread(target=open_url, args=(url,), daemon=True).start()
+            threading.Thread(
+                target=open_url, args=(url, browser), daemon=True
+            ).start()
 
     def fire(
         self,
@@ -136,9 +180,17 @@ class TrenchRadar:
             threading.Thread(target=mac_sound, daemon=True).start()
         if actions.get("open_axiom_pulse"):
             url = actions.get("axiom_pulse_url", "https://axiom.trade/pulse")
-            threading.Thread(target=open_url, args=(url,), daemon=True).start()
+            browser = self.browser_app
+            threading.Thread(
+                target=open_url, args=(url, browser), daemon=True
+            ).start()
         self._open_dexscreener(actions, mint=mint, search=search)
         self.overlay.show(title, message)
+        ov = self.cfg.get("overlay", {})
+        if ov.get("mac_notification_fallback", True):
+            threading.Thread(
+                target=mac_notification, args=(title, message), daemon=True
+            ).start()
 
     # --- PumpDev new token stream ---
     def start_pump_stream(self) -> None:
@@ -164,9 +216,21 @@ class TrenchRadar:
                 while self.create_times and self.create_times[0] < cutoff:
                     self.create_times.popleft()
                 count = len(self.create_times)
+            sym = msg.get("symbol") or msg.get("name") or "?"
+            sym_l = str(sym).lower()
+            mint = msg.get("mint") or msg.get("tokenAddress")
+            mint_s = mint if isinstance(mint, str) else None
+            creator = (
+                msg.get("traderPublicKey")
+                or msg.get("creator")
+                or msg.get("creatorAddress")
+            )
+            if isinstance(creator, str):
+                self._maybe_dev_launch(creator, sym, mint_s)
+            if self._meta_keywords:
+                self._maybe_meta_spike(sym_l, sym, mint_s)
+
             if count >= threshold:
-                sym = msg.get("symbol") or "?"
-                mint = msg.get("mint") or msg.get("tokenAddress")
                 self.fire(
                     "PULSE SPIKE",
                     f"{count} new pump.fun launches in the last {window_sec // 60} min "
@@ -174,7 +238,7 @@ class TrenchRadar:
                     "Check Axiom Pulse / Dex by date + MC — NFA.",
                     "pulse",
                     cooldown,
-                    mint=mint if isinstance(mint, str) else None,
+                    mint=mint_s,
                 )
 
         def on_open(ws: WebSocketApp) -> None:
@@ -198,6 +262,51 @@ class TrenchRadar:
 
         threading.Thread(target=run_ws, daemon=True).start()
 
+    def _maybe_dev_launch(self, creator: str, symbol: str, mint: str | None) -> None:
+        dc = self.cfg.get("dev", {}) or {}
+        if not dc.get("enabled", True) or not self._dev_wallets:
+            return
+        if creator not in self._dev_wallets:
+            return
+        cooldown = int(dc.get("cooldown_seconds", 90))
+        self.fire(
+            "DEV WALLET LAUNCH",
+            f"Watched dev {creator[:8]}… launched ${symbol}.\n"
+            "Check history / bundler / prior rugs on Dex — NFA.",
+            "dev",
+            cooldown,
+            mint=mint,
+        )
+
+    def _maybe_meta_spike(self, sym_l: str, symbol: str, mint: str | None) -> None:
+        dc = self.cfg.get("dev", {}) or {}
+        if not dc.get("enabled", True) or not self._meta_keywords:
+            return
+        if not any(kw in sym_l for kw in self._meta_keywords):
+            return
+        window_sec = int(dc.get("meta_window_minutes", 5)) * 60
+        threshold = int(dc.get("meta_threshold", 20))
+        cooldown = int(dc.get("meta_cooldown_seconds", 180))
+        now = time.time()
+        with self._meta_lock:
+            self.meta_times.append(now)
+            cutoff = now - window_sec
+            while self.meta_times and self.meta_times[0] < cutoff:
+                self.meta_times.popleft()
+            count = len(self.meta_times)
+        if count < threshold:
+            return
+        kws = ", ".join(self._meta_keywords[:5])
+        self.fire(
+            "META SPAM (DEV POO WAVE)",
+            f"{count} launches matching [{kws}] in {window_sec // 60} min "
+            f"(threshold {threshold}). Latest: ${symbol}\n"
+            "Crowded meta — extra skepticism on new CAs — NFA.",
+            "dev_meta",
+            cooldown,
+            mint=mint,
+        )
+
     # --- J7 Socket.IO ---
     def start_j7(self) -> None:
         jc = self.cfg.get("j7", {})
@@ -212,6 +321,11 @@ class TrenchRadar:
         handles = {h.lower() for h in jc.get("handles", ["elonmusk"])}
         keywords = [k.lower() for k in jc.get("og_keywords", []) if k.strip()]
         cooldown = int(jc.get("cooldown_seconds", 60))
+        kol = jc.get("kol", {}) or {}
+        kol_enabled = kol.get("enabled", False)
+        kol_handles = {h.lower() for h in kol.get("handles", []) if isinstance(h, str)}
+        kol_full_alert = kol.get("full_alert", False)
+        kol_cooldown = int(kol.get("cooldown_seconds", 300))
 
         sio = socketio.Client(reconnection=True, reconnection_attempts=0)
 
@@ -227,18 +341,34 @@ class TrenchRadar:
         def handle_tweet(tweet: dict) -> None:
             author = tweet.get("author") or {}
             handle = (author.get("handle") or author.get("username") or "").lower()
+            text_raw = tweet.get("text") or ""
+            text = text_raw.lower()
+
+            if kol_enabled and handle in kol_handles:
+                snippet = text_raw[:220].replace("\n", " ")
+                if kol_full_alert:
+                    self.fire(
+                        "KOL TWEET",
+                        f"@{handle}: {snippet}\n"
+                        "Gauge only — not a buy signal — NFA.",
+                        "kol",
+                        kol_cooldown,
+                        search=handle,
+                    )
+                else:
+                    print(f"[kol] @{handle}: {snippet[:160]}…")
+
             if handle not in handles:
                 return
-            text = (tweet.get("text") or "").lower()
             if not keywords:
-                print(f"[j7] @{handle}: {(tweet.get('text') or '')[:120]}… (no og_keywords — no alert)")
+                print(f"[j7] @{handle}: {text_raw[:120]}… (no og_keywords — no alert)")
                 return
             for kw in keywords:
                 if kw in text:
                     self.fire(
                         "J7 — OG NARRATIVE HIT",
                         f"@{handle} mentioned “{kw}”.\n"
-                        f"Tweet: {(tweet.get('text') or '')[:220]}\n"
+                        f"Tweet: {text_raw[:220]}\n"
                         "Verify CA by date + MC on Dex — NFA.",
                         "j7",
                         cooldown,
