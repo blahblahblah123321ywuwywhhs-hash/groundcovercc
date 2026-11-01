@@ -27,6 +27,12 @@ actions:
   open_axiom_pulse: true
   axiom_pulse_url: https://axiom.trade/pulse
   play_sound: true       # macOS system sound
+  dexscreener:
+    enabled: true
+    chain: solana
+    open_new_pairs: true   # on pulse spike if no mint in message
+    new_pairs_url: https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana
+    # J7 hit opens search?q=keyword; pulse opens /solana/{mint} when mint is in WS payload
 
 # --- Red overlay ---
 overlay:

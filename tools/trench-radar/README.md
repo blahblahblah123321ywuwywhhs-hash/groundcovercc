@@ -55,6 +55,14 @@ python radar.py
 
 Keep **Axiom** on another monitor; radar only **opens** Pulse URL if `actions.open_axiom_pulse: true`.
 
+## Dexscreener
+
+Enable in `config.yaml` under `actions.dexscreener` (see `config.example.yaml`). On alert, opens Dex in the browser (token page, search, or new Solana pairs list). No API key.
+
+## Menu bar app (no Terminal)
+
+See **`macos/README-XCODE.md`** — Xcode menu bar toggle runs `radar.py` in the background.
+
 ## Layout tip (manual)
 
 Same as streamers: J7 feed left, Axiom/terminal right — this script doesn’t embed Axiom, it **alerts** you to look.

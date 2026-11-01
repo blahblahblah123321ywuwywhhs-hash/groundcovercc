@@ -16,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -89,7 +90,43 @@ class TrenchRadar:
         self.state.last_j7 = now
         return True
 
-    def fire(self, title: str, message: str, kind: str, cooldown: int) -> None:
+    def _open_dexscreener(
+        self,
+        actions: dict,
+        *,
+        mint: str | None = None,
+        search: str | None = None,
+    ) -> None:
+        ds = actions.get("dexscreener") or {}
+        if not ds.get("enabled", False):
+            return
+        chain = ds.get("chain", "solana")
+        urls: list[str] = []
+        if mint:
+            urls.append(f"https://dexscreener.com/{chain}/{mint}")
+        if search:
+            q = urllib.parse.quote(search.strip())
+            urls.append(f"https://dexscreener.com/search?q={q}")
+        if not urls and ds.get("open_new_pairs"):
+            urls.append(
+                ds.get(
+                    "new_pairs_url",
+                    "https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana",
+                )
+            )
+        for url in urls:
+            threading.Thread(target=open_url, args=(url,), daemon=True).start()
+
+    def fire(
+        self,
+        title: str,
+        message: str,
+        kind: str,
+        cooldown: int,
+        *,
+        mint: str | None = None,
+        search: str | None = None,
+    ) -> None:
         if not self._cooldown_ok(kind, cooldown):
             print(f"[skip cooldown] {title}: {message[:80]}...")
             return
@@ -100,6 +137,7 @@ class TrenchRadar:
         if actions.get("open_axiom_pulse"):
             url = actions.get("axiom_pulse_url", "https://axiom.trade/pulse")
             threading.Thread(target=open_url, args=(url,), daemon=True).start()
+        self._open_dexscreener(actions, mint=mint, search=search)
         self.overlay.show(title, message)
 
     # --- PumpDev new token stream ---
@@ -128,13 +166,15 @@ class TrenchRadar:
                 count = len(self.create_times)
             if count >= threshold:
                 sym = msg.get("symbol") or "?"
+                mint = msg.get("mint") or msg.get("tokenAddress")
                 self.fire(
                     "PULSE SPIKE",
                     f"{count} new pump.fun launches in the last {window_sec // 60} min "
                     f"(threshold {threshold}). Latest: ${sym}\n"
-                    "Check Axiom Pulse / pick OG by date + MC — NFA.",
+                    "Check Axiom Pulse / Dex by date + MC — NFA.",
                     "pulse",
                     cooldown,
+                    mint=mint if isinstance(mint, str) else None,
                 )
 
         def on_open(ws: WebSocketApp) -> None:
@@ -202,6 +242,7 @@ class TrenchRadar:
                         "Verify CA by date + MC on Dex — NFA.",
                         "j7",
                         cooldown,
+                        search=kw,
                     )
                     return
 
