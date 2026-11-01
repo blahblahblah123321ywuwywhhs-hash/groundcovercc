@@ -22,15 +22,20 @@ Toggle **Radar ON/OFF** from the menu bar. No Terminal each session.
 8. **Turn off App Sandbox** (required): Signing & Capabilities → **App Sandbox** → **−** to remove it.  
    Or set **Code Signing Entitlements** to `TrenchRadar/TrenchRadar.entitlements` (sandbox disabled).  
    Without this, the app cannot run `~/Projects/.../.venv/bin/python3`.
-9. **Product → Run** (⌘R). Click the **power / radar** icon in the **top menu bar** (not the Dock).  
-   On a MacBook with a notch, check the **»** overflow on the right if you do not see it.
+9. Target → **Info** → add **Application is agent (UIElement)** = **YES** (`LSUIElement`).  
+   Hides the Dock icon; control is only from the **menu bar** power icon.
+10. Replace Xcode’s `TrenchRadarApp.swift` with the latest from `macos/TrenchRadar/` (uses **NSStatusItem**, not only SwiftUI `MenuBarExtra`).
+11. **Product → Run** (⌘R). Look for a **power** icon at the **top-right** of the screen (left of Wi‑Fi).  
+    **Left-click** = panel. **Right-click** = open logs.  
+    On a MacBook with a notch, check the **»** overflow if needed.
 
 ## Menu does not open / Radar dies instantly
 
 | Symptom | Fix |
 |--------|-----|
-| Dock icon only, nothing when you click | Use the **menu bar** icon (top of screen). Dock has no window for this app. |
-| Click menu bar icon, no panel | **⌘Q** quit, rebuild. Click **»** in the menu bar — icon may be hidden. |
+| No icon in menu bar at all | Confirm **only one** `@main` in the target (delete Xcode’s default `*App.swift` duplicate). Re-copy `TrenchRadarApp.swift` from this repo. Set **LSUIElement** = YES. Clean build (⇧⌘K) and run again. |
+| Dock icon but no menu icon | Old build still using `WindowGroup` only — swap in repo `TrenchRadarApp.swift` (NSStatusItem). |
+| Click menu bar icon, no panel | **Left-click** the power icon. **⌘Q** quit stale copies (Activity Monitor → TrenchRadar). |
 | Toggle ON then immediately OFF | Open **Open logs** from menu → read `radar.log`. Often: missing `config.yaml`, bad venv, or **App Sandbox still on**. |
 | Python runs but no red flash | Grant **Accessibility** / **Screen Recording** if macOS prompts when `overlay.py` runs. |
 
