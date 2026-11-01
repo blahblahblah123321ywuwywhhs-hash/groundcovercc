@@ -34,7 +34,6 @@ struct MenuBarRootView: View {
     }
 }
 
-@main
 final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
     let runner = RadarRunner()
 
@@ -43,15 +42,22 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        // .regular = Dock icon + menu bar item (.accessory can hide Dock but icon should still show)
+        NSApp.setActivationPolicy(.regular)
 
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem = item
 
         if let button = item.button {
             button.target = self
             button.action = #selector(statusItemClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        } else {
+            NSLog("TrenchRadar: status item has no button — menu bar may be full")
+        }
+
+        if #available(macOS 13.0, *) {
+            statusItem?.isVisible = true
         }
 
         let pop = NSPopover()
@@ -67,6 +73,8 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
                 self?.updateStatusIcon(running: running)
             }
             .store(in: &cancellables)
+
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -94,16 +102,33 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
     }
 
     private func showPopover() {
-        guard let popover, !popover.isShown, let button = statusItem?.button else { return }
-        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        guard let popover, let button = statusItem?.button else { return }
+        if !popover.isShown {
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        }
         NSApp.activate(ignoringOtherApps: true)
     }
 
     private func updateStatusIcon(running: Bool) {
+        guard let button = statusItem?.button else { return }
         let name = running ? "dot.radiowaves.left.and.right" : "power"
-        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Trench Radar")
+        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Trench Radar")?
+            .withSymbolConfiguration(config)
         image?.isTemplate = true
-        statusItem?.button?.image = image
-        statusItem?.button?.toolTip = running ? "Trench Radar — ON" : "Trench Radar — OFF"
+        button.image = image
+        // Text label stays visible when the bar is crowded or SF Symbols fail to render.
+        button.title = running ? " TR●" : " TR"
+        button.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .bold)
+        button.toolTip = running ? "Trench Radar — ON" : "Trench Radar — OFF"
+    }
+}
+
+@main
+enum TrenchRadarMain {
+    static func main() {
+        let app = NSApplication.shared
+        app.delegate = TrenchRadarApplication()
+        app.run()
     }
 }

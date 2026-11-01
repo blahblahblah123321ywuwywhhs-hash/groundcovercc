@@ -10,8 +10,11 @@ Toggle **Radar ON/OFF** from the menu bar. No Terminal each session.
    `~/Projects/memecoin-terminal/tools/trench-radar/macos/`
 2. Double-click **`TrenchRadar.xcodeproj`** (blue Xcode icon).
 3. Xcode opens → top-left click **▶ Run** (or ⌘R).
-4. Look at the **top-right of the screen** (left of Wi‑Fi) for a **power** icon.  
-   **Left-click** = menu. **Right-click** = logs.
+4. You should get **both**:
+   - **Dock:** an icon named **Trench Radar** — **click it** to open the menu if the top bar is confusing.
+   - **Menu bar (top-right):** **power** icon or **⏻** text, left of Wi‑Fi. **Left-click** = menu. **Right-click** = logs.
+
+**Check the Xcode window title** — it must say **TrenchRadar**, not **radar** (Desktop project).
 
 No `.venv`, no Python files, nothing in “Copy Bundle Resources” — only 2 code files.
 
@@ -48,12 +51,21 @@ If the repo isn’t under `~/Projects/memecoin-terminal/...`, edit **`RadarRunne
 defaults write com.memecointerminal.TrenchRadar trenchRadarHome -string "/full/path/to/tools/trench-radar"
 ```
 
-## Still no icon?
+## Menu bar vs Dock
+
+The **Radar ON** panel is the real UI. You can open it either way:
+
+- **Dock:** click **Trench Radar** (what you have now — totally fine).
+- **Top menu bar:** look for **TR** or a power icon **left of Wi‑Fi**. If the bar is full, click **»** (chevron) on the right — **TR** is often inside that overflow.
+
+Turn **Radar ON** in the panel when you’re ready to listen. Use **Open logs** if something fails.
+
+## Still no **TR** in the menu bar?
 
 1. **Activity Monitor** → search **Trench Radar** → quit all copies.
 2. Only open **`TrenchRadar.xcodeproj`** from the path above (not an old project elsewhere).
 3. **Product → Clean Build Folder** (⇧⌘K) → **Run** again.
-4. MacBook with notch: click **»** at the right of the menu bar — icon may be in the overflow.
+4. MacBook with notch: click **»** at the right of the menu bar — **TR** may be in the overflow.
 
 ## Ship to Applications
 
