@@ -19,7 +19,20 @@ Toggle **Radar ON/OFF** from the menu bar. No Terminal each session.
    (add `TrenchRadarApp.swift` + `RadarRunner.swift`)
 6. Target → **General** → **Minimum Deployments**: macOS **13.0** (Menu Bar Extra).
 7. Target → **Signing & Capabilities** → your **Team** (Personal Team is OK).
-8. **Product → Run** (⌘R). You should see a **power / radar** icon in the menu bar.
+8. **Turn off App Sandbox** (required): Signing & Capabilities → **App Sandbox** → **−** to remove it.  
+   Or set **Code Signing Entitlements** to `TrenchRadar/TrenchRadar.entitlements` (sandbox disabled).  
+   Without this, the app cannot run `~/Projects/.../.venv/bin/python3`.
+9. **Product → Run** (⌘R). Click the **power / radar** icon in the **top menu bar** (not the Dock).  
+   On a MacBook with a notch, check the **»** overflow on the right if you do not see it.
+
+## Menu does not open / Radar dies instantly
+
+| Symptom | Fix |
+|--------|-----|
+| Dock icon only, nothing when you click | Use the **menu bar** icon (top of screen). Dock has no window for this app. |
+| Click menu bar icon, no panel | **⌘Q** quit, rebuild. Click **»** in the menu bar — icon may be hidden. |
+| Toggle ON then immediately OFF | Open **Open logs** from menu → read `radar.log`. Often: missing `config.yaml`, bad venv, or **App Sandbox still on**. |
+| Python runs but no red flash | Grant **Accessibility** / **Screen Recording** if macOS prompts when `overlay.py` runs. |
 
 ## Python backend (same as before)
 

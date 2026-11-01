@@ -1,11 +1,25 @@
+import AppKit
 import SwiftUI
+
+/// Dock icon click: menu bar apps have no main window — bring app forward so the menu bar extra can receive clicks.
+final class TrenchRadarAppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
+        return true
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.activate(ignoringOtherApps: true)
+    }
+}
 
 @main
 struct TrenchRadarApp: App {
+    @NSApplicationDelegateAdaptor(TrenchRadarAppDelegate.self) private var appDelegate
     @StateObject private var runner = RadarRunner()
 
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra("Trench Radar", systemImage: runner.isRunning ? "dot.radiowaves.left.and.right" : "power") {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(
                     "Radar ON",
@@ -30,8 +44,7 @@ struct TrenchRadarApp: App {
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
             .padding(12)
-        } label: {
-            Image(systemName: runner.isRunning ? "dot.radiowaves.left.and.right" : "power")
+            .onAppear { NSApp.activate(ignoringOtherApps: true) }
         }
         .menuBarExtraStyle(.window)
     }

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Foundation
 
 final class RadarRunner: ObservableObject {
@@ -48,6 +49,9 @@ final class RadarRunner: ObservableObject {
         proc.executableURL = py
         proc.arguments = [scriptURL.path]
         proc.currentDirectoryURL = radarHome
+        var env = ProcessInfo.processInfo.environment
+        env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:" + (env["PATH"] ?? "")
+        proc.environment = env
 
         let log = logURL
         FileManager.default.createFile(atPath: log.path, contents: nil)
