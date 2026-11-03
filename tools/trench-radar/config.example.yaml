@@ -70,15 +70,30 @@ dev:
 actions:
   # macOS app name for links (default: chrome). Use "default" for system browser.
   browser: chrome
-  open_axiom_pulse: true
-  axiom_pulse_url: https://axiom.trade/pulse
+  open_axiom_pulse: false
+  open_axiom_token: true
+  axiom_token_url_template: "https://axiom.trade/t/{mint}?chain=sol"
+  axiom_pulse_url: https://axiom.trade/pulse?chain=sol
+
+# Axiom Discover–style gate: no Chrome tabs until Dex shows activity
+discover:
+  min_txns: 1
+  min_liquidity_usd: 500
   play_sound: true       # macOS system sound
+  smart_browser: false   # true: only open Chrome when score >= browser_min_score
+  browser_min_score: 62
   dexscreener:
     enabled: true
     chain: solana
     open_new_pairs: true   # on pulse spike if no mint in message
     new_pairs_url: https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana
     # J7 hit opens search?q=keyword; pulse opens /solana/{mint} when mint is in WS payload
+
+dashboard:
+  enabled: true
+  host: 0.0.0.0          # 0.0.0.0 = LAN IP in browser (phone on same Wi‑Fi)
+  port: 8765
+  enrich_dex: true       # fetch liquidity/volume after each alert
 
 # --- Red overlay ---
 overlay:

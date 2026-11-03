@@ -54,6 +54,14 @@ def append_jsonl(path: Path, row: dict) -> None:
         f.write(json.dumps(row) + "\n")
 
 
+def suggest_label_from_outcome(outcome: str) -> str | None:
+    if outcome in ("10x+", "5x", "2x", "up"):
+        return "good"
+    if outcome in ("dead", "down"):
+        return "bad"
+    return None
+
+
 def normalize_label(raw: str) -> str:
     k = raw.lower().strip()
     if k in POSITIVE:

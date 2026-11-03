@@ -54,6 +54,16 @@ NFA. Educational tooling only — not financial advice, not auto-buy.
 
 ---
 
+## Phase 2b — Browser dashboard ✅
+
+| Item | Status |
+|------|--------|
+| Local web UI | `http://127.0.0.1:8765` + LAN IP |
+| `alerts.jsonl` | Full alert + Dex snapshot for training |
+| Smart Chrome | `smart_browser` + `browser_min_score` |
+
+---
+
 ## Phase 3 — Richer features (needs more data sources)
 
 **Goal:** Better “runner-ish” proxy without claiming certainty.

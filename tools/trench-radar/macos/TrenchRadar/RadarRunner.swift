@@ -54,7 +54,9 @@ final class RadarRunner: ObservableObject {
         proc.environment = env
 
         let log = logURL
-        FileManager.default.createFile(atPath: log.path, contents: nil)
+        if !FileManager.default.fileExists(atPath: log.path) {
+            FileManager.default.createFile(atPath: log.path, contents: Data())
+        }
         if let handle = try? FileHandle(forWritingTo: log) {
             handle.seekToEndOfFile()
             proc.standardOutput = handle
@@ -63,8 +65,19 @@ final class RadarRunner: ObservableObject {
 
         proc.terminationHandler = { [weak self] _ in
             DispatchQueue.main.async {
-                self?.isRunning = false
-                self?.statusLine = "Stopped"
+                guard let self else { return }
+                self.isRunning = false
+                if let tail = try? String(contentsOf: self.logURL, encoding: .utf8) {
+                    if tail.contains("Address already in use") {
+                        self.statusLine = "Crashed: port 8765 busy — pull latest radar.py"
+                    } else if tail.contains("Traceback") {
+                        self.statusLine = "Crashed — Open logs"
+                    } else {
+                        self.statusLine = "Stopped"
+                    }
+                } else {
+                    self.statusLine = "Stopped"
+                }
             }
         }
 
@@ -94,6 +107,39 @@ final class RadarRunner: ObservableObject {
         if !FileManager.default.fileExists(atPath: logURL.path) {
             FileManager.default.createFile(atPath: logURL.path, contents: Data())
         }
-        NSWorkspace.shared.open(logURL)
+        runOpen(arguments: ["-e", logURL.path])
+    }
+
+    func openDashboard() {
+        runOpen(arguments: ["http://127.0.0.1:8765"])
+    }
+
+    func openLastCoinInChrome() {
+        let alertsURL = radarHome.appendingPathComponent("alerts.jsonl")
+        guard let text = try? String(contentsOf: alertsURL, encoding: .utf8) else {
+            statusLine = "No alerts yet"
+            return
+        }
+        for line in text.split(separator: "\n").reversed() {
+            guard let data = line.data(using: .utf8),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let mint = obj["mint"] as? String, !mint.isEmpty
+            else { continue }
+            let axiom = "https://axiom.trade/t/\(mint)?chain=sol"
+            let dex = "https://dexscreener.com/solana/\(mint)"
+            runOpen(arguments: ["-a", "Google Chrome", axiom])
+            runOpen(arguments: ["-a", "Google Chrome", dex])
+            let sym = obj["symbol"] as? String ?? String(mint.prefix(8))
+            statusLine = "Opened Axiom + Dex · \(sym)"
+            return
+        }
+        statusLine = "No mint in recent alerts"
+    }
+
+    private func runOpen(arguments: [String]) {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+        proc.arguments = arguments
+        try? proc.run()
     }
 }

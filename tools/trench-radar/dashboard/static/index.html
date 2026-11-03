@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trench Radar — Daily Board</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --panel: #141820;
+      --text: #e8eaef;
+      --muted: #8b93a7;
+      --accent: #ff4d4d;
+      --good: #3dd68c;
+      --link: #6eb6ff;
+      --gold: #f5c542;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #222833;
+      background: var(--panel);
+    }
+    h1 { margin: 0 0 .35rem; font-size: 1.35rem; }
+    .urls { color: var(--muted); font-size: .9rem; }
+    .urls a { color: var(--link); }
+    main { padding: 1.25rem 1.5rem 2rem; max-width: 1280px; margin: 0 auto; }
+    .stats { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .stat {
+      background: var(--panel);
+      border: 1px solid #222833;
+      border-radius: 8px;
+      padding: .75rem 1rem;
+      min-width: 140px;
+    }
+    .stat b { display: block; font-size: 1.4rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td {
+      text-align: left;
+      padding: .55rem .5rem;
+      border-bottom: 1px solid #222833;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: .15rem .45rem;
+      border-radius: 4px;
+      background: #222833;
+      font-size: .75rem;
+    }
+    .score { color: var(--accent); font-weight: 700; }
+    .label-good { color: var(--good); }
+    .out-10x, .out-5x, .out-2x { color: var(--gold); font-weight: 700; }
+    .out-dead, .out-down { color: var(--accent); }
+    .out-up { color: var(--good); }
+    .out-pending { color: var(--muted); }
+    .empty { color: var(--muted); padding: 2rem 0; text-align: center; }
+    button {
+      background: #222833;
+      color: var(--text);
+      border: 1px solid #333a48;
+      border-radius: 6px;
+      padding: .45rem .75rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--link); }
+    .hint { color: var(--muted); font-size: .85rem; margin: .5rem 0 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Trench Radar — today’s board</h1>
+    <div class="urls" id="urls">Loading…</div>
+  </header>
+  <main>
+    <div class="stats">
+      <div class="stat"><span class="muted">Day</span><b id="day">—</b></div>
+      <div class="stat"><span class="muted">Alerts</span><b id="count">—</b></div>
+      <div class="stat"><span class="muted">Runners</span><b id="runners">—</b></div>
+    </div>
+    <p class="hint">
+      <strong>Outcome</strong> = price vs when radar alerted (Dex). Use for training:
+      <code>python tune_runner.py label &lt;MINT&gt; good</code> on 2x/10x rows.
+      OG narrative alerts show as <span class="pill">j7</span>. Tabs open only if Dex sees ≥1 tx (Discover-style gate).
+    </p>
+    <button type="button" id="refresh">Refresh</button>
+    <div style="overflow-x: auto; margin-top: 1rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Symbol</th>
+            <th>Score</th>
+            <th>Outcome</th>
+            <th>Narrative</th>
+            <th>Txns</th>
+            <th>Liq</th>
+            <th>Your label</th>
+            <th>Links</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="empty" hidden>No alerts yet today. Keep Radar ON.</p>
+  </main>
+  <script>
+    function fmtUsd(n) {
+      if (n == null || n === 0) return "—";
+      if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      return "$" + n.toFixed(0);
+    }
+    function fmtTime(ts) {
+      return new Date(ts * 1000).toLocaleString();
+    }
+    function outcomeClass(o) {
+      if (!o) return "out-pending";
+      if (o.includes("10x")) return "out-10x";
+      if (o === "5x") return "out-5x";
+      if (o === "2x") return "out-2x";
+      if (o === "dead" || o === "down") return "out-dead";
+      if (o === "up") return "out-up";
+      return "out-pending";
+    }
+    async function load() {
+      const meta = await fetch("/api/meta").then(r => r.json());
+      document.getElementById("urls").innerHTML =
+        meta.urls.map(u => `<a href="${u}">${u}</a>`).join(" · ");
+      const data = await fetch("/api/today").then(r => r.json());
+      document.getElementById("day").textContent = data.day;
+      document.getElementById("count").textContent = data.alert_count;
+      document.getElementById("runners").textContent = data.runners.length;
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = "";
+      const empty = document.getElementById("empty");
+      if (!data.runners.length) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      for (const r of data.runners) {
+        const dex = r.dex || {};
+        const mint = r.mint;
+        const mult = r.outcome_mult != null ? ` (${r.outcome_mult}×)` : "";
+        const oc = r.outcome || (r.browser_skipped ? "no tabs" : "pending");
+        const axiom = mint ? `https://axiom.trade/t/${mint}?chain=sol` : null;
+        const dexLink = dex.pair_url || (mint ? `https://dexscreener.com/solana/${mint}` : null);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${fmtTime(r.ts)}</td>
+          <td>${r.symbol || dex.symbol || "—"}<br><span class="pill">${r.kind}</span></td>
+          <td class="score">${r.score != null ? r.score : "—"}</td>
+          <td class="${outcomeClass(oc)}">${oc}${mult}</td>
+          <td>${r.narrative || "—"}${r.browser_skipped ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
+          <td>${dex.txns_total != null ? dex.txns_total : "—"}</td>
+          <td>${fmtUsd(dex.liquidity_usd)}</td>
+          <td class="${r.your_label === "good" ? "label-good" : ""}">${r.your_label || "—"}</td>
+          <td>${axiom ? `<a href="${axiom}" target="_blank" rel="noopener">Axiom</a> · ` : ""}${dexLink ? `<a href="${dexLink}" target="_blank" rel="noopener">Dex</a>` : "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+    document.getElementById("refresh").addEventListener("click", load);
+    load();
+    setInterval(load, 60_000);
+  </script>
+</body>
+</html>

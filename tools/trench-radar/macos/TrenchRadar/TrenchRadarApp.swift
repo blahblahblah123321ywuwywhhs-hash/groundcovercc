@@ -25,7 +25,9 @@ struct MenuBarRootView: View {
 
             Divider()
 
-            Button("Open config folder") { runner.openConfigFolder() }
+            Button("Show last coin (Chrome)") { runner.openLastCoinInChrome() }
+            Button("Open dashboard") { runner.openDashboard() }
+            Button("Open trench-radar folder") { runner.openConfigFolder() }
             Button("Open logs") { runner.openLogs() }
             Button("Quit") { NSApplication.shared.terminate(nil) }
         }

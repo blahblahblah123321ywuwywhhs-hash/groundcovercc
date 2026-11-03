@@ -17,9 +17,16 @@ class RedAlertOverlay:
         self.alpha = max(0.15, min(0.85, alpha))
         self.auto_dismiss_seconds = auto_dismiss_seconds
 
-    def show(self, title: str, message: str, on_dismiss: Callable[[], None] | None = None) -> None:
+    def show(
+        self,
+        title: str,
+        message: str,
+        on_dismiss: Callable[[], None] | None = None,
+        *,
+        open_url: str | None = None,
+        browser_app: str | None = None,
+    ) -> None:
         if on_dismiss is not None:
-            # Callbacks only work in-process; alerts use subprocess mode.
             pass
         payload = json.dumps(
             {
@@ -27,6 +34,8 @@ class RedAlertOverlay:
                 "message": message,
                 "alpha": self.alpha,
                 "auto_dismiss_seconds": self.auto_dismiss_seconds,
+                "open_url": open_url,
+                "browser_app": browser_app,
             }
         )
         try:
@@ -42,11 +51,31 @@ class RedAlertOverlay:
         except OSError as e:
             print(f"[overlay] spawn failed: {e}", file=sys.stderr)
 
-    def run_blocking(self, title: str, message: str) -> None:
-        """Run overlay on this process main thread (used by --show child)."""
-        self._run_ui(title, message)
+    def run_blocking(
+        self,
+        title: str,
+        message: str,
+        *,
+        open_url: str | None = None,
+        browser_app: str | None = None,
+    ) -> None:
+        self._run_ui(title, message, open_url=open_url, browser_app=browser_app)
 
-    def _run_ui(self, title: str, message: str) -> None:
+    def _open_in_browser(self, url: str, browser_app: str | None) -> None:
+        cmd = ["open"]
+        if browser_app:
+            cmd.extend(["-a", browser_app])
+        cmd.append(url)
+        subprocess.run(cmd, check=False)
+
+    def _run_ui(
+        self,
+        title: str,
+        message: str,
+        *,
+        open_url: str | None = None,
+        browser_app: str | None = None,
+    ) -> None:
         root = tk.Tk()
         root.title("Trench Radar")
         root.configure(bg="#cc0000")
@@ -57,9 +86,12 @@ class RedAlertOverlay:
         except tk.TclError:
             pass
 
-        self._build_labels(root, title, message)
+        hint = "Click to open coin in browser · NFA" if open_url else "Click anywhere to dismiss · NFA"
+        self._build_labels(root, title, message, hint=hint)
 
         def dismiss(_event=None) -> None:
+            if open_url:
+                self._open_in_browser(open_url, browser_app)
             root.destroy()
 
         root.bind("<Button-1>", dismiss)
@@ -73,7 +105,7 @@ class RedAlertOverlay:
         root.focus_force()
         root.mainloop()
 
-    def _build_labels(self, root: tk.Tk, title: str, message: str) -> None:
+    def _build_labels(self, root: tk.Tk, title: str, message: str, *, hint: str) -> None:
         tk.Label(
             root,
             text=title,
@@ -92,7 +124,7 @@ class RedAlertOverlay:
         ).pack(pady=20)
         tk.Label(
             root,
-            text="Click anywhere to dismiss · NFA",
+            text=hint,
             font=("Helvetica", 12),
             fg="#ffcccc",
             bg="#cc0000",
@@ -115,7 +147,12 @@ def _cli_show() -> None:
             alpha=float(data.get("alpha", 0.45)),
             auto_dismiss_seconds=int(data.get("auto_dismiss_seconds", 8)),
         )
-        ov.run_blocking(data["title"], data["message"])
+        ov.run_blocking(
+            data["title"],
+            data["message"],
+            open_url=data.get("open_url"),
+            browser_app=data.get("browser_app"),
+        )
     except BaseException as e:
         _log_overlay_error(e)
         raise SystemExit(1) from e

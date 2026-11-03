@@ -1,0 +1,160 @@
+"""Persist full alerts for dashboard + future model features."""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from dex_fetch import fetch_token
+from outcomes import attach_outcome
+
+ROOT = Path(__file__).resolve().parent
+ALERTS_PATH = ROOT / "alerts.jsonl"
+_lock = threading.Lock()
+
+
+def narrative_for(kind: str, title: str, message: str, search: str | None) -> str:
+    if kind == "j7":
+        return f"OG narrative · {search or 'keyword'}"
+    if kind == "kol":
+        return f"KOL activity · @{search or '?'}"
+    if kind == "runner":
+        return "Trench heat / runner gauge"
+    if kind == "pulse":
+        return "Pump launch rate spike"
+    if kind == "dev":
+        return "Watched dev wallet launch"
+    if kind == "dev_meta":
+        return "Meta spam wave (e.g. poo clones)"
+    return title[:80]
+
+
+def record_alert(
+    *,
+    kind: str,
+    title: str,
+    message: str,
+    mint: str | None = None,
+    search: str | None = None,
+    symbol: str | None = None,
+    score: int | None = None,
+    features: dict[str, float] | None = None,
+    enrich_dex: bool = True,
+    chain: str = "solana",
+    dex_at_alert: dict[str, Any] | None = None,
+    browser_skipped: str | None = None,
+) -> None:
+    row: dict[str, Any] = {
+        "ts": time.time(),
+        "day": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "kind": kind,
+        "title": title,
+        "message": message,
+        "mint": mint,
+        "search": search,
+        "symbol": symbol,
+        "score": score,
+        "features": features or {},
+        "narrative": narrative_for(kind, title, message, search),
+        "dex": dex_at_alert,
+        "browser_skipped": browser_skipped,
+    }
+    with _lock:
+        with ALERTS_PATH.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+
+    if enrich_dex and mint and not dex_at_alert:
+        threading.Thread(
+            target=_attach_dex_snapshot,
+            args=(row["ts"], mint, chain),
+            daemon=True,
+        ).start()
+
+
+def _attach_dex_snapshot(alert_ts: float, mint: str, chain: str) -> None:
+    snap = fetch_token(mint, chain)
+    if not snap:
+        return
+    rows = load_alerts()
+    updated = False
+    for row in rows:
+        if row.get("mint") == mint and abs(float(row.get("ts", 0)) - alert_ts) < 2.0:
+            row["dex"] = snap
+            updated = True
+            break
+    if not updated:
+        return
+    with _lock:
+        ALERTS_PATH.write_text(
+            "\n".join(json.dumps(r) for r in rows) + ("\n" if rows else ""),
+            encoding="utf-8",
+        )
+
+
+def load_alerts() -> list[dict]:
+    if not ALERTS_PATH.exists():
+        return []
+    out: list[dict] = []
+    for line in ALERTS_PATH.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return out
+
+
+def load_labels_by_mint() -> dict[str, str]:
+    path = ROOT / "labels.jsonl"
+    if not path.exists():
+        return {}
+    m: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+            mint = row.get("mint")
+            if isinstance(mint, str):
+                m[mint] = str(row.get("label", ""))
+        except json.JSONDecodeError:
+            continue
+    return m
+
+
+def alerts_for_day(day: str | None = None) -> list[dict]:
+    day = day or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return [a for a in load_alerts() if a.get("day") == day]
+
+
+def rank_runners(alerts: list[dict]) -> list[dict]:
+    """Best-effort sort: labeled good first, then liquidity, then score."""
+    labels = load_labels_by_mint()
+
+    def key(a: dict) -> tuple:
+        dex = a.get("dex") or {}
+        liq = float(dex.get("liquidity_usd") or 0)
+        vol = float(dex.get("volume_h24_usd") or 0)
+        score = int(a.get("score") or 0)
+        label = (labels.get(a.get("mint") or "") or "").lower()
+        good = 1 if label in ("good", "runner", "worth") else 0
+        return (good, liq, vol, score, float(a.get("ts") or 0))
+
+    unique: dict[str, dict] = {}
+    for a in sorted(alerts, key=lambda x: float(x.get("ts") or 0), reverse=True):
+        mint = a.get("mint")
+        if mint and mint not in unique:
+            unique[mint] = a
+        elif not mint:
+            unique[f"_nomin_{a.get('ts')}"] = a
+    ranked = sorted(unique.values(), key=key, reverse=True)
+    for a in ranked:
+        mint = a.get("mint")
+        if mint and mint in labels:
+            a["your_label"] = labels[mint]
+        attach_outcome(a)
+    return ranked

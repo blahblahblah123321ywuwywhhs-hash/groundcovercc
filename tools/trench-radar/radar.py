@@ -27,6 +27,10 @@ import socketio
 import yaml
 from websocket import WebSocketApp
 
+from alert_store import record_alert
+from browser_urls import alert_urls, mint_alert_urls
+from dex_fetch import fetch_token, passes_discover_gate
+from dashboard.server import start_dashboard
 from overlay import RedAlertOverlay
 from runner_score import RunnerScorer
 
@@ -90,16 +94,38 @@ def browser_app_from_actions(actions: dict) -> str | None:
 
 
 def open_url(url: str, browser_app: str | None = None) -> None:
-    cmd = ["open"]
+    cmd = ["/usr/bin/open"]
     if browser_app:
         cmd.extend(["-a", browser_app])
     cmd.append(url)
-    subprocess.run(cmd, check=False)
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode == 0:
+        return
+    print(f"[browser] open failed: {result.stderr.strip()}", file=sys.stderr)
+    if browser_app and "Chrome" in browser_app:
+        safe = url.replace('"', "%22")
+        script = f'tell application "Google Chrome" to open location "{safe}"'
+        subprocess.run(["/usr/bin/osascript", "-e", script], check=False)
 
 
 @dataclass
 class AlertState:
     last_alert: dict[str, float] = field(default_factory=dict)
+
+
+def merged_actions(cfg: dict) -> dict:
+    actions = dict(cfg.get("actions", {}) or {})
+    discover = cfg.get("discover", {}) or {}
+    for key in (
+        "play_sound",
+        "smart_browser",
+        "browser_min_score",
+        "browser",
+        "dexscreener",
+    ):
+        if key in discover and key not in actions:
+            actions[key] = discover[key]
+    return actions
 
 
 class TrenchRadar:
@@ -115,7 +141,7 @@ class TrenchRadar:
         self.meta_times: deque[float] = deque()
         self._create_lock = threading.Lock()
         self._meta_lock = threading.Lock()
-        self.browser_app = browser_app_from_actions(cfg.get("actions", {}))
+        self.browser_app = browser_app_from_actions(merged_actions(cfg))
         dev = cfg.get("dev", {}) or {}
         self._dev_wallets = {
             w.strip() for w in dev.get("wallets", []) if isinstance(w, str) and w.strip()
@@ -133,35 +159,27 @@ class TrenchRadar:
         last[kind] = now
         return True
 
-    def _open_dexscreener(
+    def _open_alert_urls(
         self,
         actions: dict,
-        *,
-        mint: str | None = None,
-        search: str | None = None,
+        urls: list[str],
     ) -> None:
-        ds = actions.get("dexscreener") or {}
-        if not ds.get("enabled", False):
-            return
-        chain = ds.get("chain", "solana")
-        urls: list[str] = []
-        if mint:
-            urls.append(f"https://dexscreener.com/{chain}/{mint}")
-        if search:
-            q = urllib.parse.quote(search.strip())
-            urls.append(f"https://dexscreener.com/search?q={q}")
-        if not urls and ds.get("open_new_pairs"):
-            urls.append(
-                ds.get(
-                    "new_pairs_url",
-                    "https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana",
-                )
-            )
         browser = self.browser_app
-        for url in urls:
-            threading.Thread(
-                target=open_url, args=(url, browser), daemon=True
-            ).start()
+        seen: set[str] = set()
+        for url in urls[:2]:
+            if url in seen:
+                continue
+            seen.add(url)
+            print(f"[browser] {url}")
+            open_url(url, browser)
+
+    def _should_open_browser(self, score: int | None) -> bool:
+        actions = merged_actions(self.cfg)
+        if not actions.get("smart_browser", False):
+            return True
+        if score is None:
+            return True
+        return score >= int(actions.get("browser_min_score", 62))
 
     def fire(
         self,
@@ -172,22 +190,62 @@ class TrenchRadar:
         *,
         mint: str | None = None,
         search: str | None = None,
+        symbol: str | None = None,
+        score: int | None = None,
+        features: dict | None = None,
     ) -> None:
         if not self._cooldown_ok(kind, cooldown):
             print(f"[skip cooldown] {title}: {message[:80]}...")
             return
         print(f"\n*** ALERT *** {title}\n{message}\n")
-        actions = self.cfg.get("actions", {})
+        actions = merged_actions(self.cfg)
+        dash = self.cfg.get("dashboard", {}) or {}
+        discover = self.cfg.get("discover", {}) or {}
+        chain = (actions.get("dexscreener") or {}).get("chain", "solana")
+        snap = None
+        browser_skip_reason: str | None = None
+        urls: list[str] = []
+
+        open_browser = self._should_open_browser(score)
+        if open_browser and mint:
+            snap = fetch_token(mint, chain)
+            urls = mint_alert_urls(actions, mint, snap=snap)
+            if discover.get("enforce_tx_gate", False):
+                ok, reason = passes_discover_gate(snap, discover)
+                if not ok:
+                    open_browser = False
+                    browser_skip_reason = reason
+                    urls = []
+                    print(f"[browser] skipped — {reason}")
+        elif open_browser:
+            urls = alert_urls(actions, mint=None, search=search, symbol=symbol)
+
+        record_alert(
+            kind=kind,
+            title=title,
+            message=message,
+            mint=mint,
+            search=search,
+            symbol=symbol,
+            score=score,
+            features=features,
+            enrich_dex=bool(dash.get("enrich_dex", True)),
+            chain=chain,
+            dex_at_alert=snap,
+            browser_skipped=browser_skip_reason,
+        )
+        if not open_browser and not browser_skip_reason and score is not None:
+            print(f"[browser] skipped (score={score}, smart_browser on)")
         if actions.get("play_sound", True):
             threading.Thread(target=mac_sound, daemon=True).start()
-        if actions.get("open_axiom_pulse"):
-            url = actions.get("axiom_pulse_url", "https://axiom.trade/pulse")
-            browser = self.browser_app
-            threading.Thread(
-                target=open_url, args=(url, browser), daemon=True
-            ).start()
-        self._open_dexscreener(actions, mint=mint, search=search)
-        self.overlay.show(title, message)
+        if open_browser and urls:
+            self._open_alert_urls(actions, urls)
+        self.overlay.show(
+            title,
+            message,
+            open_url=None,
+            browser_app=self.browser_app,
+        )
         ov = self.cfg.get("overlay", {})
         if ov.get("mac_notification_fallback", True):
             threading.Thread(
@@ -264,6 +322,9 @@ class TrenchRadar:
                         "runner",
                         runner_cd,
                         mint=mint_s,
+                        symbol=str(sym),
+                        score=ev.score,
+                        features=f,
                     )
             elif count >= threshold:
                 self.fire(
@@ -438,6 +499,11 @@ class TrenchRadar:
 
     def run(self) -> None:
         print("Trench Radar running. Ctrl+C to quit. NFA — not financial advice.")
+        dash = self.cfg.get("dashboard", {}) or {}
+        if dash.get("enabled", True):
+            host = str(dash.get("host", "0.0.0.0"))
+            port = int(dash.get("port", 8765))
+            start_dashboard(host, port)
         self.start_pump_stream()
         self.start_j7()
         while True:

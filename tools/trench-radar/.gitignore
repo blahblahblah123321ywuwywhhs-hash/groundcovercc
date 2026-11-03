@@ -3,6 +3,7 @@ config.yaml
 .env
 signals.jsonl
 labels.jsonl
+alerts.jsonl
 runner_model.json
 overlay.log
 radar.log

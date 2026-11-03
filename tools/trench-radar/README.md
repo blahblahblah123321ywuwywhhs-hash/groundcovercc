@@ -56,6 +56,19 @@ source .venv/bin/activate
 python radar.py
 ```
 
+## Browser dashboard (local IP in URL)
+
+With Radar ON, open:
+
+- **This Mac:** `http://127.0.0.1:8765`
+- **Phone / other device on same Wi‑Fi:** `http://<your-LAN-IP>:8765` (shown in terminal as `[dashboard]` and on the page header)
+
+Shows **today’s alerts**: narrative, score, Dex **liquidity / volume / age**, your **labels**. Data is saved to `alerts.jsonl` for training.
+
+Dashboard-only (no radar): `python dashboard/server.py`
+
+**Smarter Chrome:** `actions.smart_browser: true` + `browser_min_score` — skips opening tabs on low scores; still alerts + dashboard.
+
 Keep **Axiom** on another monitor; radar only **opens** Pulse URL if `actions.open_axiom_pulse: true`.
 
 ## What opens in Chrome (on any full alert)
