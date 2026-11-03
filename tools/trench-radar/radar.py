@@ -188,12 +188,12 @@ class TrenchRadar:
         score: int | None = None,
         features: dict | None = None,
     ) -> None:
-        if not should_alert():
-            return
         if not self._cooldown_ok(kind, cooldown):
             print(f"[skip cooldown] {title}: {message[:80]}...")
             return
-        print(f"\n*** ALERT *** {title}\n{message}\n")
+        live = should_alert()
+        tag = "ALERT" if live else "ALERT (silent — logging only)"
+        print(f"\n*** {tag} *** {title}\n{message}\n")
         actions = merged_actions(self.cfg)
         dash = self.cfg.get("dashboard", {}) or {}
         discover = self.cfg.get("discover", {}) or {}
@@ -202,7 +202,7 @@ class TrenchRadar:
         browser_skip_reason: str | None = None
         urls: list[str] = []
 
-        open_browser = self._should_open_browser(score)
+        open_browser = live and self._should_open_browser(score)
         if open_browser and mint:
             snap = fetch_token(mint, chain)
             urls = mint_alert_urls(actions, mint, snap=snap)
@@ -215,6 +215,8 @@ class TrenchRadar:
                     print(f"[browser] skipped — {reason}")
         elif open_browser:
             urls = alert_urls(actions, mint=None, search=search, symbol=symbol)
+        elif mint and not snap:
+            snap = fetch_token(mint, chain)
 
         record_alert(
             kind=kind,
@@ -228,13 +230,18 @@ class TrenchRadar:
             enrich_dex=bool(dash.get("enrich_dex", True)),
             chain=chain,
             dex_at_alert=snap,
-            browser_skipped=browser_skip_reason,
+            browser_skipped=browser_skip_reason
+            if browser_skip_reason
+            else (None if live else "silent mode"),
+            silent=not live,
         )
-        if not open_browser and not browser_skip_reason and score is not None:
+        if live and not open_browser and not browser_skip_reason and score is not None:
             print(f"[browser] skipped (score={score}, smart_browser on)")
+        if not live:
+            return
         if actions.get("play_sound", True):
             threading.Thread(target=mac_sound, daemon=True).start()
-        if open_browser and urls and should_alert():
+        if open_browser and urls:
             self._open_alert_urls(actions, urls)
         self.overlay.show(
             title,

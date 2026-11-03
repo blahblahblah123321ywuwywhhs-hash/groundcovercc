@@ -50,6 +50,7 @@ def record_alert(
     chain: str = "solana",
     dex_at_alert: dict[str, Any] | None = None,
     browser_skipped: str | None = None,
+    silent: bool = False,
 ) -> None:
     row: dict[str, Any] = {
         "ts": time.time(),
@@ -65,6 +66,7 @@ def record_alert(
         "narrative": narrative_for(kind, title, message, search),
         "dex": dex_at_alert,
         "browser_skipped": browser_skipped,
+        "silent": silent,
     }
     with _lock:
         with ALERTS_PATH.open("a", encoding="utf-8") as f:

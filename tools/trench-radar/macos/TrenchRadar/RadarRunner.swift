@@ -4,13 +4,14 @@ import Darwin
 import Foundation
 
 final class RadarRunner: ObservableObject {
-    @Published private(set) var isRunning = false
-    @Published private(set) var statusLine = "Off"
+    /// Toggle: live alerts (sound + Chrome). OFF = still collects data silently.
+    @Published private(set) var isLive = false
+    @Published private(set) var isCollecting = false
+    @Published private(set) var statusLine = "Starting…"
 
     private var process: Process?
     private let defaultsKey = "trenchRadarHome"
 
-    /// Folder containing radar.py, config.yaml, .venv
     var radarHome: URL {
         if let saved = UserDefaults.standard.string(forKey: defaultsKey), !saved.isEmpty {
             return URL(fileURLWithPath: saved, isDirectory: true)
@@ -52,16 +53,6 @@ final class RadarRunner: ObservableObject {
         pkill.waitUntilExit()
     }
 
-    /// Stops a stray `python radar.py` from Terminal in the same folder.
-    private func killStrayRadarScripts() {
-        let needle = radarHome.path + "/radar.py"
-        let pkill = Process()
-        pkill.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
-        pkill.arguments = ["-f", needle]
-        try? pkill.run()
-        pkill.waitUntilExit()
-    }
-
     private func terminateRadarProcess(force: Bool) {
         if let proc = process, proc.isRunning {
             let pid = proc.processIdentifier
@@ -85,25 +76,72 @@ final class RadarRunner: ObservableObject {
         try? FileManager.default.removeItem(at: pidFileURL)
     }
 
-    func start() {
-        stop()
-        setRadarArmed(true)
-        guard FileManager.default.fileExists(atPath: scriptURL.path) else {
-            setRadarArmed(false)
-            statusLine = "Missing radar.py — set folder in README"
-            isRunning = false
+    private func killStrayRadarScripts() {
+        let needle = radarHome.path + "/radar.py"
+        let pkill = Process()
+        pkill.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
+        pkill.arguments = ["-f", needle]
+        try? pkill.run()
+        pkill.waitUntilExit()
+    }
+
+    /// App launch: log signals + alerts with no sound/tabs.
+    func startSilentCollection() {
+        setLiveAlerts(false)
+    }
+
+    /// Toggle ON = live. OFF = silent collection (process keeps running).
+    func setLiveAlerts(_ live: Bool) {
+        setRadarArmed(live)
+        if !live {
+            killOverlayChildren()
+        }
+        spawnProcessIfNeeded()
+        isLive = live
+        refreshStatus()
+    }
+
+    func quitCompletely() {
+        setRadarArmed(false)
+        killOverlayChildren()
+        terminateRadarProcess(force: true)
+        killStrayRadarScripts()
+        process = nil
+        isLive = false
+        isCollecting = false
+        statusLine = "Quit"
+    }
+
+    private func refreshStatus() {
+        guard isCollecting else {
+            statusLine = "Not running — toggle ON or relaunch app"
             return
         }
-        let py = pythonURL
-        if !FileManager.default.fileExists(atPath: py.path) {
-            setRadarArmed(false)
+        statusLine = isLive
+            ? "Live — sound + Chrome on alerts"
+            : "Silent — logging alerts & signals (no sound/tabs)"
+    }
+
+    private func spawnProcessIfNeeded() {
+        if let proc = process, proc.isRunning {
+            isCollecting = true
+            refreshStatus()
+            return
+        }
+
+        guard FileManager.default.fileExists(atPath: scriptURL.path) else {
+            isCollecting = false
+            statusLine = "Missing radar.py — set folder in README"
+            return
+        }
+        guard FileManager.default.fileExists(atPath: pythonURL.path) else {
+            isCollecting = false
             statusLine = "Run: python3 -m venv .venv && pip install -r requirements.txt"
-            isRunning = false
             return
         }
 
         let proc = Process()
-        proc.executableURL = py
+        proc.executableURL = pythonURL
         proc.arguments = [scriptURL.path]
         proc.currentDirectoryURL = radarHome
         var env = ProcessInfo.processInfo.environment
@@ -123,17 +161,19 @@ final class RadarRunner: ObservableObject {
         proc.terminationHandler = { [weak self] _ in
             DispatchQueue.main.async {
                 guard let self else { return }
-                self.isRunning = false
+                self.process = nil
+                self.isCollecting = false
+                self.isLive = false
                 if let tail = try? String(contentsOf: self.logURL, encoding: .utf8) {
                     if tail.contains("Address already in use") {
-                        self.statusLine = "Crashed: port 8765 busy — pull latest radar.py"
+                        self.statusLine = "Crashed: port busy — pull latest radar.py"
                     } else if tail.contains("Traceback") {
                         self.statusLine = "Crashed — Open logs"
                     } else {
-                        self.statusLine = "Stopped"
+                        self.statusLine = "Stopped — toggle ON to restart"
                     }
                 } else {
-                    self.statusLine = "Stopped"
+                    self.statusLine = "Stopped — toggle ON to restart"
                 }
             }
         }
@@ -141,23 +181,12 @@ final class RadarRunner: ObservableObject {
         do {
             try proc.run()
             process = proc
-            isRunning = true
-            statusLine = "Listening (pulse + J7 if configured)"
+            isCollecting = true
+            refreshStatus()
         } catch {
-            setRadarArmed(false)
+            isCollecting = false
             statusLine = "Start failed: \(error.localizedDescription)"
-            isRunning = false
         }
-    }
-
-    func stop() {
-        setRadarArmed(false)
-        killOverlayChildren()
-        terminateRadarProcess(force: true)
-        killStrayRadarScripts()
-        process = nil
-        isRunning = false
-        statusLine = "Off"
     }
 
     func openConfigFolder() {
@@ -203,7 +232,6 @@ final class RadarRunner: ObservableObject {
         try? proc.run()
     }
 
-    /// Activate Chrome and open Axiom in the front tab, Dex in a new tab (works when Brave is frontmost).
     private func openAxiomThenDexInChrome(axiom: String, dex: String) {
         let ax = axiom.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
         let dx = dex.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")

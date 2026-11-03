@@ -1,10 +1,9 @@
-"""Cooperative shutdown — menu bar OFF must stop alerts/notifications immediately."""
+"""Live vs silent mode — silent still logs; live adds sound, browser, overlay."""
 
 from __future__ import annotations
 
 import signal
 import subprocess
-import sys
 import threading
 from pathlib import Path
 
@@ -22,6 +21,7 @@ def set_armed(on: bool) -> None:
 
 
 def is_armed() -> bool:
+    """Live alerts (sound, Chrome, banner). Re-read each call so menu toggle applies instantly."""
     if not ARMED_PATH.exists():
         return True
     return ARMED_PATH.read_text(encoding="utf-8").strip() == "1"
@@ -45,7 +45,6 @@ def dismiss_overlays() -> None:
             proc.terminate()
         except OSError:
             pass
-    # Orphan overlay subprocesses (start_new_session) from earlier alerts
     try:
         subprocess.run(
             ["/usr/bin/pkill", "-f", str(ROOT / "overlay.py") + " --show"],
@@ -68,7 +67,7 @@ def clear_pid() -> None:
 
 
 def install_signal_handlers() -> None:
-    def _handle(signum: int, _frame: object) -> None:
+    def _handle(_signum: int, _frame: object) -> None:
         _shutdown.set()
         set_armed(False)
         dismiss_overlays()
@@ -80,10 +79,7 @@ def install_signal_handlers() -> None:
 
 
 def bootstrap_from_menu_bar() -> None:
-    """New radar.py process: honor OFF if user toggled before spawn exited."""
     install_signal_handlers()
     write_pid()
-    if not is_armed():
-        print("[radar] armed=0 — exit (Radar OFF)", flush=True)
-        clear_pid()
-        sys.exit(0)
+    mode = "live" if is_armed() else "silent (logging only)"
+    print(f"[radar] started — {mode}", flush=True)

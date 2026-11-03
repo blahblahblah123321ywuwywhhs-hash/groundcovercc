@@ -8,12 +8,10 @@ struct MenuBarRootView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle(
-                "Radar ON",
+                "Live alerts (sound + Chrome)",
                 isOn: Binding(
-                    get: { runner.isRunning },
-                    set: { on in
-                        if on { runner.start() } else { runner.stop() }
-                    }
+                    get: { runner.isLive },
+                    set: { on in runner.setLiveAlerts(on) }
                 )
             )
             .toggleStyle(.switch)
@@ -29,7 +27,10 @@ struct MenuBarRootView: View {
             Button("Open dashboard") { runner.openDashboard() }
             Button("Open trench-radar folder") { runner.openConfigFolder() }
             Button("Open logs") { runner.openLogs() }
-            Button("Quit") { NSApplication.shared.terminate(nil) }
+            Button("Quit") {
+                runner.quitCompletely()
+                NSApplication.shared.terminate(nil)
+            }
         }
         .padding(12)
         .frame(width: 280)
@@ -67,16 +68,22 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
         pop.contentViewController = NSHostingController(rootView: MenuBarRootView(runner: runner))
         popover = pop
 
-        updateStatusIcon(running: runner.isRunning)
+        runner.startSilentCollection()
+        updateStatusIcon(live: runner.isLive, collecting: runner.isCollecting)
 
-        runner.$isRunning
+        runner.$isLive
+            .combineLatest(runner.$isCollecting)
             .receive(on: RunLoop.main)
-            .sink { [weak self] running in
-                self?.updateStatusIcon(running: running)
+            .sink { [weak self] live, collecting in
+                self?.updateStatusIcon(live: live, collecting: collecting)
             }
             .store(in: &cancellables)
 
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        runner.quitCompletely()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -111,18 +118,32 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    private func updateStatusIcon(running: Bool) {
+    private func updateStatusIcon(live: Bool, collecting: Bool) {
         guard let button = statusItem?.button else { return }
-        let name = running ? "dot.radiowaves.left.and.right" : "power"
+        let name: String
+        if live {
+            name = "dot.radiowaves.left.and.right"
+        } else if collecting {
+            name = "waveform.path"
+        } else {
+            name = "power"
+        }
         let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
         let image = NSImage(systemSymbolName: name, accessibilityDescription: "Trench Radar")?
             .withSymbolConfiguration(config)
         image?.isTemplate = true
         button.image = image
-        // Text label stays visible when the bar is crowded or SF Symbols fail to render.
-        button.title = running ? " TR●" : " TR"
+        button.title = live ? " TR●" : (collecting ? " TR~" : " TR")
         button.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .bold)
-        button.toolTip = running ? "Trench Radar — ON" : "Trench Radar — OFF"
+        let tip: String
+        if live {
+            tip = "Trench Radar — live alerts"
+        } else if collecting {
+            tip = "Trench Radar — silent logging"
+        } else {
+            tip = "Trench Radar — not running"
+        }
+        button.toolTip = tip
     }
 }
 

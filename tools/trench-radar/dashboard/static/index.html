@@ -169,7 +169,7 @@
           <td>${r.symbol || dex.symbol || "—"}<br><span class="pill">${r.kind}</span></td>
           <td class="score">${r.score != null ? r.score : "—"}</td>
           <td class="${outcomeClass(oc)}">${oc}${mult}</td>
-          <td>${r.narrative || "—"}${r.browser_skipped ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
+          <td>${r.narrative || "—"}${r.silent ? "<br><small>silent log</small>" : ""}${r.browser_skipped && r.browser_skipped !== "silent mode" ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
           <td>${dex.txns_total != null ? dex.txns_total : "—"}</td>
           <td>${fmtUsd(dex.liquidity_usd)}</td>
           <td class="${r.your_label === "good" ? "label-good" : ""}">${r.your_label || "—"}</td>
