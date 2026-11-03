@@ -59,7 +59,7 @@
     .score { color: var(--accent); font-weight: 700; }
     .label-good { color: var(--good); }
     .out-10x, .out-5x, .out-2x { color: var(--gold); font-weight: 700; }
-    .out-dead, .out-down { color: var(--accent); }
+    .out-dead, .out-down, .out-trash, .out-rug { color: var(--accent); font-weight: 600; }
     .out-up { color: var(--good); }
     .out-pending { color: var(--muted); }
     .empty { color: var(--muted); padding: 2rem 0; text-align: center; }
@@ -87,9 +87,9 @@
       <div class="stat"><span class="muted">Runners</span><b id="runners">—</b></div>
     </div>
     <p class="hint">
-      <strong>Outcome</strong> = price vs when radar alerted (Dex). Use for training:
-      <code>python tune_runner.py label &lt;MINT&gt; good</code> on 2x/10x rows.
-      OG narrative alerts show as <span class="pill">j7</span>. Tabs open only if Dex sees ≥1 tx (Discover-style gate).
+      <strong>Outcome</strong> locks ~30s after alert (trench lifecycle). Hit <strong>2×+</strong> → 2x / 5x / 10x+.
+      Miss 2× → <strong>trash</strong> (or <strong>dead</strong> / <strong>rug</strong> if it nuked). While waiting: <em>pending (~Ns)</em>.
+      Train with <code>python tune_runner.py label &lt;MINT&gt; good</code> on winners.
     </p>
     <button type="button" id="refresh">Refresh</button>
     <div style="overflow-x: auto; margin-top: 1rem;">
@@ -127,9 +127,18 @@
       if (o.includes("10x")) return "out-10x";
       if (o === "5x") return "out-5x";
       if (o === "2x") return "out-2x";
-      if (o === "dead" || o === "down") return "out-dead";
+      if (o === "rug") return "out-rug";
+      if (o === "trash" || o === "dead" || o === "down") return "out-trash";
       if (o === "up") return "out-up";
+      if (o.startsWith("pending")) return "out-pending";
       return "out-pending";
+    }
+    function outcomeLabel(r) {
+      const oc = r.outcome || (r.browser_skipped ? "no tabs" : "pending");
+      if (oc === "pending" && r.outcome_resolve_in != null) {
+        return `pending (~${r.outcome_resolve_in}s)`;
+      }
+      return oc;
     }
     async function load() {
       const meta = await fetch("/api/meta").then(r => r.json());
@@ -151,7 +160,7 @@
         const dex = r.dex || {};
         const mint = r.mint;
         const mult = r.outcome_mult != null ? ` (${r.outcome_mult}×)` : "";
-        const oc = r.outcome || (r.browser_skipped ? "no tabs" : "pending");
+        const oc = outcomeLabel(r);
         const axiom = mint ? `https://axiom.trade/t/${mint}?chain=sol` : null;
         const dexLink = dex.pair_url || (mint ? `https://dexscreener.com/solana/${mint}` : null);
         const tr = document.createElement("tr");
@@ -171,7 +180,7 @@
     }
     document.getElementById("refresh").addEventListener("click", load);
     load();
-    setInterval(load, 60_000);
+    setInterval(load, 10_000);
   </script>
 </body>
 </html>

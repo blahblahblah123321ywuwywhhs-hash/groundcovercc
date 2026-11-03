@@ -7,4 +7,6 @@ alerts.jsonl
 runner_model.json
 overlay.log
 radar.log
+.radar_armed
+.radar.pid
 __pycache__/

@@ -89,6 +89,11 @@ discover:
     new_pairs_url: https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana
     # J7 hit opens search?q=keyword; pulse opens /solana/{mint} when mint is in WS payload
 
+# Trench outcomes on the daily board (most memes live ~30s)
+outcomes:
+  resolve_after_seconds: 30   # then lock label (pending until this age)
+  target_mult: 2.0            # below this → trash / dead / rug
+
 dashboard:
   enabled: true
   host: 0.0.0.0          # 0.0.0.0 = LAN IP in browser (phone on same Wi‑Fi)

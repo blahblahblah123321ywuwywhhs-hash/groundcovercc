@@ -9,10 +9,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from dex_fetch import fetch_token
 from outcomes import attach_outcome
 
 ROOT = Path(__file__).resolve().parent
+CONFIG_PATH = ROOT / "config.yaml"
 ALERTS_PATH = ROOT / "alerts.jsonl"
 _lock = threading.Lock()
 
@@ -131,7 +134,16 @@ def alerts_for_day(day: str | None = None) -> list[dict]:
     return [a for a in load_alerts() if a.get("day") == day]
 
 
-def rank_runners(alerts: list[dict]) -> list[dict]:
+def load_radar_config() -> dict:
+    if not CONFIG_PATH.exists():
+        return {}
+    try:
+        return yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+
+
+def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
     """Best-effort sort: labeled good first, then liquidity, then score."""
     labels = load_labels_by_mint()
 
@@ -152,9 +164,10 @@ def rank_runners(alerts: list[dict]) -> list[dict]:
         elif not mint:
             unique[f"_nomin_{a.get('ts')}"] = a
     ranked = sorted(unique.values(), key=key, reverse=True)
+    cfg = cfg if cfg is not None else load_radar_config()
     for a in ranked:
         mint = a.get("mint")
         if mint and mint in labels:
             a["your_label"] = labels[mint]
-        attach_outcome(a)
+        attach_outcome(a, settings=cfg)
     return ranked

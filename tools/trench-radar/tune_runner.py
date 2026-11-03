@@ -55,9 +55,9 @@ def append_jsonl(path: Path, row: dict) -> None:
 
 
 def suggest_label_from_outcome(outcome: str) -> str | None:
-    if outcome in ("10x+", "5x", "2x", "up"):
+    if outcome in ("10x+", "5x", "2x"):
         return "good"
-    if outcome in ("dead", "down"):
+    if outcome in ("trash", "rug", "dead", "down", "flat"):
         return "bad"
     return None
 

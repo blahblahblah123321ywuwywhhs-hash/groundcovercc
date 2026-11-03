@@ -28,10 +28,12 @@ import yaml
 from websocket import WebSocketApp
 
 from alert_store import record_alert
+from browser_open import open_urls
 from browser_urls import alert_urls, mint_alert_urls
 from dex_fetch import fetch_token, passes_discover_gate
 from dashboard.server import start_dashboard
 from overlay import RedAlertOverlay
+from radar_lifecycle import bootstrap_from_menu_bar, dismiss_overlays, should_alert
 from runner_score import RunnerScorer
 
 ROOT = Path(__file__).resolve().parent
@@ -56,6 +58,8 @@ def load_config() -> dict:
 
 
 def mac_sound() -> None:
+    if not should_alert():
+        return
     subprocess.run(
         ["afplay", "/System/Library/Sounds/Basso.aiff"],
         check=False,
@@ -65,6 +69,8 @@ def mac_sound() -> None:
 
 def mac_notification(title: str, message: str) -> None:
     """Fallback when tk overlay cannot draw (common from menu-bar app subprocess)."""
+    if not should_alert():
+        return
     safe_t = title.replace('"', "'").replace("\\", "")[:80]
     safe_m = message.replace('"', "'").replace("\\", "").replace("\n", " ")[:220]
     script = f'display notification "{safe_m}" with title "{safe_t}" sound name "Basso"'
@@ -91,21 +97,6 @@ def browser_app_from_actions(actions: dict) -> str | None:
     if key in aliases:
         return aliases[key]
     return raw
-
-
-def open_url(url: str, browser_app: str | None = None) -> None:
-    cmd = ["/usr/bin/open"]
-    if browser_app:
-        cmd.extend(["-a", browser_app])
-    cmd.append(url)
-    result = subprocess.run(cmd, capture_output=True, text=True)
-    if result.returncode == 0:
-        return
-    print(f"[browser] open failed: {result.stderr.strip()}", file=sys.stderr)
-    if browser_app and "Chrome" in browser_app:
-        safe = url.replace('"', "%22")
-        script = f'tell application "Google Chrome" to open location "{safe}"'
-        subprocess.run(["/usr/bin/osascript", "-e", script], check=False)
 
 
 @dataclass
@@ -166,12 +157,15 @@ class TrenchRadar:
     ) -> None:
         browser = self.browser_app
         seen: set[str] = set()
+        ordered: list[str] = []
         for url in urls[:2]:
             if url in seen:
                 continue
             seen.add(url)
+            ordered.append(url)
             print(f"[browser] {url}")
-            open_url(url, browser)
+        if ordered:
+            open_urls(ordered, browser)
 
     def _should_open_browser(self, score: int | None) -> bool:
         actions = merged_actions(self.cfg)
@@ -194,6 +188,8 @@ class TrenchRadar:
         score: int | None = None,
         features: dict | None = None,
     ) -> None:
+        if not should_alert():
+            return
         if not self._cooldown_ok(kind, cooldown):
             print(f"[skip cooldown] {title}: {message[:80]}...")
             return
@@ -238,7 +234,7 @@ class TrenchRadar:
             print(f"[browser] skipped (score={score}, smart_browser on)")
         if actions.get("play_sound", True):
             threading.Thread(target=mac_sound, daemon=True).start()
-        if open_browser and urls:
+        if open_browser and urls and should_alert():
             self._open_alert_urls(actions, urls)
         self.overlay.show(
             title,
@@ -511,8 +507,19 @@ class TrenchRadar:
 
 
 def main() -> None:
+    try:
+        os.setsid()
+    except OSError:
+        pass
+    bootstrap_from_menu_bar()
     cfg = load_config()
-    TrenchRadar(cfg).run()
+    try:
+        TrenchRadar(cfg).run()
+    finally:
+        dismiss_overlays()
+        from radar_lifecycle import clear_pid
+
+        clear_pid()
 
 
 if __name__ == "__main__":

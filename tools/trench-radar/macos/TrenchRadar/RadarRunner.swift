@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import Darwin
 import Foundation
 
 final class RadarRunner: ObservableObject {
@@ -31,15 +32,71 @@ final class RadarRunner: ObservableObject {
         radarHome.appendingPathComponent("radar.log")
     }
 
+    private var armedFlagURL: URL {
+        radarHome.appendingPathComponent(".radar_armed")
+    }
+
+    private var pidFileURL: URL {
+        radarHome.appendingPathComponent(".radar.pid")
+    }
+
+    private func setRadarArmed(_ on: Bool) {
+        try? (on ? "1" : "0").write(to: armedFlagURL, atomically: true, encoding: .utf8)
+    }
+
+    private func killOverlayChildren() {
+        let pkill = Process()
+        pkill.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
+        pkill.arguments = ["-f", "overlay.py --show"]
+        try? pkill.run()
+        pkill.waitUntilExit()
+    }
+
+    /// Stops a stray `python radar.py` from Terminal in the same folder.
+    private func killStrayRadarScripts() {
+        let needle = radarHome.path + "/radar.py"
+        let pkill = Process()
+        pkill.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
+        pkill.arguments = ["-f", needle]
+        try? pkill.run()
+        pkill.waitUntilExit()
+    }
+
+    private func terminateRadarProcess(force: Bool) {
+        if let proc = process, proc.isRunning {
+            let pid = proc.processIdentifier
+            kill(pid, SIGTERM)
+            if force {
+                usleep(400_000)
+                if proc.isRunning {
+                    kill(pid, SIGKILL)
+                }
+            }
+        }
+        if let pidText = try? String(contentsOf: pidFileURL, encoding: .utf8),
+           let pid = Int32(pidText.trimmingCharacters(in: .whitespacesAndNewlines)),
+           pid > 0 {
+            kill(-pid, SIGTERM)
+            if force {
+                usleep(400_000)
+                kill(-pid, SIGKILL)
+            }
+        }
+        try? FileManager.default.removeItem(at: pidFileURL)
+    }
+
     func start() {
         stop()
+        setRadarArmed(true)
         guard FileManager.default.fileExists(atPath: scriptURL.path) else {
+            setRadarArmed(false)
             statusLine = "Missing radar.py — set folder in README"
             isRunning = false
             return
         }
         let py = pythonURL
         if !FileManager.default.fileExists(atPath: py.path) {
+            setRadarArmed(false)
             statusLine = "Run: python3 -m venv .venv && pip install -r requirements.txt"
             isRunning = false
             return
@@ -87,13 +144,17 @@ final class RadarRunner: ObservableObject {
             isRunning = true
             statusLine = "Listening (pulse + J7 if configured)"
         } catch {
+            setRadarArmed(false)
             statusLine = "Start failed: \(error.localizedDescription)"
             isRunning = false
         }
     }
 
     func stop() {
-        process?.terminate()
+        setRadarArmed(false)
+        killOverlayChildren()
+        terminateRadarProcess(force: true)
+        killStrayRadarScripts()
         process = nil
         isRunning = false
         statusLine = "Off"
@@ -127,8 +188,7 @@ final class RadarRunner: ObservableObject {
             else { continue }
             let axiom = "https://axiom.trade/t/\(mint)?chain=sol"
             let dex = "https://dexscreener.com/solana/\(mint)"
-            runOpen(arguments: ["-a", "Google Chrome", axiom])
-            runOpen(arguments: ["-a", "Google Chrome", dex])
+            openAxiomThenDexInChrome(axiom: axiom, dex: dex)
             let sym = obj["symbol"] as? String ?? String(mint.prefix(8))
             statusLine = "Opened Axiom + Dex · \(sym)"
             return
@@ -140,6 +200,29 @@ final class RadarRunner: ObservableObject {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/open")
         proc.arguments = arguments
+        try? proc.run()
+    }
+
+    /// Activate Chrome and open Axiom in the front tab, Dex in a new tab (works when Brave is frontmost).
+    private func openAxiomThenDexInChrome(axiom: String, dex: String) {
+        let ax = axiom.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        let dx = dex.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        let script = """
+        tell application "Google Chrome"
+            activate
+            if (count of windows) = 0 then
+                make new window
+            end if
+            tell front window
+                set URL of active tab to "\(ax)"
+                make new tab at end of tabs with properties {URL:"\(dx)"}
+                set active tab index to ((count of tabs) - 1)
+            end tell
+        end tell
+        """
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        proc.arguments = ["-e", script]
         try? proc.run()
     }
 }

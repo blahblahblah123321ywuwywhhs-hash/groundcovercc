@@ -9,6 +9,9 @@ import tkinter as tk
 from pathlib import Path
 from typing import Callable
 
+from browser_open import open_url as open_in_browser
+from radar_lifecycle import register_overlay
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -38,6 +41,10 @@ class RedAlertOverlay:
                 "browser_app": browser_app,
             }
         )
+        from radar_lifecycle import should_alert
+
+        if not should_alert():
+            return
         try:
             proc = subprocess.Popen(
                 [sys.executable, str(ROOT / "overlay.py"), "--show"],
@@ -45,6 +52,7 @@ class RedAlertOverlay:
                 cwd=str(ROOT),
                 start_new_session=True,
             )
+            register_overlay(proc)
             assert proc.stdin is not None
             proc.stdin.write(payload.encode("utf-8"))
             proc.stdin.close()
@@ -62,11 +70,7 @@ class RedAlertOverlay:
         self._run_ui(title, message, open_url=open_url, browser_app=browser_app)
 
     def _open_in_browser(self, url: str, browser_app: str | None) -> None:
-        cmd = ["open"]
-        if browser_app:
-            cmd.extend(["-a", browser_app])
-        cmd.append(url)
-        subprocess.run(cmd, check=False)
+        open_in_browser(url, browser_app)
 
     def _run_ui(
         self,
