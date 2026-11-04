@@ -4,7 +4,9 @@ NFA. Educational tooling only — not financial advice, not auto-buy.
 
 ## North star
 
-**Help you notice when trench conditions + context are worth a look**, then **get sharper over time from your own labels** — not “call 100x.”
+**Full statement:** [`docs/NORTH-STAR.md`](NORTH-STAR.md) (ultimate product goal — read this first).
+
+**Summary:** Sharpen the blade each session toward **~1 coin/day that 20×’s** (worth a live alert) and **others that ~3×**, with **fewer junk pings over time** — via logging, outcomes, KOL buys, and retrain. **Future phases 5–7**, not a guarantee. NFA.
 
 ---
 
@@ -80,17 +82,40 @@ Each source adds **ops burden** (keys, rate limits, cost). Add one at a time.
 
 ---
 
-## Phase 4 — “Exponential” learning (realistic version)
+## Phase 4 — Closed-loop learning (in progress)
 
-True exponential improvement only happens with:
+| Item | Status |
+|------|--------|
+| Auto-label from Dex outcomes | ✅ `learning.auto_label_from_outcomes` |
+| Auto-apply weights / auto-train | ✅ `learning.*` in `config.yaml` |
+| KOL wallet buy stream | ✅ `kol_buy` + `kol_wallets.yaml` |
+| Silent vs live menu | ✅ Mac app ON/OFF |
 
-1. **Automated outcome labels** — e.g. “mint hit +X% within 15m” from price feed (you define X, timeframe, and accept false positives).
-2. **Continuous retrain** — daily job: new signals + outcomes → new model version.
-3. **Versioned models** — rollback when market regime changes.
+Still needed for north star: **multi-horizon labels** (3× vs 20×), **alert budget**, precision tracking.
 
-This is **possible**, not fantasy — it is how prop shops tune alerts — but it is a **product**, not a script tweak. Expect months, labeled data volume, and constant maintenance.
+---
 
-**Honest ceiling:** Markets shift; a model from October memes may fail in December. “Exponential” = **compounding data + retrain discipline**, not magic accuracy.
+## Phase 5 — Multi-horizon outcomes ✅ (started)
+
+| Item | Status |
+|------|--------|
+| Short / medium / daily horizons | ✅ `outcomes.py` |
+| Peak since alert | ✅ `peak_store.py` + `outcome_tracker.py` |
+| Dashboard coin-of-day + columns | ✅ |
+| Auto-label 3× / 20× | ✅ `learning_loop` |
+
+Tune windows in `config.yaml` → `outcomes.medium` / `daily`.
+
+---
+
+## Phase 6–7 — Toward north star (future)
+
+- **Phase 6:** Daily alert budget + rank (“one coin worth live”).
+- **Phase 7:** Model versioning + regime rollback.
+
+See [`NORTH-STAR.md`](NORTH-STAR.md).
+
+**Honest ceiling:** Markets shift; compounding **data + discipline**, not magic accuracy.
 
 ---
 
@@ -100,7 +125,7 @@ This is **possible**, not fantasy — it is how prop shops tune alerts — but i
 |----------|-----|
 | Auto-buy / sniper | Different liability, wallet security, MEV, rugs |
 | Official Axiom/J7 API guarantees | Unofficial feeds only |
-| Promising 100x detection | Misleading; NFA |
+| Promising fixed 20×/day | Misleading; north star is **direction**, not guarantee |
 
 ---
 

@@ -95,7 +95,8 @@ Copy `kol` and `dev` sections from `config.example.yaml`. Add dev wallet pubkeys
 
 ## Roadmap + learning loop
 
-- **`docs/ROADMAP.md`** — phases from alerts → labels → small model → richer features.
+- **`docs/NORTH-STAR.md`** — ultimate goal (~1×20/day + ~3×, sharpen over time).
+- **`docs/ROADMAP.md`** — phases from alerts → labels → model → future pickiness.
 - **`tune_runner.py`** — after you trade/watch, label mints and nudge weights:
 
 ```bash

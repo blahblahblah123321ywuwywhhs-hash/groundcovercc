@@ -85,11 +85,11 @@
       <div class="stat"><span class="muted">Day</span><b id="day">—</b></div>
       <div class="stat"><span class="muted">Alerts</span><b id="count">—</b></div>
       <div class="stat"><span class="muted">Runners</span><b id="runners">—</b></div>
+      <div class="stat"><span class="muted">Coin of day (peak)</span><b id="coinDay">—</b></div>
     </div>
     <p class="hint">
-      <strong>Outcome</strong> locks ~30s after alert (trench lifecycle). Hit <strong>2×+</strong> → 2x / 5x / 10x+.
-      Miss 2× → <strong>trash</strong> (or <strong>dead</strong> / <strong>rug</strong> if it nuked). While waiting: <em>pending (~Ns)</em>.
-      Train with <code>python tune_runner.py label &lt;MINT&gt; good</code> on winners.
+      <strong>Phase 5 outcomes:</strong> <em>30s</em> trench (2×) · <em>1h</em> (3×) · <em>24h</em> (20×) · <strong>peak</strong> = best multiple since alert.
+      Auto-labels use 3× / 20× for training. Top row = today’s best peak so far.
     </p>
     <button type="button" id="refresh">Refresh</button>
     <div style="overflow-x: auto; margin-top: 1rem;">
@@ -133,12 +133,17 @@
       if (o.startsWith("pending")) return "out-pending";
       return "out-pending";
     }
+    function fmtHorizon(h) {
+      if (!h) return "…";
+      if (h.status === "pending") return `…${h.resolve_in != null ? "~" + h.resolve_in + "s" : ""}`;
+      const m = h.mult != null ? h.mult + "×" : "";
+      return (h.status || "—") + (m ? " " + m : "");
+    }
     function outcomeLabel(r) {
-      const oc = r.outcome || (r.browser_skipped ? "no tabs" : "pending");
-      if (oc === "pending" && r.outcome_resolve_in != null) {
-        return `pending (~${r.outcome_resolve_in}s)`;
-      }
-      return oc;
+      const o = r.outcomes || {};
+      const peak = r.peak_mult != null ? `peak ${r.peak_mult}×` : "";
+      const line = `30s: ${fmtHorizon(o.short)} · 1h: ${fmtHorizon(o.medium)} · 24h: ${fmtHorizon(o.daily)}`;
+      return peak ? line + "<br><small>" + peak + "</small>" : line;
     }
     async function load() {
       const meta = await fetch("/api/meta").then(r => r.json());
@@ -148,6 +153,10 @@
       document.getElementById("day").textContent = data.day;
       document.getElementById("count").textContent = data.alert_count;
       document.getElementById("runners").textContent = data.runners.length;
+      const cod = data.coin_of_day;
+      document.getElementById("coinDay").textContent = cod
+        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + (cod.peak_mult ? " " + cod.peak_mult + "×" : "")
+        : "—";
       const tbody = document.getElementById("rows");
       tbody.innerHTML = "";
       const empty = document.getElementById("empty");
@@ -159,7 +168,6 @@
       for (const r of data.runners) {
         const dex = r.dex || {};
         const mint = r.mint;
-        const mult = r.outcome_mult != null ? ` (${r.outcome_mult}×)` : "";
         const oc = outcomeLabel(r);
         const kindPill = r.kind === "kol_buy" ? " kol-buy" : "";
         const axiom = mint ? `https://axiom.trade/t/${mint}?chain=sol` : null;
@@ -169,7 +177,7 @@
           <td>${fmtTime(r.ts)}</td>
           <td>${r.symbol || dex.symbol || "—"}<br><span class="pill${kindPill}">${r.kind}</span></td>
           <td class="score">${r.score != null ? r.score : "—"}</td>
-          <td class="${outcomeClass(oc)}">${oc}${mult}</td>
+          <td class="${outcomeClass(r.outcome)}">${oc}</td>
           <td>${r.narrative || "—"}${r.silent ? "<br><small>silent log</small>" : ""}${r.browser_skipped && r.browser_skipped !== "silent mode" ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
           <td>${dex.txns_total != null ? dex.txns_total : "—"}</td>
           <td>${fmtUsd(dex.liquidity_usd)}</td>

@@ -10,5 +10,6 @@ radar.log
 .radar_armed
 .radar.pid
 .learning_state.json
+peaks.jsonl
 kol_wallets_raw.txt
 __pycache__/

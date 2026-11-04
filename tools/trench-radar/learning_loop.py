@@ -11,13 +11,12 @@ from typing import Any
 import yaml
 
 from alert_store import load_alerts
-from outcomes import attach_outcome
+from outcomes import attach_outcomes_batch, suggest_training_label
 from tune_runner import (
     LABELS_PATH,
     append_jsonl,
     apply_suggestions_silent,
     labeled_rows,
-    suggest_label_from_outcome,
     train_model_silent,
 )
 
@@ -59,17 +58,15 @@ def auto_label_from_outcomes(cfg: dict) -> int:
         return 0
 
     known = _existing_label_mints()
+    alerts = load_alerts()
+    pending = [a for a in alerts if isinstance(a.get("mint"), str) and a["mint"] not in known]
+    attach_outcomes_batch(pending, cfg)
     added = 0
-    for alert in load_alerts():
-        mint = alert.get("mint")
-        if not isinstance(mint, str) or mint in known:
+    for snap in pending:
+        mint = snap.get("mint")
+        if not isinstance(mint, str):
             continue
-        snap = dict(alert)
-        attach_outcome(snap, settings=cfg)
-        outcome = snap.get("outcome")
-        if outcome in (None, "pending", "—"):
-            continue
-        label = suggest_label_from_outcome(str(outcome))
+        label, reason = suggest_training_label(snap)
         if not label:
             continue
         append_jsonl(
@@ -78,8 +75,8 @@ def auto_label_from_outcomes(cfg: dict) -> int:
                 "ts": time.time(),
                 "mint": mint,
                 "label": label,
-                "note": f"auto:{outcome}",
-                "source": "outcome",
+                "note": f"auto:{reason}",
+                "source": "outcome_phase5",
             },
         )
         known.add(mint)

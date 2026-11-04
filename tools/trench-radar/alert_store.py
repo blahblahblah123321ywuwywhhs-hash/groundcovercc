@@ -12,7 +12,7 @@ from typing import Any
 import yaml
 
 from dex_fetch import fetch_token
-from outcomes import attach_outcome
+from outcomes import attach_outcomes_batch, coin_of_the_day
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.yaml"
@@ -173,5 +173,11 @@ def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
         mint = a.get("mint")
         if mint and mint in labels:
             a["your_label"] = labels[mint]
-        attach_outcome(a, settings=cfg)
+    attach_outcomes_batch(ranked, cfg)
     return ranked
+
+
+def best_coin_today(cfg: dict | None = None) -> dict | None:
+    cfg = cfg if cfg is not None else load_radar_config()
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return coin_of_the_day(alerts_for_day(day), cfg)

@@ -29,6 +29,29 @@ def guess_lan_ip() -> str:
         return "127.0.0.1"
 
 
+def _coin_of_day_from_runners(runners: list[dict]) -> dict | None:
+    best: dict | None = None
+    best_peak = 0.0
+    for r in runners:
+        if not r.get("mint"):
+            continue
+        peak = float(r.get("peak_mult") or 0)
+        daily = (r.get("outcomes") or {}).get("daily") or {}
+        score = max(peak, float(daily.get("mult") or 0))
+        if score > best_peak:
+            best_peak = score
+            best = r
+    if not best:
+        return None
+    return {
+        "mint": best.get("mint"),
+        "symbol": best.get("symbol"),
+        "peak_mult": best.get("peak_mult"),
+        "outcomes": best.get("outcomes"),
+        "kind": best.get("kind"),
+    }
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     server_version = "TrenchRadarDashboard/1.0"
 
@@ -83,12 +106,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             day = (qs.get("day") or [None])[0]
             alerts = alerts_for_day(day)
             ranked = rank_runners(alerts)
+            coin = _coin_of_day_from_runners(ranked)
             return self._json(
                 200,
                 {
                     "day": day or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                     "alert_count": len(alerts),
                     "runners": ranked,
+                    "coin_of_day": coin,
                 },
             )
 

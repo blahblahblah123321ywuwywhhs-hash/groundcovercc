@@ -35,6 +35,7 @@ from dashboard.server import start_dashboard
 from overlay import RedAlertOverlay
 from kol_wallets import load_kol_wallet_map
 from learning_loop import start_learning_loop
+from outcome_tracker import start_outcome_tracker
 from radar_lifecycle import bootstrap_from_menu_bar, dismiss_overlays, should_alert
 from runner_score import RunnerScorer
 
@@ -590,6 +591,7 @@ class TrenchRadar:
         self.start_pump_stream()
         self.start_j7()
         start_learning_loop(self.cfg, radar=self)
+        start_outcome_tracker(self.cfg)
         while True:
             time.sleep(3600)
 

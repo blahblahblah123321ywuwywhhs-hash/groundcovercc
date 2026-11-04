@@ -1,4 +1,7 @@
 # Copy to config.yaml and edit. Secrets go in .env (see README).
+#
+# Ultimate product goal (future phases): docs/NORTH-STAR.md
+# ~1 live-worthy ~20x/day + some ~3x — blade sharpens via learning.* below.
 
 # --- Pulse proxy (new pump.fun launches per window) ---
 # Axiom Pulse "New Pairs" has no official public API; this counts creates via PumpDev WS.
@@ -110,10 +113,13 @@ discover:
     new_pairs_url: https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana
     # J7 hit opens search?q=keyword; pulse opens /solana/{mint} when mint is in WS payload
 
-# Trench outcomes on the daily board (most memes live ~30s)
+# Phase 5 — multi-horizon outcomes (see docs/NORTH-STAR.md)
 outcomes:
-  resolve_after_seconds: 30   # then lock label (pending until this age)
-  target_mult: 2.0            # below this → trash / dead / rug
+  track_peak: true
+  peak_poll_seconds: 120
+  short:   { after_seconds: 30,    target_mult: 2.0 }
+  medium:  { after_seconds: 3600,  target_mult: 3.0 }   # 1h → 3× training label
+  daily:   { after_seconds: 86400, target_mult: 20.0 }  # 24h → north-star 20×
 
 dashboard:
   enabled: true
