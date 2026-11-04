@@ -7,7 +7,8 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
 
     private var statusItem: NSStatusItem?
     private var menu: NSMenu?
-    private var liveMenuItem: NSMenuItem?
+    private var liveOnMenuItem: NSMenuItem?
+    private var liveOffMenuItem: NSMenuItem?
     private var statusMenuItem: NSMenuItem?
     private var cancellables = Set<AnyCancellable>()
 
@@ -39,10 +40,10 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
         runner.$wantsLiveAlerts
             .combineLatest(runner.$isCollecting, runner.$statusLine)
             .receive(on: RunLoop.main)
-            .sink { [weak self] live, collecting, line in
+            .sink { [weak self] live, collecting, _ in
                 self?.updateStatusIcon(collecting: collecting)
-                self?.liveMenuItem?.state = live ? .on : .off
-                self?.statusMenuItem?.title = line
+                self?.syncLiveMenuChecks(live: live)
+                self?.statusMenuItem?.title = self?.backendStatusTitle(collecting: collecting) ?? ""
             }
             .store(in: &cancellables)
 
@@ -58,9 +59,28 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
         return true
     }
 
-    @objc private func toggleLiveAlerts() {
-        runner.setLiveAlerts(!runner.wantsLiveAlerts)
-        liveMenuItem?.state = runner.wantsLiveAlerts ? .on : .off
+    @objc private func setLiveOn() {
+        runner.setLiveAlerts(true)
+        syncLiveMenuChecks(live: true)
+    }
+
+    @objc private func setLiveOff() {
+        runner.setLiveAlerts(false)
+        syncLiveMenuChecks(live: false)
+    }
+
+    private func syncLiveMenuChecks(live: Bool) {
+        liveOnMenuItem?.state = live ? .on : .off
+        liveOffMenuItem?.state = live ? .off : .on
+    }
+
+    private func backendStatusTitle(collecting: Bool) -> String {
+        if collecting {
+            return runner.wantsLiveAlerts
+                ? "Backend running · you will get pinged on runners/KOLs"
+                : "Backend running · recording only (no pings)"
+        }
+        return "Backend starting… (will retry automatically)"
     }
 
     @objc private func openDashboard() { runner.openDashboard() }
@@ -74,18 +94,37 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
 
     private func rebuildMenu() {
         let menu = NSMenu()
+        let live = runner.wantsLiveAlerts
 
-        let live = NSMenuItem(
-            title: "Live alerts (sound + Chrome)",
-            action: #selector(toggleLiveAlerts),
+        let heading = NSMenuItem(title: "Alert mode", action: nil, keyEquivalent: "")
+        heading.isEnabled = false
+        menu.addItem(heading)
+
+        let on = NSMenuItem(
+            title: "ON — sound + Chrome on alerts",
+            action: #selector(setLiveOn),
             keyEquivalent: "l"
         )
-        live.target = self
-        live.state = runner.wantsLiveAlerts ? .on : .off
-        liveMenuItem = live
-        menu.addItem(live)
+        on.target = self
+        on.state = live ? .on : .off
+        liveOnMenuItem = on
+        menu.addItem(on)
 
-        let status = NSMenuItem(title: runner.statusLine, action: nil, keyEquivalent: "")
+        let off = NSMenuItem(
+            title: "OFF — silent (still logs for training)",
+            action: #selector(setLiveOff),
+            keyEquivalent: ""
+        )
+        off.target = self
+        off.state = live ? .off : .on
+        liveOffMenuItem = off
+        menu.addItem(off)
+
+        let status = NSMenuItem(
+            title: backendStatusTitle(collecting: runner.isCollecting),
+            action: nil,
+            keyEquivalent: ""
+        )
         status.isEnabled = false
         statusMenuItem = status
         menu.addItem(status)
@@ -143,8 +182,8 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
 
 extension TrenchRadarApplication: NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
-        liveMenuItem?.state = runner.wantsLiveAlerts ? .on : .off
-        statusMenuItem?.title = runner.statusLine
+        syncLiveMenuChecks(live: runner.wantsLiveAlerts)
+        statusMenuItem?.title = backendStatusTitle(collecting: runner.isCollecting)
     }
 }
 
