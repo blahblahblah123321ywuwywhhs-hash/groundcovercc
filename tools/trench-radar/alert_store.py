@@ -25,6 +25,8 @@ def narrative_for(kind: str, title: str, message: str, search: str | None) -> st
         return f"OG narrative · {search or 'keyword'}"
     if kind == "kol":
         return f"KOL activity · @{search or '?'}"
+    if kind == "kol_buy":
+        return f"KOL wallet buy · {search or '?'}"
     if kind == "runner":
         return "Trench heat / runner gauge"
     if kind == "pulse":

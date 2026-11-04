@@ -33,6 +33,8 @@ from browser_urls import alert_urls, mint_alert_urls
 from dex_fetch import fetch_token, passes_discover_gate
 from dashboard.server import start_dashboard
 from overlay import RedAlertOverlay
+from kol_wallets import load_kol_wallet_map
+from learning_loop import start_learning_loop
 from radar_lifecycle import bootstrap_from_menu_bar, dismiss_overlays, should_alert
 from runner_score import RunnerScorer
 
@@ -141,6 +143,22 @@ class TrenchRadar:
             k.lower() for k in dev.get("meta_keywords", []) if isinstance(k, str) and k.strip()
         ]
         self.runner = RunnerScorer(cfg, self._meta_keywords)
+        self._kol_wallets = load_kol_wallet_map(cfg)
+        self._kol_addrs = set(self._kol_wallets.keys())
+        kb = cfg.get("kol_buy", {}) or {}
+        self._kol_buy_cooldown = int(kb.get("cooldown_seconds", 60))
+        self._kol_min_sol = float(kb.get("min_sol_amount", 0.03))
+
+    def reload_from_disk(self) -> None:
+        self.cfg = load_config()
+        self.browser_app = browser_app_from_actions(merged_actions(self.cfg))
+        self.runner = RunnerScorer(self.cfg, self._meta_keywords)
+        self._kol_wallets = load_kol_wallet_map(self.cfg)
+        self._kol_addrs = set(self._kol_wallets.keys())
+        kb = self.cfg.get("kol_buy", {}) or {}
+        self._kol_buy_cooldown = int(kb.get("cooldown_seconds", 60))
+        self._kol_min_sol = float(kb.get("min_sol_amount", 0.03))
+        print("[radar] reloaded config + runner model", flush=True)
 
     def _cooldown_ok(self, kind: str, seconds: int) -> bool:
         now = time.time()
@@ -255,94 +273,156 @@ class TrenchRadar:
                 target=mac_notification, args=(title, message), daemon=True
             ).start()
 
-    # --- PumpDev new token stream ---
-    def start_pump_stream(self) -> None:
-        pc = self.cfg.get("pulse", {})
-        if not pc.get("enabled", True):
+    def _maybe_kol_buy(self, msg: dict) -> None:
+        if not self._kol_addrs:
             return
+        trader = msg.get("traderPublicKey")
+        if not isinstance(trader, str) or trader not in self._kol_addrs:
+            return
+        mint = msg.get("mint")
+        if not isinstance(mint, str):
+            return
+        sol = msg.get("solAmount")
+        if sol is None:
+            sol = msg.get("quoteAmount")
+        try:
+            sol_f = float(sol or 0)
+        except (TypeError, ValueError):
+            sol_f = 0.0
+        if sol_f < self._kol_min_sol:
+            return
+        meta = self._kol_wallets.get(trader, {})
+        name = meta.get("name") or trader[:8]
+        handle = meta.get("handle") or ""
+        sym = msg.get("symbol") or msg.get("name") or "?"
+        label = f"{name} {handle}".strip()
+        self.fire(
+            "KOL WALLET BUY",
+            f"{label} bought ~{sol_f:.3f} SOL on ${sym}\n"
+            f"Wallet {trader[:12]}… — gauge only, not copy-trade — NFA.",
+            "kol_buy",
+            self._kol_buy_cooldown,
+            mint=mint,
+            search=label,
+            symbol=str(sym),
+        )
 
+    def _on_pump_create(self, msg: dict) -> None:
+        pc = self.cfg.get("pulse", {})
         window_sec = int(pc.get("window_minutes", 10)) * 60
         threshold = int(pc.get("threshold", 50))
         cooldown = int(pc.get("cooldown_seconds", 120))
         use_runner = self.runner.enabled
         runner_cd = self.runner.cooldown if use_runner else cooldown
 
+        now = time.time()
+        with self._create_lock:
+            self.create_times.append(now)
+            cutoff = now - window_sec
+            while self.create_times and self.create_times[0] < cutoff:
+                self.create_times.popleft()
+            count = len(self.create_times)
+        sym = msg.get("symbol") or msg.get("name") or "?"
+        sym_l = str(sym).lower()
+        mint = msg.get("mint") or msg.get("tokenAddress")
+        mint_s = mint if isinstance(mint, str) else None
+        creator = (
+            msg.get("traderPublicKey")
+            or msg.get("creator")
+            or msg.get("creatorAddress")
+        )
+        if isinstance(creator, str):
+            self._maybe_dev_launch(creator, sym, mint_s)
+        if self._meta_keywords:
+            self._maybe_meta_spike(sym_l, sym, mint_s)
+
+        creator_s = creator if isinstance(creator, str) else None
+        if use_runner:
+            ev = self.runner.ingest(symbol=str(sym), mint=mint_s, creator=creator_s)
+            if ev.tier == "watch":
+                print(
+                    f"[runner watch] score={ev.score} "
+                    f"launches={int(ev.features.get('launches', 0))} "
+                    f"clean={ev.features.get('clean_ratio', 0):.2f} "
+                    f"latest=${sym}"
+                )
+            elif ev.tier in ("alert", "strong"):
+                title = (
+                    "RUNNER GAUGE — STRONG"
+                    if ev.tier == "strong"
+                    else "RUNNER GAUGE — ALERT"
+                )
+                f = ev.features
+                self.fire(
+                    title,
+                    f"Score {ev.score}/100 "
+                    f"(rule {int(f.get('rule_score', ev.score))}"
+                    f"{', model ' + str(int(f.get('model_score', 0))) if f.get('model_score') is not None else ''}).\n"
+                    f"{int(f.get('launches', 0))} launches / {window_sec // 60}m · "
+                    f"recent {int(f.get('recent_launches', 0))} · "
+                    f"unique {int(f.get('unique_symbols', 0))} · "
+                    f"clean ratio {f.get('clean_ratio', 0):.0%}\n"
+                    f"Latest: ${sym} — look for **date + MC + holder quality**, not 100x — NFA.",
+                    "runner",
+                    runner_cd,
+                    mint=mint_s,
+                    symbol=str(sym),
+                    score=ev.score,
+                    features=f,
+                )
+        elif count >= threshold:
+            self.fire(
+                "PULSE SPIKE",
+                f"{count} new pump.fun launches in the last {window_sec // 60} min "
+                f"(threshold {threshold}). Latest: ${sym}\n"
+                "Check Axiom Pulse / Dex by date + MC — NFA.",
+                "pulse",
+                cooldown,
+                mint=mint_s,
+            )
+
+    # --- PumpDev: launches + KOL wallet buys ---
+    def start_pump_stream(self) -> None:
+        pc = self.cfg.get("pulse", {})
+        kol_on = bool(self._kol_addrs)
+        if not pc.get("enabled", True) and not kol_on:
+            return
+
         def on_message(_ws: WebSocketApp, raw: str) -> None:
             try:
                 msg = json.loads(raw)
             except json.JSONDecodeError:
                 return
-            if msg.get("txType") != "create":
+            if msg.get("type"):
                 return
-            now = time.time()
-            with self._create_lock:
-                self.create_times.append(now)
-                cutoff = now - window_sec
-                while self.create_times and self.create_times[0] < cutoff:
-                    self.create_times.popleft()
-                count = len(self.create_times)
-            sym = msg.get("symbol") or msg.get("name") or "?"
-            sym_l = str(sym).lower()
-            mint = msg.get("mint") or msg.get("tokenAddress")
-            mint_s = mint if isinstance(mint, str) else None
-            creator = (
-                msg.get("traderPublicKey")
-                or msg.get("creator")
-                or msg.get("creatorAddress")
-            )
-            if isinstance(creator, str):
-                self._maybe_dev_launch(creator, sym, mint_s)
-            if self._meta_keywords:
-                self._maybe_meta_spike(sym_l, sym, mint_s)
-
-            creator_s = creator if isinstance(creator, str) else None
-            if use_runner:
-                ev = self.runner.ingest(symbol=str(sym), mint=mint_s, creator=creator_s)
-                if ev.tier == "watch":
-                    print(
-                        f"[runner watch] score={ev.score} "
-                        f"launches={int(ev.features.get('launches', 0))} "
-                        f"clean={ev.features.get('clean_ratio', 0):.2f} "
-                        f"latest=${sym}"
-                    )
-                elif ev.tier in ("alert", "strong"):
-                    title = (
-                        "RUNNER GAUGE — STRONG"
-                        if ev.tier == "strong"
-                        else "RUNNER GAUGE — ALERT"
-                    )
-                    f = ev.features
-                    self.fire(
-                        title,
-                        f"Score {ev.score}/100 "
-                        f"(rule {int(f.get('rule_score', ev.score))}"
-                        f"{', model ' + str(int(f.get('model_score', 0))) if f.get('model_score') is not None else ''}).\n"
-                        f"{int(f.get('launches', 0))} launches / {window_sec // 60}m · "
-                        f"recent {int(f.get('recent_launches', 0))} · "
-                        f"unique {int(f.get('unique_symbols', 0))} · "
-                        f"clean ratio {f.get('clean_ratio', 0):.0%}\n"
-                        f"Latest: ${sym} — look for **date + MC + holder quality**, not 100x — NFA.",
-                        "runner",
-                        runner_cd,
-                        mint=mint_s,
-                        symbol=str(sym),
-                        score=ev.score,
-                        features=f,
-                    )
-            elif count >= threshold:
-                self.fire(
-                    "PULSE SPIKE",
-                    f"{count} new pump.fun launches in the last {window_sec // 60} min "
-                    f"(threshold {threshold}). Latest: ${sym}\n"
-                    "Check Axiom Pulse / Dex by date + MC — NFA.",
-                    "pulse",
-                    cooldown,
-                    mint=mint_s,
-                )
+            tx = msg.get("txType")
+            if tx == "create":
+                if pc.get("enabled", True):
+                    self._on_pump_create(msg)
+            elif tx == "buy":
+                self._maybe_kol_buy(msg)
 
         def on_open(ws: WebSocketApp) -> None:
-            ws.send(json.dumps({"method": "subscribeNewToken"}))
-            print("[pumpdev] subscribed subscribeNewToken")
+            if pc.get("enabled", True):
+                ws.send(json.dumps({"method": "subscribeNewToken"}))
+                print("[pumpdev] subscribed subscribeNewToken")
+            if self._kol_addrs:
+                keys = list(self._kol_addrs)
+                batch_size = int(
+                    (self.cfg.get("kol_buy", {}) or {}).get("subscribe_batch_size", 40)
+                )
+                for i in range(0, len(keys), batch_size):
+                    batch = keys[i : i + batch_size]
+                    ws.send(
+                        json.dumps(
+                            {"method": "subscribeAccountTrade", "keys": batch}
+                        )
+                    )
+                print(
+                    f"[pumpdev] subscribeAccountTrade — {len(keys)} KOL wallets "
+                    f"({(len(keys) + batch_size - 1) // batch_size} batch(es))",
+                    flush=True,
+                )
 
         def run_ws() -> None:
             while True:
@@ -509,6 +589,7 @@ class TrenchRadar:
             start_dashboard(host, port)
         self.start_pump_stream()
         self.start_j7()
+        start_learning_loop(self.cfg, radar=self)
         while True:
             time.sleep(3600)
 

@@ -151,24 +151,12 @@ def cmd_suggest() -> dict:
         print("Keep labeling — quality beats quantity.")
         return {}
 
-    good_f = [sig["features"] for lab, sig in pairs if lab.get("label") == "good"]
-    bad_f = [sig["features"] for lab, sig in pairs if lab.get("label") != "good"]
-    if not good_f:
+    suggestion = _compute_suggestion()
+    if not suggestion:
         print("No 'good' labels — add some with: tune_runner.py label <mint> good")
         return {}
-
-    deltas = {k: _avg(good_f, k) - _avg(bad_f, k) for k in FEATURE_KEYS}
-    total_pos = sum(max(0.0, v) for v in deltas.values()) or 1.0
-    suggested = {k: max(0.05, min(0.45, max(0.0, deltas[k]) / total_pos)) for k in WEIGHT_KEYS}
-    s = sum(suggested.values())
-    suggested = {k: round(v / s, 3) for k, v in suggested.items()}
-
-    good_scores = [
-        int(sig.get("score", 0))
-        for lab, sig in pairs
-        if lab.get("label") == "good"
-    ]
-    alert_score = max(55, min(85, int(min(good_scores) - 3))) if good_scores else 62
+    suggested = suggestion["weights"]
+    alert_score = suggestion["alert_score"]
 
     cfg = {}
     if CONFIG_PATH.exists():
@@ -229,6 +217,64 @@ def cmd_train(out_path: Path) -> None:
     print("Then toggle Radar OFF/ON.")
 
 
+def _compute_suggestion() -> dict:
+    pairs = labeled_rows()
+    if len(pairs) < 5:
+        return {}
+    good_f = [sig["features"] for lab, sig in pairs if lab.get("label") == "good"]
+    bad_f = [sig["features"] for lab, sig in pairs if lab.get("label") != "good"]
+    if not good_f:
+        return {}
+    deltas = {k: _avg(good_f, k) - _avg(bad_f, k) for k in FEATURE_KEYS}
+    total_pos = sum(max(0.0, v) for v in deltas.values()) or 1.0
+    suggested = {k: max(0.05, min(0.45, max(0.0, deltas[k]) / total_pos)) for k in WEIGHT_KEYS}
+    s = sum(suggested.values())
+    suggested = {k: round(v / s, 3) for k, v in suggested.items()}
+    good_scores = [
+        int(sig.get("score", 0))
+        for lab, sig in pairs
+        if lab.get("label") == "good"
+    ]
+    alert_score = max(55, min(85, int(min(good_scores) - 3))) if good_scores else 62
+    return {"weights": suggested, "alert_score": alert_score}
+
+
+def apply_suggestions_silent(cfg: dict | None = None) -> bool:
+    suggestion = _compute_suggestion()
+    if not suggestion:
+        return False
+    path = CONFIG_PATH
+    data = cfg
+    if data is None:
+        if not path.exists():
+            return False
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    runner = data.setdefault("runner", {})
+    runner.setdefault("weights", {})
+    runner["weights"].update(suggestion["weights"])
+    runner["alert_score"] = suggestion["alert_score"]
+    path.write_text(yaml.dump(data, default_flow_style=False, sort_keys=False), encoding="utf-8")
+    return True
+
+
+def train_model_silent(cfg: dict | None = None) -> bool:
+    samples = training_samples()
+    if len(samples) < 8:
+        return False
+    good = sum(1 for _, y in samples if y == 1)
+    bad = len(samples) - good
+    if good == 0 or bad == 0:
+        return False
+    try:
+        model = train_logistic(samples)
+    except ValueError:
+        return False
+    runner = (cfg or {}).get("runner", {}) if cfg else {}
+    out = ROOT / str(runner.get("model_path", "runner_model.json"))
+    save_model(out, model)
+    return True
+
+
 def cmd_apply(dry_run: bool) -> None:
     suggestion = cmd_suggest()
     if not suggestion:
@@ -277,6 +323,12 @@ def main() -> None:
         help="Output model path",
     )
     tp.set_defaults(func=lambda a: cmd_train(a.out))
+
+    sub.add_parser("sync", help="One-shot auto-label + apply/train").set_defaults(
+        func=lambda _a: __import__("learning_loop").run_tick(
+            yaml.safe_load(CONFIG_PATH.read_text()) if CONFIG_PATH.exists() else {}
+        )
+    )
 
     args = p.parse_args()
     args.func(args)

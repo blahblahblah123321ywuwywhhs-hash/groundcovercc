@@ -4,13 +4,15 @@ import Darwin
 import Foundation
 
 final class RadarRunner: ObservableObject {
-    /// Toggle: live alerts (sound + Chrome). OFF = still collects data silently.
-    @Published private(set) var isLive = false
+    /// User intent: live alerts (persisted). Toggle always reflects this.
+    @Published private(set) var wantsLiveAlerts = false
     @Published private(set) var isCollecting = false
     @Published private(set) var statusLine = "Starting…"
 
     private var process: Process?
     private let defaultsKey = "trenchRadarHome"
+    private let wantsLiveKey = "trenchRadarWantsLive"
+    private var healthTimer: Timer?
 
     var radarHome: URL {
         if let saved = UserDefaults.standard.string(forKey: defaultsKey), !saved.isEmpty {
@@ -21,24 +23,88 @@ final class RadarRunner: ObservableObject {
         return dev
     }
 
-    private var pythonURL: URL {
-        radarHome.appendingPathComponent(".venv/bin/python3")
+    private var pythonURL: URL { radarHome.appendingPathComponent(".venv/bin/python3") }
+    private var scriptURL: URL { radarHome.appendingPathComponent("radar.py") }
+    private var logURL: URL { radarHome.appendingPathComponent("radar.log") }
+    private var armedFlagURL: URL { radarHome.appendingPathComponent(".radar_armed") }
+    private var pidFileURL: URL { radarHome.appendingPathComponent(".radar.pid") }
+
+    init() {
+        wantsLiveAlerts = UserDefaults.standard.bool(forKey: wantsLiveKey)
     }
 
-    private var scriptURL: URL {
-        radarHome.appendingPathComponent("radar.py")
+    func startBackendAndWatchdog() {
+        startHealthWatchdog()
+        applyLivePreference(wantsLiveAlerts, userInitiated: false)
     }
 
-    private var logURL: URL {
-        radarHome.appendingPathComponent("radar.log")
+    /// Menu toggle — always updates UI state immediately, then syncs backend.
+    func setLiveAlerts(_ live: Bool) {
+        wantsLiveAlerts = live
+        UserDefaults.standard.set(live, forKey: wantsLiveKey)
+        applyLivePreference(live, userInitiated: true)
     }
 
-    private var armedFlagURL: URL {
-        radarHome.appendingPathComponent(".radar_armed")
+    private func applyLivePreference(_ live: Bool, userInitiated: Bool) {
+        setRadarArmed(live)
+        if !live {
+            killOverlayChildren()
+        }
+        spawnProcessIfNeeded()
+        wantsLiveAlerts = live
+        refreshStatus()
+        if userInitiated {
+            NSLog("TrenchRadar: live alerts \(live ? "ON" : "OFF (silent logging)")")
+        }
     }
 
-    private var pidFileURL: URL {
-        radarHome.appendingPathComponent(".radar.pid")
+    func quitCompletely() {
+        healthTimer?.invalidate()
+        healthTimer = nil
+        setRadarArmed(false)
+        killOverlayChildren()
+        terminateRadarProcess(force: true)
+        killStrayRadarScripts()
+        process = nil
+        isCollecting = false
+        statusLine = "Quit"
+    }
+
+    private func startHealthWatchdog() {
+        healthTimer?.invalidate()
+        healthTimer = Timer.scheduledTimer(withTimeInterval: 8, repeats: true) { [weak self] _ in
+            self?.healthCheck()
+        }
+        if let healthTimer {
+            RunLoop.main.add(healthTimer, forMode: .common)
+        }
+    }
+
+    /// Keep python running; restore armed flag from persisted toggle.
+    func healthCheck() {
+        if let proc = process, proc.isRunning {
+            isCollecting = true
+            setRadarArmed(wantsLiveAlerts)
+            refreshStatus()
+            return
+        }
+        if process != nil {
+            process = nil
+            isCollecting = false
+            statusLine = "Reconnecting backend…"
+        }
+        spawnProcessIfNeeded()
+        setRadarArmed(wantsLiveAlerts)
+    }
+
+    private func refreshStatus() {
+        if !isCollecting {
+            statusLine = "Backend starting… (toggle still works)"
+            return
+        }
+        statusLine = wantsLiveAlerts
+            ? "Live — sound + Chrome on alerts"
+            : "Silent — logging alerts & signals (no sound/tabs)"
     }
 
     private func setRadarArmed(_ on: Bool) {
@@ -59,14 +125,11 @@ final class RadarRunner: ObservableObject {
             kill(pid, SIGTERM)
             if force {
                 usleep(400_000)
-                if proc.isRunning {
-                    kill(pid, SIGKILL)
-                }
+                if proc.isRunning { kill(pid, SIGKILL) }
             }
         }
         if let pidText = try? String(contentsOf: pidFileURL, encoding: .utf8),
-           let pid = Int32(pidText.trimmingCharacters(in: .whitespacesAndNewlines)),
-           pid > 0 {
+           let pid = Int32(pidText.trimmingCharacters(in: .whitespacesAndNewlines)), pid > 0 {
             kill(-pid, SIGTERM)
             if force {
                 usleep(400_000)
@@ -85,43 +148,6 @@ final class RadarRunner: ObservableObject {
         pkill.waitUntilExit()
     }
 
-    /// App launch: log signals + alerts with no sound/tabs.
-    func startSilentCollection() {
-        setLiveAlerts(false)
-    }
-
-    /// Toggle ON = live. OFF = silent collection (process keeps running).
-    func setLiveAlerts(_ live: Bool) {
-        setRadarArmed(live)
-        if !live {
-            killOverlayChildren()
-        }
-        spawnProcessIfNeeded()
-        isLive = live
-        refreshStatus()
-    }
-
-    func quitCompletely() {
-        setRadarArmed(false)
-        killOverlayChildren()
-        terminateRadarProcess(force: true)
-        killStrayRadarScripts()
-        process = nil
-        isLive = false
-        isCollecting = false
-        statusLine = "Quit"
-    }
-
-    private func refreshStatus() {
-        guard isCollecting else {
-            statusLine = "Not running — toggle ON or relaunch app"
-            return
-        }
-        statusLine = isLive
-            ? "Live — sound + Chrome on alerts"
-            : "Silent — logging alerts & signals (no sound/tabs)"
-    }
-
     private func spawnProcessIfNeeded() {
         if let proc = process, proc.isRunning {
             isCollecting = true
@@ -131,7 +157,7 @@ final class RadarRunner: ObservableObject {
 
         guard FileManager.default.fileExists(atPath: scriptURL.path) else {
             isCollecting = false
-            statusLine = "Missing radar.py — set folder in README"
+            statusLine = "Missing radar.py — open trench-radar folder"
             return
         }
         guard FileManager.default.fileExists(atPath: pythonURL.path) else {
@@ -148,11 +174,10 @@ final class RadarRunner: ObservableObject {
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:" + (env["PATH"] ?? "")
         proc.environment = env
 
-        let log = logURL
-        if !FileManager.default.fileExists(atPath: log.path) {
-            FileManager.default.createFile(atPath: log.path, contents: Data())
+        if !FileManager.default.fileExists(atPath: logURL.path) {
+            FileManager.default.createFile(atPath: logURL.path, contents: Data())
         }
-        if let handle = try? FileHandle(forWritingTo: log) {
+        if let handle = try? FileHandle(forWritingTo: logURL) {
             handle.seekToEndOfFile()
             proc.standardOutput = handle
             proc.standardError = handle
@@ -163,17 +188,19 @@ final class RadarRunner: ObservableObject {
                 guard let self else { return }
                 self.process = nil
                 self.isCollecting = false
-                self.isLive = false
                 if let tail = try? String(contentsOf: self.logURL, encoding: .utf8) {
                     if tail.contains("Address already in use") {
-                        self.statusLine = "Crashed: port busy — pull latest radar.py"
+                        self.statusLine = "Backend crashed (port busy) — retrying…"
                     } else if tail.contains("Traceback") {
-                        self.statusLine = "Crashed — Open logs"
+                        self.statusLine = "Backend crashed — retrying… (see logs)"
                     } else {
-                        self.statusLine = "Stopped — toggle ON to restart"
+                        self.statusLine = "Backend stopped — retrying…"
                     }
                 } else {
-                    self.statusLine = "Stopped — toggle ON to restart"
+                    self.statusLine = "Backend stopped — retrying…"
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                    self.healthCheck()
                 }
             }
         }
@@ -189,9 +216,7 @@ final class RadarRunner: ObservableObject {
         }
     }
 
-    func openConfigFolder() {
-        NSWorkspace.shared.open(radarHome)
-    }
+    func openConfigFolder() { NSWorkspace.shared.open(radarHome) }
 
     func openLogs() {
         if !FileManager.default.fileExists(atPath: logURL.path) {
@@ -200,9 +225,7 @@ final class RadarRunner: ObservableObject {
         runOpen(arguments: ["-e", logURL.path])
     }
 
-    func openDashboard() {
-        runOpen(arguments: ["http://127.0.0.1:8765"])
-    }
+    func openDashboard() { runOpen(arguments: ["http://127.0.0.1:8765"]) }
 
     func openLastCoinInChrome() {
         let alertsURL = radarHome.appendingPathComponent("alerts.jsonl")
@@ -215,9 +238,10 @@ final class RadarRunner: ObservableObject {
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let mint = obj["mint"] as? String, !mint.isEmpty
             else { continue }
-            let axiom = "https://axiom.trade/t/\(mint)?chain=sol"
-            let dex = "https://dexscreener.com/solana/\(mint)"
-            openAxiomThenDexInChrome(axiom: axiom, dex: dex)
+            openAxiomThenDexInChrome(
+                axiom: "https://axiom.trade/t/\(mint)?chain=sol",
+                dex: "https://dexscreener.com/solana/\(mint)"
+            )
             let sym = obj["symbol"] as? String ?? String(mint.prefix(8))
             statusLine = "Opened Axiom + Dex · \(sym)"
             return
@@ -238,9 +262,7 @@ final class RadarRunner: ObservableObject {
         let script = """
         tell application "Google Chrome"
             activate
-            if (count of windows) = 0 then
-                make new window
-            end if
+            if (count of windows) = 0 then make new window
             tell front window
                 set URL of active tab to "\(ax)"
                 make new tab at end of tabs with properties {URL:"\(dx)"}

@@ -1,81 +1,48 @@
 import AppKit
 import Combine
-import SwiftUI
 
-struct MenuBarRootView: View {
-    @ObservedObject var runner: RadarRunner
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Toggle(
-                "Live alerts (sound + Chrome)",
-                isOn: Binding(
-                    get: { runner.isLive },
-                    set: { on in runner.setLiveAlerts(on) }
-                )
-            )
-            .toggleStyle(.switch)
-
-            Text(runner.statusLine)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: 260, alignment: .leading)
-
-            Divider()
-
-            Button("Show last coin (Chrome)") { runner.openLastCoinInChrome() }
-            Button("Open dashboard") { runner.openDashboard() }
-            Button("Open trench-radar folder") { runner.openConfigFolder() }
-            Button("Open logs") { runner.openLogs() }
-            Button("Quit") {
-                runner.quitCompletely()
-                NSApplication.shared.terminate(nil)
-            }
-        }
-        .padding(12)
-        .frame(width: 280)
-    }
-}
-
+/// Native NSMenu on the status item — stable vs SwiftUI popovers (toggle won't vanish).
 final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
     let runner = RadarRunner()
 
     private var statusItem: NSStatusItem?
-    private var popover: NSPopover?
+    private var menu: NSMenu?
+    private var liveMenuItem: NSMenuItem?
+    private var statusMenuItem: NSMenuItem?
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // .regular = Dock icon + menu bar item (.accessory can hide Dock but icon should still show)
         NSApp.setActivationPolicy(.regular)
 
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem = item
 
-        if let button = item.button {
-            button.target = self
-            button.action = #selector(statusItemClicked(_:))
-            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        } else {
-            NSLog("TrenchRadar: status item has no button — menu bar may be full")
+        guard let button = item.button else {
+            NSLog("TrenchRadar: no status bar button — menu bar may be full")
+            return
         }
 
+        button.image = statusImage(live: runner.wantsLiveAlerts, collecting: false)
+        button.image?.isTemplate = true
+        button.title = ""
+        button.toolTip = "Trench Radar — click for menu"
         if #available(macOS 13.0, *) {
-            statusItem?.isVisible = true
+            item.isVisible = true
         }
 
-        let pop = NSPopover()
-        pop.behavior = .transient
-        pop.contentViewController = NSHostingController(rootView: MenuBarRootView(runner: runner))
-        popover = pop
+        rebuildMenu()
+        menu?.delegate = self
+        statusItem?.menu = menu
+        runner.startBackendAndWatchdog()
+        updateStatusIcon(collecting: runner.isCollecting)
 
-        runner.startSilentCollection()
-        updateStatusIcon(live: runner.isLive, collecting: runner.isCollecting)
-
-        runner.$isLive
-            .combineLatest(runner.$isCollecting)
+        runner.$wantsLiveAlerts
+            .combineLatest(runner.$isCollecting, runner.$statusLine)
             .receive(on: RunLoop.main)
-            .sink { [weak self] live, collecting in
-                self?.updateStatusIcon(live: live, collecting: collecting)
+            .sink { [weak self] live, collecting, line in
+                self?.updateStatusIcon(collecting: collecting)
+                self?.liveMenuItem?.state = live ? .on : .off
+                self?.statusMenuItem?.title = line
             }
             .store(in: &cancellables)
 
@@ -87,63 +54,97 @@ final class TrenchRadarApplication: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        showPopover()
+        NSApp.activate(ignoringOtherApps: true)
         return true
     }
 
-    @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
-        let event = NSApp.currentEvent
-        if event?.type == .rightMouseUp {
-            runner.openLogs()
-            return
-        }
-        togglePopover()
+    @objc private func toggleLiveAlerts() {
+        runner.setLiveAlerts(!runner.wantsLiveAlerts)
+        liveMenuItem?.state = runner.wantsLiveAlerts ? .on : .off
     }
 
-    private func togglePopover() {
-        guard let popover, let button = statusItem?.button else { return }
-        if popover.isShown {
-            popover.performClose(nil)
-        } else {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            NSApp.activate(ignoringOtherApps: true)
-        }
+    @objc private func openDashboard() { runner.openDashboard() }
+    @objc private func openLastCoin() { runner.openLastCoinInChrome() }
+    @objc private func openFolder() { runner.openConfigFolder() }
+    @objc private func openLogs() { runner.openLogs() }
+    @objc private func quitApp() {
+        runner.quitCompletely()
+        NSApplication.shared.terminate(nil)
     }
 
-    private func showPopover() {
-        guard let popover, let button = statusItem?.button else { return }
-        if !popover.isShown {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-        }
-        NSApp.activate(ignoringOtherApps: true)
+    private func rebuildMenu() {
+        let menu = NSMenu()
+
+        let live = NSMenuItem(
+            title: "Live alerts (sound + Chrome)",
+            action: #selector(toggleLiveAlerts),
+            keyEquivalent: "l"
+        )
+        live.target = self
+        live.state = runner.wantsLiveAlerts ? .on : .off
+        liveMenuItem = live
+        menu.addItem(live)
+
+        let status = NSMenuItem(title: runner.statusLine, action: nil, keyEquivalent: "")
+        status.isEnabled = false
+        statusMenuItem = status
+        menu.addItem(status)
+
+        menu.addItem(.separator())
+
+        menu.addItem(makeItem("Show last coin (Chrome)", #selector(openLastCoin), ""))
+        menu.addItem(makeItem("Open dashboard", #selector(openDashboard), "d"))
+        menu.addItem(makeItem("Open trench-radar folder", #selector(openFolder), ""))
+        menu.addItem(makeItem("Open logs", #selector(openLogs), ""))
+
+        menu.addItem(.separator())
+        menu.addItem(makeItem("Quit Trench Radar", #selector(quitApp), "q"))
+
+        self.menu = menu
     }
 
-    private func updateStatusIcon(live: Bool, collecting: Bool) {
+    private func makeItem(_ title: String, _ action: Selector, _ key: String) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        item.target = self
+        return item
+    }
+
+    private func updateStatusIcon(collecting: Bool) {
         guard let button = statusItem?.button else { return }
+        let live = runner.wantsLiveAlerts
+        button.image = statusImage(live: live, collecting: collecting)
+        button.image?.isTemplate = true
+        if live {
+            button.toolTip = "Trench Radar — LIVE alerts"
+        } else if collecting {
+            button.toolTip = "Trench Radar — silent logging (click menu → Live alerts)"
+        } else {
+            button.toolTip = "Trench Radar — starting…"
+        }
+        if #available(macOS 13.0, *) {
+            statusItem?.isVisible = true
+        }
+    }
+
+    private func statusImage(live: Bool, collecting: Bool) -> NSImage? {
         let name: String
         if live {
             name = "dot.radiowaves.left.and.right"
         } else if collecting {
             name = "waveform.path"
         } else {
-            name = "power"
+            name = "antenna.radiowaves.left.and.right"
         }
-        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-        let image = NSImage(systemSymbolName: name, accessibilityDescription: "Trench Radar")?
+        let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
+        return NSImage(systemSymbolName: name, accessibilityDescription: "Trench Radar")?
             .withSymbolConfiguration(config)
-        image?.isTemplate = true
-        button.image = image
-        button.title = live ? " TR●" : (collecting ? " TR~" : " TR")
-        button.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .bold)
-        let tip: String
-        if live {
-            tip = "Trench Radar — live alerts"
-        } else if collecting {
-            tip = "Trench Radar — silent logging"
-        } else {
-            tip = "Trench Radar — not running"
-        }
-        button.toolTip = tip
+    }
+}
+
+extension TrenchRadarApplication: NSMenuDelegate {
+    func menuWillOpen(_ menu: NSMenu) {
+        liveMenuItem?.state = runner.wantsLiveAlerts ? .on : .off
+        statusMenuItem?.title = runner.statusLine
     }
 }
 

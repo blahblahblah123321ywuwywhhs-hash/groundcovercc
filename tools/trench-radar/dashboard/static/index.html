@@ -161,12 +161,13 @@
         const mint = r.mint;
         const mult = r.outcome_mult != null ? ` (${r.outcome_mult}×)` : "";
         const oc = outcomeLabel(r);
+        const kindPill = r.kind === "kol_buy" ? " kol-buy" : "";
         const axiom = mint ? `https://axiom.trade/t/${mint}?chain=sol` : null;
         const dexLink = dex.pair_url || (mint ? `https://dexscreener.com/solana/${mint}` : null);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${fmtTime(r.ts)}</td>
-          <td>${r.symbol || dex.symbol || "—"}<br><span class="pill">${r.kind}</span></td>
+          <td>${r.symbol || dex.symbol || "—"}<br><span class="pill${kindPill}">${r.kind}</span></td>
           <td class="score">${r.score != null ? r.score : "—"}</td>
           <td class="${outcomeClass(oc)}">${oc}${mult}</td>
           <td>${r.narrative || "—"}${r.silent ? "<br><small>silent log</small>" : ""}${r.browser_skipped && r.browser_skipped !== "silent mode" ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>

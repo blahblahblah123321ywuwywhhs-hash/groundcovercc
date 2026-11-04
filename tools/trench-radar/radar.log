@@ -17,3 +17,14 @@ Trench Radar running. Ctrl+C to quit. NFA — not financial advice.
 Trench Radar running. Ctrl+C to quit. NFA — not financial advice.
 [dashboard] http://127.0.0.1:8765  (LAN: http://192.168.1.155:8765)
 [j7] disabled: set J7_JWT in tools/trench-radar/.env
+/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+[radar] started — live
+Trench Radar running. Ctrl+C to quit. NFA — not financial advice.
+[dashboard] http://127.0.0.1:8765  (LAN: http://192.168.1.155:8765)
+[j7] disabled: set J7_JWT in tools/trench-radar/.env
+[learning] auto-loop every 120s (outcomes → labels → apply/train)
+[learning] auto-labeled 38 mint(s) from Dex outcomes
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[runner watch] score=62 launches=1 clean=1.00 latest=$PM

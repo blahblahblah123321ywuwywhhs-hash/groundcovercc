@@ -1,0 +1,373 @@
+# KOL buyer wallets (not dev/deployer). Loaded by radar when kol_buy.enabled.
+wallets:
+  - address: 215nhcAHjQQGgwpQSJQ7zR26etbjjtVdW74NLzwEgQjP
+    name: "OGAntD"
+    handle: "@0GAntD"
+  - address: 2BU3NAzgRA2gg2MpzwwXpA8X4CCRaLgrf6TY1FKfJPX2
+    name: "Issa"
+    handle: "@issathecooker"
+  - address: 2CXbN6nuTTb4vCrtYM89SfQHMMKGPAW4mvFe6Ht4Yo6z
+    name: "MoneyMaykah"
+    handle: "@moneymaykah_"
+  - address: 2YJbcB9G8wePrpVBcT31o8JEed6L3abgyCjt5qkJMymV
+    name: "Al4n"
+    handle: "@Al4neu"
+  - address: 2kv8X2a9bxnBM8NKLc6BBTX2z13GFNRL4oRotMUJRva9
+    name: "Gh0stee"
+    handle: "@4GH0STEE"
+  - address: 34ZEH778zL8ctkLwxxERLX5ZnUu6MuFyX9CWrs8kucMw
+    name: "Groovy"
+    handle: "@0xGroovy"
+  - address: 3FDci33mzMKNdNxzSS9D13XyNZQAdfmpvtDZLWPbZiAU
+    name: "Sachs"
+    handle: "@gudmansachs"
+  - address: 3LYtEmYerFPeXgu1c9Y4553oMk2qVdcxiwWzDjzMkwPx
+    name: "awkchan45"
+    handle: "@awkchan45"
+  - address: 3gHrfi6t4xG2KEH4gga9HxLRYqws9iTKdkLG55NwaTZJ
+  - address: 3h65MmPZksoKKyEpEjnWU2Yk2iYT5oZDNitGy5cTaxoE
+    name: "Jidn"
+    handle: "@jidn_w"
+  - address: 3kebnKw7cPdSkLRfiMEALyZJGZ4wdiSRvmoN4rD1yPzV
+    name: "Bastille"
+    handle: "@BastilleBtc"
+  - address: 3mPypxb7ViYEdLv4siFmESvY5w5ZKknwgmB4TPcZ77qe
+    name: "Carti The Menace"
+    handle: "@CartiTheMenace"
+  - address: 3nvC8cSrEBqFEXZjUpKfwZMPk7xYdqcnoxmFBjXiizVX
+    name: "Value & Time"
+    handle: "@valueandtime"
+  - address: 41uh7g1DxYaYXdtjBiYCHcgBniV9Wx57b7HU7RXmx1Gg
+    name: "Lowskii"
+    handle: "@Lowskii_gg"
+  - address: 42nsEk51owYM3uciuRvFerqK77yhXZyjBLRgkDzJPV2g
+    name: "Izzy"
+    handle: "@degenIzzy"
+  - address: 4AHgEkTsGqY77qtde4UJn9yZCrbGcM7UM3vjT3qM4G5H
+    name: "BagCalls"
+    handle: "@BagCalls"
+  - address: 4BdKaxN8G6ka4GYtQQWk4G4dZRUTX2vQH9GcXdBREFUk
+    name: "Jijo"
+    handle: "@jijo_exe"
+  - address: 4Be9CvxqHW6BYiRAxW9Q3xu1ycTMWaL5z8NX4HR3ha7t
+    name: "Mitch"
+    handle: "@1solinfeb"
+  - address: 4DdrfiDHpmx55i4SPssxVzS9ZaKLb8qr45NKY9Er9nNh
+    name: "Mr. Frog"
+    handle: "@TheMisterFrog"
+  - address: 4EsY8HQB4Ak65diFrSHjwWhKSGC8sKmnzyusM993gk2w
+    name: "Prosciutto"
+    handle: "@prosciuttosol"
+  - address: 4F2AHuw55m9ojKpFfsofmhAwB979ECVRFVurEam4phqU
+    name: "Lunix"
+    handle: "@SolLunix"
+  - address: 4S9U8HckRngscHWrW418cG6Suw62dhEZzmyrT2hxSye5
+    name: "Polar"
+    handle: "@polarsterrr"
+  - address: 4WPTQA7BB4iRdrPhgNpJihGcxKh8T43gLjMn5PbEVfQw
+    name: "Oura"
+    handle: "@Oura456"
+  - address: 4jFPYSoUTRaFbFDJp9QpA1J5xJmMJYoWhiFTpoLPq6X
+    name: "Merk"
+    handle: "@MerkTrading"
+  - address: 4vw54BmAogeRV3vPKWyFet5yf8DTLcREzdSzx4rw9Ud9
+    name: "Decu"
+    handle: "@Decu0x"
+  - address: 525LueqAyZJueCoiisfWy6nyh4MTvmF4X9jSqi6efXJT
+    name: "Joji"
+    handle: "@metaversejoji"
+  - address: 5AyJw1VNDgTho2chipbVmuGqTuX1fCvVkLneChQkQrw8
+    name: "Bolivian"
+    handle: "@_bolivian"
+  - address: 5B52w1ZW9tuwUduueP5J7HXz5AcGfruGoX6YoAudvyxG
+    name: "Yenni"
+    handle: "@Yennii56"
+  - address: 5TuiERc4X7EgZTxNmj8PHgzUAfNHZRLYHKp4DuiWevXv
+    name: "Rev"
+    handle: "@solrevv"
+  - address: 5V9zsFPtN2nxoA53Xm6FKbx797NBnBZFxMdr84H1QXNL
+  - address: 5rkPDK4JnVAumgzeV2Zu8vjggMTtHdDtrsd5o9dhGZHD
+    name: "Dave Portnoy"
+    handle: "@stoolpresidente"
+  - address: 5wcc13mXoyqe6qh2iHH5GFknojoJ7y13ZPx9K4NXTuo3
+    name: "Dolo"
+    handle: "@doloxbt"
+  - address: 5x8tfrJSn4Pt5gjQEMWDnoLvAzZ8rgJVTXiTpcwhbxmN
+    name: "Tahi"
+    handle: "@Tahifn"
+  - address: 6LChaYRYtEYjLEHhzo4HdEmgNwu2aia8CM8VhR9wn6n7
+    name: "Assasin.eth"
+    handle: "@assasin_eth"
+  - address: 6Qs6joB349h7zu1z9xRgPgMSmpBYLDQb2wtAecY4LysH
+    name: "Chefin"
+    handle: "@Chefin100x"
+  - address: 6S8GezkxYUfZy9JPtYnanbcZTMB87Wjt1qx3c6ELajKC
+    name: "Nyhrox"
+    handle: "@nyhrox"
+  - address: 6m5sW6EAPAHncxnzapi1ZVJNRb9RZHQ3Bj7FD84X9rAF
+    name: "Shocked JS"
+    handle: "@ShockedJS"
+  - address: 73LnJ7G9ffBDjEBGgJDdgvLUhD5APLonKrNiHsKDCw5B
+    name: "Waddles"
+    handle: "@waddles_eth"
+  - address: 7ABz8qEFZTHPkovMDsmQkm64DZWN5wRtU7LEtD2ShkQ6
+    name: "Red"
+    handle: "@redwithbag"
+  - address: 7N4bAyZX6z39RozQh7GC8VQmgjvjkkWmSyAt1wdMjEmq
+    name: "Zinc"
+    handle: "@Zinc_ETH"
+  - address: 7SDs3PjT2mswKQ7Zo4FTucn9gJdtuW4jaacPA65BseHS
+    name: "Insentos"
+    handle: "@insentos"
+  - address: 7SvvTJSwcpNQCDGEt14zuoPFoSsaveGd7UWgiJGQLAHN
+    name: "Mero"
+    handle: "@MeroFN"
+  - address: 7VBTpiiEjkwRbRGHJFUz6o5fWuhPFtAmy8JGhNqwHNnn
+    name: "Brox"
+    handle: "@ohbrox"
+  - address: 7i7vHEv87bs135DuoJVKe9c7abentawA5ydfWcWc8iY2
+    name: "ChartFu"
+    handle: "@ChartFuMonkey"
+  - address: 7iabBMwmSvS4CFPcjW2XYZY53bUCHzXjCFEFhxeYP4CY
+    name: "Leens"
+    handle: "@leensx100"
+  - address: 7tiRXPM4wwBMRMYzmywRAE6jveS3gDbNyxgRrEoU6RLA
+    name: "Qtdegen"
+    handle: "@qtdegen"
+  - address: 831qmkeGhfL8YpcXuhrug6nHj1YdK3aXMDQUCo85Auh1
+    name: "Meechie"
+    handle: "@973Meech"
+  - address: 831yhv67QpKqLBJjbmw2xoDUeeFHGUx8RnuRj9imeoEs
+    name: "Trey"
+    handle: "@treysocial"
+  - address: 86AEJExyjeNNgcp7GrAvCXTDicf5aGWgoERbXFiG1EdD
+    name: "Publix"
+    handle: "@publixplays"
+  - address: 8Ltv5royXzxVG3tAhVhRnfXrzapS5Dwqt1ocxprgu6YP
+  - address: 8MaVa9kdt3NW4Q5HyNAm1X5LbR8PQRVDc1W8NMVK88D5
+    name: "Daumen"
+    handle: "@daumeneth"
+  - address: 8YYDiCbPd4nM8TxrQEVdPA4aG8jys8R7Z1kKsgPL4pwh
+    name: "Michi"
+    handle: "@michigems"
+  - address: 8deJ9xeUvXSJwicYptA9mHsU2rN2pDx37KWzkDkEXhU6
+    name: "Cooker"
+    handle: "@CookerFlips"
+  - address: 8rvAsDKeAcEjEkiZMug9k8v1y8mW6gQQiMobd89Uy7qR
+    name: "Casino"
+    handle: "@casino616"
+  - address: 8zFZHuSRuDpuAR7J6FzwyF3vKNx4CVW3DFHJerQhc7Zd
+    name: "Pow"
+    handle: "@traderpow"
+  - address: 96sErVjEN7LNJ6Uvj63bdRWZxNuBngj56fnT9biHLKBf
+    name: "Orange"
+    handle: "@OrangeSBS"
+  - address: 9AqzsYXj1M2z8shG6resmM7LNM6GdvsjcjhjRUPc1dNf
+    name: "Cuh"
+    handle: "@quarsays"
+  - address: 9FNz4MjPUmnJqTf6yEDbL1D4SsHVh7uA8zRHhR5K138r
+    name: "Danny"
+    handle: "@0xSevere"
+  - address: 9K18MstUaXmSFSBoa9qDTqWTnYhTZqdgEhuKRTVRgh6g
+    name: "Sabby"
+    handle: "@sabby_eth"
+  - address: 9Vk7pkBZ9KFJmzaPzNYjGedyz8qoKMQtnYyYi2AehNMT
+    name: "Xelf"
+    handle: "@xelf_sol"
+  - address: 9vWutdTBs66hWkeCmxaLFpkKy4q5RSe8DsFjfdxj5yFA
+    name: "Dutch"
+    handle: "@0xDutch_"
+  - address: 9yGxZ43ngT7LvwquVdUAYPvJzVyY65cS6mQvuJXjTEUc
+    name: "Xet"
+    handle: "@xet"
+  - address: 9yYya3F5EJoLnBNKW6z4bZvyQytMXzDcpU5D6yYr4jqL
+    name: "Loopierr"
+    handle: "@Loopierr"
+  - address: AE3tJDEyUdwBM8ZoUb3iCo563gMbq26JtckfvjcVZbSa
+    name: "Roxo"
+    handle: "@RoxoXBT"
+  - address: AGnd5WTHMUbyK3kjjQPdQFM3TbWcuPTtkwBFWVUwiCLu
+    name: "Angi"
+    handle: "@angitradez"
+  - address: AJ6MGExeK7FXmeKkKPmALjcdXVStXYokYNv9uVDRtvo
+    name: "Tim"
+    handle: "@timmpix1"
+  - address: ATKi3ZvMbo31pbgBgGSGQPDPKEbQ4oGzoDrwG2sms56k
+    name: "Nach"
+    handle: "@NachSOL"
+  - address: AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm
+    name: "Ansem"
+    handle: "@blknoiz06"
+  - address: AbcX4XBm7DJ3i9p29i6sU8WLmiW4FWY5tiwB9D6UBbcE
+    name: "404Flipped"
+    handle: "@404flipped"
+  - address: AeLaMjzxErZt4drbWVWvcxpVyo8p94xu5vrg41eZPFe3
+    name: "s1mple_s1mple"
+    handle: "@s1mple_s1mple"
+  - address: Aen6LKc7sGVPTyjMd5cu9B9XVjL7m9pnvAiP2ZNJC4GZ
+    name: "Aroa"
+    handle: "@AroaOnSol"
+  - address: ApRnQN2HkbCn7W2WWiT2FEKvuKJp9LugRyAE1a9Hdz1
+    name: "S"
+    handle: "@runitbackghost"
+  - address: B3beyovNKBo4wF1uFrfGfpVeyEHjFyJPmEBciz7kpnoS
+    name: "CC2"
+    handle: "@CC2Ventures"
+  - address: B7FDzJnb7DLYH1A37tKEFss1RRSz5C7MYgTRRMaWzBqa
+    name: "Lucas"
+    handle: "@LockedInLucas"
+  - address: BCagckXeMChUKrHEd6fKFA1uiWDtcmCXMsqaheLiUPJd
+    name: "dv"
+    handle: "@vibed333"
+  - address: BCnqsPEtA1TkgednYEebRpkmwFRJDCjMQcKZMMtEdArc
+    name: "Kreo"
+    handle: "@kreo444"
+  - address: BTf4A2exGK9BCVDNzy65b9dUzXgMqB4weVkvTMFQsadd
+    name: "Kev"
+    handle: "@Kevsznx"
+  - address: BXNiM7pqt9Ld3b2Hc8iT3mA5bSwoe9CRrtkSUs15SLWN
+    name: "Absol"
+    handle: "@absolquant"
+  - address: C4BWYccLsbeHgZzVupFZJGvJK2nQpn8em9WtzURH4gZW
+    name: "Obijai"
+    handle: "@Obijai"
+  - address: CRVidEDtEUTYZisCxBZkpELzhQc9eauMLR3FWg74tReL
+    name: "Frank"
+    handle: "@frankdegods"
+  - address: CSHktdVEmJybwNR9ft3sDfSc2UKgTPZZ8km26XfHYZDt
+    name: "Lynk"
+    handle: "@lynk0x"
+  - address: CqQKv6XdrMWrz3YuSwqTTcVoQK5eu4zNo3hps3M1Q3yo
+    name: "Jaden"
+    handle: "@JadenOnChain"
+  - address: CyaE1VxvBrahnPWkqm5VsdCvyS2QmNht2UFrKJHga54o
+    name: "Cented"
+    handle: "@Cented7"
+  - address: D2wBctC1K2mEtA17iZfdEubkiksiAH2j8F7ri3ec71V
+    name: "Dior"
+    handle: "@Dior100x"
+  - address: D6JrzpAKtLT4XQmgVKxdKZwFxJ4HmZWVKmMfKEK4av6d
+    name: "Solana Plays"
+    handle: "@SolanaPlays"
+  - address: DBmRHNbSsVX8F6NyVaaaiuGdwo1aYGawiy3jfNcvXYSC
+    name: "Bobby"
+    handle: "@retardmode"
+  - address: DNfuF1L62WWyW3pNakVkyGGFzVVhj4Yr52jSmdTyeBHm
+    name: "Gake"
+    handle: "@Ga__ke"
+  - address: DYAn4XpAkN5mhiXkRB7dGq4Jadnx6XYgu8L5b3WGhbrt
+    name: "The Doc"
+    handle: "@KayTheDoc"
+  - address: DeVjHYTEZEi7Wvcvfjz8KZMzpuZpijABgutSfXn1BxjX
+    name: "Duke"
+    handle: "@dukezfn"
+  - address: DfMxre4cKmvogbLrPigxmibVTTQDuzjdXojWzjCXXhzj
+    name: "Euris"
+    handle: "@Euris_JT"
+  - address: DpNVrtA3ERfKzX4F8Pi2CVykdJJjoNxyY5QgoytAwD26
+    name: "Gorilla Capital"
+    handle: "@gorillacapsol"
+  - address: Ds8mcuP5r2phg596mLui3ti3PJtVvFRw19Eo9UFdJ5Bc
+    name: "Jazz"
+    handle: "@youngjazzeth"
+  - address: DsqRyTUh1R37asYcVf1KdX4CNnz5DKEFmnXvgT4NfTPE
+    name: "Classic"
+    handle: "@mrclassic33"
+  - address: E33jP6RWVpGkv3fDVbuR5Ee6ak42tTKW9yYszqERtobs
+    name: "Jerry"
+    handle: "@chefjerrry"
+  - address: EAnB5151L8ejp3SM6haLgyv3snk6oqc8acKgWEg9T5J
+    name: "Frosty"
+    handle: "@ohFrostyyy"
+  - address: EHg5YkU2SZBTvuT87rUsvxArGp3HLeye1fXaSDfuMyaf
+    name: "TIL"
+    handle: "@tilcrypto"
+  - address: EaVboaPxFCYanjoNWdkxTbPvt57nhXGu5i6m9m6ZS2kK
+    name: "Danny"
+    handle: "@cladzsol"
+  - address: Ebk5ATdfrCuKi27dHZaw5YYsfREEzvvU8xeBhMxQoex6
+    name: "Sully"
+    handle: "@sullyfromDeets"
+  - address: EdDCRfDDeiiDXdntrP59abH4DXHFNU48zpMPYisDMjA7
+    name: "Mezoteric"
+    handle: "@mezoteric"
+  - address: EeXvxkcGqMDZeTaVeawzxm9mbzZwqDUMmfG3bF7uzumH
+  - address: EsM1TfSegaGq4WhYo3CiqHKfhGekq6S2ALADVyNufsVo
+  - address: ExKCuoAzJCgCVjU3CvNoL8vVrdESTWkx3ubj6rQXwQM4
+    name: "TheDefiApe"
+    handle: "@TheDefiApe"
+  - address: F2SuErm4MviWJ2HzKXk2nuzBC6xe883CFWUDCPz6cyWm
+    name: "Earl"
+    handle: "@earlTrades"
+  - address: F5TjPySiUJMdvqMZHnPP85Rc1vErDGV5FR5P2vdVm429
+    name: "Zyaf"
+    handle: "@0xZyaf"
+  - address: F72vY99ihQsYwqEDCfz7igKXA5me6vN2zqVsVUTpw6qL
+    name: "Jalen"
+    handle: "@RipJalens"
+  - address: FEYmfSL4B3Hhk5BzyEJNpHRiwAoMvzdNe2oa1UTKmbYT
+    name: "Idontpaytaxes"
+    handle: "@untaxxable"
+  - address: FLGW5etibcTAwvj3aS5HGqqjwXgJ2tNRdSjibPaUrj84
+  - address: FRbUNvGxYNC1eFngpn7AD3f14aKKTJVC6zSMtvj2dyCS
+    name: "Henn100x"
+    handle: "@henn100x"
+  - address: FbvUU5qvD9JsU9jp3KDweCpZiVZHLoQBQ1PPCAAbd6FB
+    name: "Profitier"
+    handle: "@profitierr"
+  - address: GJA1HEbxGnqBhBifH9uQauzXSB53to5rhDrzmKxhSU65
+    name: "Latuche"
+    handle: "@Latuche95"
+  - address: GM7Hrz2bDq33ezMtL6KGidSWZXMWgZ6qBuugkb5H8NvN
+    name: "Beaver"
+    handle: "@beaverd"
+  - address: Gv7CnRo2L2SJ583XEfoKHKbmWK3wNoBDxVoJqMKJR4Nu
+    name: "Robo"
+    handle: "@roboPBOC"
+  - address: GwoFJFjUTUSWq2EwTz4P2Sznoq9XYLrf8t4q5kbTgZ1R
+    name: "Levis"
+    handle: "@LevisNFT"
+  - address: H9h6UV9cwWWogcTZ5gbzQ6Z3dYDNaiJ3mUWw3aGnE3Mc
+    name: "Monarky"
+    handle: "@MonarkyMemes"
+  - address: HCQb4Qrtk4qCfChDH8XvM5onymmCSmRj9bddV6QCPdRe
+    name: "Rektober"
+    handle: "@rektober"
+  - address: HFGiUYGvaAAorLn1Rjyugt8uaXDhTRnEtpdrrwdrPpws
+  - address: HLv6yCEpgjQV9PcKsvJpem8ESyULTyh9HjHn9CtqSek1
+    name: "Lyxe"
+    handle: "@cryptolyxe"
+  - address: HUS9ErdrDqpqQePbmfgJUTnDTE6eZ8ES62a25RihSK9U
+    name: "Hustler"
+    handle: "@JoeVargas"
+  - address: HmBmSYwYEgEZuBUYuDs9xofyqBAkw4ywugB1d7R7sTGh
+    name: "Tobx"
+    handle: "@TobxG"
+  - address: HrCPnDvDgbpbFxKxer6Pw3qEcfAQQNNjb6aJNFWgTEng
+    name: "0xWinged"
+    handle: "@0xExorcized"
+  - address: HwRnKq7RPtKHvX9wyHsc1zvfHtGjPQa5tyZtGtbvfXE
+    name: "Jay"
+    handle: "@BitBoyJay"
+  - address: J2B5fnm2DAAUAGa4EaegwQFoYaN6B5FerGA5sjtQoaGM
+    name: "Dan176"
+    handle: "@176Dan"
+  - address: JDd3hy3gQn2V982mi1zqhNqUw1GfV2UL6g76STojCJPN
+    name: "West"
+    handle: "@ratwizardx"
+  - address: UxuuMeyX2pZPHmGZ2w3Q8MysvExCAquMtvEfqp2etvm
+    name: "pandoraflips"
+    handle: "@pandoraflips"
+  - address: c3XGUoDSBaJDA8qaJ5pUkCnamMERwZLJBVjxdkNepGo
+    name: "Mog"
+    handle: "@10piecedawg"
+  - address: iWinRYGEWcaFFqWfgjh28jnqWL72XUMmUfhADpTQaRL
+    name: "Imperator"
+    handle: "@imperooterxbt"
+  - address: m7Kaas3Kd8FHLnCioSjCoSuVDReZ6FDNBVM6HTNYuF7
+    name: "Ferb"
+    handle: "@ferbsol"
+  - address: mW4PZB45isHmnjGkLpJvjKBzVS5NXzTJ8UDyug4gTsM
+    name: "Dex"
+    handle: "@igndex"
+  - address: suqh5sHtr8HyJ7q8scBimULPkPpA557prMG47xCHQfK

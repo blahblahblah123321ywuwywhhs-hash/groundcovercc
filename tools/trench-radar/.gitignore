@@ -9,4 +9,6 @@ overlay.log
 radar.log
 .radar_armed
 .radar.pid
+.learning_state.json
+kol_wallets_raw.txt
 __pycache__/

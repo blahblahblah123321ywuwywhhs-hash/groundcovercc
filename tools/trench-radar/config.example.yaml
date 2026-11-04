@@ -31,6 +31,27 @@ runner:
     clean_ratio: 0.25    # non–meta-keyword launches
     kol_activity_boost: 0.10  # +10 pts if a watched KOL tweeted in last 10m
 
+# --- KOL wallet buys (PumpDev subscribeAccountTrade — not dev/deployer) ---
+kol_buy:
+  enabled: true
+  wallets_file: kol_wallets.yaml   # 100+ named wallets; add extras under wallets:
+  cooldown_seconds: 90
+  min_sol_amount: 0.03           # ignore dust buys
+  subscribe_batch_size: 40       # PumpDev batches wallet keys
+  # wallets:
+  #   - address: So111...
+  #     name: Example
+  #     handle: "@handle"
+
+# --- Auto-learning from Dex outcomes (Phase 4-lite) ---
+learning:
+  enabled: true
+  auto_label_from_outcomes: true # 2x+ → good, trash/rug → bad in labels.jsonl
+  auto_apply_every_n_labels: 12  # rewrite runner weights in config.yaml
+  auto_train_every_n_labels: 25  # runner_model.json + use_model when ready
+  auto_enable_model: true
+  check_interval_seconds: 120
+
 # --- J7 Tracker feed (Socket.IO) ---
 # JWT: from J7 while logged in (see README). Never commit real JWT.
 j7:

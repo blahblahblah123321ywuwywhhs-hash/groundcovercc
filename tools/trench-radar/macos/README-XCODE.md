@@ -1,6 +1,6 @@
 # Trench Radar — macOS menu bar app
 
-Toggle **Radar ON/OFF** from the menu bar. No Terminal each session.
+Click the menu bar icon → **Live alerts** checkbox (persists across launches). Silent logging runs when unchecked. No Terminal each session.
 
 ## Open the real project (do this)
 
@@ -12,7 +12,7 @@ Toggle **Radar ON/OFF** from the menu bar. No Terminal each session.
 3. Xcode opens → top-left click **▶ Run** (or ⌘R).
 4. You should get **both**:
    - **Dock:** an icon named **Trench Radar** — **click it** to open the menu if the top bar is confusing.
-   - **Menu bar (top-right):** **power** icon or **⏻** text, left of Wi‑Fi. **Left-click** = menu. **Right-click** = logs.
+   - **Menu bar (top-right):** waveform / radio icon (no text — stays visible when the bar is crowded). **Click** = menu with **Live alerts** toggle.
 
 **Check the Xcode window title** — it must say **TrenchRadar**, not **radar** (Desktop project).
 
