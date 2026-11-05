@@ -11,11 +11,44 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
-from alert_store import alerts_for_day, load_alerts, rank_runners
+from accuracy_stats import compute_accuracy
+from alert_store import alerts_for_day, load_alerts, load_radar_config, rank_runners
+from learning_status import get_self_correction_status
 from dex_fetch import fetch_token
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
+BOARD_API = 3
+
+
+def _board_meta(port: int) -> dict[str, Any] | None:
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/api/meta",
+            timeout=2.5,
+        ) as resp:
+            return json.loads(resp.read().decode())
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError):
+        return None
+
+
+def _kill_listeners_on_port(port: int) -> None:
+    import subprocess
+
+    try:
+        pids = subprocess.check_output(
+            ["lsof", "-ti", f":{port}"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return
+    for pid in pids.split():
+        if pid.isdigit():
+            subprocess.run(["kill", pid], check=False)
 
 
 def guess_lan_ip() -> str:
@@ -101,14 +134,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         f"http://{ip}:{port}",
                     ],
                     "today": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                    "board_api": BOARD_API,
+                    "enrich_outcomes": True,
                 },
             )
+
+        if path == "/api/status":
+            cfg = load_radar_config()
+            return self._json(200, get_self_correction_status(cfg))
 
         if path == "/api/today":
             day = (qs.get("day") or [None])[0]
             alerts = alerts_for_day(day)
-            ranked = rank_runners(alerts)
+            cfg = load_radar_config()
+            ranked = rank_runners(alerts, cfg)
             coin = _coin_of_day_from_runners(ranked)
+            accuracy = compute_accuracy(ranked, cfg)
+            correction = get_self_correction_status(cfg, ranked=ranked)
             return self._json(
                 200,
                 {
@@ -116,6 +158,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "alert_count": len(alerts),
                     "runners": ranked,
                     "coin_of_day": coin,
+                    "accuracy": accuracy,
+                    "self_correction": correction,
                 },
             )
 
@@ -143,10 +187,29 @@ class ReuseHTTPServer(ThreadingHTTPServer):
 
 
 def start_dashboard(host: str, port: int) -> ReuseHTTPServer | None:
-    """Bind dashboard; if port busy, try next ports — never crash radar."""
+    """Bind dashboard; replace stale listener on configured port."""
+    import time
+
     ip = guess_lan_ip()
+    meta = _board_meta(port)
+    if meta and int(meta.get("board_api") or 0) >= BOARD_API:
+        print(
+            f"[dashboard] reusing http://127.0.0.1:{port} (board api {meta.get('board_api')})",
+            flush=True,
+        )
+        return None
+    if meta is not None:
+        print(f"[dashboard] stale board on :{port} — restarting listener", flush=True)
+        _kill_listeners_on_port(port)
+        time.sleep(0.35)
+
     for attempt in range(10):
         p = port + attempt
+        if attempt > 0:
+            meta = _board_meta(p)
+            if meta and int(meta.get("board_api") or 0) >= BOARD_API:
+                print(f"[dashboard] reusing http://127.0.0.1:{p}", flush=True)
+                return None
         try:
             httpd = ReuseHTTPServer((host, p), DashboardHandler)
         except OSError as e:
@@ -170,8 +233,10 @@ def start_dashboard(host: str, port: int) -> ReuseHTTPServer | None:
 
 
 if __name__ == "__main__":
+    import sys
     import time
 
+    sys.path.insert(0, str(ROOT.parent))
     start_dashboard("0.0.0.0", 8765)
     while True:
         time.sleep(3600)

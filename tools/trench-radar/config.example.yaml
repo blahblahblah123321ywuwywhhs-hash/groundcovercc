@@ -113,6 +113,13 @@ discover:
     new_pairs_url: https://dexscreener.com/?rankBy=createdAt&order=desc&chainIds=solana
     # J7 hit opens search?q=keyword; pulse opens /solana/{mint} when mint is in WS payload
 
+# Discover-tier gate — horizons only for established, Discover-style runners (approximate thresholds)
+discover_runner:
+  min_market_cap_usd: 200000
+  min_age_hours: 120
+  min_liquidity_usd: 10000
+  min_peak_mult: 1.0
+
 # Phase 5 — multi-horizon outcomes (see docs/NORTH-STAR.md)
 outcomes:
   track_peak: true
@@ -120,6 +127,12 @@ outcomes:
   short:   { after_seconds: 30,    target_mult: 2.0 }
   medium:  { after_seconds: 3600,  target_mult: 3.0 }   # 1h → 3× training label
   daily:   { after_seconds: 86400, target_mult: 20.0 }  # 24h → north-star 20×
+
+accuracy:
+  min_peak_hit: 3.0
+  auto_adjust_alert_score: true
+  auto_adjust_browser: true
+  min_live_samples: 8
 
 dashboard:
   enabled: true

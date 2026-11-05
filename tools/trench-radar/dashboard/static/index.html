@@ -41,6 +41,10 @@
       min-width: 140px;
     }
     .stat b { display: block; font-size: 1.4rem; }
+    .stat b.acc-good { color: var(--good); }
+    .stat b.acc-mid { color: var(--gold); }
+    .stat b.acc-low { color: var(--accent); }
+    .acc-detail { color: var(--muted); font-size: .78rem; margin: -.35rem 0 .75rem; }
     table { width: 100%; border-collapse: collapse; font-size: .88rem; }
     th, td {
       text-align: left;
@@ -74,6 +78,15 @@
     }
     button:hover { border-color: var(--link); }
     .hint { color: var(--muted); font-size: .85rem; margin: .5rem 0 1rem; }
+    .warn {
+      background: #3a2218;
+      border: 1px solid #6b3a28;
+      color: #ffb89a;
+      padding: .65rem .85rem;
+      border-radius: 8px;
+      margin: .75rem 0;
+      font-size: .88rem;
+    }
   </style>
 </head>
 <body>
@@ -87,11 +100,18 @@
       <div class="stat"><span class="muted">Alerts</span><b id="count">—</b></div>
       <div class="stat"><span class="muted">Unique mints</span><b id="runners">—</b></div>
       <div class="stat"><span class="muted">Best peak today</span><b id="coinDay">—</b></div>
+      <div class="stat"><span class="muted">Accuracy (live)</span><b id="accuracy">—</b></div>
     </div>
+    <p class="acc-detail" id="accuracyDetail"></p>
+    <p class="acc-detail" id="correctionStatus"></p>
     <p class="hint">
-      <strong>Peak</strong> = best multiple since alert (5× · 15× · 20× · 50× · 100×+ — not every coin is a “runner”).
-      <strong>Life</strong> = how long until dead/rug (~0.55×) or still alive. Horizons: 30s / 1h / 24h lock windows.
+      <strong>Peak</strong> = best multiple since alert. <strong>Life</strong> = time until dead (~0.55×) or still alive.
+      <strong>30s · 1h · 24h</strong> only for <strong>Discover-tier</strong> (big, established pairs — ballpark gates in config). Trench microcaps: peak/life only.
     </p>
+    <div class="warn" id="staleBoard" hidden>
+      Board on this port is an old process — quit Trench Radar fully and reopen, or run
+      <code>python3 dashboard/server.py</code> from <code>tools/trench-radar</code>.
+    </div>
     <button type="button" id="refresh">Refresh</button>
     <div style="overflow-x: auto; margin-top: 1rem;">
       <table>
@@ -142,6 +162,61 @@
     function fmtTime(ts) {
       return new Date(ts * 1000).toLocaleString();
     }
+    function computeAccuracyClient(runners) {
+      const alertScore = 65;
+      let hits = 0, misses = 0, pending = 0;
+      for (const r of runners) {
+        const score = r.score != null ? Number(r.score) : 0;
+        const live = !r.silent && (score >= alertScore || r.kind === "kol_buy");
+        if (!live) continue;
+        const peak = r.peak_mult != null ? Number(r.peak_mult) : 0;
+        const tier = (r.peak_tier || r.outcome || "").toLowerCase();
+        const sug = r.outcome_label_suggested;
+        if (sug === "good" || peak >= 3) hits++;
+        else if (sug === "bad" || tier === "trash" || tier === "dead" || tier === "rug") misses++;
+        else pending++;
+      }
+      const decided = hits + misses;
+      return {
+        accuracy_pct: decided ? Math.round(1000 * hits / decided) / 10 : null,
+        live_hits: hits,
+        live_misses: misses,
+        live_pending: pending,
+        definition: "Live alerts: ≥3× or outcome-good = hit (client estimate)",
+      };
+    }
+    function renderCorrection(sc) {
+      const el = document.getElementById("correctionStatus");
+      if (!sc) {
+        el.textContent = "";
+        return;
+      }
+      const on = sc.correction_active ? "ON" : "off";
+      const model = sc.use_model ? "model on" : (sc.model_file_present ? "model ready" : "model off");
+      const adj = sc.auto_adjust_alert_score ? "accuracy→config" : "accuracy view-only";
+      el.textContent =
+        `Self-correction ${on} · ${model} · alert≥${sc.alert_score}` +
+        (sc.smart_browser ? ` · smart browser≥${sc.browser_min_score}` : "") +
+        ` · ${sc.label_count} labels · ${adj}`;
+    }
+    function renderAccuracy(acc) {
+      const el = document.getElementById("accuracy");
+      const detail = document.getElementById("accuracyDetail");
+      if (!acc || acc.accuracy_pct == null) {
+        el.textContent = acc && acc.live_pending ? "…" : "—";
+        el.className = "";
+        const p = acc ? acc.live_pending : 0;
+        detail.textContent = p
+          ? `${p} live alert(s) still resolving — accuracy when peaks settle`
+          : (acc && acc.definition) || "Need resolved live alerts (score ≥ threshold)";
+        return;
+      }
+      el.textContent = acc.accuracy_pct + "%";
+      el.className = acc.accuracy_pct >= 45 ? "acc-good" : acc.accuracy_pct >= 25 ? "acc-mid" : "acc-low";
+      detail.textContent =
+        `${acc.live_hits}/${acc.live_hits + acc.live_misses} live hits · ${acc.live_pending || 0} pending` +
+        (acc.definition ? " · " + acc.definition : "");
+    }
     function outcomeClass(tier) {
       const t = (tier || "").toLowerCase();
       if (!t || t === "no data" || t === "pending") return "out-pending";
@@ -172,33 +247,57 @@
     function outcomeLabel(r) {
       const tier = r.peak_tier || r.outcome || "—";
       const mult = r.peak_mult != null ? r.peak_mult + "×" : "";
+      const discover = r.show_horizons === true || r.discover_runner === true;
       const head = "<strong>" + tier + "</strong>" + (mult && !tier.includes("×") ? " · " + mult : "");
       const life = r.lifetime_label ? "<br><small>" + r.lifetime_label + "</small>" : "";
+      const dead = (r.lifetime_label || "").startsWith("dead");
       const o = r.outcomes || {};
-      const tail = "<br><small>30s: " + fmtHorizon(o.short) + " · 1h: " + fmtHorizon(o.medium) + " · 24h: " + fmtHorizon(o.daily) + "</small>";
+      let tail = "";
+      if (!discover) {
+        if (dead) {
+          tail = "<br><small>trench · done</small>";
+        }
+        return head + life + tail;
+      }
+      if (dead) {
+        tail = "<br><small>Discover track · final peak " + (mult || tier) + "</small>";
+      } else {
+        tail = "<br><small>Discover · 30s: " + fmtHorizon(o.short) + " · 1h: " + fmtHorizon(o.medium) + " · 24h: " + fmtHorizon(o.daily) + "</small>";
+      }
       return head + life + tail;
     }
-    async function load() {
-      const meta = await fetch("/api/meta").then(r => r.json());
-      document.getElementById("urls").innerHTML =
-        meta.urls.map(u => `<a href="${u}">${u}</a>`).join(" · ");
-      const data = await fetch("/api/today").then(r => r.json());
-      document.getElementById("day").textContent = data.day;
-      document.getElementById("count").textContent = data.alert_count;
-      document.getElementById("runners").textContent = data.runners.length;
-      const cod = data.coin_of_day;
-      document.getElementById("coinDay").textContent = cod
-        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + " · " + (cod.peak_tier || (cod.peak_mult != null ? cod.peak_mult + "×" : "—"))
-        : "—";
+    function needsDex(r) {
+      const d = r.dex || r.dex_now || {};
+      return r.mint && d.txns_h24 == null && d.txns_total == null && d.volume_h24_usd == null;
+    }
+    async function mapPool(items, fn, n) {
+      const out = new Array(items.length);
+      let i = 0;
+      async function worker() {
+        while (i < items.length) {
+          const idx = i++;
+          out[idx] = await fn(items[idx], idx);
+        }
+      }
+      await Promise.all(Array.from({ length: Math.min(n, items.length || 1) }, worker));
+      return out;
+    }
+    async function hydrateDex(runners) {
+      const need = runners.filter(needsDex);
+      if (!need.length) return;
+      await mapPool(need, async (r) => {
+        try {
+          const res = await fetch("/api/dex?mint=" + encodeURIComponent(r.mint));
+          if (!res.ok) return;
+          const snap = await res.json();
+          r.dex = { ...(r.dex || {}), ...snap };
+        } catch (_) {}
+      }, 12);
+    }
+    function renderRows(runners) {
       const tbody = document.getElementById("rows");
       tbody.innerHTML = "";
-      const empty = document.getElementById("empty");
-      if (!data.runners.length) {
-        empty.hidden = false;
-        return;
-      }
-      empty.hidden = true;
-      for (const r of data.runners) {
+      for (const r of runners) {
         const dex = r.dex || r.dex_now || {};
         const mint = r.mint;
         const oc = outcomeLabel(r);
@@ -219,6 +318,30 @@
         `;
         tbody.appendChild(tr);
       }
+    }
+    async function load() {
+      const meta = await fetch("/api/meta").then(r => r.json());
+      document.getElementById("staleBoard").hidden = (meta.board_api || 0) >= 3;
+      document.getElementById("urls").innerHTML =
+        meta.urls.map(u => `<a href="${u}">${u}</a>`).join(" · ");
+      const data = await fetch("/api/today").then(r => r.json());
+      await hydrateDex(data.runners);
+      document.getElementById("day").textContent = data.day;
+      document.getElementById("count").textContent = data.alert_count;
+      document.getElementById("runners").textContent = data.runners.length;
+      const cod = data.coin_of_day;
+      document.getElementById("coinDay").textContent = cod
+        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + " · " + (cod.peak_tier || (cod.peak_mult != null ? cod.peak_mult + "×" : "—"))
+        : "—";
+      renderAccuracy(data.accuracy || computeAccuracyClient(data.runners));
+      renderCorrection(data.self_correction);
+      const empty = document.getElementById("empty");
+      if (!data.runners.length) {
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      renderRows(data.runners);
     }
     document.getElementById("refresh").addEventListener("click", load);
     load();

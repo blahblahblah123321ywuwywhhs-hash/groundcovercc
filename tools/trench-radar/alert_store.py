@@ -12,7 +12,7 @@ from typing import Any
 import yaml
 
 from dex_fetch import fetch_token
-from outcomes import attach_outcomes_batch, coin_of_the_day
+from outcomes import attach_outcomes_batch, coin_of_the_day, suggest_training_label
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.yaml"
@@ -221,6 +221,9 @@ def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
                 args=(float(a.get("ts") or 0), str(mint), chain),
                 daemon=True,
             ).start()
+        sug, reason = suggest_training_label(a)
+        a["outcome_label_suggested"] = sug
+        a["outcome_label_reason"] = reason
     return ranked
 
 

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
 from dex_fetch import fetch_token
-from lifetime_store import format_lifetime, get_died_at, load_lifetimes, maybe_mark_dead
+from lifetime_store import DEAD_MULT, format_lifetime, get_died_at, load_lifetimes, maybe_mark_dead
 from peak_store import get_peak, load_peaks, set_peak
 
 DEFAULT_HORIZONS = {
@@ -14,6 +15,93 @@ DEFAULT_HORIZONS = {
     "medium": {"after_seconds": 3600, "target_mult": 3.0},
     "daily": {"after_seconds": 86400, "target_mult": 20.0},
 }
+
+DEFAULT_DISCOVER_RUNNER = {
+    "min_market_cap_usd": 200_000.0,
+    "min_age_hours": 120.0,
+    "min_liquidity_usd": 10_000.0,
+    "min_peak_mult": 1.0,
+}
+
+
+def parse_discover_runner_cfg(cfg: dict[str, Any] | None) -> dict[str, float]:
+    raw = (cfg or {}).get("discover_runner")
+    if not isinstance(raw, dict):
+        raw = ((cfg or {}).get("outcomes") or {}).get("discover_runner")
+    if not isinstance(raw, dict):
+        raw = {}
+    out: dict[str, float] = {}
+    for k, default in DEFAULT_DISCOVER_RUNNER.items():
+        v = raw.get(k)
+        out[k] = float(v if v is not None else default)
+    return out
+
+
+def _pair_age_hours(snap: dict[str, Any] | None, now: float) -> float | None:
+    if not snap:
+        return None
+    ah = snap.get("age_hours_at_fetch")
+    if ah is not None:
+        try:
+            return max(0.0, float(ah))
+        except (TypeError, ValueError):
+            pass
+    created = snap.get("pair_created_at")
+    if created is not None:
+        try:
+            return max(0.0, (now * 1000 - float(created)) / 3_600_000)
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
+def is_discover_runner(
+    alert: dict[str, Any],
+    settings: dict[str, Any] | None,
+    *,
+    dex_now: dict[str, Any] | None,
+    peak_mult: float,
+) -> tuple[bool, str]:
+    """
+    Discover-style runner: roughly six-figure mcap on an established pair (thresholds are tunable).
+    Trench microcaps skip multi-horizon display (still logged for learning).
+    """
+    gate = parse_discover_runner_cfg(settings)
+    now = time.time()
+    snaps = [s for s in (alert.get("dex"), dex_now) if isinstance(s, dict)]
+    if not snaps:
+        return False, "no Dex"
+
+    max_mcap = 0.0
+    max_liq = 0.0
+    max_age: float | None = None
+    for s in snaps:
+        try:
+            max_mcap = max(max_mcap, float(s.get("market_cap_usd") or 0))
+        except (TypeError, ValueError):
+            pass
+        try:
+            max_liq = max(max_liq, float(s.get("liquidity_usd") or 0))
+        except (TypeError, ValueError):
+            pass
+        age = _pair_age_hours(s, now)
+        if age is not None:
+            max_age = age if max_age is None else max(max_age, age)
+
+    base_mcap = float((alert.get("dex") or {}).get("market_cap_usd") or 0)
+    if base_mcap > 0 and peak_mult > 0:
+        max_mcap = max(max_mcap, base_mcap * peak_mult)
+
+    if max_mcap < gate["min_market_cap_usd"]:
+        return False, f"mcap ${max_mcap:,.0f} < ${gate['min_market_cap_usd']:,.0f}"
+    if max_age is None or max_age < gate["min_age_hours"]:
+        age_s = f"{max_age:.0f}h" if max_age is not None else "?"
+        return False, f"pair age {age_s} < {gate['min_age_hours']:.0f}h"
+    if max_liq < gate["min_liquidity_usd"]:
+        return False, f"liq ${max_liq:,.0f} < ${gate['min_liquidity_usd']:,.0f}"
+    if peak_mult < gate["min_peak_mult"]:
+        return False, f"peak {peak_mult:.1f}× < {gate['min_peak_mult']:.0f}×"
+    return True, "Discover-tier"
 
 
 def parse_outcomes_cfg(cfg: dict[str, Any] | None) -> dict[str, Any]:
@@ -196,12 +284,29 @@ def attach_outcome(
         }
         alert["outcome"] = "no data"
         alert["outcome_mult"] = None
+        alert["discover_runner"] = False
+        alert["show_horizons"] = False
+        alert["discover_runner_reason"] = "no Dex @ alert"
         return
 
+    is_dead = died_at is not None
     out_h: dict[str, Any] = {}
     for name, h in horizons.items():
         after = float(h["after_seconds"])
         target = float(h["target_mult"])
+        if is_dead:
+            fin = display_peak or cur_mult or eval_mult or 0.0
+            fin = round(float(fin), 2)
+            tier = mult_tier(fin) if fin else "dead"
+            if eval_mult is not None and eval_mult <= DEAD_MULT:
+                tier = _loser_bucket(eval_mult)
+            out_h[name] = {
+                "status": tier,
+                "mult": fin or None,
+                "label": tier,
+                "final": True,
+            }
+            continue
         if age < after:
             live = round(cur_mult, 2) if cur_mult is not None else None
             out_h[name] = {
@@ -223,6 +328,15 @@ def attach_outcome(
         }
 
     alert["outcomes"] = out_h
+    discover, discover_reason = is_discover_runner(
+        alert,
+        settings,
+        dex_now=now_snap if isinstance(now_snap, dict) else None,
+        peak_mult=display_peak,
+    )
+    alert["discover_runner"] = discover
+    alert["show_horizons"] = discover
+    alert["discover_runner_reason"] = discover_reason
     short = out_h.get("short") or {}
     alert["outcome"] = alert.get("peak_tier") or short.get("label") or short.get("status", "pending")
     alert["outcome_mult"] = alert.get("peak_mult") or short.get("mult")
@@ -232,17 +346,41 @@ def attach_outcome(
         alert.pop("outcome_resolve_in", None)
 
 
+def prefetch_dex_for_mints(
+    mints: set[str],
+    chain: str = "solana",
+    *,
+    workers: int = 16,
+) -> dict[str, dict]:
+    """Parallel Dexscreener fetch (deduped by mint)."""
+    cache: dict[str, dict] = {}
+    if not mints:
+        return cache
+    with ThreadPoolExecutor(max_workers=min(workers, max(4, len(mints)))) as pool:
+        futures = {pool.submit(fetch_token, m, chain): m for m in mints if m}
+        for fut in as_completed(futures):
+            mint = futures[fut]
+            try:
+                snap = fut.result()
+                if snap:
+                    cache[mint] = snap
+            except Exception:
+                continue
+    return cache
+
+
 def attach_outcomes_batch(alerts: list[dict], settings: dict[str, Any] | None) -> None:
     """One Dex fetch per mint when attaching many alerts."""
     parsed = parse_outcomes_cfg(settings)
     peak_cache = load_peaks() if parsed.get("track_peak") else {}
     life_cache = load_lifetimes()
-    price_cache: dict[str, dict] = {}
     chain = "solana"
     actions = (settings or {}).get("actions") or {}
     ds = actions.get("dexscreener") or {}
     if ds.get("chain"):
         chain = str(ds["chain"])
+    mints = {str(a.get("mint")) for a in alerts if a.get("mint")}
+    price_cache = prefetch_dex_for_mints(mints, chain)
     for a in alerts:
         attach_outcome(
             a,
