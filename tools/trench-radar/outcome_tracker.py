@@ -9,6 +9,7 @@ from typing import Any
 from alert_store import load_alerts, load_radar_config
 from dex_fetch import fetch_token
 from outcomes import parse_outcomes_cfg
+from lifetime_store import flush_lifetimes, load_lifetimes, maybe_mark_dead
 from peak_store import flush_peaks, get_peak, load_peaks, set_peak
 
 
@@ -20,6 +21,7 @@ def tick_peak_updates(cfg: dict[str, Any] | None = None) -> int:
     daily_sec = float(parsed["horizons"]["daily"]["after_seconds"])
     now = time.time()
     peak_cache = load_peaks()
+    life_cache = load_lifetimes()
     mints: dict[str, list[dict]] = {}
     for a in load_alerts():
         mint = a.get("mint")
@@ -49,8 +51,11 @@ def tick_peak_updates(cfg: dict[str, Any] | None = None) -> int:
             after = set_peak(mint, ts, mult, cache=peak_cache)
             if after > before:
                 updated += 1
+            maybe_mark_dead(mint, ts, mult, cache=life_cache)
     if updated:
         flush_peaks(peak_cache)
+    if life_cache:
+        flush_lifetimes(life_cache)
     return updated
 
 

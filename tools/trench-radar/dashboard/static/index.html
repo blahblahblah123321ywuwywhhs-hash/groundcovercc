@@ -58,7 +58,8 @@
     }
     .score { color: var(--accent); font-weight: 700; }
     .label-good { color: var(--good); }
-    .out-10x, .out-5x, .out-2x { color: var(--gold); font-weight: 700; }
+    .out-100x, .out-50x, .out-20x, .out-15x, .out-10x, .out-5x, .out-3x, .out-2x { color: var(--gold); font-weight: 700; }
+    .out-flat { color: var(--muted); }
     .out-dead, .out-down, .out-trash, .out-rug { color: var(--accent); font-weight: 600; }
     .out-up { color: var(--good); }
     .out-pending { color: var(--muted); }
@@ -84,12 +85,12 @@
     <div class="stats">
       <div class="stat"><span class="muted">Day</span><b id="day">—</b></div>
       <div class="stat"><span class="muted">Alerts</span><b id="count">—</b></div>
-      <div class="stat"><span class="muted">Runners</span><b id="runners">—</b></div>
-      <div class="stat"><span class="muted">Coin of day (peak)</span><b id="coinDay">—</b></div>
+      <div class="stat"><span class="muted">Unique mints</span><b id="runners">—</b></div>
+      <div class="stat"><span class="muted">Best peak today</span><b id="coinDay">—</b></div>
     </div>
     <p class="hint">
-      <strong>Phase 5 outcomes:</strong> <em>30s</em> trench (2×) · <em>1h</em> (3×) · <em>24h</em> (20×) · <strong>peak</strong> = best multiple since alert.
-      Auto-labels use 3× / 20× for training. Top row = today’s best peak so far.
+      <strong>Peak</strong> = best multiple since alert (5× · 15× · 20× · 50× · 100×+ — not every coin is a “runner”).
+      <strong>Life</strong> = how long until dead/rug (~0.55×) or still alive. Horizons: 30s / 1h / 24h lock windows.
     </p>
     <button type="button" id="refresh">Refresh</button>
     <div style="overflow-x: auto; margin-top: 1rem;">
@@ -99,10 +100,10 @@
             <th>Time</th>
             <th>Symbol</th>
             <th>Score</th>
-            <th>Outcome</th>
+            <th>Peak / life</th>
             <th>Narrative</th>
             <th>Txns</th>
-            <th>Liq</th>
+            <th>Liq / vol</th>
             <th>Your label</th>
             <th>Links</th>
           </tr>
@@ -114,36 +115,68 @@
   </main>
   <script>
     function fmtUsd(n) {
-      if (n == null || n === 0) return "—";
+      if (n == null || Number.isNaN(n)) return "—";
+      if (n === 0) return "$0";
       if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
       if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
       return "$" + n.toFixed(0);
     }
+    function fmtTxns(dex) {
+      if (!dex) return "—";
+      const h24 = dex.txns_h24;
+      if (h24 != null && h24 > 0) return h24 + " (24h)";
+      if (dex.txns_total != null) return dex.txns_total;
+      return "—";
+    }
+    function fmtLiqVol(dex) {
+      if (!dex) return "—";
+      const liq = dex.liquidity_usd;
+      const vol = dex.volume_h24_usd;
+      const mcap = dex.market_cap_usd;
+      if (liq != null && liq > 0) return fmtUsd(liq);
+      if (vol != null && vol > 0) return "vol " + fmtUsd(vol);
+      if (mcap != null && mcap > 0) return "mcap " + fmtUsd(mcap);
+      if (liq === 0) return "liq $0";
+      return "—";
+    }
     function fmtTime(ts) {
       return new Date(ts * 1000).toLocaleString();
     }
-    function outcomeClass(o) {
-      if (!o) return "out-pending";
-      if (o.includes("10x")) return "out-10x";
-      if (o === "5x") return "out-5x";
-      if (o === "2x") return "out-2x";
-      if (o === "rug") return "out-rug";
-      if (o === "trash" || o === "dead" || o === "down") return "out-trash";
-      if (o === "up") return "out-up";
-      if (o.startsWith("pending")) return "out-pending";
+    function outcomeClass(tier) {
+      const t = (tier || "").toLowerCase();
+      if (!t || t === "no data" || t === "pending") return "out-pending";
+      if (t.includes("100")) return "out-100x";
+      if (t === "50x") return "out-50x";
+      if (t === "20x") return "out-20x";
+      if (t === "15x") return "out-15x";
+      if (t.includes("10")) return "out-10x";
+      if (t === "5x") return "out-5x";
+      if (t === "3x") return "out-3x";
+      if (t === "2x") return "out-2x";
+      if (t === "rug") return "out-rug";
+      if (t === "dead" || t === "trash") return "out-trash";
+      if (t.endsWith("x")) return "out-flat";
       return "out-pending";
     }
     function fmtHorizon(h) {
-      if (!h) return "…";
-      if (h.status === "pending") return `…${h.resolve_in != null ? "~" + h.resolve_in + "s" : ""}`;
-      const m = h.mult != null ? h.mult + "×" : "";
-      return (h.status || "—") + (m ? " " + m : "");
+      if (!h) return "—";
+      if (h.status === "pending") {
+        const live = h.mult != null ? h.label || (h.mult + "×") : "…";
+        const wait = h.resolve_in != null ? " ~" + h.resolve_in + "s" : "";
+        return live + wait;
+      }
+      const lbl = h.label || h.status || "—";
+      const m = h.mult != null && !lbl.includes("×") ? " (" + h.mult + "×)" : "";
+      return lbl + m;
     }
     function outcomeLabel(r) {
+      const tier = r.peak_tier || r.outcome || "—";
+      const mult = r.peak_mult != null ? r.peak_mult + "×" : "";
+      const head = "<strong>" + tier + "</strong>" + (mult && !tier.includes("×") ? " · " + mult : "");
+      const life = r.lifetime_label ? "<br><small>" + r.lifetime_label + "</small>" : "";
       const o = r.outcomes || {};
-      const peak = r.peak_mult != null ? `peak ${r.peak_mult}×` : "";
-      const line = `30s: ${fmtHorizon(o.short)} · 1h: ${fmtHorizon(o.medium)} · 24h: ${fmtHorizon(o.daily)}`;
-      return peak ? line + "<br><small>" + peak + "</small>" : line;
+      const tail = "<br><small>30s: " + fmtHorizon(o.short) + " · 1h: " + fmtHorizon(o.medium) + " · 24h: " + fmtHorizon(o.daily) + "</small>";
+      return head + life + tail;
     }
     async function load() {
       const meta = await fetch("/api/meta").then(r => r.json());
@@ -155,7 +188,7 @@
       document.getElementById("runners").textContent = data.runners.length;
       const cod = data.coin_of_day;
       document.getElementById("coinDay").textContent = cod
-        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + (cod.peak_mult ? " " + cod.peak_mult + "×" : "")
+        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + " · " + (cod.peak_tier || (cod.peak_mult != null ? cod.peak_mult + "×" : "—"))
         : "—";
       const tbody = document.getElementById("rows");
       tbody.innerHTML = "";
@@ -166,7 +199,7 @@
       }
       empty.hidden = true;
       for (const r of data.runners) {
-        const dex = r.dex || {};
+        const dex = r.dex || r.dex_now || {};
         const mint = r.mint;
         const oc = outcomeLabel(r);
         const kindPill = r.kind === "kol_buy" ? " kol-buy" : "";
@@ -177,10 +210,10 @@
           <td>${fmtTime(r.ts)}</td>
           <td>${r.symbol || dex.symbol || "—"}<br><span class="pill${kindPill}">${r.kind}</span></td>
           <td class="score">${r.score != null ? r.score : "—"}</td>
-          <td class="${outcomeClass(r.outcome)}">${oc}</td>
+          <td class="${outcomeClass(r.peak_tier || r.outcome)}">${oc}</td>
           <td>${r.narrative || "—"}${r.silent ? "<br><small>silent log</small>" : ""}${r.browser_skipped && r.browser_skipped !== "silent mode" ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
-          <td>${dex.txns_total != null ? dex.txns_total : "—"}</td>
-          <td>${fmtUsd(dex.liquidity_usd)}</td>
+          <td>${fmtTxns(dex)}</td>
+          <td>${fmtLiqVol(dex)}</td>
           <td class="${r.your_label === "good" ? "label-good" : ""}">${r.your_label || "—"}</td>
           <td>${axiom ? `<a href="${axiom}" target="_blank" rel="noopener">Axiom</a> · ` : ""}${dexLink ? `<a href="${dexLink}" target="_blank" rel="noopener">Dex</a>` : "—"}</td>
         `;

@@ -59,6 +59,8 @@ def fetch_token(mint: str, chain: str = "solana") -> dict[str, Any] | None:
     mcap = best.get("marketCap") or best.get("fdv")
     mcap_f = float(mcap) if mcap is not None else None
     tx_total = _tx_total(best)
+    h24 = (best.get("txns") or {}).get("h24") or {}
+    tx_h24 = int(h24.get("buys") or 0) + int(h24.get("sells") or 0)
     snap = {
         "mint": mint,
         "chain": best.get("chainId") or chain,
@@ -69,6 +71,7 @@ def fetch_token(mint: str, chain: str = "solana") -> dict[str, Any] | None:
         "liquidity_usd": liq,
         "volume_h24_usd": vol,
         "txns_total": tx_total,
+        "txns_h24": tx_h24,
         "price_change_h24_pct": float(pc.get("h24") or 0),
         "pair_url": best.get("url"),
         "pair_created_at": created,

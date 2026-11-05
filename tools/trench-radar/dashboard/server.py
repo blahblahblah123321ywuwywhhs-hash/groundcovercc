@@ -47,6 +47,8 @@ def _coin_of_day_from_runners(runners: list[dict]) -> dict | None:
         "mint": best.get("mint"),
         "symbol": best.get("symbol"),
         "peak_mult": best.get("peak_mult"),
+        "peak_tier": best.get("peak_tier"),
+        "lifetime_label": best.get("lifetime_label"),
         "outcomes": best.get("outcomes"),
         "kind": best.get("kind"),
     }

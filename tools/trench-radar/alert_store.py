@@ -83,23 +83,56 @@ def record_alert(
 
 
 def _attach_dex_snapshot(alert_ts: float, mint: str, chain: str) -> None:
-    snap = fetch_token(mint, chain)
+    snap = None
+    for attempt in range(4):
+        snap = fetch_token(mint, chain)
+        if snap:
+            break
+        time.sleep(2.0 + attempt * 2.0)
     if not snap:
         return
     rows = load_alerts()
-    updated = False
-    for row in rows:
-        if row.get("mint") == mint and abs(float(row.get("ts", 0)) - alert_ts) < 2.0:
-            row["dex"] = snap
-            updated = True
-            break
-    if not updated:
+    best_i: int | None = None
+    best_d = 1e12
+    for i, row in enumerate(rows):
+        if row.get("mint") != mint:
+            continue
+        d = abs(float(row.get("ts", 0)) - alert_ts)
+        if d < best_d:
+            best_d = d
+            best_i = i
+    if best_i is None or best_d > 300.0:
         return
+    rows[best_i]["dex"] = snap
     with _lock:
         ALERTS_PATH.write_text(
             "\n".join(json.dumps(r) for r in rows) + ("\n" if rows else ""),
             encoding="utf-8",
         )
+
+
+_DEX_LIVE_KEYS = (
+    "liquidity_usd",
+    "volume_h24_usd",
+    "txns_total",
+    "txns_h24",
+    "market_cap_usd",
+    "price_usd",
+    "pair_url",
+    "symbol",
+    "fetched_at",
+)
+
+
+def merge_dex_for_display(alert: dict[str, Any]) -> dict[str, Any]:
+    """Single Dex object for dashboard (alert snapshot + latest poll)."""
+    base = dict(alert.get("dex") or {})
+    live = alert.get("dex_now") or {}
+    for k in _DEX_LIVE_KEYS:
+        v = live.get(k)
+        if v is not None and v != "":
+            base[k] = v
+    return base
 
 
 def load_alerts() -> list[dict]:
@@ -173,7 +206,21 @@ def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
         mint = a.get("mint")
         if mint and mint in labels:
             a["your_label"] = labels[mint]
+    had_dex = {id(a): bool(a.get("dex")) for a in ranked}
     attach_outcomes_batch(ranked, cfg)
+    chain = "solana"
+    ds = ((cfg or {}).get("actions") or {}).get("dexscreener") or {}
+    if ds.get("chain"):
+        chain = str(ds["chain"])
+    for a in ranked:
+        a["dex"] = merge_dex_for_display(a)
+        mint = a.get("mint")
+        if mint and a.get("dex") and not had_dex.get(id(a)):
+            threading.Thread(
+                target=_attach_dex_snapshot,
+                args=(float(a.get("ts") or 0), str(mint), chain),
+                daemon=True,
+            ).start()
     return ranked
 
 
