@@ -225,7 +225,9 @@ final class RadarRunner: ObservableObject {
         runOpen(arguments: ["-e", logURL.path])
     }
 
-    func openDashboard() { runOpen(arguments: ["http://127.0.0.1:8765"]) }
+    func openDashboard() {
+        runOpen(arguments: ["-a", "Google Chrome", "http://127.0.0.1:8765"])
+    }
 
     func openLastCoinInChrome() {
         let alertsURL = radarHome.appendingPathComponent("alerts.jsonl")

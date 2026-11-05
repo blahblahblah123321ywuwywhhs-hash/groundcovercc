@@ -12,7 +12,8 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from accuracy_stats import compute_accuracy
-from alert_store import alerts_for_day, load_alerts, load_radar_config, rank_runners
+from alert_store import alerts_for_day, ensure_archive, load_alerts, load_radar_config, rank_runners
+from coin_archive import find_og_matches
 from learning_status import get_self_correction_status
 from dex_fetch import fetch_token
 
@@ -169,6 +170,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 d = a.get("day") or "?"
                 days[d] = days.get(d, 0) + 1
             return self._json(200, {"days": days})
+
+        if path == "/api/og-match":
+            symbol = (qs.get("symbol") or [""])[0]
+            search = (qs.get("search") or [""])[0] or None
+            mint = (qs.get("mint") or [""])[0] or None
+            if not symbol and not search:
+                return self._json(400, {"error": "symbol or search required"})
+            db_path = ensure_archive(load_radar_config())
+            if not db_path:
+                return self._json(503, {"error": "archive disabled"})
+            matches = find_og_matches(
+                symbol=symbol or None,
+                search=search,
+                exclude_mint=mint or None,
+                db_path=db_path,
+            )
+            return self._json(200, {"matches": matches})
 
         if path == "/api/dex":
             mint = (qs.get("mint") or [""])[0]

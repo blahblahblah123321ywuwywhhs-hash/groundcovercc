@@ -11,6 +11,17 @@ from typing import Any
 
 import yaml
 
+from coin_archive import (
+    find_og_matches,
+    init_db,
+    insert_alert_row,
+    load_all_alerts,
+    maybe_roll_utc_day,
+    migrate_jsonl_to_db,
+    rewrite_jsonl_for_day,
+    update_payload,
+)
+from coin_archive import alerts_for_day as archive_alerts_for_day
 from dex_fetch import fetch_token
 from outcomes import attach_outcomes_batch, coin_of_the_day, suggest_training_label
 
@@ -18,6 +29,30 @@ ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.yaml"
 ALERTS_PATH = ROOT / "alerts.jsonl"
 _lock = threading.Lock()
+_archive_ready = False
+
+
+def _archive_cfg(cfg: dict | None = None) -> tuple[bool, Path]:
+    cfg = cfg if cfg is not None else load_radar_config()
+    block = cfg.get("archive") or {}
+    enabled = bool(block.get("enabled", True))
+    raw = block.get("db_path", "coin_archive.db")
+    path = ROOT / raw if not str(raw).startswith("/") else Path(str(raw))
+    return enabled, path
+
+
+def ensure_archive(cfg: dict | None = None) -> Path | None:
+    global _archive_ready
+    enabled, db_path = _archive_cfg(cfg)
+    if not enabled:
+        return None
+    init_db(db_path)
+    if not _archive_ready:
+        n = migrate_jsonl_to_db(ALERTS_PATH, db_path)
+        if n:
+            print(f"[archive] migrated {n} alerts from alerts.jsonl → {db_path.name}", flush=True)
+        _archive_ready = True
+    return db_path
 
 
 def narrative_for(kind: str, title: str, message: str, search: str | None) -> str:
@@ -54,6 +89,12 @@ def record_alert(
     browser_skipped: str | None = None,
     silent: bool = False,
 ) -> None:
+    cfg = load_radar_config()
+    db_path = ensure_archive(cfg)
+    acfg = cfg.get("archive") or {}
+    if db_path and acfg.get("trim_jsonl_daily", True):
+        maybe_roll_utc_day(ALERTS_PATH, db_path=db_path)
+
     row: dict[str, Any] = {
         "ts": time.time(),
         "day": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -70,6 +111,20 @@ def record_alert(
         "browser_skipped": browser_skipped,
         "silent": silent,
     }
+    if db_path and mint:
+        ogs = find_og_matches(symbol=symbol, search=search, exclude_mint=mint, db_path=db_path)
+        if ogs:
+            row["og_matches"] = ogs
+            top = ogs[0]
+            print(
+                f"[vamp/OG] {symbol or mint[:8]} — prior {top.get('symbol')} "
+                f"({top.get('day')}) mint {str(top.get('mint', ''))[:12]}…",
+                flush=True,
+            )
+
+    if db_path:
+        insert_alert_row(row, db_path=db_path)
+
     with _lock:
         with ALERTS_PATH.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
@@ -104,6 +159,10 @@ def _attach_dex_snapshot(alert_ts: float, mint: str, chain: str) -> None:
     if best_i is None or best_d > 300.0:
         return
     rows[best_i]["dex"] = snap
+    updated_row = rows[best_i]
+    db_path = ensure_archive()
+    if db_path:
+        update_payload(mint, alert_ts, updated_row, db_path=db_path)
     with _lock:
         ALERTS_PATH.write_text(
             "\n".join(json.dumps(r) for r in rows) + ("\n" if rows else ""),
@@ -136,6 +195,9 @@ def merge_dex_for_display(alert: dict[str, Any]) -> dict[str, Any]:
 
 
 def load_alerts() -> list[dict]:
+    db_path = ensure_archive()
+    if db_path:
+        return load_all_alerts(db_path=db_path)
     if not ALERTS_PATH.exists():
         return []
     out: list[dict] = []
@@ -168,7 +230,19 @@ def load_labels_by_mint() -> dict[str, str]:
 
 def alerts_for_day(day: str | None = None) -> list[dict]:
     day = day or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    db_path = ensure_archive()
+    if db_path:
+        return archive_alerts_for_day(day, db_path=db_path)
     return [a for a in load_alerts() if a.get("day") == day]
+
+
+def sync_board_jsonl_to_today() -> int:
+    """Force today's alerts.jsonl only (archive DB unchanged)."""
+    db_path = ensure_archive()
+    if not db_path:
+        return 0
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return rewrite_jsonl_for_day(day, ALERTS_PATH, db_path=db_path)
 
 
 def load_radar_config() -> dict:

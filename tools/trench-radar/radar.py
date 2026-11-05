@@ -27,7 +27,7 @@ import socketio
 import yaml
 from websocket import WebSocketApp
 
-from alert_store import record_alert
+from alert_store import ensure_archive, record_alert, sync_board_jsonl_to_today
 from browser_open import open_urls
 from browser_urls import alert_urls, mint_alert_urls
 from dex_fetch import fetch_token, passes_discover_gate
@@ -286,8 +286,12 @@ class TrenchRadar:
         sol = msg.get("solAmount")
         if sol is None:
             sol = msg.get("quoteAmount")
+        if sol is None:
+            sol = msg.get("quoteAmountRaw")
         try:
             sol_f = float(sol or 0)
+            if sol_f > 1000 and msg.get("quoteAmountRaw"):
+                sol_f = float(msg["quoteAmountRaw"]) / 1e9
         except (TypeError, ValueError):
             sol_f = 0.0
         if sol_f < self._kol_min_sol:
@@ -394,7 +398,22 @@ class TrenchRadar:
                 msg = json.loads(raw)
             except json.JSONDecodeError:
                 return
-            if msg.get("type"):
+            typ = msg.get("type")
+            if typ:
+                code = msg.get("code") or msg.get("status") or typ
+                if typ in ("error", "notice") or code in (
+                    "SUBSCRIPTION_LIMIT",
+                    "ACCOUNT_SUBSCRIBE_NORMALIZED",
+                ):
+                    print(f"[pumpdev] {typ}: {code} — {msg.get('message', '')[:200]}", flush=True)
+                elif typ == "subscribed" and msg.get("method") == "subscribeAccountTrade":
+                    keys = msg.get("keys") or []
+                    print(f"[pumpdev] KOL wallets live on feed: {len(keys)}", flush=True)
+                elif typ == "auth":
+                    print(
+                        f"[pumpdev] auth {msg.get('status')} tier={msg.get('tier', '?')}",
+                        flush=True,
+                    )
                 return
             tx = msg.get("txType")
             if tx == "create":
@@ -403,14 +422,36 @@ class TrenchRadar:
             elif tx == "buy":
                 self._maybe_kol_buy(msg)
 
+        def _kol_subscribe_keys() -> list[str]:
+            kb = self.cfg.get("kol_buy", {}) or {}
+            cap = int(kb.get("max_wallet_subscriptions", 0))
+            if cap <= 0:
+                cap = 25 if os.environ.get("PUMPDEV_API_KEY") else 5
+            priority = [str(a).strip() for a in (kb.get("priority_wallets") or []) if a]
+            ordered: list[str] = []
+            seen: set[str] = set()
+            for a in priority:
+                if a in self._kol_addrs and a not in seen:
+                    ordered.append(a)
+                    seen.add(a)
+            for a in sorted(self._kol_addrs):
+                if a not in seen:
+                    ordered.append(a)
+                    seen.add(a)
+            return ordered[:cap]
+
         def on_open(ws: WebSocketApp) -> None:
+            api_key = os.environ.get("PUMPDEV_API_KEY", "").strip()
+            if api_key:
+                ws.send(json.dumps({"method": "auth", "key": api_key}))
             if pc.get("enabled", True):
                 ws.send(json.dumps({"method": "subscribeNewToken"}))
                 print("[pumpdev] subscribed subscribeNewToken")
             if self._kol_addrs:
-                keys = list(self._kol_addrs)
-                batch_size = int(
-                    (self.cfg.get("kol_buy", {}) or {}).get("subscribe_batch_size", 40)
+                keys = _kol_subscribe_keys()
+                batch_size = min(
+                    int((self.cfg.get("kol_buy", {}) or {}).get("subscribe_batch_size", 25)),
+                    25,
                 )
                 for i in range(0, len(keys), batch_size):
                     batch = keys[i : i + batch_size]
@@ -419,17 +460,23 @@ class TrenchRadar:
                             {"method": "subscribeAccountTrade", "keys": batch}
                         )
                     )
+                total = len(self._kol_addrs)
                 print(
-                    f"[pumpdev] subscribeAccountTrade — {len(keys)} KOL wallets "
-                    f"({(len(keys) + batch_size - 1) // batch_size} batch(es))",
+                    f"[pumpdev] subscribeAccountTrade — {len(keys)}/{total} KOL wallets "
+                    f"(PumpDev cap; set PUMPDEV_API_KEY for 25+)",
                     flush=True,
                 )
+
+        ws_url = "wss://pumpdev.io/ws"
+        api_key = os.environ.get("PUMPDEV_API_KEY", "").strip()
+        if api_key:
+            ws_url = f"wss://pumpdev.io/ws?key={urllib.parse.quote(api_key)}"
 
         def run_ws() -> None:
             while True:
                 try:
                     ws = WebSocketApp(
-                        "wss://pumpdev.io/ws",
+                        ws_url,
                         on_open=on_open,
                         on_message=on_message,
                         on_error=lambda _w, e: print("[pumpdev] error", e),
@@ -603,6 +650,11 @@ def main() -> None:
         pass
     bootstrap_from_menu_bar()
     cfg = load_config()
+    ensure_archive(cfg)
+    if (cfg.get("archive") or {}).get("trim_jsonl_daily", True):
+        n = sync_board_jsonl_to_today()
+        if n is not None and n >= 0:
+            print(f"[archive] board file = today only ({n} alerts); DB keeps full history", flush=True)
     try:
         TrenchRadar(cfg).run()
     finally:

@@ -40,7 +40,9 @@ kol_buy:
   wallets_file: kol_wallets.yaml   # 100+ named wallets; add extras under wallets:
   cooldown_seconds: 90
   min_sol_amount: 0.03           # ignore dust buys
-  subscribe_batch_size: 40       # PumpDev batches wallet keys
+  subscribe_batch_size: 25
+  max_wallet_subscriptions: 25     # 5 without PUMPDEV_API_KEY in .env — see pumpdev.io Plans
+  priority_wallets: []             # put must-track wallets first (within cap)
   # wallets:
   #   - address: So111...
   #     name: Example
@@ -133,6 +135,11 @@ accuracy:
   auto_adjust_alert_score: true
   auto_adjust_browser: true
   min_live_samples: 8
+
+archive:
+  enabled: true
+  db_path: coin_archive.db
+  trim_jsonl_daily: true   # UTC midnight: empty board list; SQLite keeps all mints
 
 dashboard:
   enabled: true

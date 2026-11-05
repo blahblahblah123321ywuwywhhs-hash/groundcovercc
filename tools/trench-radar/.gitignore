@@ -4,6 +4,7 @@ config.yaml
 signals.jsonl
 labels.jsonl
 alerts.jsonl
+coin_archive.db
 runner_model.json
 overlay.log
 radar.log

@@ -107,6 +107,7 @@
     <p class="hint">
       <strong>Peak</strong> = best multiple since alert. <strong>Life</strong> = time until dead (~0.55×) or still alive.
       <strong>30s · 1h · 24h</strong> only for <strong>Discover-tier</strong> (big, established pairs — ballpark gates in config). Trench microcaps: peak/life only.
+      Board resets <strong>daily (UTC)</strong>; full history in <code>coin_archive.db</code> for OG/vamp lookup.
     </p>
     <div class="warn" id="staleBoard" hidden>
       Board on this port is an old process — quit Trench Radar fully and reopen, or run
@@ -310,7 +311,7 @@
           <td>${r.symbol || dex.symbol || "—"}<br><span class="pill${kindPill}">${r.kind}</span></td>
           <td class="score">${r.score != null ? r.score : "—"}</td>
           <td class="${outcomeClass(r.peak_tier || r.outcome)}">${oc}</td>
-          <td>${r.narrative || "—"}${r.silent ? "<br><small>silent log</small>" : ""}${r.browser_skipped && r.browser_skipped !== "silent mode" ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
+          <td>${r.narrative || "—"}${r.og_matches && r.og_matches.length ? "<br><small class=\"label-good\">OG/vamp ×" + r.og_matches.length + " · " + (r.og_matches[0].day || "") + " " + (r.og_matches[0].symbol || "") + "</small>" : ""}${r.silent ? "<br><small>silent log</small>" : ""}${r.browser_skipped && r.browser_skipped !== "silent mode" ? "<br><small>skipped: " + r.browser_skipped + "</small>" : ""}</td>
           <td>${fmtTxns(dex)}</td>
           <td>${fmtLiqVol(dex)}</td>
           <td class="${r.your_label === "good" ? "label-good" : ""}">${r.your_label || "—"}</td>

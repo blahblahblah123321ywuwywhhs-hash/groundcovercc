@@ -77845,3 +77845,1175 @@ Latest: $GLAZED — look for **date + MC + holder quality**, not 100x — NFA.
 [pumpdev] closed, reconnecting…
 [pumpdev] subscribed subscribeNewToken
 [pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[outcomes] updated peak mult on 1 alert(s)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53041)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    alerts = alerts_for_day(day)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.end_headers()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53287)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    alerts = alerts_for_day(day)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.end_headers()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 57405)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    alerts = alerts_for_day(day)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.end_headers()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 57936)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    alerts = alerts_for_day(day)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.end_headers()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51448)
+----------------------------------------
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+Exception occurred during processing of request from ('127.0.0.1', 51658)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 145, in do_GET
+    return self._json(200, get_self_correction_status(cfg))
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/alert_store.py", line 210, in rank_runners
+    except json.JSONDecodeError:
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 385, in attach_outcomes_batch
+    attach_outcome(
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 255, in attach_outcome
+    now_snap = fetch_token(mint_s)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dex_fetch.py", line 36, in fetch_token
+    with urllib.request.urlopen(req, timeout=12) as resp:
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 214, in urlopen
+    return opener.open(url, data, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 517, in open
+    response = self._open(req, data)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 534, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 494, in _call_chain
+    result = func(*args)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 1389, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 1350, in do_open
+    r = h.getresponse()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 1349, in getresponse
+    response.begin()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 316, in begin
+    version, status, reason = self._read_status()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 285, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 145, in do_GET
+    return self._json(200, get_self_correction_status(cfg))
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/alert_store.py", line 210, in rank_runners
+    except json.JSONDecodeError:
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 385, in attach_outcomes_batch
+    attach_outcome(
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 255, in attach_outcome
+    now_snap = fetch_token(mint_s)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dex_fetch.py", line 36, in fetch_token
+    with urllib.request.urlopen(req, timeout=12) as resp:
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 214, in urlopen
+    return opener.open(url, data, timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 517, in open
+    response = self._open(req, data)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 534, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 494, in _call_chain
+    result = func(*args)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 1389, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/urllib/request.py", line 1350, in do_open
+    r = h.getresponse()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 1349, in getresponse
+    response.begin()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 316, in begin
+    version, status, reason = self._read_status()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/client.py", line 285, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+----------------------------------------
+----------------------------------------
+[pumpdev] error ping/pong timed out
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53815)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54160)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54046)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53871)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54375)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54096)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53866)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54370)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54381)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+[outcomes] updated peak mult on 1 alert(s)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54382)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54419)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54401)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54433)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54127)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+----------------------------------------
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54411)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54090)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54351)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54456)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+[pumpdev] error [Errno 54] Connection reset by peer
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60370)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60240)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60878)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+[runner watch] score=48 launches=48 clean=1.00 latest=$ElonAI
+[runner watch] score=48 launches=49 clean=1.00 latest=$PVE
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[runner watch] score=49 launches=50 clean=1.00 latest=$HABITAT
+[runner watch] score=49 launches=51 clean=1.00 latest=$HABITAT
+[learning] auto-labeled 2 mint(s) from Dex outcomes
+[runner watch] score=49 launches=52 clean=1.00 latest=$CARDIFIER
+[runner watch] score=49 launches=53 clean=1.00 latest=$Gatto
+[runner watch] score=48 launches=54 clean=1.00 latest=$boost
+[runner watch] score=49 launches=55 clean=1.00 latest=$fun
+[runner watch] score=49 launches=56 clean=1.00 latest=$dogonboard
+[runner watch] score=49 launches=57 clean=1.00 latest=$GAYEST
+[runner watch] score=49 launches=58 clean=1.00 latest=$BIGAI
+[runner watch] score=49 launches=59 clean=1.00 latest=$lptp
+[runner watch] score=49 launches=60 clean=1.00 latest=$GANTRY
+[runner watch] score=49 launches=61 clean=1.00 latest=$MGOAT
+[runner watch] score=49 launches=62 clean=1.00 latest=$GC
+[runner watch] score=49 launches=63 clean=1.00 latest=$PRCISTNCE
+[runner watch] score=49 launches=64 clean=1.00 latest=$sol
+[runner watch] score=49 launches=65 clean=1.00 latest=$ONBOARD
+[runner watch] score=49 launches=66 clean=1.00 latest=$ONBOARD
+[runner watch] score=49 launches=67 clean=1.00 latest=$CARDIFIER
+[runner watch] score=49 launches=68 clean=1.00 latest=$uinhim
+[runner watch] score=49 launches=69 clean=1.00 latest=$WALL-E
+[runner watch] score=49 launches=70 clean=1.00 latest=$ACAT
+[runner watch] score=49 launches=71 clean=1.00 latest=$ACAT
+[runner watch] score=49 launches=72 clean=1.00 latest=$Mamdani
+[runner watch] score=49 launches=73 clean=1.00 latest=$CATCOIN
+[runner watch] score=49 launches=74 clean=1.00 latest=$$NODE
+[runner watch] score=49 launches=75 clean=1.00 latest=$؜
+[runner watch] score=49 launches=76 clean=1.00 latest=$ANIMAL
+[runner watch] score=49 launches=77 clean=1.00 latest=$lptp
+[runner watch] score=49 launches=78 clean=1.00 latest=$dogonboard
+[runner watch] score=49 launches=79 clean=1.00 latest=$LT
+[runner watch] score=48 launches=80 clean=1.00 latest=$sol
+[runner watch] score=48 launches=81 clean=1.00 latest=$TITASS
+[runner watch] score=49 launches=82 clean=1.00 latest=$XScape.fun
+[runner watch] score=49 launches=83 clean=1.00 latest=$HALH
+[runner watch] score=49 launches=84 clean=1.00 latest=$Pumpverse
+[runner watch] score=48 launches=85 clean=1.00 latest=$PVE
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[runner watch] score=49 launches=86 clean=1.00 latest=$Monkey
+[runner watch] score=48 launches=87 clean=1.00 latest=$Pumpverse
+[runner watch] score=48 launches=88 clean=1.00 latest=$DAYZ 
+[runner watch] score=48 launches=89 clean=1.00 latest=$sol
+[runner watch] score=48 launches=90 clean=1.00 latest=$STREAM
+[runner watch] score=48 launches=91 clean=1.00 latest=$lptp
+[runner watch] score=48 launches=92 clean=1.00 latest=$Mamdani
+[runner watch] score=48 launches=93 clean=1.00 latest=$AI
+[runner watch] score=48 launches=94 clean=1.00 latest=$COGE
+[runner watch] score=48 launches=95 clean=1.00 latest=$ANIMAL
+[runner watch] score=48 launches=96 clean=1.00 latest=$$GOAT
+[runner watch] score=48 launches=97 clean=1.00 latest=$Sutra
+[runner watch] score=48 launches=98 clean=1.00 latest=$DEGEN
+[runner watch] score=48 launches=99 clean=1.00 latest=$onboard
+[runner watch] score=48 launches=100 clean=1.00 latest=$monalisa
+[runner watch] score=48 launches=101 clean=1.00 latest=$PussyCoin
+[runner watch] score=48 launches=102 clean=1.00 latest=$PENGUIN
+[runner watch] score=48 launches=103 clean=1.00 latest=$memecards
+[runner watch] score=48 launches=104 clean=1.00 latest=$CYBER6
+[runner watch] score=48 launches=105 clean=1.00 latest=$memecards
+[runner watch] score=48 launches=106 clean=1.00 latest=$Cented 
+[runner watch] score=48 launches=107 clean=1.00 latest=$$CCOW
+[runner watch] score=48 launches=108 clean=1.00 latest=$RETARDS
+[runner watch] score=48 launches=109 clean=1.00 latest=$Punjimoguin
+[runner watch] score=48 launches=110 clean=1.00 latest=$Punjimoguin
+[runner watch] score=48 launches=111 clean=1.00 latest=$Pumpverse
+[runner watch] score=48 launches=112 clean=1.00 latest=$FUGITIVE
+[runner watch] score=48 launches=113 clean=1.00 latest=$lptp
+[runner watch] score=48 launches=114 clean=1.00 latest=$Punjimoguin
+[runner watch] score=48 launches=115 clean=1.00 latest=$BUM
+[runner watch] score=48 launches=116 clean=1.00 latest=$s/acc
+[runner watch] score=48 launches=117 clean=1.00 latest=$sol
+[runner watch] score=48 launches=118 clean=1.00 latest=$kfc
+[runner watch] score=48 launches=119 clean=1.00 latest=$CATCOIN
+[runner watch] score=48 launches=120 clean=1.00 latest=$fun
+[runner watch] score=48 launches=121 clean=1.00 latest=$BIGAI
+[runner watch] score=48 launches=122 clean=1.00 latest=$CaTWOrker
+[runner watch] score=48 launches=123 clean=1.00 latest=$FERSPE
+[runner watch] score=48 launches=124 clean=1.00 latest=$Punjimoguin
+[runner watch] score=48 launches=125 clean=1.00 latest=$AI
+[runner watch] score=48 launches=126 clean=1.00 latest=$$GENNY
+[runner watch] score=48 launches=127 clean=1.00 latest=$DOGE PAID
+[runner watch] score=48 launches=128 clean=1.00 latest=$GrenCAT
+[runner watch] score=48 launches=129 clean=1.00 latest=$SOLSET
+[runner watch] score=48 launches=130 clean=1.00 latest=$SOLSET
+[runner watch] score=48 launches=131 clean=1.00 latest=$BUM
+[runner watch] score=48 launches=132 clean=1.00 latest=$1sol
+[runner watch] score=48 launches=133 clean=1.00 latest=$regele
+[runner watch] score=48 launches=134 clean=1.00 latest=$TOLY
+[runner watch] score=48 launches=135 clean=1.00 latest=$TOLY
+[runner watch] score=48 launches=136 clean=1.00 latest=$Pungothy
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[learning] auto-labeled 2 mint(s) from Dex outcomes
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[learning] auto-labeled 1 mint(s) from Dex outcomes
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[learning] auto-labeled 1 mint(s) from Dex outcomes
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[learning] auto-labeled 2 mint(s) from Dex outcomes
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[learning] auto-labeled 1 mint(s) from Dex outcomes
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[outcomes] updated peak mult on 1 alert(s)
+[pumpdev] error [Errno 54] Connection reset by peer
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] error [Errno 54] Connection reset by peer
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] error [Errno 54] Connection reset by peer
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[runner watch] score=48 launches=69 clean=1.00 latest=$VC
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[runner watch] score=48 launches=70 clean=1.00 latest=$BOR
+[runner watch] score=48 launches=71 clean=1.00 latest=$S.A.N
+[runner watch] score=48 launches=72 clean=1.00 latest=$BOR
+[runner watch] score=48 launches=73 clean=1.00 latest=$SCRVAN
+[runner watch] score=48 launches=74 clean=1.00 latest=$SAN
+[runner watch] score=48 launches=75 clean=1.00 latest=$S.A.N
+[runner watch] score=48 launches=76 clean=1.00 latest=$cap
+[runner watch] score=48 launches=77 clean=1.00 latest=$MOUNY
+[runner watch] score=48 launches=78 clean=1.00 latest=$PUMP
+[runner watch] score=48 launches=79 clean=1.00 latest=$Purrps
+[runner watch] score=48 launches=80 clean=1.00 latest=$SPACE
+[runner watch] score=48 launches=81 clean=1.00 latest=$GAYEST
+[runner watch] score=48 launches=82 clean=1.00 latest=$bloke
+[runner watch] score=48 launches=83 clean=1.00 latest=$GATOR
+[runner watch] score=48 launches=84 clean=1.00 latest=$MKULTRA
+[runner watch] score=48 launches=85 clean=1.00 latest=$coge
+[runner watch] score=48 launches=86 clean=1.00 latest=$bullIDC
+[runner watch] score=48 launches=87 clean=1.00 latest=$GNB
+[runner watch] score=48 launches=88 clean=1.00 latest=$COIN1
+[runner watch] score=48 launches=89 clean=1.00 latest=$mmrich
+[runner watch] score=48 launches=90 clean=1.00 latest=$PumpItUp
+[runner watch] score=48 launches=91 clean=1.00 latest=$PumpItUp
+[runner watch] score=48 launches=92 clean=1.00 latest=$TOAD
+[runner watch] score=48 launches=93 clean=1.00 latest=$DERP
+[runner watch] score=48 launches=94 clean=1.00 latest=$Meds
+[runner watch] score=49 launches=95 clean=1.00 latest=$$MAYHEM
+[runner watch] score=49 launches=96 clean=1.00 latest=$TOILET
+[runner watch] score=49 launches=97 clean=1.00 latest=$ASMR
+[runner watch] score=49 launches=98 clean=1.00 latest=$PumpItUp
+[runner watch] score=49 launches=99 clean=1.00 latest=$sunkitens
+[runner watch] score=49 launches=100 clean=1.00 latest=$ROTTEN
+[runner watch] score=49 launches=101 clean=1.00 latest=$ROCK
+[runner watch] score=49 launches=102 clean=1.00 latest=$rock
+[runner watch] score=49 launches=103 clean=1.00 latest=$PIRATEACC
+[runner watch] score=49 launches=104 clean=1.00 latest=$$INU
+[runner watch] score=49 launches=105 clean=1.00 latest=$$PUMP
+[runner watch] score=49 launches=106 clean=1.00 latest=$VoiceCat
+[runner watch] score=49 launches=107 clean=1.00 latest=$DOOB
+[runner watch] score=49 launches=108 clean=1.00 latest=$REAL
+[runner watch] score=49 launches=109 clean=1.00 latest=$TOILET
+[runner watch] score=49 launches=110 clean=1.00 latest=$FRIES
+[runner watch] score=49 launches=111 clean=1.00 latest=$SQFT
+[runner watch] score=49 launches=112 clean=1.00 latest=$OOOOOOOO
+[runner watch] score=49 launches=113 clean=1.00 latest=$PEPEWIFHAT
+[runner watch] score=49 launches=114 clean=1.00 latest=$hi
+[runner watch] score=49 launches=115 clean=1.00 latest=$LMC
+[runner watch] score=49 launches=116 clean=1.00 latest=$zROCK
+[runner watch] score=49 launches=117 clean=1.00 latest=$IFHAI
+[runner watch] score=49 launches=118 clean=1.00 latest=$rock
+[runner watch] score=49 launches=119 clean=1.00 latest=$🔝
+[runner watch] score=49 launches=120 clean=1.00 latest=$zROCK
+[runner watch] score=49 launches=121 clean=1.00 latest=$HARRIET
+[runner watch] score=49 launches=122 clean=1.00 latest=$$MCGREGOR
+[runner watch] score=49 launches=123 clean=1.00 latest=$VEGEPUMP2
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[runner watch] score=49 launches=124 clean=1.00 latest=$$BNB
+[runner watch] score=49 launches=125 clean=1.00 latest=$rock
+[runner watch] score=49 launches=126 clean=1.00 latest=$ELIZABETH
+[runner watch] score=49 launches=127 clean=1.00 latest=$HARRIET
+[runner watch] score=49 launches=128 clean=1.00 latest=$PIRATEACC
+[runner watch] score=49 launches=129 clean=1.00 latest=$TRUMPSTUDY
+[runner watch] score=49 launches=130 clean=1.00 latest=$ZOHCOIN
+[runner watch] score=49 launches=131 clean=1.00 latest=$TOILET
+[runner watch] score=49 launches=132 clean=1.00 latest=$HARRIET
+[runner watch] score=49 launches=133 clean=1.00 latest=$SOL
+[runner watch] score=49 launches=134 clean=1.00 latest=$HARRIET
+[runner watch] score=49 launches=135 clean=1.00 latest=$NU7
+[runner watch] score=49 launches=136 clean=1.00 latest=$zrock
+[runner watch] score=49 launches=137 clean=1.00 latest=$MVM
+[runner watch] score=49 launches=138 clean=1.00 latest=$zROCK
+[runner watch] score=49 launches=139 clean=1.00 latest=$pROCK
+[runner watch] score=48 launches=140 clean=1.00 latest=$GANTRY
+[runner watch] score=48 launches=141 clean=1.00 latest=$rocky
+[runner watch] score=48 launches=142 clean=1.00 latest=$zROCK
+[runner watch] score=48 launches=143 clean=1.00 latest=$dripstas
+[runner watch] score=48 launches=144 clean=1.00 latest=$EEEEEEEEE
+[runner watch] score=48 launches=145 clean=1.00 latest=$rocky
+[runner watch] score=48 launches=146 clean=1.00 latest=$HARRIET
+[runner watch] score=48 launches=147 clean=1.00 latest=$HARRIET
+[runner watch] score=48 launches=148 clean=1.00 latest=$DJT
+[runner watch] score=48 launches=149 clean=1.00 latest=$ELONCOIN
+[runner watch] score=48 launches=150 clean=1.00 latest=$Screamjak
+[runner watch] score=48 launches=151 clean=1.00 latest=$bitcoin
+[runner watch] score=48 launches=152 clean=1.00 latest=$TOILET
+[runner watch] score=48 launches=153 clean=1.00 latest=$AAAAAAAAAA
+[runner watch] score=48 launches=154 clean=1.00 latest=$copiumcoin
+[runner watch] score=48 launches=155 clean=1.00 latest=$REDDAY
+[runner watch] score=48 launches=156 clean=1.00 latest=$WEIRDCAT
+[runner watch] score=48 launches=157 clean=1.00 latest=$ROCK
+[runner watch] score=48 launches=158 clean=1.00 latest=$BetOnBlak
+[runner watch] score=48 launches=159 clean=1.00 latest=$PIRATEACC
+[runner watch] score=48 launches=160 clean=1.00 latest=$M@M
+[runner watch] score=48 launches=161 clean=1.00 latest=$LSE
+[runner watch] score=48 launches=162 clean=1.00 latest=$REAL
+[runner watch] score=48 launches=163 clean=1.00 latest=$FIQIZ
+[runner watch] score=48 launches=164 clean=1.00 latest=$AW
+[runner watch] score=48 launches=165 clean=1.00 latest=$FIQIZ
+[runner watch] score=48 launches=166 clean=1.00 latest=$HC
+[runner watch] score=48 launches=167 clean=1.00 latest=$BBC
+[runner watch] score=48 launches=168 clean=1.00 latest=$HARRIET
+[runner watch] score=48 launches=169 clean=1.00 latest=$$DEGE
+[runner watch] score=48 launches=170 clean=1.00 latest=$HARRIET
+[runner watch] score=48 launches=171 clean=1.00 latest=$Frost
+[runner watch] score=48 launches=172 clean=1.00 latest=$$BULL
+[runner watch] score=48 launches=173 clean=1.00 latest=$比特幣
+[runner watch] score=48 launches=174 clean=1.00 latest=$KITTY
+[runner watch] score=48 launches=175 clean=1.00 latest=$S.A.N
+[runner watch] score=48 launches=176 clean=1.00 latest=$Allah
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[outcomes] updated peak mult on 1 alert(s)
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[outcomes] updated peak mult on 2 alert(s)
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51451)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51516)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 54] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51524)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 148, in do_GET
+    day = (qs.get("day") or [None])[0]
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 102, in _json
+    self.send_header("Content-Length", str(len(body)))
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
+[pumpdev] closed, reconnecting…
+[pumpdev] subscribed subscribeNewToken
+[pumpdev] subscribeAccountTrade — 129 KOL wallets (4 batch(es))
