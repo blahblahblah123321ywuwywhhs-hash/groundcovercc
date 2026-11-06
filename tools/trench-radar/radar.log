@@ -577912,3 +577912,133 @@ Traceback (most recent call last):
     (result, consumed) = self._buffer_decode(data, self.errors, final)
 UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa6 in position 4: invalid start byte
 ----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52469)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 153, in do_GET
+    ranked = rank_runners(alerts, cfg, attach_outcomes=not quick)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/alert_store.py", line 293, in rank_runners
+    attach_outcomes_batch(ranked, cfg)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 375, in attach_outcomes_batch
+    peak_cache = load_peaks() if parsed.get("track_peak") else {}
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/peak_store.py", line 22, in load_peaks
+    for line in PEAKS_PATH.read_text(encoding="utf-8").splitlines():
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 1257, in read_text
+    return f.read()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/codecs.py", line 322, in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa6 in position 4: invalid start byte
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52505)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 153, in do_GET
+    ranked = rank_runners(alerts, cfg, attach_outcomes=not quick)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/alert_store.py", line 293, in rank_runners
+    attach_outcomes_batch(ranked, cfg)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 375, in attach_outcomes_batch
+    peak_cache = load_peaks() if parsed.get("track_peak") else {}
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/peak_store.py", line 22, in load_peaks
+    for line in PEAKS_PATH.read_text(encoding="utf-8").splitlines():
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 1257, in read_text
+    return f.read()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/codecs.py", line 322, in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa6 in position 4: invalid start byte
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52509)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 153, in do_GET
+    ranked = rank_runners(alerts, cfg, attach_outcomes=not quick)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/alert_store.py", line 293, in rank_runners
+    attach_outcomes_batch(ranked, cfg)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/outcomes.py", line 375, in attach_outcomes_batch
+    peak_cache = load_peaks() if parsed.get("track_peak") else {}
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/peak_store.py", line 22, in load_peaks
+    for line in PEAKS_PATH.read_text(encoding="utf-8").splitlines():
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 1257, in read_text
+    return f.read()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/codecs.py", line 322, in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa6 in position 4: invalid start byte
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 52507)
+Traceback (most recent call last):
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 434, in handle
+    self.handle_one_request()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/http/server.py", line 422, in handle_one_request
+    method()
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/dashboard/server.py", line 156, in do_GET
+    correction = get_self_correction_status(cfg, ranked=ranked)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/learning_status.py", line 52, in get_self_correction_status
+    "label_count": count_labels(),
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/learning_status.py", line 25, in count_labels
+    return len(labeled_rows())
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/tune_runner.py", line 100, in labeled_rows
+    signals = load_jsonl(SIGNALS_PATH)
+  File "/Users/aaronedmundson/Projects/memecoin-terminal/tools/trench-radar/tune_runner.py", line 41, in load_jsonl
+    for line in path.read_text(encoding="utf-8").splitlines():
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py", line 1257, in read_text
+    return f.read()
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/codecs.py", line 322, in decode
+    (result, consumed) = self._buffer_decode(data, self.errors, final)
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0x9a in position 21000976: invalid start byte
+----------------------------------------
+[skip cooldown] KOL WALLET BUY: 3gHrfi6t bought ~0.222 SOL on $?
+Wallet 3gHrfi6t4xG2… — gauge only, not copy-tra...
+[skip cooldown] KOL WALLET BUY: 3gHrfi6t bought ~0.222 SOL on $?
+Wallet 3gHrfi6t4xG2… — gauge only, not copy-tra...
+[skip cooldown] KOL WALLET BUY: 3gHrfi6t bought ~0.222 SOL on $?
+Wallet 3gHrfi6t4xG2… — gauge only, not copy-tra...
+[j7] reconnect after One or more namespaces failed to connect
+[j7] connect_error {'message': 'Invalid token'}
+[j7] reconnect after One or more namespaces failed to connect
+[j7] connect_error {'message': 'Invalid token'}
+[skip cooldown] KOL WALLET BUY: 3gHrfi6t bought ~2.222 SOL on $?
+Wallet 3gHrfi6t4xG2… — gauge only, not copy-tra...
+[skip cooldown] KOL WALLET BUY: 3gHrfi6t bought ~2.222 SOL on $?
+Wallet 3gHrfi6t4xG2… — gauge only, not copy-tra...
+[j7] reconnect after One or more namespaces failed to connect
+[skip cooldown] KOL WALLET BUY: 3gHrfi6t bought ~0.616 SOL on $?
+Wallet 3gHrfi6t4xG2… — gauge only, not copy-tra...
+[j7] connect_error {'message': 'Invalid token'}
+[j7] reconnect after One or more namespaces failed to connect
+[outcomes] peak tick error: 'utf-8' codec can't decode byte 0xa6 in position 4: invalid start byte
