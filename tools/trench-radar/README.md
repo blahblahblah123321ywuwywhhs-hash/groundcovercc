@@ -29,14 +29,24 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp config.example.yaml config.yaml
-cp .env.example .env
+cp .env.example .env   # optional stub
+```
+
+### Secrets (use this file — it persists)
+
+Put API keys in **`secrets.local.env`** (gitignored). Radar loads it **after** `.env` and it **wins**. Agents/templates should not touch this file.
+
+```bash
+# tools/trench-radar/secrets.local.env
+J7_JWT=eyJ...
+PUMPDEV_API_KEY=pk_...
 ```
 
 ### J7 JWT
 
 1. Log in at [j7tracker.com](https://www.j7track.com/) in Chrome.
 2. DevTools → Application → look for session/JWT (or Network tab on websocket — `auth.token`).
-3. Put in `.env`: `J7_JWT=eyJ...`
+3. Put in **`secrets.local.env`**: `J7_JWT=eyJ...`
 
 Docs: [Connect to feed](https://docs.j7tracker.io/docs/feed)
 

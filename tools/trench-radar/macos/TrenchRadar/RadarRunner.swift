@@ -226,7 +226,7 @@ final class RadarRunner: ObservableObject {
     }
 
     func openDashboard() {
-        runOpen(arguments: ["-a", "Google Chrome", "http://127.0.0.1:8765"])
+        openUrlInChrome("http://127.0.0.1:8765")
     }
 
     func openLastCoinInChrome() {
@@ -272,9 +272,36 @@ final class RadarRunner: ObservableObject {
             end tell
         end tell
         """
+        runAppleScript(script)
+    }
+
+    /// Same Chrome path as alerts — avoids macOS default browser (Brave).
+    private func openUrlInChrome(_ url: String) {
+        let u = url.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        let script = """
+        tell application "Google Chrome"
+            activate
+            if (count of windows) = 0 then make new window
+            tell front window
+                set URL of active tab to "\(u)"
+            end tell
+        end tell
+        """
+        if runAppleScript(script) { return }
+        runOpen(arguments: ["-a", "Google Chrome", url])
+    }
+
+    @discardableResult
+    private func runAppleScript(_ script: String) -> Bool {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
         proc.arguments = ["-e", script]
-        try? proc.run()
+        do {
+            try proc.run()
+            proc.waitUntilExit()
+            return proc.terminationStatus == 0
+        } catch {
+            return false
+        }
     }
 }

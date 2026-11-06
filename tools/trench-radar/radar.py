@@ -28,11 +28,12 @@ import yaml
 from websocket import WebSocketApp
 
 from alert_store import ensure_archive, record_alert, sync_board_jsonl_to_today
-from browser_open import open_urls
+from browser_open import CHROME_APP, open_urls
 from browser_urls import alert_urls, mint_alert_urls
 from dex_fetch import fetch_token, passes_discover_gate
 from dashboard.server import start_dashboard
 from overlay import RedAlertOverlay
+from kol_rotation import maybe_rotate_inactive_batch, note_kol_wallet_buy, pick_kol_subscribe_wallets
 from kol_wallets import load_kol_wallet_map
 from learning_loop import start_learning_loop
 from outcome_tracker import start_outcome_tracker
@@ -41,22 +42,22 @@ from runner_score import RunnerScorer
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config.yaml"
-ENV_PATH = ROOT / ".env"
 
 
 def load_config() -> dict:
+    from env_loader import SECRETS_PATH, load_local_env
+
+    load_local_env()
     if not CONFIG_PATH.exists():
         print(f"Copy config.example.yaml → {CONFIG_PATH}", file=sys.stderr)
         sys.exit(1)
     with CONFIG_PATH.open() as f:
         cfg = yaml.safe_load(f)
-    if ENV_PATH.exists():
-        for line in ENV_PATH.read_text().splitlines():
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+    if not os.environ.get("PUMPDEV_API_KEY") and not os.environ.get("J7_JWT"):
+        print(
+            f"[radar] tip: paste keys in {SECRETS_PATH.name} (persists; won't be reset by templates)",
+            flush=True,
+        )
     return cfg
 
 
@@ -95,10 +96,11 @@ def browser_app_from_actions(actions: dict) -> str | None:
     }
     raw = str(actions.get("browser", "chrome")).strip()
     if not raw:
-        return None
+        return CHROME_APP
     key = raw.lower()
     if key in aliases:
-        return aliases[key]
+        resolved = aliases[key]
+        return resolved if resolved else CHROME_APP
     return raw
 
 
@@ -296,6 +298,7 @@ class TrenchRadar:
             sol_f = 0.0
         if sol_f < self._kol_min_sol:
             return
+        note_kol_wallet_buy(trader)
         meta = self._kol_wallets.get(trader, {})
         name = meta.get("name") or trader[:8]
         handle = meta.get("handle") or ""
@@ -422,25 +425,8 @@ class TrenchRadar:
             elif tx == "buy":
                 self._maybe_kol_buy(msg)
 
-        def _kol_subscribe_keys() -> list[str]:
-            kb = self.cfg.get("kol_buy", {}) or {}
-            cap = int(kb.get("max_wallet_subscriptions", 0))
-            if cap <= 0:
-                cap = 25 if os.environ.get("PUMPDEV_API_KEY") else 5
-            priority = [str(a).strip() for a in (kb.get("priority_wallets") or []) if a]
-            ordered: list[str] = []
-            seen: set[str] = set()
-            for a in priority:
-                if a in self._kol_addrs and a not in seen:
-                    ordered.append(a)
-                    seen.add(a)
-            for a in sorted(self._kol_addrs):
-                if a not in seen:
-                    ordered.append(a)
-                    seen.add(a)
-            return ordered[:cap]
-
         def on_open(ws: WebSocketApp) -> None:
+            maybe_rotate_inactive_batch(self._kol_addrs, self.cfg)
             api_key = os.environ.get("PUMPDEV_API_KEY", "").strip()
             if api_key:
                 ws.send(json.dumps({"method": "auth", "key": api_key}))
@@ -448,7 +434,7 @@ class TrenchRadar:
                 ws.send(json.dumps({"method": "subscribeNewToken"}))
                 print("[pumpdev] subscribed subscribeNewToken")
             if self._kol_addrs:
-                keys = _kol_subscribe_keys()
+                keys = pick_kol_subscribe_wallets(self._kol_addrs, self.cfg)
                 batch_size = min(
                     int((self.cfg.get("kol_buy", {}) or {}).get("subscribe_batch_size", 25)),
                     25,
@@ -461,9 +447,12 @@ class TrenchRadar:
                         )
                     )
                 total = len(self._kol_addrs)
+                names = [
+                    (self._kol_wallets.get(k, {}).get("name") or k[:8]) for k in keys[:5]
+                ]
                 print(
-                    f"[pumpdev] subscribeAccountTrade — {len(keys)}/{total} KOL wallets "
-                    f"(PumpDev cap; set PUMPDEV_API_KEY for 25+)",
+                    f"[pumpdev] subscribeAccountTrade — {len(keys)}/{total} wallets "
+                    f"(auto-rotate; e.g. {', '.join(names)}…)",
                     flush=True,
                 )
 

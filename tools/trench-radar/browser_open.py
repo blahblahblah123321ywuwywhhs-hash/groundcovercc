@@ -55,27 +55,30 @@ def _chromium_tabs_script(app_name: str, urls: Sequence[str]) -> str:
 
 
 def open_urls(urls: Sequence[str], browser_app: str | None) -> None:
-    """Open up to 2 URLs in order (Axiom, then Dex). Raises target app if needed."""
+    """Open up to 2 URLs in order (Axiom, then Dex). Never use system default browser."""
     ordered = [u for u in urls if u][:2]
     if not ordered:
         return
 
-    if browser_app in (CHROME_APP, BRAVE_APP):
-        script = _chromium_tabs_script(browser_app, ordered)
+    app = browser_app or CHROME_APP
+    if app.lower() in ("chrome", "google chrome", "default", "system"):
+        app = CHROME_APP
+
+    if app in (CHROME_APP, BRAVE_APP):
+        script = _chromium_tabs_script(app, ordered)
         if script and _run_osascript(script):
             return
-        # fall through to open(1)
 
-    if browser_app:
-        _run_osascript(f'tell application "{_escape_applescript(browser_app)}" to activate')
+    if app:
+        _run_osascript(f'tell application "{_escape_applescript(app)}" to activate')
         time.sleep(0.15)
 
     for i, url in enumerate(ordered):
-        cmd = ["/usr/bin/open"]
-        if browser_app:
-            cmd.extend(["-a", browser_app])
-        cmd.append(url)
-        subprocess.run(cmd, capture_output=True, text=True)
+        subprocess.run(
+            ["/usr/bin/open", "-a", app, url],
+            capture_output=True,
+            text=True,
+        )
         if i + 1 < len(ordered):
             time.sleep(0.35)
 

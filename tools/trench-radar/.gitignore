@@ -1,6 +1,7 @@
 .venv/
 config.yaml
 .env
+secrets.local.env
 signals.jsonl
 labels.jsonl
 alerts.jsonl
@@ -11,6 +12,7 @@ radar.log
 .radar_armed
 .radar.pid
 .learning_state.json
+.kol_rotation.json
 peaks.jsonl
 lifetimes.jsonl
 kol_wallets_raw.txt
