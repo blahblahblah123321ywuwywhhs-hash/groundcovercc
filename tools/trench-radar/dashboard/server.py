@@ -146,9 +146,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if path == "/api/today":
             day = (qs.get("day") or [None])[0]
+            quick_raw = (qs.get("quick") or [""])[0] or ""
+            quick = str(quick_raw).lower() in ("1", "true", "yes")
             alerts = alerts_for_day(day)
             cfg = load_radar_config()
-            ranked = rank_runners(alerts, cfg)
+            ranked = rank_runners(alerts, cfg, attach_outcomes=not quick)
             coin = _coin_of_day_from_runners(ranked)
             accuracy = compute_accuracy(ranked, cfg)
             correction = get_self_correction_status(cfg, ranked=ranked)

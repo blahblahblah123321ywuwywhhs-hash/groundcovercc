@@ -254,8 +254,16 @@ def load_radar_config() -> dict:
         return {}
 
 
-def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
-    """Best-effort sort: labeled good first, then liquidity, then score."""
+def rank_runners(
+    alerts: list[dict],
+    cfg: dict | None = None,
+    *,
+    attach_outcomes: bool = True,
+) -> list[dict]:
+    """Best-effort sort: labeled good first, then liquidity, then score.
+
+    attach_outcomes=False skips Dex prefetch + horizon/peak attachment (fast path for dashboard first paint).
+    """
     labels = load_labels_by_mint()
 
     def key(a: dict) -> tuple:
@@ -281,7 +289,8 @@ def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
         if mint and mint in labels:
             a["your_label"] = labels[mint]
     had_dex = {id(a): bool(a.get("dex")) for a in ranked}
-    attach_outcomes_batch(ranked, cfg)
+    if attach_outcomes:
+        attach_outcomes_batch(ranked, cfg)
     chain = "solana"
     ds = ((cfg or {}).get("actions") or {}).get("dexscreener") or {}
     if ds.get("chain"):
@@ -289,7 +298,7 @@ def rank_runners(alerts: list[dict], cfg: dict | None = None) -> list[dict]:
     for a in ranked:
         a["dex"] = merge_dex_for_display(a)
         mint = a.get("mint")
-        if mint and a.get("dex") and not had_dex.get(id(a)):
+        if attach_outcomes and mint and a.get("dex") and not had_dex.get(id(a)):
             threading.Thread(
                 target=_attach_dex_snapshot,
                 args=(float(a.get("ts") or 0), str(mint), chain),

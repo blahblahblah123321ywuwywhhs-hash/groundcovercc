@@ -293,7 +293,30 @@
           const snap = await res.json();
           r.dex = { ...(r.dex || {}), ...snap };
         } catch (_) {}
-      }, 12);
+      }, 16);
+    }
+    let loadSeq = 0;
+    function paintBoard(data, meta) {
+      document.getElementById("staleBoard").hidden = (meta.board_api || 0) >= 3;
+      document.getElementById("urls").innerHTML =
+        meta.urls.map(u => `<a href="${u}">${u}</a>`).join(" · ");
+      document.getElementById("day").textContent = data.day;
+      document.getElementById("count").textContent = data.alert_count;
+      document.getElementById("runners").textContent = data.runners.length;
+      const cod = data.coin_of_day;
+      document.getElementById("coinDay").textContent = cod
+        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + " · " + (cod.peak_tier || (cod.peak_mult != null ? cod.peak_mult + "×" : "—"))
+        : "—";
+      renderAccuracy(data.accuracy || computeAccuracyClient(data.runners));
+      renderCorrection(data.self_correction);
+      const empty = document.getElementById("empty");
+      if (!data.runners.length) {
+        empty.hidden = false;
+        document.getElementById("rows").innerHTML = "";
+        return;
+      }
+      empty.hidden = true;
+      renderRows(data.runners);
     }
     function renderRows(runners) {
       const tbody = document.getElementById("rows");
@@ -321,28 +344,25 @@
       }
     }
     async function load() {
-      const meta = await fetch("/api/meta").then(r => r.json());
-      document.getElementById("staleBoard").hidden = (meta.board_api || 0) >= 3;
-      document.getElementById("urls").innerHTML =
-        meta.urls.map(u => `<a href="${u}">${u}</a>`).join(" · ");
-      const data = await fetch("/api/today").then(r => r.json());
-      await hydrateDex(data.runners);
-      document.getElementById("day").textContent = data.day;
-      document.getElementById("count").textContent = data.alert_count;
-      document.getElementById("runners").textContent = data.runners.length;
-      const cod = data.coin_of_day;
-      document.getElementById("coinDay").textContent = cod
-        ? (cod.symbol || cod.mint?.slice(0, 8) || "?") + " · " + (cod.peak_tier || (cod.peak_mult != null ? cod.peak_mult + "×" : "—"))
-        : "—";
-      renderAccuracy(data.accuracy || computeAccuracyClient(data.runners));
-      renderCorrection(data.self_correction);
-      const empty = document.getElementById("empty");
-      if (!data.runners.length) {
-        empty.hidden = false;
-        return;
+      const seq = ++loadSeq;
+      try {
+        const [meta, quick] = await Promise.all([
+          fetch("/api/meta").then((r) => r.json()),
+          fetch("/api/today?quick=1").then((r) => r.json()),
+        ]);
+        if (seq !== loadSeq) return;
+        paintBoard(quick, meta);
+
+        const full = await fetch("/api/today").then((r) => r.json());
+        if (seq !== loadSeq) return;
+        paintBoard(full, meta);
+
+        await hydrateDex(full.runners);
+        if (seq !== loadSeq) return;
+        renderRows(full.runners);
+      } catch (e) {
+        console.error("[board] load failed", e);
       }
-      empty.hidden = true;
-      renderRows(data.runners);
     }
     document.getElementById("refresh").addEventListener("click", load);
     load();
